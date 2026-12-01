@@ -151,6 +151,12 @@
     ['Liste', 'Geordnete Folge von Werten unter einem Namen, Zugriff über den Index ab 0. Im Pseudocode `[1, 2, 3]`, in Java Array oder ArrayList, in Python list.'],
     ['Verzweigung', 'Stelle im Programm, an der abhängig von einer Bedingung der eine oder der andere Weg läuft: if/else, else if, switch.'],
     ['Bedingungsoperator', 'Kurzform einer Verzweigung, die einen Wert liefert: `bedingung ? wennWahr : wennFalsch`. Auch ternärer Operator genannt.'],
-    ['NullPointerException', 'Laufzeitfehler in Java, wenn eine Methode auf einer Variable aufgerufen wird, die `null` enthält, also auf kein Objekt zeigt.']
+    ['NullPointerException', 'Laufzeitfehler in Java, wenn eine Methode auf einer Variable aufgerufen wird, die `null` enthält, also auf kein Objekt zeigt.'],
+    ['Member', 'Sammelbegriff für alle Bestandteile einer Klasse: Attribute (Felder) und Methoden, jeweils statisch oder objektbezogen.'],
+    ['Accessor und Mutator', 'Englische Fachbegriffe aus Prüfungen für Getter (**Accessor**, liest ein privates Attribut) und Setter (**Mutator**, verändert ein privates Attribut kontrolliert).'],
+    ['Konstruktor-Verkettung', 'Ein Konstruktor ruft mit `this(...)` einen anderen Konstruktor derselben Klasse auf, damit Prüfungen und Startwerte nur an einer Stelle stehen.'],
+    ['Berechnetes Attribut', 'Ein Wert, der nicht als eigenes Feld gespeichert, sondern im Getter jedes Mal frisch berechnet wird – etwa das Alter aus dem Geburtsdatum oder `03:45` aus Sekunden.'],
+    ['Garbage Collector', 'Automatische Speicherbereinigung (u. a. in Java, Python, C#): räumt Objekte im Heap ab, sobald keine Referenz mehr auf sie zeigt. Einen manuellen Destruktor gibt es in Java nicht.'],
+    ['Unveränderlich (immutable)', 'Ein Objekt, dessen Inhalt sich nach dem Erzeugen nicht mehr ändern lässt – etwa `String` in Java und Python. Methoden wie `trim()` oder `replace()` verändern den alten Text nicht, sondern geben einen neuen zurück.']
   ].forEach(([n, t]) => A.term(n, t));
 })();
