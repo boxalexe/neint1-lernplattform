@@ -118,7 +118,7 @@
         id: 'kapselung', standalone: true, domain: 'login', stage: 2,
         title: 'Schnittstelle, Kapselung und {static}',
         goal: 'Du schützt Zustände durch Kapselung, unterscheidest Instanz- und Klassenattribute ({static}), liest Konstruktoren und Konstanten ({final}) im UML und erkennst fehlende Kapselung im Code.',
-        terms: ['Kapselung', 'Konstruktor', ['Getter und Setter', 'Getter', 'Setter'], ['Statisch (static)', 'statisch'], 'Instanzattribut', 'Klassenattribut', 'Standardkonstruktor'],
+        terms: ['Kapselung', 'Member', 'Konstruktor', 'Konstruktor-Verkettung', ['Getter und Setter', 'Getter', 'Setter'], ['Accessor und Mutator', 'Accessor', 'Mutator'], ['Berechnetes Attribut', 'berechnet', 'Berechnetes'], ['Statisch (static)', 'statisch'], 'Instanzattribut', 'Klassenattribut', 'Standardkonstruktor'],
         parts: [
           A.text('Daten schützen statt hoffen', 'In der **Benutzerverwaltung** wird ein Konto nach 3 falschen Passwörtern gesperrt. Wäre `fehlversuche` öffentlich, könnte jeder Programmteil einfach `konto.fehlversuche = 0` schreiben – die Sperre wäre wirkungslos.\n\n**Kapselung** (auch Geheimnisprinzip) trennt streng zwischen **Innen** (private Attribute) und **Außen** (öffentliche Schnittstelle). Außenstehende rufen nur fachliche Methoden wie `anmelden(...)` oder geprüfte **Getter und Setter** auf. So gilt die Geschäftsregel an genau einer Stelle.'),
           A.uml('klasse Benutzerkonto\n  - name: String\n  - fehlversuche: int\n  - anzahlKonten: int {static}\n  + MAX_VERSUCHE: int {final} = 3\n  + Benutzerkonto(name: String)\n  + anmelden(passwortRichtig: boolean): boolean\n  + istGesperrt(): boolean\n  + getName(): String', 'Gekapselte Klasse Benutzerkonto im UML', 'Alle veränderlichen Daten sind privat (`-`). `anzahlKonten` trägt `{static}` (Klassenattribut: es gibt nur einen Zähler für alle Konten). `MAX_VERSUCHE` trägt `{final}` (Konstante). Einen Setter für `fehlversuche` gibt es bewusst **nicht**.'),
@@ -172,9 +172,11 @@
             ['`- fehlversuche: int`', 'privates **Instanzattribut**: jedes Objekt hat seinen eigenen Zähler'],
             ['`- anzahlKonten: int {static}` (oder unterstrichen)', '**Klassenattribut**: statisch, alle Objekte teilen sich einen Wert'],
             ['`+ MAX_VERSUCHE: int {final} = 3`', 'Konstante: Wert steht fest und darf nicht geändert werden'],
-            ['`+ Benutzerkonto(name: String)`', 'Konstruktor: heißt wie die Klasse, hat **keinen** Rückgabetyp'],
+            ['`+ Benutzerkonto(name: String)`', 'Konstruktor: heißt wie die Klasse, hat **keinen** Rückgabetyp (mehrere überladene Konstruktoren nutzen im Code oft **Konstruktor-Verkettung** mit `this(...)`)'],
             ['kein Konstruktor eingezeichnet', 'Es gibt nur den automatischen **Standardkonstruktor** ohne Parameter'],
-            ['`+ anmelden(ok: boolean): boolean`', 'Methode: Sichtbarkeit, Name, Parameter mit Typ, Rückgabetyp']
+            ['`+ anmelden(ok: boolean): boolean`', 'Methode: Sichtbarkeit, Name, Parameter mit Typ, Rückgabetyp'],
+            ['`+ getName(): String` / `+ setRolle(r: String): void`', 'Getter (**Accessor**, liest) und Setter (**Mutator**, ändert kontrolliert)'],
+            ['`+ getAlter(): int` (ohne Attribut `alter`)', '**Berechnetes Attribut**: wird aus `geburtsdatum` frisch berechnet statt doppelt gespeichert']
           ], 'UML-Schreibweisen auf einen Blick', 'Attribute und Methoden zusammen heißen **Member** der Klasse. Ein statisches Attribut erkennt man in Prüfungen am `{static}` oder an der Unterstreichung.'),
           A.table(['Thema', 'Vertiefung in den Sprachkursen'], [
             ['`private`, Getter/Setter und Passwort-Hash in Java', '[Java, Modul 8: Kapselung](/code-lernen/kurs/java/kapselung/)'],
@@ -204,6 +206,19 @@
             'b = Benutzerkonto("m.weber")',
             'print(a.name, b.name, Benutzerkonto.anzahl)'
           ], 'admin m.weber 2', 'Wie oft läuft __init__ insgesamt?', 'Jedes Objekt hat seinen eigenen Namen (admin, m.weber), aber das Klassenattribut anzahl wurde zweimal hochgezählt.'),
+          PP('Berechnete Getter in der Benutzerverwaltung (kein redundantes Attribut `alter`): Was gibt das Programm aus?', [
+            'class Mitarbeiterkonto:',
+            '    def __init__(self, name, geburtsjahr):',
+            '        self._name = name',
+            '        self._geburtsjahr = geburtsjahr',
+            '    def alter(self, jahr):',
+            '        return jahr - self._geburtsjahr',
+            '    def ist_volljaehrig(self, jahr):',
+            '        return self.alter(jahr) >= 18',
+            'm1 = Mitarbeiterkonto("a.berger", 2009)',
+            'm2 = Mitarbeiterkonto("m.weber", 1998)',
+            'print(m1.alter(2026), m1.ist_volljaehrig(2026), m2.ist_volljaehrig(2026))'
+          ], '17 False True', 'Berechne für beide Konten das Alter im Jahr 2026 und prüfe >= 18.', '2026 - 2009 ergibt 17 (False). 2026 - 1998 ergibt 28 (True). Weil das Alter berechnet wird, veraltet kein gespeicherter Wert.'),
           A.bug('Benutzerverwaltung: Nach 3 Fehlversuchen lässt das Konto trotzdem noch einen 4. Versuch zu.', 'python', [
             'class Benutzerkonto:',
             '    MAX_VERSUCHE = 3',
@@ -500,7 +515,25 @@
             'print(t.status())',
             't.bearbeiter = Techniker("m.weber")',
             'print(t.status())'
-          ], 'offen\nm.weber', 'Prüfe self.bearbeiter vor und nach der Zuweisung.', 'Zuerst ist bearbeiter None (0 in 0..1), also „offen“. Nach der Zuweisung gibt status() das Kürzel m.weber zurück.')
+          ], 'offen\nm.weber', 'Prüfe self.bearbeiter vor und nach der Zuweisung.', 'Zuerst ist bearbeiter None (0 in 0..1), also „offen“. Nach der Zuweisung gibt status() das Kürzel m.weber zurück.'),
+          PP('Objekt kennt Objekt in einer Liste (Techniker mit zugeordnetem Dienstgerät): Was gibt das Programm aus?', [
+            'class Dienstgeraet:',
+            '    def __init__(self, modell, ram_gb):',
+            '        self.modell = modell',
+            '        self.ram_gb = ram_gb',
+            'class Techniker:',
+            '    def __init__(self, kuerzel, geraet):',
+            '        self.kuerzel = kuerzel',
+            '        self.geraet = geraet',
+            '    def ausgabe(self):',
+            '        return f"{self.kuerzel}: {self.geraet.modell} ({self.geraet.ram_gb} GB)"',
+            'team = [',
+            '    Techniker("m.weber", Dienstgeraet("ThinkPad", 32)),',
+            '    Techniker("s.kaya", Dienstgeraet("MacBook", 16))',
+            ']',
+            'for t in team:',
+            '    print(t.ausgabe())'
+          ], 'm.weber: ThinkPad (32 GB)\ns.kaya: MacBook (16 GB)', 'Jeder Techniker hält eine Referenz `self.geraet` auf sein Dienstgerät und liest dessen Attribute in `ausgabe()` aus.', 'Über die gerichtete Assoziation greift t.ausgabe() direkt auf self.geraet.modell und self.geraet.ram_gb zu.')
         ]
       },
       {
