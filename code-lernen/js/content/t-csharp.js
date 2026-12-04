@@ -118,7 +118,7 @@
           A.q('Was ergibt `17 / 5` und `17 % 5` bei `int`-Zahlen in C#?', ['3 und 2', '3,4 und 2', '2 und 3', '3 und 0,4'], 0, 'Zwei int teilen ganzzahlig (3), % liefert den Rest (2).'),
           A.q('Was unterscheidet `int.TryParse` von `int.Parse` bei ungültiger Eingabe `"zwei"`?', ['TryParse liefert false ohne Absturz, Parse wirft eine FormatException', 'Parse liefert 0 ohne Absturz, TryParse wirft eine FormatException', 'Beide werfen eine FormatException, TryParse ist nur kürzer', 'TryParse wandelt das Wort "zwei" automatisch in die Zahl 2 um'], 0, 'TryParse ist ideal für Formulareingaben, weil kein try/catch nötig ist.'),
           A.q('Was prüft `a == b` bei zwei `string`-Variablen in C#?', ['Den Textinhalt beider Strings', 'Ausschließlich die Speicheradresse im Heap', 'Nur die Länge beider Strings', 'Es löst in C# einen Compilerfehler aus'], 0, 'Im Gegensatz zu Java vergleicht == bei string in C# den Inhalt.'),
-          A.q('Welcher Datentyp aus der IHK-Tabelle speichert Prozentwerte (0–100) am speichersparsamsten?', ['byte (8 Bit)', 'int (32 Bit)', 'long (64 Bit)', 'double (64 Bit)'], 0, 'byte braucht nur 1 Byte und deckt 0 bis 255 ab.')
+          A.q('Welcher Datentyp speichert Prozentwerte (0–100) am speichersparsamsten?', ['byte (8 Bit)', 'int (32 Bit)', 'long (64 Bit)', 'double (64 Bit)'], 0, 'byte braucht nur 1 Byte und deckt 0 bis 255 ab.')
         ],
         tasks: [
           PP('Was gibt das Programm aus?', ['int summe = 22905;', 'Console.WriteLine($"{summe / 100} {summe % 100}");'], '229 5', 'Ganzzahl-Division liefert Euro, % liefert Cent.', '22905 / 100 = 229, Rest 5.'),
