@@ -878,21 +878,28 @@ table.sn-cheat td:nth-child(4),table.sn-cheat td:nth-child(5){color:var(--green)
   .nav-confirm-text{font-size:0.94rem}
 }
 
-/* ---- Suchtreffer: Ziel leuchtet dreimal Cyan/Magenta auf ----
-   Nur Hintergrund, Schatten und Textfarbe: nichts davon verändert die
-   Maße des Elements, der Text springt also nicht und die Seite wird am
-   Handy nicht breiter. Danach fällt alles auf die normale Farbe zurück. */
+/* ---- Sprungziel: weicher Schleier, der zweimal aufglüht ----
+   Kein Rahmen, keine harten Kanten: Ein radialer Verlauf hinter dem Titel
+   läuft zu allen Seiten in Transparenz aus, dazu ein breiter Textschein.
+   Hintergrund und Schatten ändern die Maße nicht, nichts springt. Ohne
+   @property-Unterstützung bleibt nur der Textschein, das reicht auch. */
+@property --qsA{syntax:"<number>";inherits:false;initial-value:0}
+@property --qsB{syntax:"<number>";inherits:false;initial-value:0}
 @keyframes qsFlash{
-  0%,100%{background-color:transparent;box-shadow:0 0 0 0 transparent}
-  25%{background-color:color-mix(in srgb,var(--cyan) 28%,transparent);
-      box-shadow:0 0 0 3px var(--cyan),0 0 22px color-mix(in srgb,var(--cyan) 70%,transparent);color:#fff}
-  50%{background-color:transparent;box-shadow:0 0 0 0 transparent}
-  75%{background-color:color-mix(in srgb,var(--magenta) 28%,transparent);
-      box-shadow:0 0 0 3px var(--magenta),0 0 22px color-mix(in srgb,var(--magenta) 70%,transparent);color:#fff}
+  0%,50%,100%{--qsA:0;--qsB:0;text-shadow:0 0 0 transparent}
+  25%{--qsA:1;--qsB:0;
+      text-shadow:0 0 10px color-mix(in srgb,var(--cyan) 75%,transparent),0 0 28px color-mix(in srgb,var(--cyan) 45%,transparent),0 0 60px color-mix(in srgb,var(--cyan) 30%,transparent),0 0 100px color-mix(in srgb,var(--cyan) 18%,transparent)}
+  75%{--qsA:0;--qsB:1;
+      text-shadow:0 0 10px color-mix(in srgb,var(--magenta) 75%,transparent),0 0 28px color-mix(in srgb,var(--magenta) 45%,transparent),0 0 60px color-mix(in srgb,var(--magenta) 30%,transparent),0 0 100px color-mix(in srgb,var(--magenta) 18%,transparent)}
 }
-.qs-flash{animation:qsFlash .6s ease-in-out 3;border-radius:2px}
+.qs-flash{
+  animation:qsFlash 1.8s ease-in-out 1;
+  background-image:
+    radial-gradient(closest-side,color-mix(in srgb,var(--cyan) calc(var(--qsA) * 48%),transparent),transparent),
+    radial-gradient(closest-side,color-mix(in srgb,var(--magenta) calc(var(--qsB) * 48%),transparent),transparent);
+}
 @media (prefers-reduced-motion: reduce){
-  .qs-flash{animation:none;outline:3px solid var(--cyan);outline-offset:3px}
+  .qs-flash{animation:none;text-shadow:0 0 14px color-mix(in srgb,var(--cyan) 70%,transparent),0 0 36px color-mix(in srgb,var(--cyan) 35%,transparent)}
 }
 
 /* ---- Stern im Durchlauf: Frage zu den Karteikarten-Wackelkandidaten legen ---- */

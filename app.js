@@ -23093,7 +23093,7 @@ function zeigeReader(){
 // vorher(): läuft erst, wenn das Overlay den Bildschirm deckt (z. B. der
 // Ansichtswechsel). So sieht man nie die falsche Ansicht an falscher Stelle.
 // Kleine Ziele landen mittig im Bild, große (ganze Kapitel, lange Tabellen)
-// mit dem Anfang oben. Danach leuchtet das Ziel dreimal Cyan/Magenta auf.
+// mit dem Anfang oben. Danach glüht hinter dem Ziel zweimal ein Schleier auf.
 function zielPlatzieren(el){
   const r = el.getBoundingClientRect();
   const vh = window.innerHeight || document.documentElement.clientHeight;
@@ -24403,7 +24403,13 @@ renderLib(GLOSSAR_SORTED);
   function markTerm(sec, term){
     var g = defByKey[term];
     if(!g) return;
-    var re = new RegExp('(^|[^A-Za-z0-9])(' + escapeReg(term) + ')(?![A-Za-z0-9])');
+    // Wortbegriffe unabhängig von Groß-/Kleinschreibung und mit deutscher Endung
+    // (Kapitalgesellschaften, magisches Viereck). Reine Kürzel wie AG, KG, IP
+    // bleiben exakt, sonst würde „3,2 kg“ zur Kommanditgesellschaft.
+    var wort = /[a-zäöüß]/.test(term);
+    var B = 'A-Za-z0-9ÄÖÜäöüß';
+    var endung = (wort && term.length >= 6) ? '(?:e|en|n|s|es)?' : '';
+    var re = new RegExp('(^|[^' + B + '])(' + escapeReg(term) + endung + ')(?![' + B + '])', wort ? 'i' : '');
     var walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, {
       acceptNode: function(node){ return rejectNode(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
     });
@@ -24414,8 +24420,8 @@ renderLib(GLOSSAR_SORTED);
       var idx = m.index + m[1].length;
       var text = node.nodeValue;
       var before = text.slice(0, idx);
-      var match  = text.slice(idx, idx + term.length);
-      var after  = text.slice(idx + term.length);
+      var match  = m[2];
+      var after  = text.slice(idx + match.length);
 
       var frag = document.createDocumentFragment();
       if(before) frag.appendChild(document.createTextNode(before));
