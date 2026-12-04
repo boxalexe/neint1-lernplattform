@@ -6,7 +6,7 @@
 <title>IHK AP1 Vorbereitung für Fachinformatiker | Layer 8 Academy</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta name="description" content="Kostenlose Prüfungsvorbereitung auf die IHK-Abschlussprüfung Teil 1 (AP1) der IT-Berufe: 1407 Übungsfragen in 49 Kategorien, 48 Nachschlagekapitel und 586 Glossarbegriffe zu Netzwerktechnik, IT-Sicherheit, SQL, Projektmanagement und Wirtschaft. Mit Karteikartenmodus, Subnetting-Trainer und Prüfungssimulationen.">
+<meta name="description" content="Kostenlose Prüfungsvorbereitung auf die IHK-Abschlussprüfung Teil 1 (AP1) der IT-Berufe: 1540 Übungsfragen in 51 Kategorien, 50 Nachschlagekapitel und 725 Glossarbegriffe zu Netzwerktechnik, IT-Sicherheit, SQL, Projektmanagement und Wirtschaft. Mit Karteikartenmodus, Subnetting-Trainer und Prüfungssimulationen.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" content="#0a0e12">
 <script type="application/ld+json">
@@ -66,7 +66,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Layer 8 Academy">
 <meta property="og:title" content="IHK AP1 Vorbereitung für Fachinformatiker | Layer 8 Academy">
-<meta property="og:description" content="Kostenlose Prüfungsvorbereitung auf die IHK-Abschlussprüfung Teil 1 (AP1) der IT-Berufe: 1407 Übungsfragen in 49 Kategorien, 48 Nachschlagekapitel und 586 Glossarbegriffe zu Netzwerktechnik, IT-Sicherheit, SQL, Projektmanagement und Wirtschaft. Mit Karteikartenmodus, Subnetting-Trainer und Prüfungssimulationen.">
+<meta property="og:description" content="Kostenlose Prüfungsvorbereitung auf die IHK-Abschlussprüfung Teil 1 (AP1) der IT-Berufe: 1540 Übungsfragen in 51 Kategorien, 50 Nachschlagekapitel und 725 Glossarbegriffe zu Netzwerktechnik, IT-Sicherheit, SQL, Projektmanagement und Wirtschaft. Mit Karteikartenmodus, Subnetting-Trainer und Prüfungssimulationen.">
 <meta property="og:url" content="https://layer8academy.boxberger.app/">
 <meta property="og:locale" content="de_DE">
 <meta property="og:image" content="https://layer8academy.boxberger.app/og.jpg">
@@ -88,7 +88,7 @@
 <header>
   <div class="wrap">
     <h1><span class="t-neint">Layer</span> <svg class="title-8" width="44" height="44" viewBox="0 0 120 120" aria-label="L8A" role="img"><path d="M60,60 C34,60 24,26 60,26 C96,26 86,60 60,60 Z" fill="none" stroke="#3ddc84" stroke-width="7" stroke-linecap="round"/><path d="M60,94 C86,94 96,60 60,60 C24,60 34,94 60,94 Z" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="26" x2="18" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="52" x2="30" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><path d="M102,68 L92,94 M102,68 L112,94 M95,86 L107,86" stroke="#3ddc84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> <span class="t-symb">Academy</span></h1>
-    <p class="header-specs"><span id="specCats">49</span> Kategorien · <span id="specQs">1407</span> Fragen · <span id="specGloss">586</span> Nachschlagebegriffe</p>
+    <p class="header-specs"><span id="specCats">51</span> Kategorien · <span id="specQs">1540</span> Fragen · <span id="specGloss">725</span> Nachschlagebegriffe</p>
     <div class="a11y-wrap">
       <div class="quick-search" id="quickSearch">
         <button class="qs-toggle" id="qsToggle" aria-label="Begriffe suchen" title="Begriffe suchen" aria-expanded="false">
@@ -141,6 +141,7 @@
 <nav class="jump jump-hidden">
   <a href="#r-api">API/REST</a>
   <a href="#r-raid">Backup/RAID</a>
+  <a href="#r-os">Betriebssysteme</a>
   <a href="#r-grundschutz">BSI-Grundschutz</a>
   <a href="#r-datenschutz">Datenschutz/InfoSec</a>
   <a href="#r-diagnose">Diagnose & Fehlersuche</a>
@@ -180,6 +181,7 @@
   <a href="#r-topo">Topologien</a>
   <a href="#r-krypto">Verschlüsselung/PKI</a>
   <a href="#r-vertraege">Verträge &amp; Recht</a>
+  <a href="#r-arbeit">Arbeitsrecht</a>
   <a href="#r-virt">Virtualisierung</a>
   <a href="#r-vlan">VLAN</a>
   <a href="#r-voip">VoIP</a>
@@ -357,6 +359,31 @@
 
 <div class="callout"><span class="tag">Prüfungsfalle</span><strong>PUT</strong> ersetzt die Ressource vollständig, <strong>PATCH</strong> ändert nur einzelne Felder. Wer mit PUT ein Teilobjekt sendet, löscht die nicht mitgeschickten Felder. Zweite häufige Falle: <strong>GET, PUT und DELETE sind idempotent</strong>, mehrfaches Ausführen führt zum selben Zustand. <strong>POST ist es nicht</strong> — zweimal abgeschickt entstehen zwei Datensätze. Genau danach wird gefragt, wenn im Szenario eine Bestellung doppelt angelegt wurde.</div>
 
+<h3>XML: wohlgeformt und gültig</h3>
+<p><strong>XML</strong> speichert Daten zwischen Start- und End-Tags, zum Beispiel <code>&lt;preis waehrung="EUR"&gt;19.90&lt;/preis&gt;</code>. Gegenüber JSON ist es ausführlicher, kann aber mit einer Strukturbeschreibung streng geprüft werden. Für die Prüfung sind zwei Stufen wichtig:</p>
+<table>
+<tr><th>Stufe</th><th>Bedeutung</th><th>Regeln bzw. Prüfung</th></tr>
+<tr><td><strong>wohlgeformt</strong></td><td>Das Dokument hält die Syntaxregeln von XML ein</td><td>genau ein Wurzelelement, jedes Tag geschlossen, Tags korrekt verschachtelt (kein <code>&lt;a&gt;&lt;b&gt;&lt;/a&gt;&lt;/b&gt;</code>), Groß- und Kleinschreibung beachtet, Attributwerte in Anführungszeichen</td></tr>
+<tr><td><strong>gültig</strong> (valide)</td><td>Das Dokument ist wohlgeformt <em>und</em> passt zu seiner Strukturbeschreibung</td><td>Prüfung gegen eine <strong>DTD</strong> oder ein <strong>XML-Schema (XSD)</strong>: Welche Elemente gibt es, in welcher Reihenfolge, wie oft, mit welchen Attributen?</td></tr>
+</table>
+<p>Ein Vergleich: Wohlgeformt ist ein Brief in korrektem Deutsch. Gültig ist ein ausgefülltes Formular, bei dem auch jedes Feld an der richtigen Stelle steht. Jedes gültige Dokument ist wohlgeformt, aber nicht umgekehrt. Die <strong>DTD</strong> ist die ältere, knappe Beschreibung und kennt praktisch nur Text. Das <strong>XSD</strong> ist selbst ein XML-Dokument und kann <strong>Datentypen</strong> vorschreiben, etwa dass <code>menge</code> eine ganze Zahl und <code>datum</code> ein Datum sein muss, dazu Mindest- und Höchstanzahl eines Elements.</p>
+
+<h3>MQTT: Nachrichten für das Internet der Dinge</h3>
+<p>Ein Temperatursensor in einer Lagerhalle soll alle zehn Sekunden seinen Messwert melden, an ein Dashboard, an eine Alarmanlage und an eine Datenbank. Per REST müsste jeder Empfänger ständig nachfragen (Polling), oder der Sensor müsste alle Empfänger kennen. <strong>MQTT</strong> (Message Queuing Telemetry Transport) löst das mit dem Prinzip <strong>Publish/Subscribe</strong> über einen zentralen <strong>Broker</strong>.</p>
+<p>Das Bild dazu ist ein Zeitungsverlag mit Abonnenten: Der Sensor (<strong>Publisher</strong>) liefert seinen Artikel beim Verlag ab, dem Broker, unter einer Rubrik, dem <strong>Topic</strong>, etwa <code>lager/halle1/temperatur</code>. Wer diese Rubrik abonniert hat (<strong>Subscriber</strong>), bekommt jede neue Ausgabe zugestellt. Sensor und Empfänger kennen sich nicht. Ein neuer Empfänger abonniert einfach, am Sensor ändert sich nichts.</p>
+<table>
+<tr><th>Begriff</th><th>Bedeutung</th></tr>
+<tr><td>Broker</td><td>Zentrale Vermittlungsstelle, nimmt Nachrichten an und verteilt sie an alle Abonnenten eines Topics (z. B. Mosquitto)</td></tr>
+<tr><td>Topic</td><td>Hierarchischer Name mit Schrägstrichen. Platzhalter beim Abonnieren: <code>+</code> für genau eine Ebene (<code>lager/+/temperatur</code>), <code>#</code> für alle Ebenen darunter (<code>lager/#</code>)</td></tr>
+<tr><td>QoS 0</td><td>„höchstens einmal“: senden und vergessen, keine Bestätigung</td></tr>
+<tr><td>QoS 1</td><td>„mindestens einmal“: mit Bestätigung, Duplikate möglich</td></tr>
+<tr><td>QoS 2</td><td>„genau einmal“: vierstufiger Handshake, am sichersten, am langsamsten</td></tr>
+<tr><td>Retained Message</td><td>Der Broker merkt sich die letzte Nachricht eines Topics und gibt sie neuen Abonnenten sofort</td></tr>
+<tr><td>Last Will</td><td>Nachricht, die der Broker verschickt, wenn ein Client unerwartet die Verbindung verliert</td></tr>
+</table>
+<p>MQTT läuft über <strong>TCP</strong>, Standardport <strong>1883</strong>, mit TLS verschlüsselt <strong>8883</strong>. TCP sorgt dafür, dass die Bytes einer Verbindung vollständig und in richtiger Reihenfolge ankommen. Der Protokollkopf ist mit wenigen Bytes sehr klein, deshalb eignet sich MQTT für sparsame Geräte und wackelige Funkverbindungen.</p>
+<div class="callout"><span class="tag">Prüfungsfalle</span>Ohne TLS gehen bei MQTT Benutzername, Passwort und Messwerte im Klartext über das Netz, und ein Broker ohne Anmeldung nimmt Nachrichten von jedem an. Ein offener Broker im Internet ist eine Einladung, Steuerbefehle einzuschleusen. Also: Port 8883 mit TLS, Anmeldung am Broker und Rechte pro Topic.</div>
+
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-mailsec">E-Mail-Sicherheit: SPF, DKIM &amp; DMARC</a> · <a href="#r-sql">SQL & Datenbanken</a> · <a href="#r-security">IT-Sicherheit Grundlagen</a></div>
 </section>
 
@@ -439,7 +466,131 @@
 
 <div class="callout"><span class="tag">Prüfungsfalle</span>Die Nutzkapazität wird gern falsch gerechnet. Bei <strong>RAID 5</strong> geht die Kapazität <em>einer</em> Platte für Parität verloren: 4 Platten à 2 TB ergeben 6 TB nutzbar. Bei <strong>RAID 6</strong> sind es zwei Platten, bei <strong>RAID 1</strong> die Hälfte, bei <strong>RAID 10</strong> ebenfalls die Hälfte. Und die wichtigste Aussage überhaupt: <strong>RAID ersetzt keine Datensicherung.</strong> Versehentliches Löschen, Schadsoftware oder ein Brand treffen alle Platten des Verbunds gleichzeitig.</div>
 
+<h3>Zwei Platten fallen gleichzeitig aus: RAID 6 gegen RAID 10</h3>
+<p>RAID 6 und RAID 10 überstehen beide den Ausfall von zwei Platten, aber nicht unter denselben Bedingungen. <strong>RAID 6</strong> verkraftet <em>zwei beliebige</em> Ausfälle, weil die doppelte Parität jede Kombination rekonstruieren kann. <strong>RAID 10</strong> verkraftet zwei Ausfälle nur, wenn sie in <em>verschiedenen</em> Spiegelpaaren liegen. Fallen beide Platten desselben Paares aus, fehlt ein Teil der Streifen vollständig, und der ganze Verbund ist verloren.</p>
+<p>Das Bild dazu: RAID 10 ist eine Reihe von Tandems. Fällt in jedem Tandem einer aus, fährt der Partner weiter. Fallen beide Fahrer desselben Tandems aus, steht genau dieses Rad, und mit ihm die ganze Kolonne.</p>
+<div class="callout"><span class="tag">Rechenbeispiel</span>Ein RAID 6 besteht aus 10 Platten zu je 12 TB. Netto: (10 − 2) × 12 TB = <strong>96 TB</strong>.<br>
+Die Nettokapazität soll auf 192 TB verdoppelt werden. Benötigt werden 192 ÷ 12 = 16 Datenplatten plus 2 für die Parität, also 18 Platten. Zu kaufen sind <strong>8 weitere</strong>.<br>
+Zum Vergleich ein RAID 10 aus denselben 18 Platten: 18 ÷ 2 × 12 TB = <strong>108 TB</strong>. RAID 10 schreibt schneller, verschenkt aber die Hälfte der Kapazität und hält zwei Ausfälle nur mit Glück aus.</div>
+
+<h3>Snapshot, Replikation und schnelle Wiederherstellung</h3>
+<p>Ein <strong>Snapshot</strong> friert den Zustand eines Datenträgers oder einer virtuellen Maschine in einem Augenblick ein. Er entsteht in Sekunden, weil zunächst nur vermerkt wird, welche Blöcke sich danach ändern. Danach kann man auf diesen Stand zurückspringen, etwa nach einem missglückten Update. Ein Snapshot ist aber <strong>kein Backup</strong>: Er liegt auf demselben System. Das Bild dazu ist ein Foto vom Schreibtisch, das in derselben Schublade liegt. Brennt das Büro ab, sind Schreibtisch und Foto weg.</p>
+<p>Bei der <strong>Replikation</strong> werden Daten laufend auf ein zweites System kopiert, oft an einem anderen Standort.</p>
+<ul>
+<li><strong>Synchron:</strong> Ein Schreibvorgang gilt erst als fertig, wenn beide Seiten ihn gespeichert haben. Es geht praktisch nichts verloren (RPO nahe null), aber die Leitung muss schnell und die Entfernung begrenzt sein, sonst bremst jedes Speichern.</li>
+<li><strong>Asynchron:</strong> Das zweite System wird mit kurzer Verzögerung nachgezogen. Das geht über weite Entfernungen, im Ernstfall fehlen aber die letzten Sekunden oder Minuten.</li>
+</ul>
+<p>Replikation hat dieselbe Schwäche wie RAID: Sie kopiert auch Fehler. Verschlüsselt Ransomware die Daten, wird die Verschlüsselung brav auf das zweite System übertragen. Ohne Versionen und echte, getrennte Sicherungen hilft sie dann nicht.</p>
+<table>
+<tr><th>Ziel</th><th>Geeignete Maßnahmen</th></tr>
+<tr><td>Wiederherstellung schneller (kleinere <strong>RTO</strong>)</td><td>Sicherung zuerst auf Festplattenspeicher statt direkt auf Band (Disk-to-Disk-to-Tape), Wiederherstellung direkt aus dem Backup-Speicher (Instant Restore), Snapshots für schnelles Zurückspringen, Standby-System mit replizierten Daten</td></tr>
+<tr><td>Weniger Datenverlust (kleinere <strong>RPO</strong>)</td><td>Häufigere inkrementelle Sicherungen, laufende Sicherung jeder Änderung (Continuous Data Protection), Replikation auf ein zweites System</td></tr>
+</table>
+<div class="callout"><span class="tag">Prüfungsfalle</span>Ein Band (LTO) ist günstig, langlebig und lässt sich offline lagern, die Wiederherstellung großer Datenmengen dauert aber Stunden. Fragt die Aufgabe nach einer kürzeren Wiederherstellungszeit, ist „öfter sichern“ die falsche Antwort: Das verkleinert den Datenverlust (RPO), nicht die Dauer (RTO).</div>
+
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-datenschutz">Informationssicherheit &amp; Datenschutz</a> · <a href="#r-grundschutz">BSI-Grundschutz &amp; Schutzbedarf</a> · <a href="#r-storage">Storage-Systeme</a></div>
+</section>
+
+<section id="r-os">
+<h2>Betriebssysteme & Benutzerverwaltung</h2>
+<p>Der Prüfungsbereich der AP1 heißt <strong>Einrichten eines IT-gestützten Arbeitsplatzes</strong>. Wer einen Arbeitsplatz einrichtet, entscheidet über Dateisystem, Benutzerkonten, Rechte, Verschlüsselung und die Art der Installation. Dieses Kapitel bündelt genau diese Handgriffe. Die Firmware (BIOS, UEFI, MBR, GPT) steht im Kapitel <strong>IT-Hardware</strong>, die Härtung im Kapitel <strong>Systemhärtung</strong>.</p>
+
+<h3>Was ein Betriebssystem leistet</h3>
+<p>Ein Betriebssystem ist wie die <strong>Hausverwaltung eines Mietshauses</strong>. Die Mieter (Programme) wollen Räume (Arbeitsspeicher), Strom und Wasser (Rechenzeit) und Zugang zu Waschküche und Keller (Geräte). Die Verwaltung teilt zu, schlichtet Streit, vergibt Schlüssel und sorgt dafür, dass kein Mieter in die Wohnung des Nachbarn kommt. Ohne Verwaltung müsste jedes Programm selbst wissen, wie man eine bestimmte Festplatte oder einen bestimmten Drucker anspricht.</p>
+<table>
+<tr><th>Aufgabe</th><th>Was dabei passiert</th></tr>
+<tr><td>Prozessverwaltung</td><td>Der <strong>Scheduler</strong> verteilt die Rechenzeit der CPU-Kerne auf die laufenden Programme, so schnell, dass alles gleichzeitig zu laufen scheint.</td></tr>
+<tr><td>Speicherverwaltung</td><td>Jedes Programm erhält einen eigenen Adressraum. Reicht der Arbeitsspeicher nicht, lagert das System selten genutzte Teile in die <strong>Auslagerungsdatei</strong> aus (virtueller Speicher).</td></tr>
+<tr><td>Dateiverwaltung</td><td>Das Dateisystem ordnet Dateien und Ordner und merkt sich, wo die Daten auf dem Datenträger liegen.</td></tr>
+<tr><td>Geräteverwaltung</td><td><strong>Treiber</strong> übersetzen zwischen dem Betriebssystem und der konkreten Hardware.</td></tr>
+<tr><td>Benutzer- und Rechteverwaltung</td><td>Anmeldung, Benutzerkonten, Gruppen und Berechtigungen auf Dateien und Geräte.</td></tr>
+<tr><td>Schnittstellen</td><td>Bedienoberfläche (GUI) oder Kommandozeile (CLI) für Menschen, Programmierschnittstellen (API) für Programme.</td></tr>
+</table>
+<p>Der Kern des Systems, der <strong>Kernel</strong>, läuft mit vollen Rechten im Kernelmodus. Anwendungen laufen im eingeschränkten Benutzermodus und müssen den Kernel bitten, wenn sie auf Hardware zugreifen wollen. Stürzt eine Anwendung ab, läuft das System dadurch meist weiter. Stürzt ein fehlerhafter Treiber im Kernelmodus ab, reißt er oft das ganze System mit, unter Windows als Bluescreen.</p>
+
+<h3>Dateisysteme im Vergleich</h3>
+<p>Ein Dateisystem ist das <strong>Ordnungssystem einer Bibliothek</strong>: Es legt fest, wie die Regale nummeriert sind, wo das Verzeichnis liegt und wer welches Buch ausleihen darf. Die Bücher (Daten) sind dieselben, aber ein Leser, der das Ordnungssystem nicht kennt, findet nichts. Deshalb kann ein Rechner einen Datenträger nur lesen, wenn er dessen Dateisystem versteht.</p>
+<table>
+<tr><th>Dateisystem</th><th>Typischer Einsatz</th><th>Rechte</th><th>Journaling</th><th>Besonderheit</th></tr>
+<tr><td><strong>NTFS</strong></td><td>Windows-Systemlaufwerk und interne Datenträger</td><td>Ja, fein abgestuft</td><td>Ja</td><td>Kompression, Verschlüsselung einzelner Dateien (EFS), Kontingente, Grundlage für BitLocker-Laufwerke</td></tr>
+<tr><td><strong>FAT32</strong></td><td>Alte USB-Sticks, Kameras, EFI-Systempartition</td><td>Nein</td><td>Nein</td><td>Einzelne Dateien höchstens <strong>4 GiB</strong>, dafür liest es fast jedes Gerät</td></tr>
+<tr><td><strong>exFAT</strong></td><td>USB-Sticks, SD-Karten, Wechseldatenträger</td><td>Nein</td><td>Nein</td><td>Keine 4-GiB-Grenze, läuft unter Windows, macOS und Linux</td></tr>
+<tr><td><strong>ext4</strong></td><td>Linux-Systeme und Linux-Server</td><td>Ja, Unix-Rechte (rwx)</td><td>Ja</td><td>Standard der meisten Linux-Distributionen</td></tr>
+<tr><td><strong>APFS</strong></td><td>macOS, iOS</td><td>Ja</td><td>Kopien beim Schreiben statt Journal</td><td>Snapshots und Verschlüsselung eingebaut, für SSDs optimiert</td></tr>
+</table>
+<p><strong>Journaling</strong> funktioniert wie ein Notizzettel beim Umräumen: Bevor die Bibliothekarin ein Regal umsortiert, schreibt sie auf, was sie vorhat. Fällt mitten im Umräumen der Strom aus, liest sie den Zettel und bringt den Vorgang zu Ende oder macht ihn rückgängig. Das Dateisystem bleibt dadurch auch nach einem Absturz in einem stimmigen Zustand. Ein Dateisystem ohne Journal muss nach einem Absturz komplett geprüft werden und kann Daten verlieren.</p>
+<div class="callout"><span class="tag">Prüfungsfalle</span>Ein Kunde will eine Videodatei mit 6 GB auf einen leeren 64-GB-Stick kopieren, und Windows meldet, die Datei sei zu groß. Der Stick ist nicht voll, er ist mit <strong>FAT32</strong> formatiert, das keine Datei über 4 GiB speichern kann. Lösung: den Stick mit <strong>exFAT</strong> formatieren (vorher die Daten sichern, Formatieren löscht alles). NTFS ginge auch, wird aber von manchen Fernsehern, Autoradios und Macs nur gelesen oder gar nicht erkannt.</div>
+
+<h3>Arbeitsgruppe oder Domäne</h3>
+<p>In einer <strong>Arbeitsgruppe</strong> verwaltet jeder Rechner seine Benutzerkonten selbst. Das ist wie eine <strong>Wohngemeinschaft</strong>, in der jedes Zimmer ein eigenes Schloss hat: Wer in drei Zimmer will, braucht drei Schlüssel, und wer auszieht, muss alle drei zurückgeben. Bei fünf Rechnern geht das noch. Bei fünfzig muss die IT jedes neue Konto fünfzigmal anlegen und beim Austritt fünfzigmal löschen, und irgendwo wird eins vergessen.</p>
+<p>In einer <strong>Domäne</strong> liegen alle Konten zentral in einem Verzeichnisdienst, unter Windows im <strong>Active Directory</strong> (AD). Das ist wie ein <strong>Hotel mit Rezeption</strong>: Jeder Gast bekommt eine Schlüsselkarte, die Rezeption legt fest, welche Türen sie öffnet, und wer abreist, dessen Karte wird an einer einzigen Stelle gesperrt. Die Rezeption ist der <strong>Domänencontroller</strong> (DC), ein Server, der die Anmeldungen prüft. Er nutzt dafür <strong>Kerberos</strong>, für Abfragen im Verzeichnis <strong>LDAP</strong>.</p>
+<table>
+<tr><th>Merkmal</th><th>Arbeitsgruppe</th><th>Domäne (Active Directory)</th></tr>
+<tr><td>Benutzerkonten</td><td>Lokal auf jedem Rechner</td><td>Zentral auf dem Domänencontroller</td></tr>
+<tr><td>Anmeldung</td><td>Nur an dem Rechner, auf dem das Konto existiert</td><td>An jedem Rechner der Domäne mit demselben Konto</td></tr>
+<tr><td>Einstellungen verteilen</td><td>An jedem Rechner von Hand</td><td>Zentral über <strong>Gruppenrichtlinien</strong></td></tr>
+<tr><td>Kosten und Aufwand</td><td>Gering, kein Server nötig</td><td>Server, Lizenzen und Fachwissen nötig</td></tr>
+<tr><td>Sinnvoll für</td><td>Kleinbüro, Heimnetz, wenige Geräte</td><td>Ab etwa zehn Arbeitsplätzen und überall, wo Konten sauber verwaltet werden müssen</td></tr>
+</table>
+<p>Im AD werden Benutzer, Gruppen und Computer in <strong>Organisationseinheiten</strong> (OU) einsortiert, etwa nach Abteilung oder Standort. Ohne funktionierendes <strong>DNS</strong> findet ein Rechner seinen Domänencontroller nicht. Fällt der einzige DC aus, kann sich niemand mehr neu anmelden. Deshalb betreibt man mindestens zwei, die sich gegenseitig abgleichen.</p>
+<p>Viele Unternehmen verwalten Konten heute zusätzlich oder ausschließlich in der Cloud, etwa mit <strong>Microsoft Entra ID</strong> (früher Azure AD). Das Prinzip bleibt gleich: ein zentrales Konto, zentral gesperrt.</p>
+
+<h3>Gruppenrichtlinien</h3>
+<p>Eine <strong>Gruppenrichtlinie</strong> (GPO, Group Policy Object) ist eine Hausordnung, die der Domänencontroller an alle Rechner und Benutzer einer OU verteilt. Typische Inhalte:</p>
+<ul>
+<li>Passwortrichtlinie: Mindestlänge, Sperre nach mehreren Fehlversuchen</li>
+<li>Bildschirmsperre nach einigen Minuten ohne Eingabe</li>
+<li>Netzlaufwerke und Drucker automatisch verbinden</li>
+<li>USB-Speicher sperren, Systemsteuerung für Standardbenutzer einschränken</li>
+<li>Software verteilen, Firewall- und Update-Einstellungen vorgeben</li>
+</ul>
+<p>Treffen mehrere Richtlinien aufeinander, gilt die Reihenfolge <strong>Lokal, Standort, Domäne, OU</strong> (Merkwort LSDOU). Was später angewendet wird, gewinnt, die Richtlinie der OU also vor der der Domäne. Mit <code>gpupdate /force</code> holt ein Rechner die Richtlinien sofort ab, <code>gpresult /r</code> zeigt, welche tatsächlich wirken.</p>
+
+<h3>Berechtigungen: Freigabe und NTFS</h3>
+<p>Liegt ein Ordner auf einem Dateiserver, wirken zwei Schichten von Rechten. Das Bild dazu: Die <strong>Freigabeberechtigung</strong> ist die <strong>Haustür</strong>, die <strong>NTFS-Berechtigung</strong> die <strong>Zimmertür</strong>. Wer über das Netzwerk kommt, muss durch beide Türen. Wer direkt am Server angemeldet ist, steht schon im Haus und muss nur noch durch die Zimmertür.</p>
+<table>
+<tr><th></th><th>Freigabeberechtigung</th><th>NTFS-Berechtigung</th></tr>
+<tr><td>Wirkt bei</td><td>Zugriff über das Netzwerk</td><td>Jedem Zugriff, lokal und über das Netzwerk</td></tr>
+<tr><td>Stufen</td><td>Lesen, Ändern, Vollzugriff</td><td>Vollzugriff, Ändern, Lesen und Ausführen, Ordnerinhalt anzeigen, Lesen, Schreiben, dazu Spezialberechtigungen</td></tr>
+<tr><td>Gilt für</td><td>Den freigegebenen Ordner als Ganzes</td><td>Jeden Ordner und jede Datei einzeln, mit Vererbung nach unten</td></tr>
+</table>
+<p>Drei Regeln bestimmen die <strong>effektive Berechtigung</strong>:</p>
+<ol>
+<li><strong>Innerhalb einer Schicht addieren sich die Rechte.</strong> Ist ein Benutzer in zwei Gruppen, eine darf lesen, die andere ändern, darf er ändern.</li>
+<li><strong>Ein ausdrückliches Verweigern schlägt jedes Zulassen.</strong> Deshalb setzt man Verweigern sparsam ein, sonst sperrt man sich Kollegen versehentlich aus.</li>
+<li><strong>Zwischen den Schichten gilt die strengere.</strong> Über das Netzwerk zählt das Recht, das sowohl die Haustür als auch die Zimmertür erlaubt.</li>
+</ol>
+<div class="callout"><span class="tag">Rechenbeispiel</span>Freigabe <em>Vertrieb</em>: Gruppe Jeder darf <strong>Lesen</strong>. NTFS auf demselben Ordner: Gruppe Vertrieb darf <strong>Ändern</strong>. Frau Kaya gehört zum Vertrieb.<br>
+Über das Netzlaufwerk: Freigabe Lesen, NTFS Ändern, die strengere Stufe gilt, also <strong>Lesen</strong>.<br>
+Direkt am Server angemeldet: Die Freigabe spielt keine Rolle, es gilt NTFS, also <strong>Ändern</strong>.<br>
+Damit sie auch über das Netz ändern kann, muss die Freigabe mindestens Ändern erlauben.</div>
+<p>In der Praxis gibt man die Freigabe großzügig frei, etwa <em>Authentifizierte Benutzer: Ändern</em>, und steuert die Feinheiten nur über NTFS. So muss man bei Problemen nur an einer Stelle suchen. Rechte vergibt man nie an einzelne Personen, sondern an Gruppen. Im Active Directory heißt das Muster <strong>AGDLP</strong>: Benutzerkonten (<em>Accounts</em>) kommen in globale Gruppen nach Abteilung, diese in domänenlokale Gruppen nach Ressource, und nur diese erhalten die Berechtigungen (<em>Permissions</em>). Wechselt jemand die Abteilung, ändert man eine Gruppenmitgliedschaft statt zwanzig Ordnerrechte.</p>
+<p>Unter <strong>Linux</strong> hat jede Datei drei Rechte für drei Klassen: lesen (r = 4), schreiben (w = 2), ausführen (x = 1) jeweils für Besitzer, Gruppe und alle anderen. Die Ziffern werden je Klasse addiert. <code>chmod 750 bericht.sh</code> ergibt für den Besitzer 7 (rwx), für die Gruppe 5 (r-x) und für alle anderen 0 (keine Rechte).</p>
+
+<h3>Benutzerkonten und Profile</h3>
+<p>Ein <strong>Benutzerprofil</strong> enthält alles Persönliche: Desktop, Dokumente, Browser-Einstellungen, Hintergrundbild. Ein <strong>lokales Profil</strong> liegt nur auf dem einen Rechner. Ein <strong>servergespeichertes Profil</strong> (Roaming Profile) wird bei der Anmeldung vom Server geladen und bei der Abmeldung zurückgeschrieben, damit jemand an jedem Rechner seine gewohnte Umgebung vorfindet. Weil große Profile die Anmeldung bremsen, leitet man Ordner wie <em>Dokumente</em> oft per <strong>Ordnerumleitung</strong> direkt auf ein Netzlaufwerk um.</p>
+<p>Für die tägliche Arbeit bekommt jeder ein <strong>Standardkonto</strong>. Administrative Rechte gehören auf ein getrenntes Konto, das nur für Verwaltungsaufgaben benutzt wird. Öffnet ein Mitarbeiter mit Standardkonto einen verseuchten Anhang, kann die Schadsoftware nur mit seinen eingeschränkten Rechten arbeiten. Unter Windows fragt die <strong>Benutzerkontensteuerung</strong> (UAC) nach, bevor etwas mit Administratorrechten startet. Das ist das Prinzip der geringsten Rechte (<em>Least Privilege</em>) am einzelnen Arbeitsplatz.</p>
+
+<h3>TPM, Secure Boot und BitLocker</h3>
+<p><strong>BitLocker</strong> verschlüsselt den kompletten Datenträger. Wird ein Notebook gestohlen und die SSD ausgebaut, sieht der Dieb nur Datensalat. Den Schlüssel bewahrt das <strong>TPM</strong> (Trusted Platform Module) auf, ein kleiner Sicherheitschip auf der Hauptplatine oder in der CPU.</p>
+<p>Das Bild dazu: BitLocker ist ein <strong>Tresor</strong>, das TPM ein <strong>Schlüsselkasten, der fest in der Wand des Hauses eingemauert ist</strong>. Er gibt den Schlüssel nur heraus, wenn beim Start alles so aussieht wie immer: dieselbe Firmware, derselbe signierte Bootloader. Diese Kette prüft <strong>Secure Boot</strong>. Hat jemand den Bootloader manipuliert oder die SSD in einen anderen Rechner gesteckt, bleibt der Kasten zu, und BitLocker verlangt den <strong>Wiederherstellungsschlüssel</strong>.</p>
+<div class="callout"><span class="tag">Aus der Praxis</span>Den 48-stelligen Wiederherstellungsschlüssel speichert man zentral, im Active Directory oder in Entra ID, niemals als Zettel in der Notebooktasche. Ein BIOS-Update oder ein Mainboardtausch kann ihn abfragen. Wer ihn dann nicht hat, hat seine Daten verloren, und zwar endgültig: Genau dafür ist die Verschlüsselung da.</div>
+<p>Windows 11 setzt ein TPM 2.0 und eine UEFI-Firmware mit Secure Boot voraus. Bei der Auswahl neuer Hardware für einen Arbeitsplatz gehört das deshalb auf die Prüfliste.</p>
+
+<h3>Arbeitsplätze ausrollen</h3>
+<p>Einen einzelnen Rechner installiert man von Hand. Bei zwanzig gleichen Arbeitsplätzen wäre das ein verlorener Tag. Die üblichen Wege:</p>
+<table>
+<tr><th>Verfahren</th><th>So funktioniert es</th><th>Geeignet für</th></tr>
+<tr><td>Manuelle Installation</td><td>Installationsmedium einlegen, alle Fragen von Hand beantworten</td><td>Einzelgeräte, Sonderfälle</td></tr>
+<tr><td>Unbeaufsichtigte Installation</td><td>Eine <strong>Antwortdatei</strong> beantwortet die Fragen des Setups automatisch</td><td>Gleiche Einstellungen auf unterschiedlicher Hardware</td></tr>
+<tr><td>Image (Klonen)</td><td>Ein fertig eingerichteter Musterrechner wird als Abbild auf viele Geräte kopiert. Unter Windows muss das Muster vorher mit <strong>Sysprep</strong> verallgemeinert werden, sonst tragen alle Klone dieselbe interne Kennung (SID)</td><td>Viele gleiche Geräte, Schulungsräume</td></tr>
+<tr><td>Netzwerkstart (PXE)</td><td>Der Rechner bootet über die Netzwerkkarte und holt sich Installation oder Image vom Server</td><td>Ausrollen ohne USB-Stick, auch für viele Geräte gleichzeitig</td></tr>
+<tr><td>Cloud-Bereitstellung</td><td>Ein neues Gerät meldet sich beim ersten Start beim Hersteller- oder Firmenkonto und richtet sich selbst ein (z. B. Windows Autopilot mit Intune)</td><td>Geräte, die direkt zum Mitarbeiter nach Hause geliefert werden</td></tr>
+</table>
+<div class="callout"><span class="tag">Checkliste Inbetriebnahme</span>Hardware prüfen und anschließen, Firmware aktualisieren · Betriebssystem installieren oder Image aufspielen · aktuelle Treiber und Updates · Rechnername vergeben, der Domäne beitreten · Virenschutz und Firewall aktiv · BitLocker einschalten, Wiederherstellungsschlüssel zentral sichern · Anwendungen, Drucker und Netzlaufwerke · Funktionstest mit einem Testkonto · Übergabeprotokoll und Einweisung des Benutzers.</div>
+<p>Die <strong>Einweisung</strong> gehört ausdrücklich zur AP1: Der Arbeitsplatz ist erst fertig, wenn der Benutzer weiß, wie er sich anmeldet, wo er seine Dateien speichert, wie er den Bildschirm sperrt und wen er bei Problemen anruft. Das Übergabeprotokoll hält fest, was übergeben wurde und dass es funktioniert hat.</p>
+
+<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-hardware">IT-Hardware, Energie &amp; Grundlagen</a> · <a href="#r-haertung">Systemhärtung</a> · <a href="#r-security">IT-Sicherheit Grundlagen</a> · <a href="#r-datenschutz">Informationssicherheit &amp; Datenschutz</a> · <a href="#r-dnsdhcp">DNS &amp; DHCP</a></div>
 </section>
 
 <section id="r-grundschutz">
@@ -584,6 +735,33 @@
 <p>Ergänzend wichtig: <strong>Gemeinsam Verantwortliche</strong> legen Zwecke und Mittel zusammen fest und regeln ihre Pflichten vertraglich. Bei <strong>Datentransfers in Drittländer</strong> braucht es eine Grundlage wie einen Angemessenheitsbeschluss oder <strong>Standardvertragsklauseln</strong>. <strong>Löschkonzepte</strong> legen fest, wann welche Daten nach Ablauf der Aufbewahrungsfristen entfernt werden.</p>
 
 <div class="callout"><span class="tag">Prüfungsfalle</span>Personenbezug endet nicht bei Name und Adresse. Auch <strong>IP-Adresse, Kundennummer, Personalnummer oder Standortdaten</strong> sind personenbezogen, sobald sich damit eine Person bestimmen lässt. Merken Sie außerdem die Abgrenzung: <strong>Pseudonymisierung</strong> ist umkehrbar und bleibt personenbezogen, <strong>Anonymisierung</strong> ist nicht umkehrbar und fällt damit aus der DSGVO heraus.</div>
+
+<h3>Zutritt, Zugang, Zugriff: die Kontrollziele der TOM</h3>
+<p>Welche <strong>technischen und organisatorischen Maßnahmen</strong> (TOM) ein Betrieb trifft, ordnet man bis heute gern nach acht Kontrollzielen. Sie stammen aus dem alten Bundesdatenschutzgesetz. Die DSGVO spricht in Art. 32 stattdessen von Vertraulichkeit, Integrität, Verfügbarkeit und Belastbarkeit. Die acht Kontrollen sind aber so anschaulich, dass sie in TOM-Dokumenten und Prüfungen weiterleben.</p>
+<p>Die drei, die am häufigsten verwechselt werden, erklärt ein Gang durch ein <strong>Bürogebäude</strong>: Die Pforte am Eingang entscheidet, wer das Gebäude betreten darf. Die Anmeldung am PC entscheidet, wer das System benutzen darf. Der Aktenschrank mit Fächern pro Abteilung entscheidet, welche Akten jemand aufschlagen darf, auch wenn er schon am Rechner sitzt.</p>
+<table>
+<tr><th>Kontrollziel</th><th>Frage</th><th>Beispielmaßnahmen</th></tr>
+<tr><td><strong>Zutrittskontrolle</strong></td><td>Wer darf die Räume betreten, in denen Daten verarbeitet werden?</td><td>Schließanlage, Chipkarte, Empfang mit Besucherbuch, Videoüberwachung, abgeschlossener Serverraum</td></tr>
+<tr><td><strong>Zugangskontrolle</strong></td><td>Wer darf die IT-Systeme benutzen?</td><td>Benutzerkonto mit Passwort, Zwei-Faktor-Anmeldung, automatische Bildschirmsperre, Sperre nach Fehlversuchen</td></tr>
+<tr><td><strong>Zugriffskontrolle</strong></td><td>Wer darf welche Daten im System sehen oder ändern?</td><td>Rollen- und Rechtekonzept, NTFS-Berechtigungen, Verschlüsselung einzelner Bereiche, Protokollierung von Zugriffen</td></tr>
+<tr><td>Weitergabekontrolle</td><td>Sind Daten bei Übertragung und Transport geschützt?</td><td>TLS, VPN, verschlüsselte USB-Sticks, Transportprotokoll</td></tr>
+<tr><td>Eingabekontrolle</td><td>Lässt sich nachvollziehen, wer was eingegeben oder geändert hat?</td><td>Änderungsprotokolle, persönliche statt geteilter Konten</td></tr>
+<tr><td>Auftragskontrolle</td><td>Arbeitet ein Dienstleister nur nach Weisung?</td><td>Vertrag zur Auftragsverarbeitung (AVV), Kontrollen beim Dienstleister</td></tr>
+<tr><td>Verfügbarkeitskontrolle</td><td>Sind die Daten gegen Verlust und Zerstörung geschützt?</td><td>Backup, RAID, USV, Brandschutz, Virenschutz</td></tr>
+<tr><td>Trennungsgebot</td><td>Werden Daten, die zu verschiedenen Zwecken erhoben wurden, getrennt verarbeitet?</td><td>Getrennte Datenbanken oder Mandanten, getrennte Test- und Produktivsysteme</td></tr>
+</table>
+<div class="callout"><span class="tag">Merkbild</span><strong>Zutritt</strong> betrifft die Füße (Räume), <strong>Zugang</strong> die Finger an der Tastatur (System), <strong>Zugriff</strong> die Augen auf die Daten. Ein abgeschlossener Serverraum ist Zutrittskontrolle, die Bildschirmsperre Zugangskontrolle, das Rechtekonzept Zugriffskontrolle.</div>
+
+<h3>Datenpanne: wann die Betroffenen informiert werden müssen</h3>
+<p>Bei einer Verletzung des Schutzes personenbezogener Daten gibt es zwei getrennte Pflichten. Die <strong>Meldung an die Aufsichtsbehörde</strong> (Art. 33 DSGVO) ist die Regel und muss binnen 72 Stunden erfolgen, außer die Panne führt voraussichtlich zu keinem Risiko. Die <strong>Benachrichtigung der Betroffenen</strong> (Art. 34 DSGVO) ist nur nötig, wenn ein <strong>hohes Risiko</strong> für ihre Rechte und Freiheiten besteht. Entscheidend sind dabei:</p>
+<ul>
+<li>die <strong>Art der Daten</strong>: Gesundheitsdaten, Bankverbindungen oder Zugangsdaten wiegen schwerer als eine Liste von Firmen-E-Mail-Adressen</li>
+<li>die <strong>Menge</strong> der Datensätze und die <strong>Zahl der Betroffenen</strong></li>
+<li>die möglichen <strong>Folgen</strong>: Identitätsdiebstahl, finanzieller Schaden, Rufschädigung, Diskriminierung</li>
+<li>ob die Daten für Unbefugte <strong>lesbar</strong> sind oder durch wirksame Verschlüsselung geschützt waren</li>
+<li>ob <strong>Maßnahmen nach dem Vorfall</strong> das hohe Risiko sicher beseitigt haben</li>
+</ul>
+<p>Waren die gestohlenen Daten nach aktuellem Stand verschlüsselt und der Schlüssel nicht betroffen, entfällt die Benachrichtigung. Wäre der Aufwand unverhältnismäßig, etwa weil die Betroffenen nicht einzeln erreichbar sind, tritt eine öffentliche Bekanntmachung an ihre Stelle.</p>
 
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-raid">Backup & RAID</a> · <a href="#r-grundschutz">BSI-Grundschutz &amp; Schutzbedarf</a> · <a href="#r-security">IT-Sicherheit Grundlagen</a></div>
 </section>
@@ -1027,6 +1205,36 @@ Merken Sie sich die Reihenfolge: erst summieren, dann Reserve aufschlagen, dann 
 </table>
 <div class="callout"><span class="tag">Prüfungsfalle</span>Der <strong>Nadeldrucker</strong> wirkt veraltet, ist aber die einzige der genannten Techniken, die <em>Durchschläge</em> erzeugen kann, weil sie mechanisch auf das Papier schlägt. Genau danach wird gefragt, wenn im Szenario mehrlagige Formulare vorkommen. <strong>Multifunktionsgeräte</strong> vereinen Drucken, Scannen, Kopieren und teils Faxen in einem Gerät und sparen dadurch Platz und Anschaffungskosten.</div>
 
+<h3>USV-Bauarten und USV-Rechnung</h3>
+<p>Nicht jede USV schützt gleich gut. Die Norm IEC 62040-3 unterscheidet drei Bauarten. Die Kürzel beschreiben, wovon die Ausgangsspannung abhängt: <strong>VFD</strong> (Voltage and Frequency Dependent) hängt in Spannung und Frequenz vom Netz ab, <strong>VI</strong> (Voltage Independent) gleicht Spannungsschwankungen aus, <strong>VFI</strong> (Voltage and Frequency Independent) ist von beidem unabhängig.</p>
+<p>Ein Bild aus dem Straßenverkehr: Die <strong>VFD</strong> ist der Ersatzreifen im Kofferraum. Solange der Reifen hält, fährt man normal; platzt er, muss man anhalten und wechseln, und dieser Moment ist die Umschaltzeit. Die <strong>VI</strong> ist ein gutes Fahrwerk: Schlaglöcher und Bodenwellen (Spannungsschwankungen) bügelt es selbst aus, bei einem Platten muss aber auch hier gewechselt werden. Die <strong>VFI</strong> ist ein Elektroauto, das immer aus dem eigenen Akku fährt. Die Ladesäule (das Netz) lädt nur nach. Fällt sie aus, merkt der Motor nichts, weil er nie direkt an ihr hing.</p>
+<table>
+<tr><th>Bauart</th><th>Auch genannt</th><th>Arbeitsweise</th><th>Umschaltzeit</th><th>Einsatz</th></tr>
+<tr><td><strong>VFD</strong></td><td>Offline, Standby</td><td>Die Last hängt direkt am Netz. Erst bei Ausfall schaltet die USV auf den Wechselrichter um.</td><td>Einige Millisekunden</td><td>Einzelne Arbeitsplatzrechner, Heimnetz</td></tr>
+<tr><td><strong>VI</strong></td><td>Line-Interactive</td><td>Wie VFD, zusätzlich regelt ein Spannungsregler Über- und Unterspannung aus, ohne den Akku zu belasten.</td><td>Kurz, wenige Millisekunden</td><td>Kleine Server, Netzwerkschränke, Büros</td></tr>
+<tr><td><strong>VFI</strong></td><td>Online, Doppelwandler</td><td>Der Netzstrom wird gleichgerichtet, lädt den Akku und wird dann neu zu sauberer Wechselspannung erzeugt. Die Last hängt immer am Wechselrichter.</td><td>Keine</td><td>Rechenzentren, Medizintechnik, alles Unternehmenskritische</td></tr>
+</table>
+<p><strong>VA oder Watt:</strong> Auf USV-Datenblättern stehen meist zwei Werte. Die <strong>Scheinleistung</strong> in Voltampere (VA) ist das, was die USV liefern muss. Die <strong>Wirkleistung</strong> in Watt (W) ist das, was die Geräte tatsächlich in Arbeit und Wärme umsetzen. Verbunden sind beide über den <strong>Leistungsfaktor</strong> cos φ: Wirkleistung = Scheinleistung × cos φ. Ein Server mit 600 W Wirkleistung und einem Leistungsfaktor von 0,8 braucht also 600 ÷ 0,8 = <strong>750 VA</strong>. Eine USV mit „1000 VA / 600 W“ ist damit ausgelastet, auch wenn die VA-Zahl noch Luft verspricht. Beide Grenzen müssen eingehalten werden.</p>
+<div class="callout"><span class="tag">Rechenbeispiel: Wann startet das Notstromaggregat?</span>Eine USV kann die Server bei voller Ladung rechnerisch 50 Minuten versorgen. Der Akku soll nie unter 20 % fallen. Ein Notstromaggregat braucht vom Start bis zur Betriebsbereitschaft 4 Minuten. Vereinfachung: Die Ladung sinkt gleichmäßig.<br>
+100 % reichen 50 Minuten, also verbraucht jede Minute 100 % ÷ 50 = <strong>2 %</strong>.<br>
+In den 4 Minuten Anlaufzeit gehen 4 × 2 % = <strong>8 %</strong> verloren.<br>
+Damit beim Übernehmen noch 20 % übrig sind, muss der Start bei 20 % + 8 % = <strong>28 %</strong> Ladung eingeleitet werden.<br>
+Der häufigste Fehler: das Aggregat erst bei 20 % zu starten. Dann ist der Akku bei Betriebsbereitschaft schon bei 12 %.</div>
+
+<h3>Barcode, QR-Code, RFID und NFC</h3>
+<p>Waren, Geräte und Ausweise automatisch zu erkennen, nennt man <strong>Auto-ID</strong>. Der Unterschied liegt darin, ob der Leser „hinsehen“ muss oder ob er per Funk fragt.</p>
+<table>
+<tr><th>Verfahren</th><th>Prinzip</th><th>Reichweite</th><th>Sichtkontakt nötig</th><th>Typischer Einsatz</th></tr>
+<tr><td><strong>Barcode</strong> (z. B. EAN-13)</td><td>Strichcode, optisch gelesen</td><td>Zentimeter bis wenige Dezimeter</td><td>Ja, jedes Etikett einzeln</td><td>Kasse, Lager, Inventaraufkleber</td></tr>
+<tr><td><strong>QR-Code</strong></td><td>Zweidimensionales Punktmuster, mit Fehlerkorrektur</td><td>Wie Barcode, mit Kamera</td><td>Ja</td><td>Links, WLAN-Zugangsdaten, Tickets, Zahlungsdaten</td></tr>
+<tr><td><strong>RFID</strong></td><td>Chip mit Antenne, per Funk ausgelesen. Passive Transponder holen ihre Energie aus dem Lesefeld</td><td>Wenige Zentimeter bis mehrere Meter, je nach Frequenz</td><td>Nein, auch durch Verpackung, viele Etiketten gleichzeitig (Pulkerfassung)</td><td>Logistik, Diebstahlsicherung, Zutrittskarten</td></tr>
+<tr><td><strong>NFC</strong></td><td>Spezielle RFID-Variante auf 13,56 MHz, Geräte können lesen und senden</td><td>Wenige Zentimeter</td><td>Nein, aber bewusstes Heranhalten</td><td>Kontaktlos bezahlen, Kopplung von Geräten, Ausweise</td></tr>
+</table>
+<p>Die kurze Reichweite von NFC ist Absicht: Wer zahlen will, muss die Karte oder das Smartphone bewusst ans Terminal halten. RFID im Lager soll dagegen eine ganze Palette auf einmal erfassen, wenn sie durch das Tor fährt.</p>
+<div class="callout"><span class="tag">Die Prüfziffer der EAN</span>Die letzte Ziffer einer EAN-13 ist eine <strong>Prüfziffer</strong>. Sie fängt Lesefehler und Zahlendreher ab. Die ersten zwölf Ziffern werden abwechselnd mit 1 und 3 gewichtet und addiert. Prüfziffer ist der Betrag, der zur nächsten Zehnerzahl fehlt.<br>
+Beispiel 4 0 0 1 2 3 4 5 6 7 8 9: 4·1 + 0·3 + 0·1 + 1·3 + 2·1 + 3·3 + 4·1 + 5·3 + 6·1 + 7·3 + 8·1 + 9·3 = 99.<br>
+Bis zur 100 fehlt 1, die vollständige Nummer lautet also <strong>4001234567891</strong>. Liest der Scanner eine falsche Ziffer, passt die Prüfziffer nicht mehr, und die Kasse piept.</div>
+
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-medien">Kabel, Medien & Hardware</a> · <a href="#r-virt">Virtualisierung Grundlagen</a> · <a href="#r-haertung">Systemhärtung</a></div>
 </section>
 
@@ -1050,7 +1258,7 @@ Merken Sie sich die Reihenfolge: erst summieren, dann Reserve aufschlagen, dann 
 <h3>Zugriffsmodelle, AAA & Zero Trust</h3>
 <p><strong>RBAC</strong> (Role-Based Access Control) vergibt Rechte über Rollen ("Buchhaltung darf X"), <strong>ABAC</strong> (Attribute-Based) entscheidet anhand von Attributen wie Abteilung, Standort oder Uhrzeit. Das <strong>AAA-Prinzip</strong>: Authentication (Identität nachweisen), Authorization (Rechte prüfen), Accounting (Zugriffe protokollieren). <strong>Zero Trust</strong> bedeutet: keinem Gerät und keinem Nutzer wird allein wegen seiner Netzposition vertraut, jede Anfrage wird geprüft ("never trust, always verify").</p>
 <h3>Passwörter sicher speichern</h3>
-<p>Passwörter werden nie im Klartext und nie nur "verschlüsselt" gespeichert, sondern gehasht, mit modernen, absichtlich langsamen Verfahren wie <strong>Argon2</strong>, <strong>bcrypt</strong> oder <strong>scrypt</strong>, die Brute-Force massiv verteuern. Schnelle Hashes wie MD5 oder reines SHA-256 sind dafür ungeeignet. Ein <strong>Salt</strong> verhindert nicht jeden Angriff, er sorgt dafür, dass gleiche Passwörter unterschiedliche Hashes ergeben, und macht vorberechnete Tabellen (Rainbow Tables) wertlos. Zur Erkennung und Reaktion im Betrieb: <strong>SIEM</strong> sammelt und korreliert Logdaten zentral, <strong>EDR</strong> überwacht Endgeräte auf verdächtiges Verhalten, <strong>Incident Response</strong> ist der geplante Ablauf für den Ernstfall (erkennen, eindämmen, bereinigen, wiederherstellen, auswerten).</p>
+<p>Passwörter werden nie im Klartext und nie nur "verschlüsselt" gespeichert, sondern gehasht, mit modernen, absichtlich langsamen Verfahren wie <strong>Argon2</strong>, <strong>bcrypt</strong> oder <strong>scrypt</strong>, die Brute-Force massiv verteuern. Schnelle Hashes wie MD5 oder reines SHA-256 sind dafür ungeeignet. Ein <strong>Salt</strong> verhindert nicht jeden Angriff, er sorgt dafür, dass gleiche Passwörter unterschiedliche Hashes ergeben, und macht vorberechnete Tabellen (Rainbow Tables) wertlos. Ein <strong>Pepper</strong> ist ein zusätzlicher geheimer Wert, der für alle Nutzer gleich ist und nicht in der Datenbank liegt, sondern etwa in der Serverkonfiguration. Wer nur die Datenbank erbeutet, kann ohne ihn nicht einmal mit dem Durchprobieren beginnen. Zur Erkennung und Reaktion im Betrieb: <strong>SIEM</strong> sammelt und korreliert Logdaten zentral, <strong>EDR</strong> überwacht Endgeräte auf verdächtiges Verhalten, <strong>Incident Response</strong> ist der geplante Ablauf für den Ernstfall (erkennen, eindämmen, bereinigen, wiederherstellen, auswerten).</p>
 
 <div class="callout"><span class="tag">Prüfungsfalle</span><strong>Authentifizierung</strong> beantwortet die Frage „Wer bist du?", <strong>Autorisierung</strong> die Frage „Was darfst du?". Beides wird regelmäßig vertauscht. Erst wird die Identität nachgewiesen, dann werden die Rechte geprüft. Merken Sie zusätzlich die drei Faktoren: <strong>Wissen</strong> wie ein Passwort, <strong>Besitz</strong> wie ein Token, <strong>Sein</strong> wie ein Fingerabdruck. Eine Mehr-Faktor-Authentifizierung verlangt Faktoren aus <em>verschiedenen</em> Gruppen, zwei Passwörter genügen nicht.</div>
 
@@ -1079,6 +1287,60 @@ Merken Sie sich die Reihenfolge: erst summieren, dann Reserve aufschlagen, dann 
 
 <p><strong>Mehr-Faktor-Authentifizierung</strong> beantwortet die Frage, was passiert, wenn ein Kennwort trotz aller Vorsicht abhandenkommt. Der Angreifer kennt es zwar, scheitert aber am zweiten Schritt: Es fehlt ihm der Einmalcode aus der Authenticator-App oder das Sicherheitstoken, das physisch beim Berechtigten liegt. Das gestohlene Kennwort allein ist damit wertlos.</p>
 <div class="callout"><span class="tag">Merksatz</span><strong>Ein Kennwort allein genügt nicht mehr.</strong> Entscheidend ist, dass die Faktoren aus <em>verschiedenen</em> Gruppen stammen: Wissen, Besitz oder Sein. Zwei Kennwörter hintereinander sind deshalb keine Mehr-Faktor-Authentifizierung, ein Kennwort plus Einmalcode dagegen schon.</div>
+
+<h3>Firewall-Arten und DMZ</h3>
+<p>Firewalls unterscheiden sich darin, wie genau sie hinsehen. Das Bild dazu ist die Poststelle einer Firma:</p>
+<ul>
+<li>Der <strong>Paketfilter</strong> ist ein Pförtner, der nur den Umschlag liest: Absender, Empfänger, Zimmernummer. Was im Brief steht, weiß er nicht, und an frühere Briefe erinnert er sich nicht.</li>
+<li>Die <strong>Stateful Packet Inspection</strong> ist ein Pförtner mit Besucherbuch. Er notiert, wer nach draußen geschrieben hat, und lässt die Antwort darauf durch, ohne dass dafür eine eigene Regel nötig ist. Ein Brief, der sich als Antwort ausgibt, aber zu keinem Eintrag passt, fliegt raus.</li>
+<li>Das <strong>Application Level Gateway</strong> (Proxy) ist eine Poststelle, die jeden Brief öffnet, liest und in einem neuen Umschlag weiterschickt. Sie versteht den Inhalt, ist aber langsamer und braucht für jedes Protokoll eigenes Wissen.</li>
+<li>Die <strong>Next Generation Firewall</strong> ist ein Sicherheitsdienst mit Röntgengerät und Gästeliste: Sie erkennt Anwendungen unabhängig vom Port, ordnet Verbindungen Benutzern zu, enthält ein IPS gegen bekannte Angriffe und kann verschlüsselten Verkehr aufbrechen und prüfen.</li>
+</ul>
+<table>
+<tr><th>Art</th><th>Arbeitet auf</th><th>Entscheidet anhand</th><th>Stärke</th><th>Grenze</th></tr>
+<tr><td>Paketfilter (zustandslos)</td><td>Schicht 3 und 4</td><td>IP-Adressen, Protokoll, Ports</td><td>Sehr schnell, einfach</td><td>Kein Verbindungsbezug, Antworten brauchen eigene Regeln</td></tr>
+<tr><td>Stateful Packet Inspection</td><td>Schicht 3 und 4 mit Verbindungstabelle</td><td>Wie Paketfilter, dazu Zustand der Verbindung</td><td>Antworten werden automatisch erkannt, gefälschte Antwortpakete abgewiesen</td><td>Sieht den Inhalt nicht</td></tr>
+<tr><td>Application Level Gateway (Proxy)</td><td>Schicht 7</td><td>Inhalt des Protokolls, z. B. HTTP-Befehle</td><td>Kann Inhalte filtern, Clients haben keinen direkten Kontakt nach außen</td><td>Langsamer, je Protokoll eigener Proxy</td></tr>
+<tr><td>Next Generation Firewall (NGFW)</td><td>Schicht 3 bis 7</td><td>Anwendung, Benutzer, Inhalt, Bedrohungsmuster</td><td>Anwendungserkennung, integriertes IPS, TLS-Inspektion</td><td>Teuer, TLS-Inspektion berührt den Datenschutz</td></tr>
+<tr><td>Web Application Firewall (WAF)</td><td>Schicht 7 vor einer Webanwendung</td><td>HTTP-Anfragen an die Anwendung</td><td>Fängt SQL-Injection, XSS und ähnliche Angriffe ab</td><td>Schützt nur die Webanwendung, nicht das Netz</td></tr>
+</table>
+<p><strong>Regelwerk:</strong> Eine Firewall prüft ihre Regeln von oben nach unten, und die <strong>erste passende Regel</strong> entscheidet. Ganz unten steht immer eine Regel, die alles verbietet, was nicht ausdrücklich erlaubt ist (Default Deny). Eine zu allgemeine Regel weit oben macht alle spezielleren darunter wirkungslos.</p>
+<table>
+<tr><th>Nr.</th><th>Aktion</th><th>Protokoll</th><th>Quelle</th><th>Ziel</th><th>Zielport</th><th>Zweck</th></tr>
+<tr><td>1</td><td>erlauben</td><td>TCP</td><td>LAN</td><td>beliebig</td><td>443</td><td>Webseiten über HTTPS</td></tr>
+<tr><td>2</td><td>erlauben</td><td>TCP, UDP</td><td>LAN</td><td>DNS-Server</td><td>53</td><td>Namensauflösung</td></tr>
+<tr><td>3</td><td>erlauben</td><td>TCP</td><td>LAN</td><td>Mailserver</td><td>587, 993</td><td>Mail senden (Submission) und abrufen (IMAPS)</td></tr>
+<tr><td>4</td><td>erlauben</td><td>TCP</td><td>beliebig</td><td>Webserver in der DMZ</td><td>443</td><td>Firmenwebseite von außen erreichbar</td></tr>
+<tr><td>5</td><td>verbieten</td><td>alle</td><td>beliebig</td><td>beliebig</td><td>alle</td><td>Default Deny</td></tr>
+</table>
+<p>Bei einer Stateful-Firewall fehlen Regeln für die Antworten bewusst: Die Verbindungstabelle lässt sie von selbst durch.</p>
+<p>Die <strong>DMZ</strong> (demilitarisierte Zone) ist ein eigenes Netzsegment für Server, die aus dem Internet erreichbar sein müssen: Webserver, Mail-Relay, VPN-Zugang. Sie ist die <strong>Lobby eines Bürogebäudes</strong>: Besucher dürfen hinein, dort wird empfangen und ausgeliefert, aber in die Büros kommt niemand ohne weitere Kontrolle. Wird ein Server in der DMZ übernommen, steht der Angreifer erst in der Lobby, nicht im internen Netz. Aufgebaut wird sie mit zwei hintereinander geschalteten Firewalls, idealerweise von verschiedenen Herstellern, oder mit einer Firewall mit drei Schnittstellen (Internet, DMZ, LAN).</p>
+
+<h3>Mobile Geräte: MDM und BYOD</h3>
+<p>Smartphones, Tablets und Notebooks verlassen täglich das Firmengebäude. Ein <strong>Mobile Device Management</strong> (MDM) hält sie trotzdem unter Kontrolle. Typische Funktionen:</p>
+<table>
+<tr><th>Funktion</th><th>Wozu</th></tr>
+<tr><td>Geräteinventar</td><td>Welche Geräte gibt es, mit welchem Betriebssystem und Patchstand?</td></tr>
+<tr><td>Profile verteilen</td><td>WLAN, VPN, E-Mail und Zertifikate automatisch einrichten</td></tr>
+<tr><td>Richtlinien erzwingen</td><td>PIN oder Biometrie, Verschlüsselung, Updates, Kamera oder App-Store sperren</td></tr>
+<tr><td>Apps steuern</td><td>Firmen-Apps verteilen, unerwünschte Apps sperren (Blacklist) oder nur erlaubte zulassen (Whitelist)</td></tr>
+<tr><td><strong>Lockdown</strong> (Fernsperre)</td><td>Verlorenes Gerät sofort sperren</td></tr>
+<tr><td><strong>Remote Wipe</strong> (Fernlöschung)</td><td>Gestohlenes Gerät vollständig oder nur den Firmenbereich löschen</td></tr>
+<tr><td>Ortung</td><td>Verlorenes Gerät wiederfinden, im Rahmen des Datenschutzes</td></tr>
+</table>
+<p>Bei Verlust oder Diebstahl schützen <strong>Fernsperre und Fernlöschung</strong> am besten vor Missbrauch. Ortung hilft beim Wiederfinden, verhindert aber nicht, dass jemand die Daten ausliest.</p>
+<p><strong>BYOD</strong> (Bring Your Own Device) heißt: Mitarbeiter nutzen ihr privates Gerät auch dienstlich. Damit die Firma nicht in Urlaubsfotos und Chats hineinsieht, trennt das MDM die Daten in einen <strong>Container</strong> oder ein <strong>Arbeitsprofil</strong>. Das ist wie eine abschließbare Schublade der Firma in der privaten Kommode: Die Firma verwaltet nur diese Schublade, und beim selektiven Wipe wird nur sie geleert. Fotos, private Apps und Kontakte bleiben unberührt und für die IT unsichtbar.</p>
+<p>Vor dem Einsatz schließt man eine <strong>BYOD-Vereinbarung</strong>. Typische Punkte:</p>
+<ul>
+<li>Verschlüsselung und Bildschirmsperre sind Pflicht, Updates werden zeitnah installiert</li>
+<li>welche Daten die Firma sehen darf und welche nicht</li>
+<li>Einwilligung in die Fernlöschung des Firmenbereichs</li>
+<li>Meldepflicht und Meldeweg bei Verlust oder Diebstahl</li>
+<li>Kostenübernahme für Gerät, Tarif und Reparatur, Haftung bei Schäden</li>
+<li>Umfang des Supports durch die IT</li>
+<li>Regeln für das Ausscheiden: Firmendaten werden entfernt, das Gerät bleibt privat</li>
+</ul>
+<p>Weil BYOD rechtlich und technisch aufwendig ist, setzen viele Firmen auf Alternativen: Bei <strong>COPE</strong> (Corporate Owned, Personally Enabled) gehört das Gerät der Firma, darf aber privat genutzt werden. Bei <strong>CYOD</strong> (Choose Your Own Device) wählt der Mitarbeiter aus einer Liste freigegebener Firmengeräte.</p>
 
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-datenschutz">Informationssicherheit &amp; Datenschutz</a> · <a href="#r-grundschutz">BSI-Grundschutz &amp; Schutzbedarf</a> · <a href="#r-krypto">Verschlüsselung & PKI</a> · <a href="#r-malware">Schadsoftware &amp; Angriffsarten</a> · <a href="/code-lernen/kurs/ap2/sicher/">Code lesen: Sicherer Code: SQL-Injection und Passwörter</a></div>
 </section>
@@ -1141,7 +1403,20 @@ Merken Sie sich die Reihenfolge: erst summieren, dann Reserve aufschlagen, dann 
 
 <div class="callout"><span class="tag">Prüfungsfalle</span>Die <strong>100-Meter-Grenze</strong> bei Twisted Pair gilt für die Gesamtstrecke: 90 Meter fest verlegtes Kabel plus zusammen 10 Meter Rangier- und Anschlusskabel. Wer nur die Verlegestrecke rechnet, kommt auf ein falsches Ergebnis. Zweite Falle: Ein <strong>Crossover-Kabel</strong> wird dank Auto-MDI-X heute praktisch nicht mehr gebraucht, ist aber weiterhin Prüfungsstoff.</div>
 
-<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-verkabelung">Strukturierte Verkabelung</a> · <a href="#r-ethernet">Ethernet & Zugriffsverfahren</a> · <a href="#r-hardware">IT-Hardware, Energie &amp; Grundlagen</a></div>
+<h3>Internetanschluss für Firmen</h3>
+<p>Ein Geschäftskundenanschluss kann dieselbe Geschwindigkeit haben wie ein Privatanschluss und trotzdem ein anderes Produkt sein. Der Unterschied steckt im Vertrag:</p>
+<table>
+<tr><th>Merkmal</th><th>Privatkundenanschluss</th><th>Geschäftskundenanschluss</th></tr>
+<tr><td>Entstörung</td><td>Ohne zugesicherte Frist, oft Tage</td><td>Zugesicherte Entstörzeit im <strong>SLA</strong>, z. B. 8 Stunden, auch am Wochenende</td></tr>
+<tr><td>IP-Adresse</td><td>Meist wechselnd, teils ohne eigene öffentliche IPv4</td><td>Feste öffentliche IP-Adressen möglich, Voraussetzung für eigene Server und VPN-Zugänge</td></tr>
+<tr><td>Bandbreite</td><td>„Bis zu“, Upload deutlich kleiner</td><td>Teilweise garantierte Mindestbandbreite, symmetrische Varianten</td></tr>
+<tr><td>Sonstiges</td><td>Günstiger</td><td>Rechnung mit ausgewiesener Umsatzsteuer, feste Ansprechpartner, teurer</td></tr>
+</table>
+<p><strong>Glasfaser per GPON:</strong> Bei vielen Glasfaseranschlüssen teilen sich bis zu 32 oder 64 Anschlüsse eine Faser, die ein passiver Splitter auf die Gebäude aufteilt. Das ist ein <strong>Shared Medium</strong>: Die Gesamtbandbreite der Faser wird unter allen Teilnehmern geteilt. Abends, wenn alle streamen, sinkt die verfügbare Bandbreite. Für eine Firma, die feste Werte braucht, ist eine eigene, nicht geteilte Faser (Punkt-zu-Punkt) die verlässlichere Wahl.</p>
+<p><strong>Mobilfunk als Übergang:</strong> Ein LTE- oder 5G-Router überbrückt die Zeit, bis der Festnetzanschluss geschaltet ist, oder dient als Ausweichleitung bei Störungen. Als Dauerlösung taugt er selten: Die Bandbreite schwankt mit Auslastung und Empfang, viele Tarife sind gedrosselt oder volumenbegrenzt, und oft gibt es keine öffentliche IPv4-Adresse, weil der Anbieter viele Kunden hinter einer gemeinsamen Adresse bündelt (Carrier-Grade NAT). Eingehende Verbindungen, etwa für einen VPN-Zugang, sind dann nicht möglich.</p>
+<p>Wie viele Geräte trotzdem über eine einzige feste öffentliche IPv4-Adresse ins Internet kommen, regelt der Router mit <strong>NAT</strong> beziehungsweise PAT, siehe Kapitel <strong>Routing &amp; Switching</strong>.</p>
+
+<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-verkabelung">Strukturierte Verkabelung</a> · <a href="#r-ethernet">Ethernet & Zugriffsverfahren</a> · <a href="#r-hardware">IT-Hardware, Energie &amp; Grundlagen</a> · <a href="#r-routing">Routing &amp; Switching</a></div>
 </section>
 
 <section id="r-kalkulation">
@@ -1383,7 +1658,28 @@ Dieser eine Satz verbindet alle Teile des Kapitels: Bedürfnisse erkennen ist <s
 
 
 
-<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-kalkulation">Kaufmännisches Rechnen</a> · <a href="#r-vertraege">Verträge &amp; Rechtsgeschäfte</a> · <a href="#r-ap1">AP1</a></div>
+<h3>Konjunktur und Wirtschaftspolitik</h3>
+<p>Die Wirtschaft wächst nicht gleichmäßig, sie schwankt in Wellen um ihren langfristigen Trend. Diese Schwankungen heißen <strong>Konjunktur</strong>. Man kann sie sich wie die Jahreszeiten vorstellen: Frühling, Sommer, Herbst und Winter kommen immer wieder, nur nicht so pünktlich wie im Kalender.</p>
+<table>
+<tr><th>Phase</th><th>Bild</th><th>Produktion und Nachfrage</th><th>Beschäftigung</th><th>Preise und Zinsen</th></tr>
+<tr><td><strong>Aufschwung</strong> (Expansion)</td><td>Frühling</td><td>steigen, Auftragseingänge ziehen an</td><td>Arbeitslosigkeit sinkt langsam</td><td>noch stabil, beginnen zu steigen</td></tr>
+<tr><td><strong>Hochkonjunktur</strong> (Boom)</td><td>Sommer</td><td>Kapazitäten voll ausgelastet</td><td>Vollbeschäftigung, Fachkräftemangel</td><td>steigen deutlich, Inflationsgefahr</td></tr>
+<tr><td><strong>Abschwung</strong> (Rezession)</td><td>Herbst</td><td>gehen zurück, Investitionen werden aufgeschoben</td><td>Kurzarbeit, erste Entlassungen</td><td>steigen langsamer, Zinsen sinken</td></tr>
+<tr><td><strong>Tiefstand</strong> (Depression)</td><td>Winter</td><td>niedrig, Überkapazitäten</td><td>hohe Arbeitslosigkeit</td><td>stagnieren oder sinken, niedrige Zinsen</td></tr>
+</table>
+<p>Woran erkennt man, wo man gerade steht? An <strong>Konjunkturindikatoren</strong>, die zu unterschiedlichen Zeitpunkten reagieren:</p>
+<table>
+<tr><th>Indikator</th><th>reagiert</th><th>Beispiele</th></tr>
+<tr><td>Frühindikatoren</td><td>vor der Entwicklung</td><td>Auftragseingänge, Geschäftsklimaindex (ifo), Baugenehmigungen, Aktienkurse</td></tr>
+<tr><td>Präsenzindikatoren</td><td>gleichzeitig</td><td>Bruttoinlandsprodukt, Produktion, Kapazitätsauslastung, Einzelhandelsumsatz</td></tr>
+<tr><td>Spätindikatoren</td><td>verzögert</td><td>Arbeitslosenquote, Preisentwicklung, Steuereinnahmen</td></tr>
+</table>
+<p>Das Bild aus der Werkstatt: Frühindikatoren sind die Kontrollleuchte, die vor dem Schaden angeht, Spätindikatoren der Rauch unter der Motorhaube. Die Arbeitslosigkeit sinkt erst, wenn der Aufschwung schon eine Weile läuft, weil Betriebe zunächst Überstunden und Kurzarbeit abbauen, bevor sie einstellen.</p>
+<p>Die Ziele der staatlichen Wirtschaftspolitik nennt das <strong>Stabilitätsgesetz</strong> von 1967, bekannt als <strong>magisches Viereck</strong>: <strong>stabiles Preisniveau</strong>, <strong>hoher Beschäftigungsstand</strong>, <strong>außenwirtschaftliches Gleichgewicht</strong> und <strong>stetiges, angemessenes Wirtschaftswachstum</strong>. „Magisch“ heißt es, weil sich nicht alle vier gleichzeitig erreichen lassen: Mehr Wachstum und Beschäftigung treiben oft die Preise, Maßnahmen gegen Inflation bremsen das Wachstum. Erweitert zum <strong>magischen Sechseck</strong> kommen eine gerechte Einkommens- und Vermögensverteilung und der Schutz der Umwelt hinzu.</p>
+<p>Gegensteuern können zwei Akteure. Der <strong>Staat</strong> betreibt <strong>Fiskalpolitik</strong>, und zwar <strong>antizyklisch</strong>: Im Abschwung erhöht er Ausgaben und senkt Steuern, um Nachfrage zu schaffen, im Boom spart er und baut Schulden ab. Die <strong>Europäische Zentralbank</strong> betreibt <strong>Geldpolitik</strong> mit dem <strong>Leitzins</strong>: Ein höherer Leitzins verteuert Kredite, bremst Nachfrage und Inflation, ein niedrigerer belebt die Wirtschaft.</p>
+<div class="callout"><span class="tag">Prüfungsfalle</span>Antizyklisch heißt <strong>gegen</strong> die Welle: In der Rezession mehr ausgeben, im Boom weniger. Wer im Abschwung spart, weil die Steuereinnahmen sinken, handelt prozyklisch und verstärkt die Krise. Und die Arbeitslosenquote ist ein <strong>Spät</strong>indikator, auch wenn sie in den Nachrichten am meisten Aufmerksamkeit bekommt.</div>
+
+<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-kalkulation">Kaufmännisches Rechnen</a> · <a href="#r-vertraege">Verträge &amp; Rechtsgeschäfte</a> · <a href="#r-ap1">AP1</a> · <a href="#r-arbeit">Ausbildung, Arbeitsrecht &amp; Rechtsformen</a></div>
 </section>
 
 
@@ -1754,6 +2050,40 @@ Prüfen Sie in Aufgaben immer alle fünf Kriterien einzeln durch: Genau daran h�
 </table>
 <div class="callout"><span class="tag">Prüfungsfalle</span>Pro Zeile darf es <strong>genau ein A</strong> geben. Zwei Verantwortliche bedeuten in der Praxis, dass sich niemand verantwortlich fühlt. <strong>R</strong> kann dagegen mehrfach vorkommen, wenn mehrere gemeinsam ausführen. Und der Unterschied zwischen C und I ist die Richtung: <em>Consulted</em> wird vorher gefragt und antwortet, <em>Informed</em> bekommt hinterher Bescheid.</div>
 
+<h3>Projektumfeld und Stakeholder</h3>
+<p>Bevor ein Projekt startet, schaut man sich an, in welcher Umgebung es stattfindet. Ein Bild vom Hausbau: Wer ein Haus plant, prüft den Baugrund (technisches Umfeld), den Bebauungsplan (rechtliches Umfeld) und das Budget (wirtschaftliches Umfeld). Und er weiß, dass nicht nur der Bauherr mitredet, sondern auch Nachbarn, Bauamt und Handwerker. Die Nachbarn bezahlen nichts, können das Projekt mit einem Einspruch aber monatelang aufhalten.</p>
+<p>Die <strong>Umfeldanalyse</strong> sammelt alles, was das Projekt von außen beeinflusst:</p>
+<table>
+<tr><th>Umfeld</th><th>Fragen am Beispiel „digitale Zeiterfassung“</th></tr>
+<tr><td>Technisch</td><td>Welche Hardware, welches Netz, welche Software gibt es? Welche Schnittstellen, etwa zur Lohnabrechnung, sind nötig?</td></tr>
+<tr><td>Rechtlich</td><td>Datenschutz (DSGVO), Arbeitszeitgesetz, Mitbestimmung des Betriebsrats bei technischen Einrichtungen, die Leistung oder Verhalten überwachen können (§ 87 BetrVG)</td></tr>
+<tr><td>Wirtschaftlich</td><td>Budget, Folgekosten, erwartete Einsparungen</td></tr>
+<tr><td>Organisatorisch</td><td>Welche Abläufe ändern sich, wer ist zuständig, wann ist Hochbetrieb?</td></tr>
+<tr><td>Sozial</td><td>Akzeptanz bei den Beschäftigten, Ängste vor Kontrolle, Schulungsbedarf</td></tr>
+</table>
+<p><strong>Stakeholder</strong> sind alle Personen und Gruppen, die vom Projekt betroffen sind oder Einfluss darauf haben. Für jeden notiert man in der <strong>Stakeholderanalyse</strong>, was er sich erhofft (Erwartung) und was er befürchtet. Die Befürchtungen sind der wertvollere Teil: Aus ihnen werden Risiken und Maßnahmen.</p>
+<table>
+<tr><th>Stakeholder</th><th>Erwartung</th><th>Befürchtung</th></tr>
+<tr><td>Geschäftsführung</td><td>Termin, Budget und Qualität werden eingehalten, Kosten sinken</td><td>Verzug, Mehrkosten, Unruhe in der Belegschaft</td></tr>
+<tr><td>Beschäftigte</td><td>Weniger Papier, Stunden jederzeit einsehbar</td><td>Lückenlose Überwachung, komplizierte Bedienung</td></tr>
+<tr><td>Betriebsrat</td><td>Faire Regeln, Schutz vor Leistungskontrolle</td><td>Daten werden für andere Zwecke genutzt</td></tr>
+<tr><td>Lohnbuchhaltung</td><td>Automatische Übernahme der Stunden</td><td>Fehlerhafte Daten, doppelte Arbeit in der Übergangszeit</td></tr>
+<tr><td>IT-Abteilung</td><td>Wartbares, sicheres System</td><td>Zusätzlicher Betreuungsaufwand ohne zusätzliches Personal</td></tr>
+</table>
+<p>Anschließend ordnet man die Stakeholder nach <strong>Einfluss und Interesse</strong>: Wer viel Einfluss und großes Interesse hat, wird eng eingebunden. Wer viel Einfluss, aber wenig Interesse hat, wird zufriedengestellt. Wer großes Interesse, aber wenig Einfluss hat, wird regelmäßig informiert. Den Rest beobachtet man.</p>
+
+<h3>Projektabschluss</h3>
+<p>Ein Projekt endet nicht mit der letzten Codezeile, sondern mit einem geordneten Abschluss. Dazu gehören:</p>
+<ul>
+<li><strong>Abnahme</strong> durch den Auftraggeber, festgehalten im <strong>Abnahmeprotokoll</strong> mit eventuellen Mängeln und Fristen zu ihrer Behebung</li>
+<li><strong>Soll-Ist-Vergleich</strong>: Was stand im Pflichtenheft, was wurde geliefert? Wurden Termin und Budget gehalten?</li>
+<li><strong>Abschlussbericht</strong> für den Auftraggeber oder die Geschäftsführung</li>
+<li><strong>Lessons Learned</strong>: Was lief gut, was würde das Team beim nächsten Mal anders machen? Das Wissen soll im Unternehmen bleiben, nicht nur im Kopf einzelner</li>
+<li>Dokumentation übergeben, offene Punkte und mögliche <strong>Folgeaktivitäten</strong> benennen</li>
+<li>Projektteam auflösen, Ressourcen freigeben, Projektkonten schließen</li>
+</ul>
+<div class="callout"><span class="tag">Prüfungsfalle</span>Die Abnahme ist kein Höflichkeitstermin. Mit ihr geht beim Werkvertrag die Gefahr auf den Auftraggeber über, die Vergütung wird fällig und die Gewährleistungsfrist beginnt. Deshalb wird sie schriftlich protokolliert.</div>
+
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-qm">Qualitätsmanagement</a> · <a href="#r-epk">EPK &amp; Geschäftsprozesse</a> · <a href="#r-doku">IT-Dokumentation</a></div>
 </section>
 
@@ -1793,6 +2123,88 @@ Prüfen Sie in Aufgaben immer alle fünf Kriterien einzeln durch: Genau daran h�
 <p>Im <strong>Projekt</strong> ist Qualität eine der drei Größen des magischen Dreiecks neben Zeit und Kosten: Wird an einer Ecke gezogen, verändern sich die anderen. Wer den Termin hält und das Budget nicht erhöht, geht bei gleichbleibendem Umfang zwangsläufig bei der Qualität ins Risiko.</p>
 <p>Im <strong>IT-Betrieb</strong> zeigt sich Qualität in messbaren Servicegrößen wie Verfügbarkeit, Reaktions- und Lösungszeiten, die im Service Level Agreement vereinbart sind. Der Übergang ist fließend: Was im Projekt an Qualität versäumt wurde, erzeugt im Betrieb dauerhaft Störungen und Aufwand.</p>
 <div class="callout"><span class="tag">Typische AP1-Fragen</span>Abgrenzung von Qualitätssicherung und Qualitätskontrolle, die vier Phasen des PDCA-Zyklus in richtiger Reihenfolge, Anwendung des Zyklus auf ein vorgegebenes Szenario, Inhalte eines Qualitätsmanagementplans sowie die Einordnung von Qualität ins magische Dreieck.</div>
+
+<h3>Software testen</h3>
+<p>Tests sind die Qualitätskontrolle der Softwareentwicklung. Sie können zeigen, dass Fehler vorhanden sind, aber nie beweisen, dass keine mehr da sind. Deshalb kommt es darauf an, mit wenigen Testfällen möglichst viele Fehler zu finden.</p>
+<p><strong>Teststufen</strong> folgen dem Aufbau des Programms von klein nach groß:</p>
+<table>
+<tr><th>Teststufe</th><th>Was wird geprüft</th><th>Wer testet typischerweise</th></tr>
+<tr><td>Modul- oder Komponententest</td><td>Eine einzelne Methode oder Klasse für sich</td><td>Entwickler, meist automatisiert (z. B. JUnit)</td></tr>
+<tr><td>Integrationstest</td><td>Das Zusammenspiel mehrerer Module, Schnittstellen, Datenbank</td><td>Entwicklerteam</td></tr>
+<tr><td>Systemtest</td><td>Das ganze System gegen die Anforderungen aus dem Pflichtenheft</td><td>Testteam in einer produktionsnahen Umgebung</td></tr>
+<tr><td>Abnahmetest</td><td>Erfüllt das System, was der Auftraggeber bestellt hat?</td><td>Auftraggeber, endet mit dem Abnahmeprotokoll</td></tr>
+</table>
+<p>Nach jeder Änderung prüft ein <strong>Regressionstest</strong>, ob Funktionen, die vorher liefen, noch immer laufen. Ohne Automatisierung ist das kaum zu leisten.</p>
+
+<h3>Black-Box- und White-Box-Test</h3>
+<p>Ein Bild aus der Werkstatt: Beim <strong>Black-Box-Test</strong> macht der Kunde eine Probefahrt. Er kennt den Motor nicht, er prüft nur: Springt das Auto an, bremst es, schaltet es sauber? Beim <strong>White-Box-Test</strong> steht der Mechatroniker mit offener Motorhaube und Diagnosegerät daneben und prüft gezielt jedes Bauteil und jeden Stromkreis, weil er den Schaltplan kennt.</p>
+<table>
+<tr><th></th><th>Black-Box-Test</th><th>White-Box-Test</th></tr>
+<tr><td>Grundlage</td><td>Spezifikation: Was soll herauskommen?</td><td>Quellcode: Wie ist es programmiert?</td></tr>
+<tr><td>Code bekannt</td><td>Nein</td><td>Ja</td></tr>
+<tr><td>Testfälle aus</td><td>Äquivalenzklassen, Grenzwertanalyse</td><td>Überdeckung von Anweisungen, Zweigen, Pfaden</td></tr>
+<tr><td>Findet</td><td>Fehlende oder falsch umgesetzte Funktionen</td><td>Unerreichbaren Code, vergessene Fälle, Fehler in selten durchlaufenen Zweigen</td></tr>
+</table>
+<p>Werden beide Sichten kombiniert, etwa wenn ein Tester die Datenbankstruktur kennt, aber nicht den Code, spricht man von einem <strong>Grey-Box-Test</strong>.</p>
+
+<h3>Äquivalenzklassen und Grenzwerte</h3>
+<p>Statt jeden möglichen Wert zu testen, teilt man die Eingaben in <strong>Äquivalenzklassen</strong>: Gruppen, die das Programm gleich behandeln sollte. Aus jeder Klasse genügt ein Vertreter. Weil Fehler gern an den Rändern sitzen, ein <code>&lt;</code> statt <code>&lt;=</code> etwa, testet die <strong>Grenzwertanalyse</strong> zusätzlich die Werte direkt an jeder Grenze.</p>
+<div class="callout"><span class="tag">Beispiel</span>Ein Webshop gewährt ab einem Bestellwert von 50 EUR versandkostenfreie Lieferung. Bestellwerte unter 0 sind ungültig.<br>
+Klassen: ungültig (unter 0), mit Versandkosten (0 bis unter 50), versandkostenfrei (ab 50).<br>
+Vertreter: −5, 20, 80. Grenzwerte: −0,01 und 0, 49,99 und 50.<br>
+Sieben Testfälle statt unendlich vieler, und der klassische Fehler <code>wert &gt; 50</code> statt <code>wert &gt;= 50</code> fällt beim Grenzwert 50 sofort auf.</div>
+
+<h3>Überdeckungstests</h3>
+<p>White-Box-Tests messen, wie viel des Codes die Testfälle tatsächlich durchlaufen haben. Gefragt wird nach drei Stufen, jede strenger als die vorige:</p>
+<table>
+<tr><th>Überdeckung</th><th>Kurzname</th><th>Forderung</th></tr>
+<tr><td>Anweisungsüberdeckung</td><td>C0</td><td>Jede Anweisung wird mindestens einmal ausgeführt</td></tr>
+<tr><td>Zweigüberdeckung</td><td>C1</td><td>Jeder Zweig wird mindestens einmal durchlaufen, bei jeder Bedingung also der Ja- <em>und</em> der Nein-Fall, auch ein leerer Nein-Zweig</td></tr>
+<tr><td>Pfadüberdeckung</td><td>C2</td><td>Jeder mögliche Weg vom Anfang bis zum Ende wird durchlaufen</td></tr>
+</table>
+<div class="callout"><span class="tag">Testfälle zählen</span>Ein Programm prüft nacheinander zwei Bedingungen, beide ohne Sonst-Zweig:<br>
+<code>wenn menge &gt; 10 dann rabatt = 5</code><br>
+<code>wenn kunde ist Stammkunde dann rabatt = rabatt + 2</code><br>
+<strong>C0:</strong> Ein Testfall, in dem beide Bedingungen wahr sind, führt jede Anweisung aus. <strong>1 Testfall.</strong><br>
+<strong>C1:</strong> Zusätzlich müssen beide leeren Nein-Zweige durchlaufen werden, etwa mit einem Testfall, in dem beide Bedingungen falsch sind. <strong>2 Testfälle.</strong><br>
+<strong>C2:</strong> Alle Kombinationen: ja/ja, ja/nein, nein/ja, nein/nein. <strong>4 Testfälle.</strong><br>
+Bei n hintereinander stehenden Bedingungen wächst die Pfadzahl auf 2<sup>n</sup>, mit Schleifen wird sie schnell unüberschaubar. Deshalb ist in der Praxis die Zweigüberdeckung der übliche Maßstab.</div>
+<p>Die <strong>Bedingungsüberdeckung</strong> geht noch eine Ebene tiefer: Bei zusammengesetzten Bedingungen wie <code>a &gt; 0 UND b &gt; 0</code> muss jede Teilbedingung einmal wahr und einmal falsch gewesen sein.</p>
+
+<h3>Fehlerarten</h3>
+<table>
+<tr><th>Fehlerart</th><th>Wann er auffällt</th><th>Beispiel</th></tr>
+<tr><td><strong>Syntaxfehler</strong></td><td>Beim Übersetzen, der Compiler bricht ab</td><td>Fehlendes Semikolon, falsch geschriebenes Schlüsselwort, Klammer nicht geschlossen</td></tr>
+<tr><td><strong>Laufzeitfehler</strong></td><td>Während der Ausführung, das Programm stürzt ab oder wirft eine Ausnahme</td><td>Division durch null, Zugriff auf Index 10 eines Arrays mit 10 Feldern, Datei nicht vorhanden</td></tr>
+<tr><td><strong>Logischer (semantischer) Fehler</strong></td><td>Gar nicht von selbst: Das Programm läuft, liefert aber ein falsches Ergebnis</td><td><code>&lt;</code> statt <code>&lt;=</code>, falscher Index, Brutto statt Netto berechnet</td></tr>
+</table>
+<p>Logische Fehler sind die gefährlichsten, weil keine Fehlermeldung auf sie hinweist. Nur Tests mit vorher berechneten Sollwerten oder ein <strong>Schreibtischtest</strong>, bei dem man den Code Zeile für Zeile auf Papier durchspielt, decken sie auf.</p>
+<p>Ein Testfall wird so dokumentiert, dass jeder ihn wiederholen kann: Nummer, Vorbedingung, Eingabe, <strong>erwartetes Ergebnis</strong>, tatsächliches Ergebnis, Bewertung. Ohne vorher festgelegtes erwartetes Ergebnis ist ein Test wertlos, man würde jedes Ergebnis für richtig halten. Übungen mit Code dazu stehen in <strong>Code lesen</strong> im Kurs Prüfungswissen AP2.</p>
+
+<h3>Continuous Integration und Continuous Delivery (CI/CD)</h3>
+<p>Früher wurde Software in großen Abständen zusammengeführt, gebaut und von Hand auf den Server kopiert. Jede Auslieferung war ein Großereignis mit vielen Überraschungen. Bei <strong>Continuous Integration (CI)</strong> führen alle Entwickler ihre Änderungen mehrmals täglich in der gemeinsamen Versionsverwaltung (Git) zusammen. Jede Änderung löst automatisch eine <strong>Pipeline</strong> aus: Code bauen, alle automatisierten Tests ausführen, Codequalität prüfen. Schlägt ein Schritt fehl, erfährt der Verursacher es innerhalb von Minuten, solange er den Code noch im Kopf hat.</p>
+<p>Ein Bild aus der Fertigung: Die Pipeline ist ein Fließband mit Prüfstationen. Jedes Bauteil durchläuft dieselben Stationen in derselben Reihenfolge, und was an einer Station durchfällt, kommt nicht weiter. <strong>Continuous Delivery (CD)</strong> verlängert das Band bis zur Auslieferung: Jede erfolgreich geprüfte Version ist jederzeit auslieferbar, der letzte Schritt in die Produktion wird per Knopfdruck freigegeben. Bei <strong>Continuous Deployment</strong> entfällt auch dieser Knopfdruck, jede grüne Version geht automatisch live.</p>
+<table>
+<tr><th>Vorteil</th><th>Warum</th></tr>
+<tr><td>Fehler werden früh gefunden</td><td>Jede kleine Änderung wird sofort gebaut und getestet</td></tr>
+<tr><td>Weniger Integrationsprobleme</td><td>Kleine, häufige Zusammenführungen statt eines großen Knalls am Ende</td></tr>
+<tr><td>Reproduzierbare Auslieferung</td><td>Immer derselbe automatische Ablauf, keine vergessenen Handgriffe</td></tr>
+<tr><td>Schnelleres Feedback vom Kunden</td><td>Neue Funktionen sind in Tagen statt Monaten beim Anwender</td></tr>
+</table>
+<p>Voraussetzung ist eine gute <strong>Testabdeckung</strong> mit automatisierten Unit- und Integrationstests. Eine Pipeline ohne Tests liefert nur schneller Fehler aus. CI/CD gehört zum Gedanken von <strong>DevOps</strong>: Entwicklung (Development) und Betrieb (Operations) arbeiten eng zusammen, statt sich fertige Software über den Zaun zu werfen.</p>
+
+<h3>Barrierefreiheit und inklusives Design</h3>
+<p>Software ist erst dann gut, wenn alle sie benutzen können, auch Menschen mit Seh-, Hör-, motorischen oder kognitiven Einschränkungen, ältere Menschen oder jemand mit gebrochenem Arm. <strong>Barrierefreiheit</strong> beseitigt Hindernisse, <strong>inklusives Design</strong> bezieht unterschiedliche Nutzer schon beim Entwurf ein, statt nachträglich Rampen anzubauen. Davon profitieren alle: Untertitel helfen auch im Großraumbüro ohne Kopfhörer, gute Kontraste auch bei Sonnenlicht auf dem Smartphone.</p>
+<p>Maßstab sind die <strong>Web Content Accessibility Guidelines (WCAG)</strong> mit vier Grundsätzen:</p>
+<table>
+<tr><th>Grundsatz</th><th>Bedeutung</th><th>Umsetzung</th></tr>
+<tr><td><strong>Wahrnehmbar</strong></td><td>Inhalte sind mit mehr als einem Sinn erfassbar</td><td>Alternativtexte für Bilder, Untertitel für Videos, ausreichender Kontrast, Information nicht nur über Farbe</td></tr>
+<tr><td><strong>Bedienbar</strong></td><td>Alle Funktionen sind auf verschiedenen Wegen nutzbar</td><td>vollständige Bedienung per Tastatur, sichtbarer Fokus, genug Zeit, große Klickflächen</td></tr>
+<tr><td><strong>Verständlich</strong></td><td>Inhalte und Bedienung sind nachvollziehbar</td><td>einfache Sprache, einheitliche Navigation, klare Fehlermeldungen mit Lösungshinweis</td></tr>
+<tr><td><strong>Robust</strong></td><td>Inhalte funktionieren mit verschiedenen Geräten und Hilfsmitteln</td><td>sauberes HTML mit richtigen Elementen und Beschriftungen, damit Screenreader sie vorlesen können</td></tr>
+</table>
+<p>Öffentliche Stellen sind über die <strong>BITV 2.0</strong> zur Barrierefreiheit verpflichtet. Seit Mitte 2025 gilt mit dem <strong>Barrierefreiheitsstärkungsgesetz (BFSG)</strong> eine Pflicht auch für viele private Angebote, etwa Onlineshops, Bankdienste und E-Books. Verwandt sind die Grundsätze der Dialoggestaltung aus der <strong>DIN EN ISO 9241-110</strong>, darunter Aufgabenangemessenheit, Erwartungskonformität und Robustheit gegen Benutzungsfehler.</p>
+<div class="callout"><span class="tag">Prüfungsfalle</span>„Pflichtfelder sind rot markiert“ reicht nicht: Wer rot und grün nicht unterscheiden kann, sieht keinen Unterschied, und ein Screenreader liest keine Farbe vor. Information darf nie <strong>nur</strong> über Farbe vermittelt werden, zusätzlich braucht es Text oder ein Symbol, etwa ein Sternchen mit der Erklärung „Pflichtfeld“.</div>
 
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-projekt">Projektmanagement</a> · <a href="#r-epk">EPK &amp; Geschäftsprozesse</a> · <a href="#r-itil">ITIL &amp; IT-Servicemanagement</a> · <a href="/code-lernen/kurs/ap2/testen/">Code lesen: Testen: Testfälle, Grenzwerte, Unit-Tests</a></div>
 </section>
@@ -1850,6 +2262,23 @@ Prüfen Sie in Aufgaben immer alle fünf Kriterien einzeln durch: Genau daran h�
 </table>
 <div class="callout"><span class="tag">Merkhilfe</span><strong>DHCP verschafft die Adresse, ARP findet den Weg zum Nachbarn.</strong> Ein Gerät braucht zuerst DHCP, um überhaupt eine IP-Adresse zu haben; erst danach nutzt es ARP, um im eigenen Segment die passende MAC-Adresse zu ermitteln. Beide arbeiten nur innerhalb der Broadcastdomäne, wobei DHCP diese Grenze über den Relay-Agent überwinden kann und ARP nicht.</div>
 
+<h3>Link Aggregation und Subinterfaces</h3>
+<p>Verbindet man zwei Switches mit zwei Kabeln, um mehr Bandbreite oder Ausfallsicherheit zu bekommen, sieht das <strong>Spanning Tree Protocol</strong> darin eine Schleife und blockiert eine der beiden Leitungen. Das zweite Kabel liegt dann nur in Reserve. Erst wenn die erste Leitung ausfällt, gibt STP die zweite frei.</p>
+<p><strong>Link Aggregation</strong> bündelt mehrere physische Ports zu einer logischen Verbindung. Das Bild dazu: Statt zwei Landstraßen, von denen die Polizei eine sperrt, baut man eine zweispurige Autobahn. STP sieht nur noch eine einzige Verbindung, es gibt keine Schleife mehr, und beide Spuren tragen Verkehr. Die Vorteile:</p>
+<ul>
+<li><strong>Mehr Bandbreite:</strong> Zwei 1-Gbit/s-Ports ergeben zusammen bis zu 2 Gbit/s. Eine einzelne Verbindung zwischen zwei Rechnern läuft allerdings meist über nur eine Leitung, der Gewinn zeigt sich bei vielen gleichzeitigen Verbindungen.</li>
+<li><strong>Ausfallsicherheit:</strong> Fällt ein Kabel aus, läuft der Verkehr ohne Unterbrechung über die übrigen weiter.</li>
+</ul>
+<p>Ausgehandelt wird das Bündel meist mit <strong>LACP</strong> (Link Aggregation Control Protocol, IEEE 802.1AX, früher 802.3ad). Beide Seiten müssen dasselbe Verfahren und dieselbe Geschwindigkeit verwenden.</p>
+<p>Soll ein Router zwischen mehreren VLANs vermitteln, braucht er nicht für jedes VLAN eine eigene Netzwerkkarte. Er bekommt ein Trunk-Kabel vom Switch und teilt seine eine physische Schnittstelle in mehrere logische <strong>Subinterfaces</strong> auf. Jedes Subinterface gehört zu einem VLAN, versteht dessen 802.1Q-Tag und hat eine eigene IP-Adresse, die für die Geräte im VLAN das Standardgateway ist. Das Bild dazu: ein Hauseingang mit mehreren Briefkästen, je einer pro Wohnung. Diesen Aufbau nennt man <strong>Router on a Stick</strong>.</p>
+<table>
+<tr><th>Subinterface</th><th>VLAN</th><th>Netz</th><th>Gateway-Adresse</th></tr>
+<tr><td>eth0.10</td><td>10 Verwaltung</td><td>192.168.10.0/24</td><td>192.168.10.1</td></tr>
+<tr><td>eth0.20</td><td>20 Produktion</td><td>192.168.20.0/24</td><td>192.168.20.1</td></tr>
+<tr><td>eth0.99</td><td>99 Management</td><td>192.168.99.0/24</td><td>192.168.99.1</td></tr>
+</table>
+<p>Der Nachteil: Der gesamte Verkehr zwischen den VLANs läuft über dieses eine Kabel. Bei viel Verkehr übernimmt deshalb ein <strong>Layer-3-Switch</strong> das Routing direkt in seiner Hardware.</p>
+
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-ip">IPv4 & IPv6</a> · <a href="#r-vlan">VLAN-Segmentierung</a> · <a href="#r-osi">OSI-Modell (7 Schichten)</a></div>
 </section>
 
@@ -1905,7 +2334,33 @@ Prüfen Sie in Aufgaben immer alle fünf Kriterien einzeln durch: Genau daran h�
 <p><strong>3. Normalform:</strong> 2NF erfüllt, und kein Nichtschlüsselattribut hängt von einem <em>anderen Nichtschlüsselattribut</em> ab (keine transitive Abhängigkeit). Steht in der Mitarbeitertabelle neben der AbteilungsNr auch der Abteilungsname, hängt dieser transitiv über die AbteilungsNr am Schlüssel, er gehört in die Abteilungstabelle.</p>
 <div class="callout"><span class="tag">Merkhilfe</span>"The key, the whole key, and nothing but the key": 1NF = atomare Werte, 2NF = vom ganzen Schlüssel abhängig, 3NF = nur vom Schlüssel abhängig.</div>
 
-<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-oop">OOP & UML</a> · <a href="#r-api">API, REST, SOAP & Webhook</a> · <a href="#r-doku">IT-Dokumentation</a> · <a href="/code-lernen/kurs/sql/">Code lesen: SQL und Datenbanken</a> · <a href="/code-lernen/kurs/ap2/erm/">Code lesen: ERM und Normalisierung</a></div>
+<h3>Schlüssel und referenzielle Integrität</h3>
+<p>Der <strong>Primärschlüssel</strong> macht jede Zeile einer Tabelle eindeutig, zum Beispiel die Kundennummer. Ein <strong>Fremdschlüssel</strong> ist eine Spalte, die auf den Primärschlüssel einer anderen Tabelle verweist: <code>bestellung.kunde_id</code> sagt, welchem Kunden eine Bestellung gehört. <strong>Referenzielle Integrität</strong> heißt, dass jeder dieser Verweise auf einen Datensatz zeigt, den es wirklich gibt.</p>
+<p>Ein Bild aus der Bücherei: Jede Ausleihkarte nennt eine Lesernummer. Wird ein Leser aus der Kartei gestrichen, während noch Karten auf ihn verweisen, zeigen diese Karten ins Leere. Solche verwaisten Datensätze verhindert die Datenbank, wenn der Fremdschlüssel mit <code>FOREIGN KEY … REFERENCES</code> angelegt ist. Was beim Löschen des Elterndatensatzes passiert, legt eine Regel am Fremdschlüssel fest:</p>
+<table>
+<tr><th>Regel</th><th>Wirkung beim Löschen</th><th>Bücherei-Bild</th></tr>
+<tr><td><code>ON DELETE RESTRICT</code> / <code>NO ACTION</code> (Standard)</td><td>Löschen wird verweigert, solange Kinddatensätze existieren</td><td>Austritt erst, wenn alle Bücher zurück sind</td></tr>
+<tr><td><code>ON DELETE CASCADE</code></td><td>Kinddatensätze werden mitgelöscht</td><td>Mit dem Leser verschwinden auch seine Karten</td></tr>
+<tr><td><code>ON DELETE SET NULL</code></td><td>Fremdschlüssel der Kinder wird NULL, die Zeilen bleiben</td><td>Die Karte bleibt, die Lesernummer wird geschwärzt</td></tr>
+</table>
+<div class="callout"><span class="tag">Prüfungsfalle</span>„Was passiert, wenn ein Kunde mit offenen Bestellungen gelöscht wird?“ Ohne weitere Angabe gilt RESTRICT bzw. NO ACTION: Die Datenbank verweigert das Löschen mit einer Fehlermeldung. CASCADE ist bequem, aber gefährlich, ein einziges DELETE kann über mehrere Tabellen hinweg Tausende Zeilen mitnehmen. Für Rechnungen und Bestellungen, die aufbewahrt werden müssen, ist es die falsche Wahl.</div>
+
+<h3>Trigger und gespeicherte Prozeduren</h3>
+<p>Ein <strong>Trigger</strong> ist SQL-Code, der <strong>automatisch</strong> vor oder nach einem <code>INSERT</code>, <code>UPDATE</code> oder <code>DELETE</code> auf einer Tabelle läuft, wie ein Bewegungsmelder, der das Licht einschaltet, ohne dass jemand zum Schalter geht. Im Trigger stehen die Zeile vor der Änderung (<code>OLD</code>) und danach (<code>NEW</code>) zur Verfügung. Typische Einsätze: Preisänderungen protokollieren, den Lagerbestand nach jeder Bestellung herunterzählen, Regeln erzwingen, die ein einfacher CHECK nicht ausdrücken kann.</p>
+<p>Eine <strong>gespeicherte Prozedur</strong> (Stored Procedure) ist ein benanntes SQL-Programm mit Parametern, das in der Datenbank liegt und mit <code>CALL name(…)</code> aufgerufen wird, wie eine Kurzwahltaste am Telefon. Anders als der Trigger läuft sie nur auf Aufruf. Vorteile: Die Logik steht an einer Stelle für alle Anwendungen, über das Netz geht nur der kurze Aufruf, und ein Benutzer kann das Recht bekommen, die Prozedur auszuführen, ohne die Tabellen dahinter direkt ändern zu dürfen. Der Nachteil beider Werkzeuge: Sie arbeiten unsichtbar im Hintergrund und gehören deshalb in die Dokumentation.</p>
+
+<h3>NoSQL: wenn Tabellen nicht passen</h3>
+<p>Relationale Datenbanken verlangen ein festes Schema: Jede Zeile hat dieselben Spalten. Das ist ideal für Rechnungen, Kunden und Bestellungen. Es wird mühsam, wenn Daten sehr unterschiedlich aufgebaut sind, sich ihre Struktur ständig ändert oder riesige Mengen auf viele Server verteilt werden müssen. Dafür gibt es <strong>NoSQL</strong>-Datenbanken („not only SQL“). Ein Bild: Die relationale Datenbank ist ein Formularschrank, in dem jedes Blatt dieselben Felder hat. Eine Dokumentendatenbank ist ein Ordner mit Steckbriefen, bei denen jeder so viele Angaben haben darf, wie er braucht.</p>
+<table>
+<tr><th>Art</th><th>Speichert</th><th>Typischer Einsatz</th><th>Beispiel</th></tr>
+<tr><td>Dokumentenorientiert</td><td>Dokumente, meist im JSON-Format, jedes mit eigener Struktur</td><td>Produktkataloge, Inhalte von Webseiten</td><td>MongoDB</td></tr>
+<tr><td>Key-Value</td><td>Schlüssel und zugehöriger Wert, sonst nichts</td><td>Sitzungsdaten, Zwischenspeicher (Cache)</td><td>Redis</td></tr>
+<tr><td>Spaltenorientiert</td><td>Daten spaltenweise, auf viele Server verteilt</td><td>sehr große Mengen an Mess- und Protokolldaten</td><td>Cassandra</td></tr>
+<tr><td>Graphdatenbank</td><td>Knoten und ihre Beziehungen</td><td>soziale Netzwerke, Empfehlungen, Routen</td><td>Neo4j</td></tr>
+</table>
+<p>Relationale Datenbanken garantieren mit <strong>ACID</strong> (Atomarität, Konsistenz, Isolation, Dauerhaftigkeit), dass eine Transaktion ganz oder gar nicht ausgeführt wird. Viele NoSQL-Systeme lockern das zugunsten von Geschwindigkeit und Verteilbarkeit: Nach einer Änderung sind alle Kopien erst nach kurzer Zeit wieder gleich (<strong>eventual consistency</strong>). Für eine Überweisung ist das untragbar, für die Zahl der Likes unter einem Beitrag egal. Die Wahl folgt also aus den Daten: feste Struktur und strenge Konsistenz sprechen für SQL, wechselnde Struktur und horizontale Skalierung auf viele Server für NoSQL.</p>
+
+<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-oop">OOP & UML</a> · <a href="#r-api">API, REST, SOAP & Webhook</a> · <a href="#r-doku">IT-Dokumentation</a> · <a href="/code-lernen/kurs/sql/">Code lesen: SQL und Datenbanken</a> · <a href="/code-lernen/kurs/ap2/erm/">Code lesen: ERM und Normalisierung</a> · <a href="/code-lernen/kurs/sql/integritaet/">Code lesen: Integrität und Trigger</a></div>
 </section>
 
 
@@ -2198,6 +2653,101 @@ Im <a href="subnetting-trainer/">Subnetting Trainer</a> kann dieses Thema geziel
 
 </section>
 
+<section id="r-arbeit">
+<h2>Ausbildung, Arbeitsrecht &amp; Rechtsformen</h2>
+<p>Dieser Teil gehört zur Wirtschafts- und Sozialkunde. Er betrifft jeden Auszubildenden und Umschüler direkt: Was im Ausbildungsvertrag stehen muss, wie lange ein Jugendlicher arbeiten darf, was der Betriebsrat mitentscheidet, wann eine Kündigung wirksam ist und wer in welcher Unternehmensform mit seinem Privatvermögen haftet. Gefragt wird fast immer an einem kleinen Fall: Datum, Alter, Betriebsgröße. Wer die Zahlen kennt, rechnet die Antwort aus.</p>
+
+<h3>Duales System und Ausbildungsvertrag (BBiG)</h3>
+<p>Die Ausbildung findet an zwei Lernorten statt: im <strong>Betrieb</strong> (Praxis nach Ausbildungsrahmenplan) und in der <strong>Berufsschule</strong> (Theorie nach Rahmenlehrplan). Das ist das <strong>duale System</strong>. Geregelt wird es im <strong>Berufsbildungsgesetz (BBiG)</strong>. Die <strong>zuständige Stelle</strong> für IT-Berufe ist die IHK: Sie führt das Verzeichnis der Ausbildungsverhältnisse, berät über Ausbildungsberater, überwacht die Eignung der Betriebe und nimmt die Prüfungen ab.</p>
+<p>Der Ausbildungsvertrag wird vor Beginn geschlossen, seine wesentlichen Inhalte hält der Ausbildende unverzüglich schriftlich oder elektronisch fest. Pflichtinhalte sind unter anderem: Art und Ziel der Ausbildung, Beginn und Dauer, Ausbildungsmaßnahmen außerhalb des Betriebs, tägliche Ausbildungszeit, <strong>Dauer der Probezeit</strong>, Höhe der <strong>Vergütung</strong>, Dauer des <strong>Urlaubs</strong> und die Voraussetzungen einer Kündigung. Ist der Auszubildende minderjährig, unterschreiben zusätzlich die gesetzlichen Vertreter.</p>
+<table>
+<tr><th>Pflichten des Ausbildenden (Betrieb)</th><th>Pflichten des Auszubildenden</th></tr>
+<tr><td>Die Fertigkeiten und Kenntnisse planmäßig vermitteln, die zum Ausbildungsziel nötig sind</td><td><strong>Lernpflicht:</strong> sich bemühen, das Ausbildungsziel zu erreichen</td></tr>
+<tr><td>Ausbildungsmittel (Werkzeug, Software, Fachliteratur für den Betrieb) <strong>kostenlos</strong> stellen</td><td>Aufgaben sorgfältig ausführen und Weisungen der Ausbilder befolgen</td></tr>
+<tr><td>Für Berufsschule und Prüfungen freistellen und zum Schulbesuch anhalten</td><td>Berufsschule besuchen und an Prüfungen teilnehmen</td></tr>
+<tr><td>Nur Aufgaben übertragen, die dem Ausbildungszweck dienen</td><td>Den <strong>Ausbildungsnachweis</strong> (Berichtsheft) führen</td></tr>
+<tr><td>Ausbildungsnachweis regelmäßig durchsehen, Vergütung zahlen</td><td>Betriebsordnung einhalten, Arbeitsmittel pfleglich behandeln</td></tr>
+<tr><td>Am Ende ein <strong>Zeugnis</strong> ausstellen</td><td>Über Betriebs- und Geschäftsgeheimnisse schweigen</td></tr>
+</table>
+<p><strong>Probezeit:</strong> mindestens einen, höchstens vier Monate. In dieser Zeit können beide Seiten jederzeit ohne Frist kündigen. <strong>Nach der Probezeit</strong> kann der Betrieb nur noch fristlos aus wichtigem Grund kündigen, etwa bei Diebstahl. Der Auszubildende kann zusätzlich mit vier Wochen Frist kündigen, wenn er die Ausbildung aufgibt oder einen anderen Beruf erlernen will. Jede Kündigung muss schriftlich erfolgen, nach der Probezeit mit Angabe der Gründe.</p>
+<p><strong>Ende:</strong> Die Ausbildung endet mit Ablauf der vereinbarten Zeit. Wird die Abschlussprüfung vorher bestanden, endet sie bereits mit der <strong>Bekanntgabe des Ergebnisses</strong> durch den Prüfungsausschuss. Wer nicht besteht, kann die Verlängerung bis zur nächsten Wiederholungsprüfung verlangen, höchstens um ein Jahr. Arbeitet ein Absolvent nach dem Ende einfach weiter, ohne dass etwas vereinbart wurde, gilt ein <strong>unbefristetes Arbeitsverhältnis</strong> als begründet.</p>
+<div class="callout"><span class="tag">Prüfungsfalle</span>Vertragsende laut Vertrag 31. Juli, Prüfung bestanden und Ergebnis bekanntgegeben am 20. Juni: Das Ausbildungsverhältnis endet am <strong>20. Juni</strong>, nicht am 31. Juli. Ab dem 21. Juni wird gearbeitet, nicht mehr ausgebildet, und wer dann ohne neuen Vertrag weiterbeschäftigt wird, ist unbefristet angestellt.</div>
+
+<h3>Jugendarbeitsschutz (JArbSchG)</h3>
+<p>Für Beschäftigte <strong>unter 18 Jahren</strong> gilt zusätzlich das Jugendarbeitsschutzgesetz. Es zieht engere Grenzen als das Arbeitszeitgesetz für Erwachsene, weil Jugendliche noch wachsen und lernen. Ein Bild dazu: Das Arbeitszeitgesetz ist die Höchstgeschwindigkeit auf der Landstraße, das JArbSchG die Tempo-30-Zone vor der Schule.</p>
+<table>
+<tr><th>Regel</th><th>Jugendliche unter 18</th></tr>
+<tr><td>Arbeitszeit</td><td>höchstens <strong>8 Stunden am Tag</strong> und <strong>40 Stunden in der Woche</strong>, an <strong>5 Tagen</strong>. Wird an einzelnen Tagen kürzer gearbeitet, an den übrigen bis 8,5 Stunden</td></tr>
+<tr><td>Ruhepausen</td><td><strong>30 Minuten</strong> bei mehr als 4,5 bis 6 Stunden, <strong>60 Minuten</strong> bei mehr als 6 Stunden. Als Pause zählt nur, was mindestens 15 Minuten dauert</td></tr>
+<tr><td>Freizeit und Nachtruhe</td><td>mindestens <strong>12 Stunden</strong> zwischen zwei Arbeitstagen, keine Beschäftigung zwischen <strong>20 und 6 Uhr</strong> (Ausnahmen für einzelne Branchen)</td></tr>
+<tr><td>Berufsschule</td><td>Beginnt der Unterricht vor 9 Uhr, darf vorher nicht gearbeitet werden. Ein Schultag mit mehr als 5 Unterrichtsstunden à 45 Minuten wird einmal pro Woche mit <strong>8 Stunden</strong> angerechnet, danach geht es nicht mehr in den Betrieb</td></tr>
+<tr><td>Urlaub</td><td>mindestens <strong>30 Werktage</strong>, wer zu Beginn des Kalenderjahres noch nicht 16 ist, <strong>27</strong> unter 17, <strong>25</strong> unter 18</td></tr>
+<tr><td>Gesundheit</td><td>ärztliche <strong>Erstuntersuchung</strong> vor Beginn der Beschäftigung, Nachuntersuchung nach dem ersten Jahr</td></tr>
+</table>
+<div class="callout"><span class="tag">Beispiel</span>Lea hat am 3. März Geburtstag und wird 17. Maßgeblich ist das Alter zu <strong>Beginn des Kalenderjahres</strong>: Am 1. Januar war sie 16, also noch nicht 17, und hat Anspruch auf <strong>27 Werktage</strong>. Werktage sind Montag bis Samstag. Bei einer Fünftagewoche entspricht das 22,5 Arbeitstagen.</div>
+<p>Für Erwachsene gilt das <strong>Arbeitszeitgesetz</strong>: werktäglich 8 Stunden, verlängerbar auf 10, wenn im Schnitt von sechs Monaten 8 Stunden nicht überschritten werden. 30 Minuten Pause bei mehr als 6 Stunden, 45 Minuten bei mehr als 9 Stunden, 11 Stunden Ruhezeit. Gesetzlicher Mindesturlaub nach dem Bundesurlaubsgesetz: 24 Werktage.</p>
+
+<h3>Mitbestimmung: Betriebsrat und JAV (BetrVG)</h3>
+<p>Der <strong>Betriebsrat</strong> ist die gewählte Vertretung der Belegschaft gegenüber dem Arbeitgeber, so wie ein Mieterbeirat die Mieter gegenüber der Hausverwaltung vertritt. Gewählt werden kann er in Betrieben mit in der Regel mindestens <strong>fünf ständigen wahlberechtigten Arbeitnehmern</strong>, von denen drei wählbar sind. Wahlberechtigt ist, wer mindestens 16 Jahre alt ist. Die Amtszeit beträgt <strong>vier Jahre</strong>. Pflicht ist ein Betriebsrat nicht: Die Belegschaft muss ihn wählen wollen.</p>
+<p>Seine Rechte sind gestuft, von schwach bis stark:</p>
+<table>
+<tr><th>Stufe</th><th>Bedeutung</th><th>Beispiel</th></tr>
+<tr><td>Informationsrecht</td><td>Der Arbeitgeber muss rechtzeitig und umfassend unterrichten</td><td>Planung neuer Technik, Personalplanung</td></tr>
+<tr><td>Anhörungs- und Beratungsrecht</td><td>Der Betriebsrat muss gehört werden, entscheiden darf der Arbeitgeber</td><td><strong>Vor jeder Kündigung</strong>, ohne Anhörung ist sie unwirksam</td></tr>
+<tr><td>Widerspruchs- bzw. Zustimmungsverweigerungsrecht</td><td>Der Betriebsrat kann eine Maßnahme blockieren, das Arbeitsgericht entscheidet</td><td>Einstellung, Versetzung, Eingruppierung in Unternehmen mit mehr als 20 Wahlberechtigten</td></tr>
+<tr><td><strong>Mitbestimmungsrecht</strong></td><td>Ohne Zustimmung des Betriebsrats geht es nicht, im Streit entscheidet die Einigungsstelle</td><td>Beginn und Ende der Arbeitszeit, Pausen, Urlaubsplan, <strong>technische Einrichtungen, die Leistung oder Verhalten überwachen können</strong></td></tr>
+</table>
+<p>Für IT-Fachleute ist der letzte Punkt der wichtigste: Ein Ticketsystem mit Bearbeitungszeiten, eine Zeiterfassung, Videoüberwachung oder eine Software, die Anmeldungen protokolliert, sind „technische Einrichtungen“. Ihre Einführung ist mitbestimmungspflichtig, unabhängig davon, ob der Arbeitgeber die Daten tatsächlich auswerten will. Ergebnis ist meist eine <strong>Betriebsvereinbarung</strong>.</p>
+<p>Die <strong>Jugend- und Auszubildendenvertretung (JAV)</strong> vertritt Beschäftigte unter 18 und Auszubildende unter 25. Sie wird gewählt, wenn mindestens fünf solche Beschäftigte im Betrieb sind <strong>und</strong> es einen Betriebsrat gibt, denn die JAV handelt über den Betriebsrat, nicht direkt gegenüber dem Arbeitgeber. Amtszeit: zwei Jahre.</p>
+
+<h3>Tarifvertrag, Betriebsvereinbarung, Arbeitsvertrag</h3>
+<p>Arbeitsbedingungen kommen aus mehreren Ebenen, die wie Stockwerke übereinander liegen. Oben steht das Gesetz mit den Mindeststandards, darunter der <strong>Tarifvertrag</strong> zwischen Gewerkschaft und Arbeitgeberverband (oder einem einzelnen Arbeitgeber beim Haustarif), dann die <strong>Betriebsvereinbarung</strong> zwischen Betriebsrat und Arbeitgeber, ganz unten der einzelne <strong>Arbeitsvertrag</strong>. Eine untere Ebene darf die obere nicht unterschreiten, sie darf aber mehr bieten: Das ist das <strong>Günstigkeitsprinzip</strong>. Ein Arbeitsvertrag mit 20 Urlaubstagen ist insoweit unwirksam, es gelten die gesetzlichen 24 Werktage. Einer mit 30 Tagen ist erlaubt.</p>
+<p>Die <strong>Tarifautonomie</strong> bedeutet, dass Gewerkschaften und Arbeitgeberverbände Löhne und Arbeitsbedingungen ohne staatliche Einmischung aushandeln. Während ein Tarifvertrag läuft, gilt die <strong>Friedenspflicht</strong>: Über die darin geregelten Punkte wird nicht gestreikt.</p>
+
+<h3>Kündigung des Arbeitsverhältnisses</h3>
+<p>Eine Kündigung ist eine einseitige, empfangsbedürftige Willenserklärung: Sie wirkt mit dem <strong>Zugang</strong> beim anderen, nicht mit dem Datum auf dem Brief. Sie muss <strong>schriftlich</strong> mit eigenhändiger Unterschrift erfolgen. E-Mail, Fax oder WhatsApp genügen nicht. Unterschieden werden die <strong>ordentliche</strong> Kündigung mit Frist und die <strong>außerordentliche</strong> (fristlose) Kündigung aus wichtigem Grund, die innerhalb von zwei Wochen ab Kenntnis des Grundes erklärt werden muss. Einvernehmlich endet ein Arbeitsverhältnis durch einen <strong>Aufhebungsvertrag</strong>.</p>
+<table>
+<tr><th>Situation (§ 622 BGB)</th><th>Kündigungsfrist</th></tr>
+<tr><td>In der Probezeit (höchstens 6 Monate)</td><td>2 Wochen, zu jedem Tag</td></tr>
+<tr><td>Grundfrist, gilt immer für den Arbeitnehmer</td><td>4 Wochen zum 15. oder zum Ende eines Kalendermonats</td></tr>
+<tr><td>Arbeitgeber kündigt, Betriebszugehörigkeit 2 / 5 / 8 Jahre</td><td>1 / 2 / 3 Monate zum Monatsende</td></tr>
+<tr><td>Arbeitgeber kündigt, Betriebszugehörigkeit 10 / 12 / 15 / 20 Jahre</td><td>4 / 5 / 6 / 7 Monate zum Monatsende</td></tr>
+</table>
+<div class="callout"><span class="tag">Fristen rechnen</span>Herr Demir arbeitet seit sechs Jahren im Betrieb. Die Kündigung des Arbeitgebers geht ihm am <strong>10. März</strong> zu. Fünf Jahre sind überschritten, also 2 Monate zum Monatsende: frühestens 10. Mai, nächstes Monatsende <strong>31. Mai</strong>.<br>
+Kündigt Herr Demir selbst, gilt für ihn die Grundfrist: 4 Wochen ab 10. März sind der 7. April, nächster Termin ist der <strong>15. April</strong>.<br>
+Die verlängerten Fristen schützen den, der lange dabei ist. Sie gelten nur, wenn der Arbeitgeber kündigt, sofern der Vertrag nichts anderes regelt.</div>
+<p>Das <strong>Kündigungsschutzgesetz (KSchG)</strong> greift, wenn das Arbeitsverhältnis länger als <strong>sechs Monate</strong> besteht und der Betrieb in der Regel <strong>mehr als zehn</strong> Arbeitnehmer beschäftigt. Dann braucht eine ordentliche Kündigung durch den Arbeitgeber einen Grund, der sie <strong>sozial rechtfertigt</strong>: personenbedingt (etwa lange Krankheit mit schlechter Prognose), verhaltensbedingt (etwa wiederholtes Zuspätkommen, in der Regel erst nach einer <strong>Abmahnung</strong>) oder betriebsbedingt (Stelle fällt weg, mit Sozialauswahl). Wer sich wehren will, muss innerhalb von <strong>drei Wochen</strong> nach Zugang Kündigungsschutzklage beim Arbeitsgericht erheben, sonst gilt die Kündigung als wirksam.</p>
+<p><strong>Besonderen Kündigungsschutz</strong> haben unter anderem Schwangere und Beschäftigte in Elternzeit, schwerbehinderte Menschen (Zustimmung des Integrationsamts nötig), Mitglieder von Betriebsrat und JAV sowie Auszubildende nach der Probezeit.</p>
+
+<h3>Arbeitszeugnis</h3>
+<p>Bei Ende eines Arbeitsverhältnisses besteht Anspruch auf ein schriftliches Zeugnis. Das <strong>einfache Zeugnis</strong> nennt nur Art und Dauer der Tätigkeit. Das <strong>qualifizierte Zeugnis</strong> beurteilt zusätzlich Leistung und Verhalten, es wird auf Verlangen ausgestellt. Ein Zeugnis muss <strong>wahr</strong> und zugleich <strong>wohlwollend</strong> sein, darf also das berufliche Fortkommen nicht unnötig erschweren. Deshalb hat sich eine verschlüsselte Zeugnissprache entwickelt, in der Kritik höflich klingt:</p>
+<table>
+<tr><th>Formulierung</th><th>entspricht etwa</th></tr>
+<tr><td>„stets zu unserer vollsten Zufriedenheit“</td><td>sehr gut</td></tr>
+<tr><td>„stets zu unserer vollen Zufriedenheit“</td><td>gut</td></tr>
+<tr><td>„zu unserer vollen Zufriedenheit“</td><td>befriedigend</td></tr>
+<tr><td>„zu unserer Zufriedenheit“</td><td>ausreichend</td></tr>
+<tr><td>„im Großen und Ganzen zu unserer Zufriedenheit“</td><td>mangelhaft</td></tr>
+</table>
+<p>Auch Auszubildende erhalten am Ende ein Zeugnis, auf Verlangen ebenfalls ein qualifiziertes.</p>
+
+<h3>Rechtsformen von Unternehmen</h3>
+<p>Die Rechtsform entscheidet vor allem, <strong>wer mit welchem Vermögen haftet</strong>. Ein Bild: Bei der unbeschränkten Haftung gibt es keine Wand zwischen Firma und Wohnzimmer, für Schulden der Firma kann der Gläubiger auch auf Haus, Auto und Sparbuch des Inhabers zugreifen. Kapitalgesellschaften ziehen eine Brandschutzmauer: Es brennt nur das Firmenvermögen, die Gesellschafter riskieren ihre Einlage, nicht mehr.</p>
+<table>
+<tr><th>Rechtsform</th><th>Gründer</th><th>Mindestkapital</th><th>Haftung</th><th>Geschäftsführung</th></tr>
+<tr><td><strong>Einzelunternehmen</strong> (e. K. bei Eintrag)</td><td>1 Person</td><td>keines</td><td>Inhaber unbeschränkt mit Privatvermögen</td><td>Inhaber</td></tr>
+<tr><td><strong>GbR</strong></td><td>mindestens 2</td><td>keines</td><td>alle Gesellschafter unbeschränkt und gesamtschuldnerisch</td><td>alle gemeinsam, wenn nichts anderes vereinbart</td></tr>
+<tr><td><strong>OHG</strong></td><td>mindestens 2</td><td>keines</td><td>alle unbeschränkt, unmittelbar und gesamtschuldnerisch</td><td>jeder Gesellschafter</td></tr>
+<tr><td><strong>KG</strong></td><td>mind. 1 Komplementär + 1 Kommanditist</td><td>keines</td><td><strong>Komplementär</strong> unbeschränkt, <strong>Kommanditist</strong> nur bis zur Höhe seiner Einlage</td><td>Komplementär</td></tr>
+<tr><td><strong>GmbH</strong></td><td>ab 1 Person</td><td><strong>25.000 EUR</strong> Stammkapital</td><td>Gesellschaft mit ihrem Vermögen, Gesellschafter nur mit ihrer Einlage</td><td>Geschäftsführer, bestellt von der Gesellschafterversammlung</td></tr>
+<tr><td><strong>UG (haftungsbeschränkt)</strong></td><td>ab 1 Person</td><td>ab 1 EUR, ein Viertel des Gewinns als Rücklage bis 25.000 EUR</td><td>wie GmbH</td><td>Geschäftsführer</td></tr>
+<tr><td><strong>AG</strong></td><td>ab 1 Person</td><td><strong>50.000 EUR</strong> Grundkapital</td><td>Gesellschaft mit ihrem Vermögen, Aktionäre nur mit ihren Aktien</td><td><strong>Vorstand</strong>, kontrolliert vom <strong>Aufsichtsrat</strong>, gewählt von der Hauptversammlung</td></tr>
+</table>
+<p>Einzelunternehmen, GbR, OHG und KG sind <strong>Personengesellschaften</strong> bzw. -unternehmen: Im Mittelpunkt stehen die Menschen, die mit ihrem Vermögen einstehen. GmbH, UG und AG sind <strong>Kapitalgesellschaften</strong> und eigene juristische Personen. Eine Mischform ist die <strong>GmbH &amp; Co. KG</strong>: Komplementär ist eine GmbH, sodass am Ende keine natürliche Person unbeschränkt haftet.</p>
+<div class="callout"><span class="tag">Prüfungsfalle</span>„Die GmbH haftet beschränkt“ ist falsch. Die GmbH selbst haftet <strong>unbeschränkt mit ihrem gesamten Gesellschaftsvermögen</strong>. Beschränkt ist das Risiko der <strong>Gesellschafter</strong>: Sie verlieren höchstens ihre Einlage. Bei der KG lautet die typische Frage, wer haftet: Der Komplementär mit allem, der Kommanditist nur mit seiner Einlage, und dafür darf er die Geschäfte auch nicht führen.</div>
+
+<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-vertraege">Verträge &amp; Rechtsgeschäfte</a> · <a href="#r-markt">Markt &amp; Wirtschaftssektoren</a> · <a href="#r-projekt">Projektmanagement</a> · <a href="#r-datenschutz">Datenschutz</a></div>
+</section>
 <section id="r-vertraege">
 <h2>Verträge &amp; Rechtsgeschäfte</h2>
 <p>Ein Vertrag kommt durch zwei übereinstimmende Willenserklärungen zustande: <strong>Angebot</strong> und <strong>Annahme</strong>. Beide müssen inhaltlich deckungsgleich sein. Weicht die Annahme vom Angebot ab, gilt sie als Ablehnung verbunden mit einem neuen Angebot.</p>
@@ -2227,7 +2777,39 @@ Im <a href="subnetting-trainer/">Subnetting Trainer</a> kann dieses Thema geziel
 </table>
 <p>Wichtig für die Prüfung: Bei Mängeln hat die <strong>Nacherfüllung Vorrang</strong>. Erst wenn sie fehlschlägt, verweigert wird oder unzumutbar ist, kommen Minderung, Rücktritt oder Schadensersatz in Betracht.</p>
 
-<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-kalkulation">Kaufmännisches Rechnen</a> · <a href="#r-markt">Markt &amp; Wirtschaftssektoren</a> · <a href="#r-ap1">AP1</a></div>
+<h3>Softwarelizenzen</h3>
+<p>Wer Software kauft, kauft kein Eigentum am Programm, sondern ein <strong>Nutzungsrecht</strong>. Die Lizenz legt fest, wer die Software wie oft, wo und wie lange nutzen darf. Das Urheberrecht bleibt beim Hersteller. Unterlizenzierung, also mehr Installationen oder Nutzer als Lizenzen, ist ein Urheberrechtsverstoß. Bei einem Lizenzaudit des Herstellers wird es teuer.</p>
+<table>
+<tr><th>Lizenzmodell</th><th>Bedeutung</th><th>Passt, wenn …</th></tr>
+<tr><td>Einzelplatzlizenz</td><td>Ein Gerät oder ein Benutzer</td><td>wenige Arbeitsplätze</td></tr>
+<tr><td>Volumenlizenz</td><td>Viele Lizenzen in einem Vertrag, zentral verwaltet, mit Mengenrabatt</td><td>ein Unternehmen viele gleiche Arbeitsplätze ausstattet</td></tr>
+<tr><td>Standortlizenz (Site License)</td><td>Beliebig viele Installationen an einem Standort oder im ganzen Unternehmen</td><td>fast jeder die Software braucht</td></tr>
+<tr><td>OEM-Lizenz</td><td>Mit neuer Hardware ausgeliefert und an dieses Gerät gebunden</td><td>Software mit dem Rechner gekauft wird, sie stirbt mit ihm</td></tr>
+<tr><td>Abonnement (Miete, SaaS)</td><td>Nutzungsrecht nur, solange gezahlt wird, Updates und Upgrades inklusive</td><td>man immer die aktuelle Version will und laufende statt einmalige Kosten akzeptiert</td></tr>
+<tr><td>Named User</td><td>Die Lizenz ist an eine bestimmte Person gebunden</td><td>feste Personen dauerhaft arbeiten</td></tr>
+<tr><td>Concurrent User (Floating)</td><td>Begrenzt wird die Zahl der <em>gleichzeitigen</em> Nutzer, ein Lizenzserver zählt mit</td><td>viele die Software gelegentlich, aber nie alle zugleich nutzen</td></tr>
+<tr><td>Freeware</td><td>Kostenlos nutzbar, Quellcode meist nicht offen, gewerbliche Nutzung oft ausgeschlossen</td><td>die Lizenz die geplante Nutzung ausdrücklich erlaubt</td></tr>
+<tr><td>Shareware</td><td>Zum Testen kostenlos, danach kostenpflichtig oder eingeschränkt</td><td>man vor dem Kauf ausprobieren will</td></tr>
+<tr><td>Open Source</td><td>Quellcode offen, darf genutzt, verändert und weitergegeben werden, unter den Bedingungen der jeweiligen Lizenz</td><td>siehe unten</td></tr>
+</table>
+<p><strong>Open Source heißt nicht „ohne Bedingungen“.</strong> Freizügige Lizenzen wie <strong>MIT</strong> oder <strong>Apache</strong> verlangen im Kern nur, dass der Lizenzhinweis erhalten bleibt. <strong>Copyleft</strong>-Lizenzen wie die <strong>GPL</strong> verlangen dagegen: Wer ein Programm, das GPL-Code enthält, an andere weitergibt, muss es ebenfalls unter der GPL weitergeben und den Quellcode offenlegen. Für ein Unternehmen, das sein Produkt verkaufen will, ohne den Code zu veröffentlichen, kann eine eingebundene GPL-Bibliothek deshalb ein echtes Problem sein. Vor dem Einsatz einer Bibliothek wird also immer ihre Lizenz geprüft.</p>
+
+<h3>Zugriffslizenzen: User CAL oder Device CAL</h3>
+<p>Für Serverdienste braucht man neben der Serverlizenz oft <strong>Zugriffslizenzen</strong> (CAL, Client Access License) für jeden, der zugreift. Es gibt sie in zwei Formen. Das Bild aus dem Nahverkehr: Die <strong>User CAL</strong> ist eine persönliche Monatskarte, sie gilt für ihren Inhaber in jedem Bus. Die <strong>Device CAL</strong> ist an einen Sitzplatz geschraubt: Wer auch immer dort sitzt, fährt mit.</p>
+<div class="callout"><span class="tag">Rechenbeispiel</span><strong>Büro:</strong> 30 Mitarbeiter, jeder mit Notebook und Smartphone, also 60 Geräte. User CAL: 30 Lizenzen. Device CAL: 60 Lizenzen. Günstiger ist die <strong>User CAL</strong>.<br>
+<strong>Produktion im Dreischichtbetrieb:</strong> 20 Terminals, an denen nacheinander 60 Mitarbeiter arbeiten. User CAL: 60 Lizenzen. Device CAL: 20 Lizenzen. Günstiger ist die <strong>Device CAL</strong>.<br>
+Merksatz: Mehr Geräte als Menschen, dann User CAL. Mehr Menschen als Geräte, dann Device CAL.</div>
+
+<h3>Update oder Upgrade</h3>
+<table>
+<tr><th></th><th>Update</th><th>Upgrade</th></tr>
+<tr><td>Inhalt</td><td>Fehlerbehebungen, Sicherheitslücken schließen, kleine Verbesserungen innerhalb derselben Version</td><td>Neue Hauptversion mit neuen Funktionen, oft geänderter Oberfläche</td></tr>
+<tr><td>Kosten</td><td>Meist kostenlos oder in der Wartung enthalten</td><td>Meist kostenpflichtig, außer im Abonnement oder mit Wartungsvertrag (Software Assurance)</td></tr>
+<tr><td>Risiko</td><td>Gering, sollte zeitnah eingespielt werden</td><td>Höher: Kompatibilität, Schulung, ggf. neue Hardwareanforderungen, vorher testen</td></tr>
+<tr><td>Beispiel</td><td>Version 4.2.1 auf 4.2.2</td><td>Version 4 auf Version 5</td></tr>
+</table>
+
+<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-kalkulation">Kaufmännisches Rechnen</a> · <a href="#r-markt">Markt &amp; Wirtschaftssektoren</a> · <a href="#r-ap1">AP1</a> · <a href="#r-arbeit">Ausbildung, Arbeitsrecht &amp; Rechtsformen</a></div>
 </section>
 
 <section id="r-virt">
@@ -2709,7 +3291,7 @@ Im <a href="subnetting-trainer/">Subnetting Trainer</a> kann dieses Thema geziel
   <a href="/nachschlagen/osi-modell/" data-r="r-osi">OSI-Modell</a> · <a href="/nachschlagen/subnetting/" data-r="r-subnetting">Subnetting</a> · <a href="/nachschlagen/ipv4-ipv6/" data-r="r-ip">IPv4 &amp; IPv6</a> · <a href="/nachschlagen/it-sicherheit/" data-r="r-security">IT-Sicherheit</a> · <a href="/nachschlagen/verschluesselung-pki/" data-r="r-krypto">Verschlüsselung</a> · <a href="/nachschlagen/datenschutz-informationssicherheit/" data-r="r-datenschutz">Datenschutz</a> · <a href="/nachschlagen/projektmanagement/" data-r="r-projekt">Projektmanagement</a> · <a href="/nachschlagen/it-hardware-energie/" data-r="r-hardware">IT-Hardware</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/" data-r="r-ap1">Wissenswertes zur AP1</a> ·
   <a href="/nachschlagen/">Alle Kapitel einzeln</a> · <a href="/#glossar" data-ansicht="lib">Glossar</a>
 </nav>
-<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">49</span> Kategorien · <span id="footQs">1407</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
+<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">51</span> Kategorien · <span id="footQs">1540</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
 <div class="footer-copy">© 2026 boxberger.app · <a href="#" id="imprintLink" class="imprint-link">Impressum &amp; Datenschutz</a></div>
 </div></footer>
 

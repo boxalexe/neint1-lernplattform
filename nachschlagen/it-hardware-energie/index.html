@@ -56,7 +56,7 @@
 <header>
   <div class="wrap">
     <a class="seite-marke" href="/" aria-label="Layer 8 Academy – Startseite"><span class="t-neint">Layer</span> <svg class="title-8" width="44" height="44" viewBox="0 0 120 120" aria-label="L8A" role="img"><path d="M60,60 C34,60 24,26 60,26 C96,26 86,60 60,60 Z" fill="none" stroke="#3ddc84" stroke-width="7" stroke-linecap="round"/><path d="M60,94 C86,94 96,60 60,60 C24,60 34,94 60,94 Z" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="26" x2="18" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="52" x2="30" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><path d="M102,68 L92,94 M102,68 L112,94 M95,86 L107,86" stroke="#3ddc84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> <span class="t-symb">Academy</span></a>
-    <p class="header-specs"><span id="specCats">49</span> Kategorien · <span id="specQs">1407</span> Fragen · <span id="specGloss">586</span> Nachschlagebegriffe</p>
+    <p class="header-specs"><span id="specCats">51</span> Kategorien · <span id="specQs">1540</span> Fragen · <span id="specGloss">725</span> Nachschlagebegriffe</p>
     <div class="a11y-wrap">
       <div class="quick-search" id="quickSearch">
         <button class="qs-toggle" id="qsToggle" aria-label="Begriffe suchen" title="Begriffe suchen" aria-expanded="false">
@@ -234,11 +234,42 @@ Merken Sie sich die Reihenfolge: erst summieren, dann Reserve aufschlagen, dann 
 </table>
 <div class="callout"><span class="tag">Prüfungsfalle</span>Der <strong>Nadeldrucker</strong> wirkt veraltet, ist aber die einzige der genannten Techniken, die <em>Durchschläge</em> erzeugen kann, weil sie mechanisch auf das Papier schlägt. Genau danach wird gefragt, wenn im Szenario mehrlagige Formulare vorkommen. <strong>Multifunktionsgeräte</strong> vereinen Drucken, Scannen, Kopieren und teils Faxen in einem Gerät und sparen dadurch Platz und Anschaffungskosten.</div>
 
+<h3>USV-Bauarten und USV-Rechnung</h3>
+<p>Nicht jede USV schützt gleich gut. Die Norm IEC 62040-3 unterscheidet drei Bauarten. Die Kürzel beschreiben, wovon die Ausgangsspannung abhängt: <strong>VFD</strong> (Voltage and Frequency Dependent) hängt in Spannung und Frequenz vom Netz ab, <strong>VI</strong> (Voltage Independent) gleicht Spannungsschwankungen aus, <strong>VFI</strong> (Voltage and Frequency Independent) ist von beidem unabhängig.</p>
+<p>Ein Bild aus dem Straßenverkehr: Die <strong>VFD</strong> ist der Ersatzreifen im Kofferraum. Solange der Reifen hält, fährt man normal; platzt er, muss man anhalten und wechseln, und dieser Moment ist die Umschaltzeit. Die <strong>VI</strong> ist ein gutes Fahrwerk: Schlaglöcher und Bodenwellen (Spannungsschwankungen) bügelt es selbst aus, bei einem Platten muss aber auch hier gewechselt werden. Die <strong>VFI</strong> ist ein Elektroauto, das immer aus dem eigenen Akku fährt. Die Ladesäule (das Netz) lädt nur nach. Fällt sie aus, merkt der Motor nichts, weil er nie direkt an ihr hing.</p>
+<table>
+<tr><th>Bauart</th><th>Auch genannt</th><th>Arbeitsweise</th><th>Umschaltzeit</th><th>Einsatz</th></tr>
+<tr><td><strong>VFD</strong></td><td>Offline, Standby</td><td>Die Last hängt direkt am Netz. Erst bei Ausfall schaltet die USV auf den Wechselrichter um.</td><td>Einige Millisekunden</td><td>Einzelne Arbeitsplatzrechner, Heimnetz</td></tr>
+<tr><td><strong>VI</strong></td><td>Line-Interactive</td><td>Wie VFD, zusätzlich regelt ein Spannungsregler Über- und Unterspannung aus, ohne den Akku zu belasten.</td><td>Kurz, wenige Millisekunden</td><td>Kleine Server, Netzwerkschränke, Büros</td></tr>
+<tr><td><strong>VFI</strong></td><td>Online, Doppelwandler</td><td>Der Netzstrom wird gleichgerichtet, lädt den Akku und wird dann neu zu sauberer Wechselspannung erzeugt. Die Last hängt immer am Wechselrichter.</td><td>Keine</td><td>Rechenzentren, Medizintechnik, alles Unternehmenskritische</td></tr>
+</table>
+<p><strong>VA oder Watt:</strong> Auf USV-Datenblättern stehen meist zwei Werte. Die <strong>Scheinleistung</strong> in Voltampere (VA) ist das, was die USV liefern muss. Die <strong>Wirkleistung</strong> in Watt (W) ist das, was die Geräte tatsächlich in Arbeit und Wärme umsetzen. Verbunden sind beide über den <strong>Leistungsfaktor</strong> cos φ: Wirkleistung = Scheinleistung × cos φ. Ein Server mit 600 W Wirkleistung und einem Leistungsfaktor von 0,8 braucht also 600 ÷ 0,8 = <strong>750 VA</strong>. Eine USV mit „1000 VA / 600 W“ ist damit ausgelastet, auch wenn die VA-Zahl noch Luft verspricht. Beide Grenzen müssen eingehalten werden.</p>
+<div class="callout"><span class="tag">Rechenbeispiel: Wann startet das Notstromaggregat?</span>Eine USV kann die Server bei voller Ladung rechnerisch 50 Minuten versorgen. Der Akku soll nie unter 20 % fallen. Ein Notstromaggregat braucht vom Start bis zur Betriebsbereitschaft 4 Minuten. Vereinfachung: Die Ladung sinkt gleichmäßig.<br>
+100 % reichen 50 Minuten, also verbraucht jede Minute 100 % ÷ 50 = <strong>2 %</strong>.<br>
+In den 4 Minuten Anlaufzeit gehen 4 × 2 % = <strong>8 %</strong> verloren.<br>
+Damit beim Übernehmen noch 20 % übrig sind, muss der Start bei 20 % + 8 % = <strong>28 %</strong> Ladung eingeleitet werden.<br>
+Der häufigste Fehler: das Aggregat erst bei 20 % zu starten. Dann ist der Akku bei Betriebsbereitschaft schon bei 12 %.</div>
+
+<h3>Barcode, QR-Code, RFID und NFC</h3>
+<p>Waren, Geräte und Ausweise automatisch zu erkennen, nennt man <strong>Auto-ID</strong>. Der Unterschied liegt darin, ob der Leser „hinsehen“ muss oder ob er per Funk fragt.</p>
+<table>
+<tr><th>Verfahren</th><th>Prinzip</th><th>Reichweite</th><th>Sichtkontakt nötig</th><th>Typischer Einsatz</th></tr>
+<tr><td><strong>Barcode</strong> (z. B. EAN-13)</td><td>Strichcode, optisch gelesen</td><td>Zentimeter bis wenige Dezimeter</td><td>Ja, jedes Etikett einzeln</td><td>Kasse, Lager, Inventaraufkleber</td></tr>
+<tr><td><strong>QR-Code</strong></td><td>Zweidimensionales Punktmuster, mit Fehlerkorrektur</td><td>Wie Barcode, mit Kamera</td><td>Ja</td><td>Links, WLAN-Zugangsdaten, Tickets, Zahlungsdaten</td></tr>
+<tr><td><strong>RFID</strong></td><td>Chip mit Antenne, per Funk ausgelesen. Passive Transponder holen ihre Energie aus dem Lesefeld</td><td>Wenige Zentimeter bis mehrere Meter, je nach Frequenz</td><td>Nein, auch durch Verpackung, viele Etiketten gleichzeitig (Pulkerfassung)</td><td>Logistik, Diebstahlsicherung, Zutrittskarten</td></tr>
+<tr><td><strong>NFC</strong></td><td>Spezielle RFID-Variante auf 13,56 MHz, Geräte können lesen und senden</td><td>Wenige Zentimeter</td><td>Nein, aber bewusstes Heranhalten</td><td>Kontaktlos bezahlen, Kopplung von Geräten, Ausweise</td></tr>
+</table>
+<p>Die kurze Reichweite von NFC ist Absicht: Wer zahlen will, muss die Karte oder das Smartphone bewusst ans Terminal halten. RFID im Lager soll dagegen eine ganze Palette auf einmal erfassen, wenn sie durch das Tor fährt.</p>
+<div class="callout"><span class="tag">Die Prüfziffer der EAN</span>Die letzte Ziffer einer EAN-13 ist eine <strong>Prüfziffer</strong>. Sie fängt Lesefehler und Zahlendreher ab. Die ersten zwölf Ziffern werden abwechselnd mit 1 und 3 gewichtet und addiert. Prüfziffer ist der Betrag, der zur nächsten Zehnerzahl fehlt.<br>
+Beispiel 4 0 0 1 2 3 4 5 6 7 8 9: 4·1 + 0·3 + 0·1 + 1·3 + 2·1 + 3·3 + 4·1 + 5·3 + 6·1 + 7·3 + 8·1 + 9·3 = 99.<br>
+Bis zur 100 fehlt 1, die vollständige Nummer lautet also <strong>4001234567891</strong>. Liest der Scanner eine falsche Ziffer, passt die Prüfziffer nicht mehr, und die Kasse piept.</div>
+
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="/nachschlagen/kabel-medien-hardware/">Kabel, Medien & Hardware</a> · <a href="/nachschlagen/virtualisierung/">Virtualisierung Grundlagen</a> · <a href="/nachschlagen/systemhaertung/">Systemhärtung</a></div>
 </section>
 <section class="seite-feld">
 <h2>Mehr aus Systeme &amp; Storage</h2>
 <ul class="seite-karten">
+  <li><a href="/nachschlagen/betriebssysteme-benutzerverwaltung/"><span class="sk-titel">Betriebssysteme &amp; Benutzerverwaltung</span><span class="sk-text">Der Prüfungsbereich der AP1 heißt Einrichten eines IT-gestützten Arbeitsplatzes . Wer einen Arbeitsplatz einrichtet, entscheidet über Dateisystem …</span></a></li>
   <li><a href="/nachschlagen/virtualisierung/"><span class="sk-titel">Virtualisierung Grundlagen</span><span class="sk-text">Virtuell heißt: nicht real vorhanden, aber real erscheinend. Die virtuelle Infrastruktur läuft dabei auf echter Hardware, Virtualisierung von …</span></a></li>
   <li><a href="/nachschlagen/hypervisor/"><span class="sk-titel">Hypervisor &amp; Virtualisierungstechnik</span><span class="sk-text">Ein Hypervisor erstellt und verwaltet virtuelle Maschinen und stellt ihnen eine Abstraktionsschicht aus virtueller Hardware bereit.</span></a></li>
   <li><a href="/nachschlagen/storage-systeme/"><span class="sk-titel">Storage-Systeme</span><span class="sk-text">Block-Storage: Der Speicher wird in gleich große Blöcke aufgeteilt und ohne eigene Struktur bereitgestellt.</span></a></li>
@@ -255,7 +286,7 @@ Merken Sie sich die Reihenfolge: erst summieren, dann Reserve aufschlagen, dann 
   <a href="/nachschlagen/osi-modell/" data-r="r-osi">OSI-Modell</a> · <a href="/nachschlagen/subnetting/" data-r="r-subnetting">Subnetting</a> · <a href="/nachschlagen/ipv4-ipv6/" data-r="r-ip">IPv4 &amp; IPv6</a> · <a href="/nachschlagen/it-sicherheit/" data-r="r-security">IT-Sicherheit</a> · <a href="/nachschlagen/verschluesselung-pki/" data-r="r-krypto">Verschlüsselung</a> · <a href="/nachschlagen/datenschutz-informationssicherheit/" data-r="r-datenschutz">Datenschutz</a> · <a href="/nachschlagen/projektmanagement/" data-r="r-projekt">Projektmanagement</a> · <a href="/nachschlagen/it-hardware-energie/" data-r="r-hardware">IT-Hardware</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/" data-r="r-ap1">Wissenswertes zur AP1</a> ·
   <a href="/nachschlagen/">Alle Kapitel einzeln</a> · <a href="/#glossar" data-ansicht="lib">Glossar</a>
 </nav>
-<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">49</span> Kategorien · <span id="footQs">1407</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
+<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">51</span> Kategorien · <span id="footQs">1540</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
 <div class="footer-copy">© 2026 boxberger.app · <a href="/#impressum" class="imprint-link">Impressum &amp; Datenschutz</a></div>
 </div></footer>
 

@@ -61,6 +61,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://layer8academy.boxberger.app/nachschlagen/betriebssysteme-benutzerverwaltung/</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://layer8academy.boxberger.app/nachschlagen/bsi-grundschutz/</loc>
     <lastmod>2026-11-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -278,6 +284,12 @@
   </url>
   <url>
     <loc>https://layer8academy.boxberger.app/nachschlagen/verschluesselung-pki/</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://layer8academy.boxberger.app/nachschlagen/ausbildung-arbeitsrecht-rechtsformen/</loc>
     <lastmod>2026-11-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

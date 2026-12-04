@@ -56,7 +56,7 @@
 <header>
   <div class="wrap">
     <a class="seite-marke" href="/" aria-label="Layer 8 Academy – Startseite"><span class="t-neint">Layer</span> <svg class="title-8" width="44" height="44" viewBox="0 0 120 120" aria-label="L8A" role="img"><path d="M60,60 C34,60 24,26 60,26 C96,26 86,60 60,60 Z" fill="none" stroke="#3ddc84" stroke-width="7" stroke-linecap="round"/><path d="M60,94 C86,94 96,60 60,60 C24,60 34,94 60,94 Z" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="26" x2="18" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="52" x2="30" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><path d="M102,68 L92,94 M102,68 L112,94 M95,86 L107,86" stroke="#3ddc84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> <span class="t-symb">Academy</span></a>
-    <p class="header-specs"><span id="specCats">49</span> Kategorien · <span id="specQs">1407</span> Fragen · <span id="specGloss">586</span> Nachschlagebegriffe</p>
+    <p class="header-specs"><span id="specCats">51</span> Kategorien · <span id="specQs">1540</span> Fragen · <span id="specGloss">725</span> Nachschlagebegriffe</p>
     <div class="a11y-wrap">
       <div class="quick-search" id="quickSearch">
         <button class="qs-toggle" id="qsToggle" aria-label="Begriffe suchen" title="Begriffe suchen" aria-expanded="false">
@@ -140,6 +140,88 @@
 <p>Im <strong>IT-Betrieb</strong> zeigt sich Qualität in messbaren Servicegrößen wie Verfügbarkeit, Reaktions- und Lösungszeiten, die im Service Level Agreement vereinbart sind. Der Übergang ist fließend: Was im Projekt an Qualität versäumt wurde, erzeugt im Betrieb dauerhaft Störungen und Aufwand.</p>
 <div class="callout"><span class="tag">Typische AP1-Fragen</span>Abgrenzung von Qualitätssicherung und Qualitätskontrolle, die vier Phasen des PDCA-Zyklus in richtiger Reihenfolge, Anwendung des Zyklus auf ein vorgegebenes Szenario, Inhalte eines Qualitätsmanagementplans sowie die Einordnung von Qualität ins magische Dreieck.</div>
 
+<h3>Software testen</h3>
+<p>Tests sind die Qualitätskontrolle der Softwareentwicklung. Sie können zeigen, dass Fehler vorhanden sind, aber nie beweisen, dass keine mehr da sind. Deshalb kommt es darauf an, mit wenigen Testfällen möglichst viele Fehler zu finden.</p>
+<p><strong>Teststufen</strong> folgen dem Aufbau des Programms von klein nach groß:</p>
+<table>
+<tr><th>Teststufe</th><th>Was wird geprüft</th><th>Wer testet typischerweise</th></tr>
+<tr><td>Modul- oder Komponententest</td><td>Eine einzelne Methode oder Klasse für sich</td><td>Entwickler, meist automatisiert (z. B. JUnit)</td></tr>
+<tr><td>Integrationstest</td><td>Das Zusammenspiel mehrerer Module, Schnittstellen, Datenbank</td><td>Entwicklerteam</td></tr>
+<tr><td>Systemtest</td><td>Das ganze System gegen die Anforderungen aus dem Pflichtenheft</td><td>Testteam in einer produktionsnahen Umgebung</td></tr>
+<tr><td>Abnahmetest</td><td>Erfüllt das System, was der Auftraggeber bestellt hat?</td><td>Auftraggeber, endet mit dem Abnahmeprotokoll</td></tr>
+</table>
+<p>Nach jeder Änderung prüft ein <strong>Regressionstest</strong>, ob Funktionen, die vorher liefen, noch immer laufen. Ohne Automatisierung ist das kaum zu leisten.</p>
+
+<h3>Black-Box- und White-Box-Test</h3>
+<p>Ein Bild aus der Werkstatt: Beim <strong>Black-Box-Test</strong> macht der Kunde eine Probefahrt. Er kennt den Motor nicht, er prüft nur: Springt das Auto an, bremst es, schaltet es sauber? Beim <strong>White-Box-Test</strong> steht der Mechatroniker mit offener Motorhaube und Diagnosegerät daneben und prüft gezielt jedes Bauteil und jeden Stromkreis, weil er den Schaltplan kennt.</p>
+<table>
+<tr><th></th><th>Black-Box-Test</th><th>White-Box-Test</th></tr>
+<tr><td>Grundlage</td><td>Spezifikation: Was soll herauskommen?</td><td>Quellcode: Wie ist es programmiert?</td></tr>
+<tr><td>Code bekannt</td><td>Nein</td><td>Ja</td></tr>
+<tr><td>Testfälle aus</td><td>Äquivalenzklassen, Grenzwertanalyse</td><td>Überdeckung von Anweisungen, Zweigen, Pfaden</td></tr>
+<tr><td>Findet</td><td>Fehlende oder falsch umgesetzte Funktionen</td><td>Unerreichbaren Code, vergessene Fälle, Fehler in selten durchlaufenen Zweigen</td></tr>
+</table>
+<p>Werden beide Sichten kombiniert, etwa wenn ein Tester die Datenbankstruktur kennt, aber nicht den Code, spricht man von einem <strong>Grey-Box-Test</strong>.</p>
+
+<h3>Äquivalenzklassen und Grenzwerte</h3>
+<p>Statt jeden möglichen Wert zu testen, teilt man die Eingaben in <strong>Äquivalenzklassen</strong>: Gruppen, die das Programm gleich behandeln sollte. Aus jeder Klasse genügt ein Vertreter. Weil Fehler gern an den Rändern sitzen, ein <code>&lt;</code> statt <code>&lt;=</code> etwa, testet die <strong>Grenzwertanalyse</strong> zusätzlich die Werte direkt an jeder Grenze.</p>
+<div class="callout"><span class="tag">Beispiel</span>Ein Webshop gewährt ab einem Bestellwert von 50 EUR versandkostenfreie Lieferung. Bestellwerte unter 0 sind ungültig.<br>
+Klassen: ungültig (unter 0), mit Versandkosten (0 bis unter 50), versandkostenfrei (ab 50).<br>
+Vertreter: −5, 20, 80. Grenzwerte: −0,01 und 0, 49,99 und 50.<br>
+Sieben Testfälle statt unendlich vieler, und der klassische Fehler <code>wert &gt; 50</code> statt <code>wert &gt;= 50</code> fällt beim Grenzwert 50 sofort auf.</div>
+
+<h3>Überdeckungstests</h3>
+<p>White-Box-Tests messen, wie viel des Codes die Testfälle tatsächlich durchlaufen haben. Gefragt wird nach drei Stufen, jede strenger als die vorige:</p>
+<table>
+<tr><th>Überdeckung</th><th>Kurzname</th><th>Forderung</th></tr>
+<tr><td>Anweisungsüberdeckung</td><td>C0</td><td>Jede Anweisung wird mindestens einmal ausgeführt</td></tr>
+<tr><td>Zweigüberdeckung</td><td>C1</td><td>Jeder Zweig wird mindestens einmal durchlaufen, bei jeder Bedingung also der Ja- <em>und</em> der Nein-Fall, auch ein leerer Nein-Zweig</td></tr>
+<tr><td>Pfadüberdeckung</td><td>C2</td><td>Jeder mögliche Weg vom Anfang bis zum Ende wird durchlaufen</td></tr>
+</table>
+<div class="callout"><span class="tag">Testfälle zählen</span>Ein Programm prüft nacheinander zwei Bedingungen, beide ohne Sonst-Zweig:<br>
+<code>wenn menge &gt; 10 dann rabatt = 5</code><br>
+<code>wenn kunde ist Stammkunde dann rabatt = rabatt + 2</code><br>
+<strong>C0:</strong> Ein Testfall, in dem beide Bedingungen wahr sind, führt jede Anweisung aus. <strong>1 Testfall.</strong><br>
+<strong>C1:</strong> Zusätzlich müssen beide leeren Nein-Zweige durchlaufen werden, etwa mit einem Testfall, in dem beide Bedingungen falsch sind. <strong>2 Testfälle.</strong><br>
+<strong>C2:</strong> Alle Kombinationen: ja/ja, ja/nein, nein/ja, nein/nein. <strong>4 Testfälle.</strong><br>
+Bei n hintereinander stehenden Bedingungen wächst die Pfadzahl auf 2<sup>n</sup>, mit Schleifen wird sie schnell unüberschaubar. Deshalb ist in der Praxis die Zweigüberdeckung der übliche Maßstab.</div>
+<p>Die <strong>Bedingungsüberdeckung</strong> geht noch eine Ebene tiefer: Bei zusammengesetzten Bedingungen wie <code>a &gt; 0 UND b &gt; 0</code> muss jede Teilbedingung einmal wahr und einmal falsch gewesen sein.</p>
+
+<h3>Fehlerarten</h3>
+<table>
+<tr><th>Fehlerart</th><th>Wann er auffällt</th><th>Beispiel</th></tr>
+<tr><td><strong>Syntaxfehler</strong></td><td>Beim Übersetzen, der Compiler bricht ab</td><td>Fehlendes Semikolon, falsch geschriebenes Schlüsselwort, Klammer nicht geschlossen</td></tr>
+<tr><td><strong>Laufzeitfehler</strong></td><td>Während der Ausführung, das Programm stürzt ab oder wirft eine Ausnahme</td><td>Division durch null, Zugriff auf Index 10 eines Arrays mit 10 Feldern, Datei nicht vorhanden</td></tr>
+<tr><td><strong>Logischer (semantischer) Fehler</strong></td><td>Gar nicht von selbst: Das Programm läuft, liefert aber ein falsches Ergebnis</td><td><code>&lt;</code> statt <code>&lt;=</code>, falscher Index, Brutto statt Netto berechnet</td></tr>
+</table>
+<p>Logische Fehler sind die gefährlichsten, weil keine Fehlermeldung auf sie hinweist. Nur Tests mit vorher berechneten Sollwerten oder ein <strong>Schreibtischtest</strong>, bei dem man den Code Zeile für Zeile auf Papier durchspielt, decken sie auf.</p>
+<p>Ein Testfall wird so dokumentiert, dass jeder ihn wiederholen kann: Nummer, Vorbedingung, Eingabe, <strong>erwartetes Ergebnis</strong>, tatsächliches Ergebnis, Bewertung. Ohne vorher festgelegtes erwartetes Ergebnis ist ein Test wertlos, man würde jedes Ergebnis für richtig halten. Übungen mit Code dazu stehen in <strong>Code lesen</strong> im Kurs Prüfungswissen AP2.</p>
+
+<h3>Continuous Integration und Continuous Delivery (CI/CD)</h3>
+<p>Früher wurde Software in großen Abständen zusammengeführt, gebaut und von Hand auf den Server kopiert. Jede Auslieferung war ein Großereignis mit vielen Überraschungen. Bei <strong>Continuous Integration (CI)</strong> führen alle Entwickler ihre Änderungen mehrmals täglich in der gemeinsamen Versionsverwaltung (Git) zusammen. Jede Änderung löst automatisch eine <strong>Pipeline</strong> aus: Code bauen, alle automatisierten Tests ausführen, Codequalität prüfen. Schlägt ein Schritt fehl, erfährt der Verursacher es innerhalb von Minuten, solange er den Code noch im Kopf hat.</p>
+<p>Ein Bild aus der Fertigung: Die Pipeline ist ein Fließband mit Prüfstationen. Jedes Bauteil durchläuft dieselben Stationen in derselben Reihenfolge, und was an einer Station durchfällt, kommt nicht weiter. <strong>Continuous Delivery (CD)</strong> verlängert das Band bis zur Auslieferung: Jede erfolgreich geprüfte Version ist jederzeit auslieferbar, der letzte Schritt in die Produktion wird per Knopfdruck freigegeben. Bei <strong>Continuous Deployment</strong> entfällt auch dieser Knopfdruck, jede grüne Version geht automatisch live.</p>
+<table>
+<tr><th>Vorteil</th><th>Warum</th></tr>
+<tr><td>Fehler werden früh gefunden</td><td>Jede kleine Änderung wird sofort gebaut und getestet</td></tr>
+<tr><td>Weniger Integrationsprobleme</td><td>Kleine, häufige Zusammenführungen statt eines großen Knalls am Ende</td></tr>
+<tr><td>Reproduzierbare Auslieferung</td><td>Immer derselbe automatische Ablauf, keine vergessenen Handgriffe</td></tr>
+<tr><td>Schnelleres Feedback vom Kunden</td><td>Neue Funktionen sind in Tagen statt Monaten beim Anwender</td></tr>
+</table>
+<p>Voraussetzung ist eine gute <strong>Testabdeckung</strong> mit automatisierten Unit- und Integrationstests. Eine Pipeline ohne Tests liefert nur schneller Fehler aus. CI/CD gehört zum Gedanken von <strong>DevOps</strong>: Entwicklung (Development) und Betrieb (Operations) arbeiten eng zusammen, statt sich fertige Software über den Zaun zu werfen.</p>
+
+<h3>Barrierefreiheit und inklusives Design</h3>
+<p>Software ist erst dann gut, wenn alle sie benutzen können, auch Menschen mit Seh-, Hör-, motorischen oder kognitiven Einschränkungen, ältere Menschen oder jemand mit gebrochenem Arm. <strong>Barrierefreiheit</strong> beseitigt Hindernisse, <strong>inklusives Design</strong> bezieht unterschiedliche Nutzer schon beim Entwurf ein, statt nachträglich Rampen anzubauen. Davon profitieren alle: Untertitel helfen auch im Großraumbüro ohne Kopfhörer, gute Kontraste auch bei Sonnenlicht auf dem Smartphone.</p>
+<p>Maßstab sind die <strong>Web Content Accessibility Guidelines (WCAG)</strong> mit vier Grundsätzen:</p>
+<table>
+<tr><th>Grundsatz</th><th>Bedeutung</th><th>Umsetzung</th></tr>
+<tr><td><strong>Wahrnehmbar</strong></td><td>Inhalte sind mit mehr als einem Sinn erfassbar</td><td>Alternativtexte für Bilder, Untertitel für Videos, ausreichender Kontrast, Information nicht nur über Farbe</td></tr>
+<tr><td><strong>Bedienbar</strong></td><td>Alle Funktionen sind auf verschiedenen Wegen nutzbar</td><td>vollständige Bedienung per Tastatur, sichtbarer Fokus, genug Zeit, große Klickflächen</td></tr>
+<tr><td><strong>Verständlich</strong></td><td>Inhalte und Bedienung sind nachvollziehbar</td><td>einfache Sprache, einheitliche Navigation, klare Fehlermeldungen mit Lösungshinweis</td></tr>
+<tr><td><strong>Robust</strong></td><td>Inhalte funktionieren mit verschiedenen Geräten und Hilfsmitteln</td><td>sauberes HTML mit richtigen Elementen und Beschriftungen, damit Screenreader sie vorlesen können</td></tr>
+</table>
+<p>Öffentliche Stellen sind über die <strong>BITV 2.0</strong> zur Barrierefreiheit verpflichtet. Seit Mitte 2025 gilt mit dem <strong>Barrierefreiheitsstärkungsgesetz (BFSG)</strong> eine Pflicht auch für viele private Angebote, etwa Onlineshops, Bankdienste und E-Books. Verwandt sind die Grundsätze der Dialoggestaltung aus der <strong>DIN EN ISO 9241-110</strong>, darunter Aufgabenangemessenheit, Erwartungskonformität und Robustheit gegen Benutzungsfehler.</p>
+<div class="callout"><span class="tag">Prüfungsfalle</span>„Pflichtfelder sind rot markiert“ reicht nicht: Wer rot und grün nicht unterscheiden kann, sieht keinen Unterschied, und ein Screenreader liest keine Farbe vor. Information darf nie <strong>nur</strong> über Farbe vermittelt werden, zusätzlich braucht es Text oder ein Symbol, etwa ein Sternchen mit der Erklärung „Pflichtfeld“.</div>
+
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="/nachschlagen/projektmanagement/">Projektmanagement</a> · <a href="/nachschlagen/epk-geschaeftsprozesse/">EPK &amp; Geschäftsprozesse</a> · <a href="/nachschlagen/itil-servicemanagement/">ITIL &amp; IT-Servicemanagement</a> · <a href="/code-lernen/kurs/ap2/testen/">Code lesen: Testen: Testfälle, Grenzwerte, Unit-Tests</a></div>
 </section>
 <section class="seite-feld">
@@ -150,6 +232,7 @@
   <li><a href="/nachschlagen/itil-servicemanagement/"><span class="sk-titel">ITIL &amp; IT-Servicemanagement</span><span class="sk-text">ITIL (IT Infrastructure Library) ist kein Gesetz und keine Norm, sondern eine Sammlung bewährter Praktiken für den Betrieb von IT-Services.</span></a></li>
   <li><a href="/nachschlagen/kaufmaennisches-rechnen/"><span class="sk-titel">Kaufmännisches Rechnen</span><span class="sk-text">Die Bezugskalkulation ermittelt, was eine Ware am Ende wirklich kostet. Sie wird strikt von oben nach unten gerechnet, jede Stufe baut auf der …</span></a></li>
   <li><a href="/nachschlagen/vertraege-recht/"><span class="sk-titel">Verträge &amp; Rechtsgeschäfte</span><span class="sk-text">Ein Vertrag kommt durch zwei übereinstimmende Willenserklärungen zustande: Angebot und Annahme . Beide müssen inhaltlich deckungsgleich sein.</span></a></li>
+  <li><a href="/nachschlagen/ausbildung-arbeitsrecht-rechtsformen/"><span class="sk-titel">Ausbildung, Arbeitsrecht &amp; Rechtsformen</span><span class="sk-text">Dieser Teil gehört zur Wirtschafts- und Sozialkunde. Er betrifft jeden Auszubildenden und Umschüler direkt: Was im Ausbildungsvertrag stehen muss …</span></a></li>
   <li><a href="/nachschlagen/markt-wirtschaftssektoren/"><span class="sk-titel">Markt &amp; Wirtschaftssektoren</span><span class="sk-text">Die Marktform ergibt sich aus der Zahl der Anbieter und Nachfrager. Sie bestimmt, wie viel Einfluss ein einzelner Marktteilnehmer auf den Preis hat.</span></a></li>
   <li><a href="/nachschlagen/marketing-marktforschung/"><span class="sk-titel">Marketing &amp; Marktforschung</span><span class="sk-text">Marketing umfasst alle Maßnahmen, mit denen ein Betrieb Kundenbedürfnisse erkennt, sein Angebot am Markt platziert und damit seine Unternehmensziele …</span></a></li>
   <li><a href="/nachschlagen/it-dokumentation/"><span class="sk-titel">IT-Dokumentation</span><span class="sk-text">Dokumentation ist kein lästiger Anhang, sondern Teil der Leistung. Sie sichert Wissen unabhängig von einzelnen Personen, macht Entscheidungen …</span></a></li>
@@ -164,7 +247,7 @@
   <a href="/nachschlagen/osi-modell/" data-r="r-osi">OSI-Modell</a> · <a href="/nachschlagen/subnetting/" data-r="r-subnetting">Subnetting</a> · <a href="/nachschlagen/ipv4-ipv6/" data-r="r-ip">IPv4 &amp; IPv6</a> · <a href="/nachschlagen/it-sicherheit/" data-r="r-security">IT-Sicherheit</a> · <a href="/nachschlagen/verschluesselung-pki/" data-r="r-krypto">Verschlüsselung</a> · <a href="/nachschlagen/datenschutz-informationssicherheit/" data-r="r-datenschutz">Datenschutz</a> · <a href="/nachschlagen/projektmanagement/" data-r="r-projekt">Projektmanagement</a> · <a href="/nachschlagen/it-hardware-energie/" data-r="r-hardware">IT-Hardware</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/" data-r="r-ap1">Wissenswertes zur AP1</a> ·
   <a href="/nachschlagen/">Alle Kapitel einzeln</a> · <a href="/#glossar" data-ansicht="lib">Glossar</a>
 </nav>
-<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">49</span> Kategorien · <span id="footQs">1407</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
+<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">51</span> Kategorien · <span id="footQs">1540</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
 <div class="footer-copy">© 2026 boxberger.app · <a href="/#impressum" class="imprint-link">Impressum &amp; Datenschutz</a></div>
 </div></footer>
 

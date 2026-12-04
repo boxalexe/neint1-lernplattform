@@ -56,7 +56,7 @@
 <header>
   <div class="wrap">
     <a class="seite-marke" href="/" aria-label="Layer 8 Academy – Startseite"><span class="t-neint">Layer</span> <svg class="title-8" width="44" height="44" viewBox="0 0 120 120" aria-label="L8A" role="img"><path d="M60,60 C34,60 24,26 60,26 C96,26 86,60 60,60 Z" fill="none" stroke="#3ddc84" stroke-width="7" stroke-linecap="round"/><path d="M60,94 C86,94 96,60 60,60 C24,60 34,94 60,94 Z" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="26" x2="18" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="52" x2="30" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><path d="M102,68 L92,94 M102,68 L112,94 M95,86 L107,86" stroke="#3ddc84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> <span class="t-symb">Academy</span></a>
-    <p class="header-specs"><span id="specCats">49</span> Kategorien · <span id="specQs">1407</span> Fragen · <span id="specGloss">586</span> Nachschlagebegriffe</p>
+    <p class="header-specs"><span id="specCats">51</span> Kategorien · <span id="specQs">1540</span> Fragen · <span id="specGloss">725</span> Nachschlagebegriffe</p>
     <div class="a11y-wrap">
       <div class="quick-search" id="quickSearch">
         <button class="qs-toggle" id="qsToggle" aria-label="Begriffe suchen" title="Begriffe suchen" aria-expanded="false">
@@ -126,7 +126,33 @@
 <p><strong>3. Normalform:</strong> 2NF erfüllt, und kein Nichtschlüsselattribut hängt von einem <em>anderen Nichtschlüsselattribut</em> ab (keine transitive Abhängigkeit). Steht in der Mitarbeitertabelle neben der AbteilungsNr auch der Abteilungsname, hängt dieser transitiv über die AbteilungsNr am Schlüssel, er gehört in die Abteilungstabelle.</p>
 <div class="callout"><span class="tag">Merkhilfe</span>"The key, the whole key, and nothing but the key": 1NF = atomare Werte, 2NF = vom ganzen Schlüssel abhängig, 3NF = nur vom Schlüssel abhängig.</div>
 
-<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="/nachschlagen/oop-uml/">OOP & UML</a> · <a href="/nachschlagen/api-rest-soap/">API, REST, SOAP & Webhook</a> · <a href="/nachschlagen/it-dokumentation/">IT-Dokumentation</a> · <a href="/code-lernen/kurs/sql/">Code lesen: SQL und Datenbanken</a> · <a href="/code-lernen/kurs/ap2/erm/">Code lesen: ERM und Normalisierung</a></div>
+<h3>Schlüssel und referenzielle Integrität</h3>
+<p>Der <strong>Primärschlüssel</strong> macht jede Zeile einer Tabelle eindeutig, zum Beispiel die Kundennummer. Ein <strong>Fremdschlüssel</strong> ist eine Spalte, die auf den Primärschlüssel einer anderen Tabelle verweist: <code>bestellung.kunde_id</code> sagt, welchem Kunden eine Bestellung gehört. <strong>Referenzielle Integrität</strong> heißt, dass jeder dieser Verweise auf einen Datensatz zeigt, den es wirklich gibt.</p>
+<p>Ein Bild aus der Bücherei: Jede Ausleihkarte nennt eine Lesernummer. Wird ein Leser aus der Kartei gestrichen, während noch Karten auf ihn verweisen, zeigen diese Karten ins Leere. Solche verwaisten Datensätze verhindert die Datenbank, wenn der Fremdschlüssel mit <code>FOREIGN KEY … REFERENCES</code> angelegt ist. Was beim Löschen des Elterndatensatzes passiert, legt eine Regel am Fremdschlüssel fest:</p>
+<table>
+<tr><th>Regel</th><th>Wirkung beim Löschen</th><th>Bücherei-Bild</th></tr>
+<tr><td><code>ON DELETE RESTRICT</code> / <code>NO ACTION</code> (Standard)</td><td>Löschen wird verweigert, solange Kinddatensätze existieren</td><td>Austritt erst, wenn alle Bücher zurück sind</td></tr>
+<tr><td><code>ON DELETE CASCADE</code></td><td>Kinddatensätze werden mitgelöscht</td><td>Mit dem Leser verschwinden auch seine Karten</td></tr>
+<tr><td><code>ON DELETE SET NULL</code></td><td>Fremdschlüssel der Kinder wird NULL, die Zeilen bleiben</td><td>Die Karte bleibt, die Lesernummer wird geschwärzt</td></tr>
+</table>
+<div class="callout"><span class="tag">Prüfungsfalle</span>„Was passiert, wenn ein Kunde mit offenen Bestellungen gelöscht wird?“ Ohne weitere Angabe gilt RESTRICT bzw. NO ACTION: Die Datenbank verweigert das Löschen mit einer Fehlermeldung. CASCADE ist bequem, aber gefährlich, ein einziges DELETE kann über mehrere Tabellen hinweg Tausende Zeilen mitnehmen. Für Rechnungen und Bestellungen, die aufbewahrt werden müssen, ist es die falsche Wahl.</div>
+
+<h3>Trigger und gespeicherte Prozeduren</h3>
+<p>Ein <strong>Trigger</strong> ist SQL-Code, der <strong>automatisch</strong> vor oder nach einem <code>INSERT</code>, <code>UPDATE</code> oder <code>DELETE</code> auf einer Tabelle läuft, wie ein Bewegungsmelder, der das Licht einschaltet, ohne dass jemand zum Schalter geht. Im Trigger stehen die Zeile vor der Änderung (<code>OLD</code>) und danach (<code>NEW</code>) zur Verfügung. Typische Einsätze: Preisänderungen protokollieren, den Lagerbestand nach jeder Bestellung herunterzählen, Regeln erzwingen, die ein einfacher CHECK nicht ausdrücken kann.</p>
+<p>Eine <strong>gespeicherte Prozedur</strong> (Stored Procedure) ist ein benanntes SQL-Programm mit Parametern, das in der Datenbank liegt und mit <code>CALL name(…)</code> aufgerufen wird, wie eine Kurzwahltaste am Telefon. Anders als der Trigger läuft sie nur auf Aufruf. Vorteile: Die Logik steht an einer Stelle für alle Anwendungen, über das Netz geht nur der kurze Aufruf, und ein Benutzer kann das Recht bekommen, die Prozedur auszuführen, ohne die Tabellen dahinter direkt ändern zu dürfen. Der Nachteil beider Werkzeuge: Sie arbeiten unsichtbar im Hintergrund und gehören deshalb in die Dokumentation.</p>
+
+<h3>NoSQL: wenn Tabellen nicht passen</h3>
+<p>Relationale Datenbanken verlangen ein festes Schema: Jede Zeile hat dieselben Spalten. Das ist ideal für Rechnungen, Kunden und Bestellungen. Es wird mühsam, wenn Daten sehr unterschiedlich aufgebaut sind, sich ihre Struktur ständig ändert oder riesige Mengen auf viele Server verteilt werden müssen. Dafür gibt es <strong>NoSQL</strong>-Datenbanken („not only SQL“). Ein Bild: Die relationale Datenbank ist ein Formularschrank, in dem jedes Blatt dieselben Felder hat. Eine Dokumentendatenbank ist ein Ordner mit Steckbriefen, bei denen jeder so viele Angaben haben darf, wie er braucht.</p>
+<table>
+<tr><th>Art</th><th>Speichert</th><th>Typischer Einsatz</th><th>Beispiel</th></tr>
+<tr><td>Dokumentenorientiert</td><td>Dokumente, meist im JSON-Format, jedes mit eigener Struktur</td><td>Produktkataloge, Inhalte von Webseiten</td><td>MongoDB</td></tr>
+<tr><td>Key-Value</td><td>Schlüssel und zugehöriger Wert, sonst nichts</td><td>Sitzungsdaten, Zwischenspeicher (Cache)</td><td>Redis</td></tr>
+<tr><td>Spaltenorientiert</td><td>Daten spaltenweise, auf viele Server verteilt</td><td>sehr große Mengen an Mess- und Protokolldaten</td><td>Cassandra</td></tr>
+<tr><td>Graphdatenbank</td><td>Knoten und ihre Beziehungen</td><td>soziale Netzwerke, Empfehlungen, Routen</td><td>Neo4j</td></tr>
+</table>
+<p>Relationale Datenbanken garantieren mit <strong>ACID</strong> (Atomarität, Konsistenz, Isolation, Dauerhaftigkeit), dass eine Transaktion ganz oder gar nicht ausgeführt wird. Viele NoSQL-Systeme lockern das zugunsten von Geschwindigkeit und Verteilbarkeit: Nach einer Änderung sind alle Kopien erst nach kurzer Zeit wieder gleich (<strong>eventual consistency</strong>). Für eine Überweisung ist das untragbar, für die Zahl der Likes unter einem Beitrag egal. Die Wahl folgt also aus den Daten: feste Struktur und strenge Konsistenz sprechen für SQL, wechselnde Struktur und horizontale Skalierung auf viele Server für NoSQL.</p>
+
+<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="/nachschlagen/oop-uml/">OOP & UML</a> · <a href="/nachschlagen/api-rest-soap/">API, REST, SOAP & Webhook</a> · <a href="/nachschlagen/it-dokumentation/">IT-Dokumentation</a> · <a href="/code-lernen/kurs/sql/">Code lesen: SQL und Datenbanken</a> · <a href="/code-lernen/kurs/ap2/erm/">Code lesen: ERM und Normalisierung</a> · <a href="/code-lernen/kurs/sql/integritaet/">Code lesen: Integrität und Trigger</a></div>
 </section>
 <section class="seite-feld">
 <h2>Mehr aus Software &amp; Grundlagen</h2>
@@ -146,7 +172,7 @@
   <a href="/nachschlagen/osi-modell/" data-r="r-osi">OSI-Modell</a> · <a href="/nachschlagen/subnetting/" data-r="r-subnetting">Subnetting</a> · <a href="/nachschlagen/ipv4-ipv6/" data-r="r-ip">IPv4 &amp; IPv6</a> · <a href="/nachschlagen/it-sicherheit/" data-r="r-security">IT-Sicherheit</a> · <a href="/nachschlagen/verschluesselung-pki/" data-r="r-krypto">Verschlüsselung</a> · <a href="/nachschlagen/datenschutz-informationssicherheit/" data-r="r-datenschutz">Datenschutz</a> · <a href="/nachschlagen/projektmanagement/" data-r="r-projekt">Projektmanagement</a> · <a href="/nachschlagen/it-hardware-energie/" data-r="r-hardware">IT-Hardware</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/" data-r="r-ap1">Wissenswertes zur AP1</a> ·
   <a href="/nachschlagen/">Alle Kapitel einzeln</a> · <a href="/#glossar" data-ansicht="lib">Glossar</a>
 </nav>
-<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">49</span> Kategorien · <span id="footQs">1407</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
+<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">51</span> Kategorien · <span id="footQs">1540</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
 <div class="footer-copy">© 2026 boxberger.app · <a href="/#impressum" class="imprint-link">Impressum &amp; Datenschutz</a></div>
 </div></footer>
 

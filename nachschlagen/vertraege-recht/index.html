@@ -56,7 +56,7 @@
 <header>
   <div class="wrap">
     <a class="seite-marke" href="/" aria-label="Layer 8 Academy – Startseite"><span class="t-neint">Layer</span> <svg class="title-8" width="44" height="44" viewBox="0 0 120 120" aria-label="L8A" role="img"><path d="M60,60 C34,60 24,26 60,26 C96,26 86,60 60,60 Z" fill="none" stroke="#3ddc84" stroke-width="7" stroke-linecap="round"/><path d="M60,94 C86,94 96,60 60,60 C24,60 34,94 60,94 Z" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="26" x2="18" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="52" x2="30" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><path d="M102,68 L92,94 M102,68 L112,94 M95,86 L107,86" stroke="#3ddc84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> <span class="t-symb">Academy</span></a>
-    <p class="header-specs"><span id="specCats">49</span> Kategorien · <span id="specQs">1407</span> Fragen · <span id="specGloss">586</span> Nachschlagebegriffe</p>
+    <p class="header-specs"><span id="specCats">51</span> Kategorien · <span id="specQs">1540</span> Fragen · <span id="specGloss">725</span> Nachschlagebegriffe</p>
     <div class="a11y-wrap">
       <div class="quick-search" id="quickSearch">
         <button class="qs-toggle" id="qsToggle" aria-label="Begriffe suchen" title="Begriffe suchen" aria-expanded="false">
@@ -132,7 +132,39 @@
 </table>
 <p>Wichtig für die Prüfung: Bei Mängeln hat die <strong>Nacherfüllung Vorrang</strong>. Erst wenn sie fehlschlägt, verweigert wird oder unzumutbar ist, kommen Minderung, Rücktritt oder Schadensersatz in Betracht.</p>
 
-<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="/nachschlagen/kaufmaennisches-rechnen/">Kaufmännisches Rechnen</a> · <a href="/nachschlagen/markt-wirtschaftssektoren/">Markt &amp; Wirtschaftssektoren</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/">AP1</a></div>
+<h3>Softwarelizenzen</h3>
+<p>Wer Software kauft, kauft kein Eigentum am Programm, sondern ein <strong>Nutzungsrecht</strong>. Die Lizenz legt fest, wer die Software wie oft, wo und wie lange nutzen darf. Das Urheberrecht bleibt beim Hersteller. Unterlizenzierung, also mehr Installationen oder Nutzer als Lizenzen, ist ein Urheberrechtsverstoß. Bei einem Lizenzaudit des Herstellers wird es teuer.</p>
+<table>
+<tr><th>Lizenzmodell</th><th>Bedeutung</th><th>Passt, wenn …</th></tr>
+<tr><td>Einzelplatzlizenz</td><td>Ein Gerät oder ein Benutzer</td><td>wenige Arbeitsplätze</td></tr>
+<tr><td>Volumenlizenz</td><td>Viele Lizenzen in einem Vertrag, zentral verwaltet, mit Mengenrabatt</td><td>ein Unternehmen viele gleiche Arbeitsplätze ausstattet</td></tr>
+<tr><td>Standortlizenz (Site License)</td><td>Beliebig viele Installationen an einem Standort oder im ganzen Unternehmen</td><td>fast jeder die Software braucht</td></tr>
+<tr><td>OEM-Lizenz</td><td>Mit neuer Hardware ausgeliefert und an dieses Gerät gebunden</td><td>Software mit dem Rechner gekauft wird, sie stirbt mit ihm</td></tr>
+<tr><td>Abonnement (Miete, SaaS)</td><td>Nutzungsrecht nur, solange gezahlt wird, Updates und Upgrades inklusive</td><td>man immer die aktuelle Version will und laufende statt einmalige Kosten akzeptiert</td></tr>
+<tr><td>Named User</td><td>Die Lizenz ist an eine bestimmte Person gebunden</td><td>feste Personen dauerhaft arbeiten</td></tr>
+<tr><td>Concurrent User (Floating)</td><td>Begrenzt wird die Zahl der <em>gleichzeitigen</em> Nutzer, ein Lizenzserver zählt mit</td><td>viele die Software gelegentlich, aber nie alle zugleich nutzen</td></tr>
+<tr><td>Freeware</td><td>Kostenlos nutzbar, Quellcode meist nicht offen, gewerbliche Nutzung oft ausgeschlossen</td><td>die Lizenz die geplante Nutzung ausdrücklich erlaubt</td></tr>
+<tr><td>Shareware</td><td>Zum Testen kostenlos, danach kostenpflichtig oder eingeschränkt</td><td>man vor dem Kauf ausprobieren will</td></tr>
+<tr><td>Open Source</td><td>Quellcode offen, darf genutzt, verändert und weitergegeben werden, unter den Bedingungen der jeweiligen Lizenz</td><td>siehe unten</td></tr>
+</table>
+<p><strong>Open Source heißt nicht „ohne Bedingungen“.</strong> Freizügige Lizenzen wie <strong>MIT</strong> oder <strong>Apache</strong> verlangen im Kern nur, dass der Lizenzhinweis erhalten bleibt. <strong>Copyleft</strong>-Lizenzen wie die <strong>GPL</strong> verlangen dagegen: Wer ein Programm, das GPL-Code enthält, an andere weitergibt, muss es ebenfalls unter der GPL weitergeben und den Quellcode offenlegen. Für ein Unternehmen, das sein Produkt verkaufen will, ohne den Code zu veröffentlichen, kann eine eingebundene GPL-Bibliothek deshalb ein echtes Problem sein. Vor dem Einsatz einer Bibliothek wird also immer ihre Lizenz geprüft.</p>
+
+<h3>Zugriffslizenzen: User CAL oder Device CAL</h3>
+<p>Für Serverdienste braucht man neben der Serverlizenz oft <strong>Zugriffslizenzen</strong> (CAL, Client Access License) für jeden, der zugreift. Es gibt sie in zwei Formen. Das Bild aus dem Nahverkehr: Die <strong>User CAL</strong> ist eine persönliche Monatskarte, sie gilt für ihren Inhaber in jedem Bus. Die <strong>Device CAL</strong> ist an einen Sitzplatz geschraubt: Wer auch immer dort sitzt, fährt mit.</p>
+<div class="callout"><span class="tag">Rechenbeispiel</span><strong>Büro:</strong> 30 Mitarbeiter, jeder mit Notebook und Smartphone, also 60 Geräte. User CAL: 30 Lizenzen. Device CAL: 60 Lizenzen. Günstiger ist die <strong>User CAL</strong>.<br>
+<strong>Produktion im Dreischichtbetrieb:</strong> 20 Terminals, an denen nacheinander 60 Mitarbeiter arbeiten. User CAL: 60 Lizenzen. Device CAL: 20 Lizenzen. Günstiger ist die <strong>Device CAL</strong>.<br>
+Merksatz: Mehr Geräte als Menschen, dann User CAL. Mehr Menschen als Geräte, dann Device CAL.</div>
+
+<h3>Update oder Upgrade</h3>
+<table>
+<tr><th></th><th>Update</th><th>Upgrade</th></tr>
+<tr><td>Inhalt</td><td>Fehlerbehebungen, Sicherheitslücken schließen, kleine Verbesserungen innerhalb derselben Version</td><td>Neue Hauptversion mit neuen Funktionen, oft geänderter Oberfläche</td></tr>
+<tr><td>Kosten</td><td>Meist kostenlos oder in der Wartung enthalten</td><td>Meist kostenpflichtig, außer im Abonnement oder mit Wartungsvertrag (Software Assurance)</td></tr>
+<tr><td>Risiko</td><td>Gering, sollte zeitnah eingespielt werden</td><td>Höher: Kompatibilität, Schulung, ggf. neue Hardwareanforderungen, vorher testen</td></tr>
+<tr><td>Beispiel</td><td>Version 4.2.1 auf 4.2.2</td><td>Version 4 auf Version 5</td></tr>
+</table>
+
+<div class="callout xref"><span class="tag">Verwandte Themen</span><a href="/nachschlagen/kaufmaennisches-rechnen/">Kaufmännisches Rechnen</a> · <a href="/nachschlagen/markt-wirtschaftssektoren/">Markt &amp; Wirtschaftssektoren</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/">AP1</a> · <a href="/nachschlagen/ausbildung-arbeitsrecht-rechtsformen/">Ausbildung, Arbeitsrecht &amp; Rechtsformen</a></div>
 </section>
 <section class="seite-feld">
 <h2>Mehr aus BWL &amp; Prozesse</h2>
@@ -142,6 +174,7 @@
   <li><a href="/nachschlagen/epk-geschaeftsprozesse/"><span class="sk-titel">EPK &amp; Geschäftsprozesse</span><span class="sk-text">Die ereignisgesteuerte Prozesskette (EPK) stellt einen Geschäftsprozess als Abfolge von Ereignissen und Funktionen dar.</span></a></li>
   <li><a href="/nachschlagen/itil-servicemanagement/"><span class="sk-titel">ITIL &amp; IT-Servicemanagement</span><span class="sk-text">ITIL (IT Infrastructure Library) ist kein Gesetz und keine Norm, sondern eine Sammlung bewährter Praktiken für den Betrieb von IT-Services.</span></a></li>
   <li><a href="/nachschlagen/kaufmaennisches-rechnen/"><span class="sk-titel">Kaufmännisches Rechnen</span><span class="sk-text">Die Bezugskalkulation ermittelt, was eine Ware am Ende wirklich kostet. Sie wird strikt von oben nach unten gerechnet, jede Stufe baut auf der …</span></a></li>
+  <li><a href="/nachschlagen/ausbildung-arbeitsrecht-rechtsformen/"><span class="sk-titel">Ausbildung, Arbeitsrecht &amp; Rechtsformen</span><span class="sk-text">Dieser Teil gehört zur Wirtschafts- und Sozialkunde. Er betrifft jeden Auszubildenden und Umschüler direkt: Was im Ausbildungsvertrag stehen muss …</span></a></li>
   <li><a href="/nachschlagen/markt-wirtschaftssektoren/"><span class="sk-titel">Markt &amp; Wirtschaftssektoren</span><span class="sk-text">Die Marktform ergibt sich aus der Zahl der Anbieter und Nachfrager. Sie bestimmt, wie viel Einfluss ein einzelner Marktteilnehmer auf den Preis hat.</span></a></li>
   <li><a href="/nachschlagen/marketing-marktforschung/"><span class="sk-titel">Marketing &amp; Marktforschung</span><span class="sk-text">Marketing umfasst alle Maßnahmen, mit denen ein Betrieb Kundenbedürfnisse erkennt, sein Angebot am Markt platziert und damit seine Unternehmensziele …</span></a></li>
   <li><a href="/nachschlagen/it-dokumentation/"><span class="sk-titel">IT-Dokumentation</span><span class="sk-text">Dokumentation ist kein lästiger Anhang, sondern Teil der Leistung. Sie sichert Wissen unabhängig von einzelnen Personen, macht Entscheidungen …</span></a></li>
@@ -156,7 +189,7 @@
   <a href="/nachschlagen/osi-modell/" data-r="r-osi">OSI-Modell</a> · <a href="/nachschlagen/subnetting/" data-r="r-subnetting">Subnetting</a> · <a href="/nachschlagen/ipv4-ipv6/" data-r="r-ip">IPv4 &amp; IPv6</a> · <a href="/nachschlagen/it-sicherheit/" data-r="r-security">IT-Sicherheit</a> · <a href="/nachschlagen/verschluesselung-pki/" data-r="r-krypto">Verschlüsselung</a> · <a href="/nachschlagen/datenschutz-informationssicherheit/" data-r="r-datenschutz">Datenschutz</a> · <a href="/nachschlagen/projektmanagement/" data-r="r-projekt">Projektmanagement</a> · <a href="/nachschlagen/it-hardware-energie/" data-r="r-hardware">IT-Hardware</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/" data-r="r-ap1">Wissenswertes zur AP1</a> ·
   <a href="/nachschlagen/">Alle Kapitel einzeln</a> · <a href="/#glossar" data-ansicht="lib">Glossar</a>
 </nav>
-<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">49</span> Kategorien · <span id="footQs">1407</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
+<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">51</span> Kategorien · <span id="footQs">1540</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
 <div class="footer-copy">© 2026 boxberger.app · <a href="/#impressum" class="imprint-link">Impressum &amp; Datenschutz</a></div>
 </div></footer>
 

@@ -22,7 +22,7 @@ const NUR_PRUEFEN = process.argv.includes("--pruefen");
 
 /** Adressen der Kapitel (sprechend, ohne Umlaute). Neue Kapitel hier eintragen, sonst bricht das Skript ab. */
 const KAPITEL_SLUG = {
-  "r-ap1": "wissenswertes-zur-ap1", "r-api": "api-rest-soap", "r-raid": "backup-raid", "r-grundschutz": "bsi-grundschutz",
+  "r-ap1": "wissenswertes-zur-ap1", "r-api": "api-rest-soap", "r-raid": "backup-raid", "r-os": "betriebssysteme-benutzerverwaltung", "r-grundschutz": "bsi-grundschutz",
   "r-datenschutz": "datenschutz-informationssicherheit", "r-diagnose": "diagnose-fehlersuche", "r-dnsdhcp": "dns-dhcp",
   "r-mailsec": "e-mail-sicherheit", "r-epk": "epk-geschaeftsprozesse", "r-ethernet": "ethernet", "r-fddi": "fddi",
   "r-header": "header-ttl-traceroute", "r-hyperv": "hypervisor", "r-ip": "ipv4-ipv6", "r-doku": "it-dokumentation",
@@ -34,7 +34,7 @@ const KAPITEL_SLUG = {
   "r-malware": "schadsoftware-angriffe", "r-sql": "sql-datenbanken", "r-speicher": "speichergroessen-einheiten",
   "r-storage": "storage-systeme", "r-verkabelung": "strukturierte-verkabelung", "r-subnetting": "subnetting",
   "r-haertung": "systemhaertung", "r-tcpip": "tcp-ip-udp", "r-topo": "netzwerktopologien", "r-krypto": "verschluesselung-pki",
-  "r-vertraege": "vertraege-recht", "r-virt": "virtualisierung", "r-vlan": "vlan", "r-voip": "voip", "r-vpn": "vpn-ipsec",
+  "r-vertraege": "vertraege-recht", "r-arbeit": "ausbildung-arbeitsrecht-rechtsformen", "r-virt": "virtualisierung", "r-vlan": "vlan", "r-voip": "voip", "r-vpn": "vpn-ipsec",
   "r-wlan": "wlan", "r-zahlen": "zahlensysteme"
 };
 /** Eigene Überschriften, wo die Kapitelüberschrift allein zu knapp ist */
@@ -43,9 +43,9 @@ const TITEL = { "r-ap1": "Wissenswertes zur AP1" };
 const FELD_INFO = {
   netz: { slug: "netzwerke", text: "Alles rund um Netzwerke für die AP1: OSI-Modell, TCP/IP, IPv4 und IPv6, Subnetting, Routing und Switching, VLAN, WLAN, VPN, DNS und DHCP, Ports, Verkabelung und Topologien." },
   sec: { slug: "it-sicherheit", text: "IT-Sicherheit und Datenschutz für die AP1: Schutzziele, Verschlüsselung und PKI, BSI-Grundschutz, Schadsoftware und Angriffe, Systemhärtung und E-Mail-Sicherheit." },
-  sys: { slug: "systeme-storage", text: "Systeme und Speicher für die AP1: Virtualisierung und Hypervisor, Storage-Systeme, Backup und RAID, IT-Hardware und Energie sowie Diagnose und Fehlersuche." },
+  sys: { slug: "systeme-storage", text: "Systeme und Speicher für die AP1: Betriebssysteme und Benutzerverwaltung, Virtualisierung und Hypervisor, Storage-Systeme, Backup und RAID, IT-Hardware und Energie sowie Diagnose und Fehlersuche." },
   dev: { slug: "software-grundlagen", text: "Software und Grundlagen für die AP1: SQL und Datenbanken, OOP und UML, Zahlensysteme, Speichergrößen und logische Verknüpfungen." },
-  bwl: { slug: "bwl-prozesse", text: "BWL und Prozesse für die AP1: Projektmanagement, Qualitätsmanagement, EPK und Geschäftsprozesse, ITIL, kaufmännisches Rechnen, Verträge, Markt und Marketing sowie IT-Dokumentation." }
+  bwl: { slug: "bwl-prozesse", text: "BWL und Prozesse für die AP1: Projektmanagement, Qualitätsmanagement, EPK und Geschäftsprozesse, ITIL, kaufmännisches Rechnen, Verträge, Ausbildung, Arbeitsrecht und Rechtsformen, Markt, Konjunktur und Marketing sowie IT-Dokumentation." }
 };
 /** Kapitel in der Fußzeile (Startseite und Einzelseiten) */
 const FUSS_KAPITEL = [["r-osi", "OSI-Modell"], ["r-subnetting", "Subnetting"], ["r-ip", "IPv4 & IPv6"], ["r-security", "IT-Sicherheit"], ["r-krypto", "Verschlüsselung"],

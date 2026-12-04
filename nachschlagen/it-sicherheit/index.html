@@ -56,7 +56,7 @@
 <header>
   <div class="wrap">
     <a class="seite-marke" href="/" aria-label="Layer 8 Academy – Startseite"><span class="t-neint">Layer</span> <svg class="title-8" width="44" height="44" viewBox="0 0 120 120" aria-label="L8A" role="img"><path d="M60,60 C34,60 24,26 60,26 C96,26 86,60 60,60 Z" fill="none" stroke="#3ddc84" stroke-width="7" stroke-linecap="round"/><path d="M60,94 C86,94 96,60 60,60 C24,60 34,94 60,94 Z" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="26" x2="18" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="52" x2="30" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><path d="M102,68 L92,94 M102,68 L112,94 M95,86 L107,86" stroke="#3ddc84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> <span class="t-symb">Academy</span></a>
-    <p class="header-specs"><span id="specCats">49</span> Kategorien · <span id="specQs">1407</span> Fragen · <span id="specGloss">586</span> Nachschlagebegriffe</p>
+    <p class="header-specs"><span id="specCats">51</span> Kategorien · <span id="specQs">1540</span> Fragen · <span id="specGloss">725</span> Nachschlagebegriffe</p>
     <div class="a11y-wrap">
       <div class="quick-search" id="quickSearch">
         <button class="qs-toggle" id="qsToggle" aria-label="Begriffe suchen" title="Begriffe suchen" aria-expanded="false">
@@ -123,7 +123,7 @@
 <h3>Zugriffsmodelle, AAA & Zero Trust</h3>
 <p><strong>RBAC</strong> (Role-Based Access Control) vergibt Rechte über Rollen ("Buchhaltung darf X"), <strong>ABAC</strong> (Attribute-Based) entscheidet anhand von Attributen wie Abteilung, Standort oder Uhrzeit. Das <strong>AAA-Prinzip</strong>: Authentication (Identität nachweisen), Authorization (Rechte prüfen), Accounting (Zugriffe protokollieren). <strong>Zero Trust</strong> bedeutet: keinem Gerät und keinem Nutzer wird allein wegen seiner Netzposition vertraut, jede Anfrage wird geprüft ("never trust, always verify").</p>
 <h3>Passwörter sicher speichern</h3>
-<p>Passwörter werden nie im Klartext und nie nur "verschlüsselt" gespeichert, sondern gehasht, mit modernen, absichtlich langsamen Verfahren wie <strong>Argon2</strong>, <strong>bcrypt</strong> oder <strong>scrypt</strong>, die Brute-Force massiv verteuern. Schnelle Hashes wie MD5 oder reines SHA-256 sind dafür ungeeignet. Ein <strong>Salt</strong> verhindert nicht jeden Angriff, er sorgt dafür, dass gleiche Passwörter unterschiedliche Hashes ergeben, und macht vorberechnete Tabellen (Rainbow Tables) wertlos. Zur Erkennung und Reaktion im Betrieb: <strong>SIEM</strong> sammelt und korreliert Logdaten zentral, <strong>EDR</strong> überwacht Endgeräte auf verdächtiges Verhalten, <strong>Incident Response</strong> ist der geplante Ablauf für den Ernstfall (erkennen, eindämmen, bereinigen, wiederherstellen, auswerten).</p>
+<p>Passwörter werden nie im Klartext und nie nur "verschlüsselt" gespeichert, sondern gehasht, mit modernen, absichtlich langsamen Verfahren wie <strong>Argon2</strong>, <strong>bcrypt</strong> oder <strong>scrypt</strong>, die Brute-Force massiv verteuern. Schnelle Hashes wie MD5 oder reines SHA-256 sind dafür ungeeignet. Ein <strong>Salt</strong> verhindert nicht jeden Angriff, er sorgt dafür, dass gleiche Passwörter unterschiedliche Hashes ergeben, und macht vorberechnete Tabellen (Rainbow Tables) wertlos. Ein <strong>Pepper</strong> ist ein zusätzlicher geheimer Wert, der für alle Nutzer gleich ist und nicht in der Datenbank liegt, sondern etwa in der Serverkonfiguration. Wer nur die Datenbank erbeutet, kann ohne ihn nicht einmal mit dem Durchprobieren beginnen. Zur Erkennung und Reaktion im Betrieb: <strong>SIEM</strong> sammelt und korreliert Logdaten zentral, <strong>EDR</strong> überwacht Endgeräte auf verdächtiges Verhalten, <strong>Incident Response</strong> ist der geplante Ablauf für den Ernstfall (erkennen, eindämmen, bereinigen, wiederherstellen, auswerten).</p>
 
 <div class="callout"><span class="tag">Prüfungsfalle</span><strong>Authentifizierung</strong> beantwortet die Frage „Wer bist du?", <strong>Autorisierung</strong> die Frage „Was darfst du?". Beides wird regelmäßig vertauscht. Erst wird die Identität nachgewiesen, dann werden die Rechte geprüft. Merken Sie zusätzlich die drei Faktoren: <strong>Wissen</strong> wie ein Passwort, <strong>Besitz</strong> wie ein Token, <strong>Sein</strong> wie ein Fingerabdruck. Eine Mehr-Faktor-Authentifizierung verlangt Faktoren aus <em>verschiedenen</em> Gruppen, zwei Passwörter genügen nicht.</div>
 
@@ -153,6 +153,60 @@
 <p><strong>Mehr-Faktor-Authentifizierung</strong> beantwortet die Frage, was passiert, wenn ein Kennwort trotz aller Vorsicht abhandenkommt. Der Angreifer kennt es zwar, scheitert aber am zweiten Schritt: Es fehlt ihm der Einmalcode aus der Authenticator-App oder das Sicherheitstoken, das physisch beim Berechtigten liegt. Das gestohlene Kennwort allein ist damit wertlos.</p>
 <div class="callout"><span class="tag">Merksatz</span><strong>Ein Kennwort allein genügt nicht mehr.</strong> Entscheidend ist, dass die Faktoren aus <em>verschiedenen</em> Gruppen stammen: Wissen, Besitz oder Sein. Zwei Kennwörter hintereinander sind deshalb keine Mehr-Faktor-Authentifizierung, ein Kennwort plus Einmalcode dagegen schon.</div>
 
+<h3>Firewall-Arten und DMZ</h3>
+<p>Firewalls unterscheiden sich darin, wie genau sie hinsehen. Das Bild dazu ist die Poststelle einer Firma:</p>
+<ul>
+<li>Der <strong>Paketfilter</strong> ist ein Pförtner, der nur den Umschlag liest: Absender, Empfänger, Zimmernummer. Was im Brief steht, weiß er nicht, und an frühere Briefe erinnert er sich nicht.</li>
+<li>Die <strong>Stateful Packet Inspection</strong> ist ein Pförtner mit Besucherbuch. Er notiert, wer nach draußen geschrieben hat, und lässt die Antwort darauf durch, ohne dass dafür eine eigene Regel nötig ist. Ein Brief, der sich als Antwort ausgibt, aber zu keinem Eintrag passt, fliegt raus.</li>
+<li>Das <strong>Application Level Gateway</strong> (Proxy) ist eine Poststelle, die jeden Brief öffnet, liest und in einem neuen Umschlag weiterschickt. Sie versteht den Inhalt, ist aber langsamer und braucht für jedes Protokoll eigenes Wissen.</li>
+<li>Die <strong>Next Generation Firewall</strong> ist ein Sicherheitsdienst mit Röntgengerät und Gästeliste: Sie erkennt Anwendungen unabhängig vom Port, ordnet Verbindungen Benutzern zu, enthält ein IPS gegen bekannte Angriffe und kann verschlüsselten Verkehr aufbrechen und prüfen.</li>
+</ul>
+<table>
+<tr><th>Art</th><th>Arbeitet auf</th><th>Entscheidet anhand</th><th>Stärke</th><th>Grenze</th></tr>
+<tr><td>Paketfilter (zustandslos)</td><td>Schicht 3 und 4</td><td>IP-Adressen, Protokoll, Ports</td><td>Sehr schnell, einfach</td><td>Kein Verbindungsbezug, Antworten brauchen eigene Regeln</td></tr>
+<tr><td>Stateful Packet Inspection</td><td>Schicht 3 und 4 mit Verbindungstabelle</td><td>Wie Paketfilter, dazu Zustand der Verbindung</td><td>Antworten werden automatisch erkannt, gefälschte Antwortpakete abgewiesen</td><td>Sieht den Inhalt nicht</td></tr>
+<tr><td>Application Level Gateway (Proxy)</td><td>Schicht 7</td><td>Inhalt des Protokolls, z. B. HTTP-Befehle</td><td>Kann Inhalte filtern, Clients haben keinen direkten Kontakt nach außen</td><td>Langsamer, je Protokoll eigener Proxy</td></tr>
+<tr><td>Next Generation Firewall (NGFW)</td><td>Schicht 3 bis 7</td><td>Anwendung, Benutzer, Inhalt, Bedrohungsmuster</td><td>Anwendungserkennung, integriertes IPS, TLS-Inspektion</td><td>Teuer, TLS-Inspektion berührt den Datenschutz</td></tr>
+<tr><td>Web Application Firewall (WAF)</td><td>Schicht 7 vor einer Webanwendung</td><td>HTTP-Anfragen an die Anwendung</td><td>Fängt SQL-Injection, XSS und ähnliche Angriffe ab</td><td>Schützt nur die Webanwendung, nicht das Netz</td></tr>
+</table>
+<p><strong>Regelwerk:</strong> Eine Firewall prüft ihre Regeln von oben nach unten, und die <strong>erste passende Regel</strong> entscheidet. Ganz unten steht immer eine Regel, die alles verbietet, was nicht ausdrücklich erlaubt ist (Default Deny). Eine zu allgemeine Regel weit oben macht alle spezielleren darunter wirkungslos.</p>
+<table>
+<tr><th>Nr.</th><th>Aktion</th><th>Protokoll</th><th>Quelle</th><th>Ziel</th><th>Zielport</th><th>Zweck</th></tr>
+<tr><td>1</td><td>erlauben</td><td>TCP</td><td>LAN</td><td>beliebig</td><td>443</td><td>Webseiten über HTTPS</td></tr>
+<tr><td>2</td><td>erlauben</td><td>TCP, UDP</td><td>LAN</td><td>DNS-Server</td><td>53</td><td>Namensauflösung</td></tr>
+<tr><td>3</td><td>erlauben</td><td>TCP</td><td>LAN</td><td>Mailserver</td><td>587, 993</td><td>Mail senden (Submission) und abrufen (IMAPS)</td></tr>
+<tr><td>4</td><td>erlauben</td><td>TCP</td><td>beliebig</td><td>Webserver in der DMZ</td><td>443</td><td>Firmenwebseite von außen erreichbar</td></tr>
+<tr><td>5</td><td>verbieten</td><td>alle</td><td>beliebig</td><td>beliebig</td><td>alle</td><td>Default Deny</td></tr>
+</table>
+<p>Bei einer Stateful-Firewall fehlen Regeln für die Antworten bewusst: Die Verbindungstabelle lässt sie von selbst durch.</p>
+<p>Die <strong>DMZ</strong> (demilitarisierte Zone) ist ein eigenes Netzsegment für Server, die aus dem Internet erreichbar sein müssen: Webserver, Mail-Relay, VPN-Zugang. Sie ist die <strong>Lobby eines Bürogebäudes</strong>: Besucher dürfen hinein, dort wird empfangen und ausgeliefert, aber in die Büros kommt niemand ohne weitere Kontrolle. Wird ein Server in der DMZ übernommen, steht der Angreifer erst in der Lobby, nicht im internen Netz. Aufgebaut wird sie mit zwei hintereinander geschalteten Firewalls, idealerweise von verschiedenen Herstellern, oder mit einer Firewall mit drei Schnittstellen (Internet, DMZ, LAN).</p>
+
+<h3>Mobile Geräte: MDM und BYOD</h3>
+<p>Smartphones, Tablets und Notebooks verlassen täglich das Firmengebäude. Ein <strong>Mobile Device Management</strong> (MDM) hält sie trotzdem unter Kontrolle. Typische Funktionen:</p>
+<table>
+<tr><th>Funktion</th><th>Wozu</th></tr>
+<tr><td>Geräteinventar</td><td>Welche Geräte gibt es, mit welchem Betriebssystem und Patchstand?</td></tr>
+<tr><td>Profile verteilen</td><td>WLAN, VPN, E-Mail und Zertifikate automatisch einrichten</td></tr>
+<tr><td>Richtlinien erzwingen</td><td>PIN oder Biometrie, Verschlüsselung, Updates, Kamera oder App-Store sperren</td></tr>
+<tr><td>Apps steuern</td><td>Firmen-Apps verteilen, unerwünschte Apps sperren (Blacklist) oder nur erlaubte zulassen (Whitelist)</td></tr>
+<tr><td><strong>Lockdown</strong> (Fernsperre)</td><td>Verlorenes Gerät sofort sperren</td></tr>
+<tr><td><strong>Remote Wipe</strong> (Fernlöschung)</td><td>Gestohlenes Gerät vollständig oder nur den Firmenbereich löschen</td></tr>
+<tr><td>Ortung</td><td>Verlorenes Gerät wiederfinden, im Rahmen des Datenschutzes</td></tr>
+</table>
+<p>Bei Verlust oder Diebstahl schützen <strong>Fernsperre und Fernlöschung</strong> am besten vor Missbrauch. Ortung hilft beim Wiederfinden, verhindert aber nicht, dass jemand die Daten ausliest.</p>
+<p><strong>BYOD</strong> (Bring Your Own Device) heißt: Mitarbeiter nutzen ihr privates Gerät auch dienstlich. Damit die Firma nicht in Urlaubsfotos und Chats hineinsieht, trennt das MDM die Daten in einen <strong>Container</strong> oder ein <strong>Arbeitsprofil</strong>. Das ist wie eine abschließbare Schublade der Firma in der privaten Kommode: Die Firma verwaltet nur diese Schublade, und beim selektiven Wipe wird nur sie geleert. Fotos, private Apps und Kontakte bleiben unberührt und für die IT unsichtbar.</p>
+<p>Vor dem Einsatz schließt man eine <strong>BYOD-Vereinbarung</strong>. Typische Punkte:</p>
+<ul>
+<li>Verschlüsselung und Bildschirmsperre sind Pflicht, Updates werden zeitnah installiert</li>
+<li>welche Daten die Firma sehen darf und welche nicht</li>
+<li>Einwilligung in die Fernlöschung des Firmenbereichs</li>
+<li>Meldepflicht und Meldeweg bei Verlust oder Diebstahl</li>
+<li>Kostenübernahme für Gerät, Tarif und Reparatur, Haftung bei Schäden</li>
+<li>Umfang des Supports durch die IT</li>
+<li>Regeln für das Ausscheiden: Firmendaten werden entfernt, das Gerät bleibt privat</li>
+</ul>
+<p>Weil BYOD rechtlich und technisch aufwendig ist, setzen viele Firmen auf Alternativen: Bei <strong>COPE</strong> (Corporate Owned, Personally Enabled) gehört das Gerät der Firma, darf aber privat genutzt werden. Bei <strong>CYOD</strong> (Choose Your Own Device) wählt der Mitarbeiter aus einer Liste freigegebener Firmengeräte.</p>
+
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="/nachschlagen/datenschutz-informationssicherheit/">Informationssicherheit &amp; Datenschutz</a> · <a href="/nachschlagen/bsi-grundschutz/">BSI-Grundschutz &amp; Schutzbedarf</a> · <a href="/nachschlagen/verschluesselung-pki/">Verschlüsselung & PKI</a> · <a href="/nachschlagen/schadsoftware-angriffe/">Schadsoftware &amp; Angriffsarten</a> · <a href="/code-lernen/kurs/ap2/sicher/">Code lesen: Sicherer Code: SQL-Injection und Passwörter</a></div>
 </section>
 <section class="seite-feld">
@@ -175,7 +229,7 @@
   <a href="/nachschlagen/osi-modell/" data-r="r-osi">OSI-Modell</a> · <a href="/nachschlagen/subnetting/" data-r="r-subnetting">Subnetting</a> · <a href="/nachschlagen/ipv4-ipv6/" data-r="r-ip">IPv4 &amp; IPv6</a> · <a href="/nachschlagen/it-sicherheit/" data-r="r-security">IT-Sicherheit</a> · <a href="/nachschlagen/verschluesselung-pki/" data-r="r-krypto">Verschlüsselung</a> · <a href="/nachschlagen/datenschutz-informationssicherheit/" data-r="r-datenschutz">Datenschutz</a> · <a href="/nachschlagen/projektmanagement/" data-r="r-projekt">Projektmanagement</a> · <a href="/nachschlagen/it-hardware-energie/" data-r="r-hardware">IT-Hardware</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/" data-r="r-ap1">Wissenswertes zur AP1</a> ·
   <a href="/nachschlagen/">Alle Kapitel einzeln</a> · <a href="/#glossar" data-ansicht="lib">Glossar</a>
 </nav>
-<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">49</span> Kategorien · <span id="footQs">1407</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
+<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">51</span> Kategorien · <span id="footQs">1540</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
 <div class="footer-copy">© 2026 boxberger.app · <a href="/#impressum" class="imprint-link">Impressum &amp; Datenschutz</a></div>
 </div></footer>
 

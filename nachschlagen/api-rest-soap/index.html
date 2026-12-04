@@ -56,7 +56,7 @@
 <header>
   <div class="wrap">
     <a class="seite-marke" href="/" aria-label="Layer 8 Academy – Startseite"><span class="t-neint">Layer</span> <svg class="title-8" width="44" height="44" viewBox="0 0 120 120" aria-label="L8A" role="img"><path d="M60,60 C34,60 24,26 60,26 C96,26 86,60 60,60 Z" fill="none" stroke="#3ddc84" stroke-width="7" stroke-linecap="round"/><path d="M60,94 C86,94 96,60 60,60 C24,60 34,94 60,94 Z" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="26" x2="18" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="52" x2="30" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><path d="M102,68 L92,94 M102,68 L112,94 M95,86 L107,86" stroke="#3ddc84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> <span class="t-symb">Academy</span></a>
-    <p class="header-specs"><span id="specCats">49</span> Kategorien · <span id="specQs">1407</span> Fragen · <span id="specGloss">586</span> Nachschlagebegriffe</p>
+    <p class="header-specs"><span id="specCats">51</span> Kategorien · <span id="specQs">1540</span> Fragen · <span id="specGloss">725</span> Nachschlagebegriffe</p>
     <div class="a11y-wrap">
       <div class="quick-search" id="quickSearch">
         <button class="qs-toggle" id="qsToggle" aria-label="Begriffe suchen" title="Begriffe suchen" aria-expanded="false">
@@ -126,6 +126,31 @@
 
 <div class="callout"><span class="tag">Prüfungsfalle</span><strong>PUT</strong> ersetzt die Ressource vollständig, <strong>PATCH</strong> ändert nur einzelne Felder. Wer mit PUT ein Teilobjekt sendet, löscht die nicht mitgeschickten Felder. Zweite häufige Falle: <strong>GET, PUT und DELETE sind idempotent</strong>, mehrfaches Ausführen führt zum selben Zustand. <strong>POST ist es nicht</strong> — zweimal abgeschickt entstehen zwei Datensätze. Genau danach wird gefragt, wenn im Szenario eine Bestellung doppelt angelegt wurde.</div>
 
+<h3>XML: wohlgeformt und gültig</h3>
+<p><strong>XML</strong> speichert Daten zwischen Start- und End-Tags, zum Beispiel <code>&lt;preis waehrung="EUR"&gt;19.90&lt;/preis&gt;</code>. Gegenüber JSON ist es ausführlicher, kann aber mit einer Strukturbeschreibung streng geprüft werden. Für die Prüfung sind zwei Stufen wichtig:</p>
+<table>
+<tr><th>Stufe</th><th>Bedeutung</th><th>Regeln bzw. Prüfung</th></tr>
+<tr><td><strong>wohlgeformt</strong></td><td>Das Dokument hält die Syntaxregeln von XML ein</td><td>genau ein Wurzelelement, jedes Tag geschlossen, Tags korrekt verschachtelt (kein <code>&lt;a&gt;&lt;b&gt;&lt;/a&gt;&lt;/b&gt;</code>), Groß- und Kleinschreibung beachtet, Attributwerte in Anführungszeichen</td></tr>
+<tr><td><strong>gültig</strong> (valide)</td><td>Das Dokument ist wohlgeformt <em>und</em> passt zu seiner Strukturbeschreibung</td><td>Prüfung gegen eine <strong>DTD</strong> oder ein <strong>XML-Schema (XSD)</strong>: Welche Elemente gibt es, in welcher Reihenfolge, wie oft, mit welchen Attributen?</td></tr>
+</table>
+<p>Ein Vergleich: Wohlgeformt ist ein Brief in korrektem Deutsch. Gültig ist ein ausgefülltes Formular, bei dem auch jedes Feld an der richtigen Stelle steht. Jedes gültige Dokument ist wohlgeformt, aber nicht umgekehrt. Die <strong>DTD</strong> ist die ältere, knappe Beschreibung und kennt praktisch nur Text. Das <strong>XSD</strong> ist selbst ein XML-Dokument und kann <strong>Datentypen</strong> vorschreiben, etwa dass <code>menge</code> eine ganze Zahl und <code>datum</code> ein Datum sein muss, dazu Mindest- und Höchstanzahl eines Elements.</p>
+
+<h3>MQTT: Nachrichten für das Internet der Dinge</h3>
+<p>Ein Temperatursensor in einer Lagerhalle soll alle zehn Sekunden seinen Messwert melden, an ein Dashboard, an eine Alarmanlage und an eine Datenbank. Per REST müsste jeder Empfänger ständig nachfragen (Polling), oder der Sensor müsste alle Empfänger kennen. <strong>MQTT</strong> (Message Queuing Telemetry Transport) löst das mit dem Prinzip <strong>Publish/Subscribe</strong> über einen zentralen <strong>Broker</strong>.</p>
+<p>Das Bild dazu ist ein Zeitungsverlag mit Abonnenten: Der Sensor (<strong>Publisher</strong>) liefert seinen Artikel beim Verlag ab, dem Broker, unter einer Rubrik, dem <strong>Topic</strong>, etwa <code>lager/halle1/temperatur</code>. Wer diese Rubrik abonniert hat (<strong>Subscriber</strong>), bekommt jede neue Ausgabe zugestellt. Sensor und Empfänger kennen sich nicht. Ein neuer Empfänger abonniert einfach, am Sensor ändert sich nichts.</p>
+<table>
+<tr><th>Begriff</th><th>Bedeutung</th></tr>
+<tr><td>Broker</td><td>Zentrale Vermittlungsstelle, nimmt Nachrichten an und verteilt sie an alle Abonnenten eines Topics (z. B. Mosquitto)</td></tr>
+<tr><td>Topic</td><td>Hierarchischer Name mit Schrägstrichen. Platzhalter beim Abonnieren: <code>+</code> für genau eine Ebene (<code>lager/+/temperatur</code>), <code>#</code> für alle Ebenen darunter (<code>lager/#</code>)</td></tr>
+<tr><td>QoS 0</td><td>„höchstens einmal“: senden und vergessen, keine Bestätigung</td></tr>
+<tr><td>QoS 1</td><td>„mindestens einmal“: mit Bestätigung, Duplikate möglich</td></tr>
+<tr><td>QoS 2</td><td>„genau einmal“: vierstufiger Handshake, am sichersten, am langsamsten</td></tr>
+<tr><td>Retained Message</td><td>Der Broker merkt sich die letzte Nachricht eines Topics und gibt sie neuen Abonnenten sofort</td></tr>
+<tr><td>Last Will</td><td>Nachricht, die der Broker verschickt, wenn ein Client unerwartet die Verbindung verliert</td></tr>
+</table>
+<p>MQTT läuft über <strong>TCP</strong>, Standardport <strong>1883</strong>, mit TLS verschlüsselt <strong>8883</strong>. TCP sorgt dafür, dass die Bytes einer Verbindung vollständig und in richtiger Reihenfolge ankommen. Der Protokollkopf ist mit wenigen Bytes sehr klein, deshalb eignet sich MQTT für sparsame Geräte und wackelige Funkverbindungen.</p>
+<div class="callout"><span class="tag">Prüfungsfalle</span>Ohne TLS gehen bei MQTT Benutzername, Passwort und Messwerte im Klartext über das Netz, und ein Broker ohne Anmeldung nimmt Nachrichten von jedem an. Ein offener Broker im Internet ist eine Einladung, Steuerbefehle einzuschleusen. Also: Port 8883 mit TLS, Anmeldung am Broker und Rechte pro Topic.</div>
+
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="/nachschlagen/e-mail-sicherheit/">E-Mail-Sicherheit: SPF, DKIM &amp; DMARC</a> · <a href="/nachschlagen/sql-datenbanken/">SQL & Datenbanken</a> · <a href="/nachschlagen/it-sicherheit/">IT-Sicherheit Grundlagen</a></div>
 </section>
 <section class="seite-feld">
@@ -161,7 +186,7 @@
   <a href="/nachschlagen/osi-modell/" data-r="r-osi">OSI-Modell</a> · <a href="/nachschlagen/subnetting/" data-r="r-subnetting">Subnetting</a> · <a href="/nachschlagen/ipv4-ipv6/" data-r="r-ip">IPv4 &amp; IPv6</a> · <a href="/nachschlagen/it-sicherheit/" data-r="r-security">IT-Sicherheit</a> · <a href="/nachschlagen/verschluesselung-pki/" data-r="r-krypto">Verschlüsselung</a> · <a href="/nachschlagen/datenschutz-informationssicherheit/" data-r="r-datenschutz">Datenschutz</a> · <a href="/nachschlagen/projektmanagement/" data-r="r-projekt">Projektmanagement</a> · <a href="/nachschlagen/it-hardware-energie/" data-r="r-hardware">IT-Hardware</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/" data-r="r-ap1">Wissenswertes zur AP1</a> ·
   <a href="/nachschlagen/">Alle Kapitel einzeln</a> · <a href="/#glossar" data-ansicht="lib">Glossar</a>
 </nav>
-<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">49</span> Kategorien · <span id="footQs">1407</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
+<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">51</span> Kategorien · <span id="footQs">1540</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
 <div class="footer-copy">© 2026 boxberger.app · <a href="/#impressum" class="imprint-link">Impressum &amp; Datenschutz</a></div>
 </div></footer>
 

@@ -7926,6 +7926,36 @@ const POOLS = {
      { "t": "Regelmäßiger Austauschbedarf der Fasern durch Alterung", "ok": false }
     ],
     "e": "Glasfaser ist technisch überlegen, aber teurer und aufwendiger zu handhaben."
+   },
+   {
+    "q": "Was unterscheidet einen Geschäftskundenanschluss typischerweise von einem Privatanschluss gleicher Geschwindigkeit?",
+    "o": [
+     { "t": "Zugesicherte Entstörzeit im SLA und feste IP-Adressen", "ok": true },
+     { "t": "Eine grundsätzlich höhere Downloadgeschwindigkeit", "ok": false },
+     { "t": "Eine andere Kabelart bis zum Hausanschluss", "ok": false },
+     { "t": "Der Verzicht auf jede Vertragslaufzeit", "ok": false }
+    ],
+    "e": "Der Unterschied steckt im Vertrag: Entstörzeiten, feste öffentliche IPs, teils garantierte Bandbreite."
+   },
+   {
+    "q": "Warum gilt Glasfaser per GPON als Shared Medium?",
+    "o": [
+     { "t": "Mehrere Anschlüsse teilen sich über einen Splitter eine Faser und ihre Bandbreite", "ok": true },
+     { "t": "Die Faser überträgt Daten und Telefon gleichzeitig auf einer Wellenlänge", "ok": false },
+     { "t": "Jeder Anschluss muss sich beim Anbieter mit einem gemeinsamen Passwort anmelden", "ok": false },
+     { "t": "Die Daten werden unverschlüsselt an alle Haushalte im Ort gesendet", "ok": false }
+    ],
+    "e": "Ein passiver Splitter verteilt eine Faser auf 32 oder 64 Anschlüsse. Wenn alle gleichzeitig viel übertragen, sinkt die Bandbreite für jeden."
+   },
+   {
+    "q": "Warum ist ein LTE-Router als Dauerlösung für eine Filiale mit VPN-Zugang ungünstig?",
+    "o": [
+     { "t": "Die Bandbreite schwankt und oft gibt es keine eigene öffentliche IPv4-Adresse", "ok": true },
+     { "t": "LTE unterstützt grundsätzlich kein TCP und damit kein HTTPS", "ok": false },
+     { "t": "Ein LTE-Router kann nur ein einziges Gerät gleichzeitig verbinden", "ok": false },
+     { "t": "LTE ist in Gewerbegebieten aus rechtlichen Gründen nicht erlaubt", "ok": false }
+    ],
+    "e": "Hinter Carrier-Grade NAT sind eingehende Verbindungen nicht möglich. Dazu kommen Drosselung, Volumengrenzen und schwankender Empfang."
    }
   ]
  },
@@ -8685,6 +8715,46 @@ const POOLS = {
      { "t": "Es ersetzt das Routing zwischen verschiedenen Netzen", "ok": false }
     ],
     "e": "RSTP (Rapid Spanning Tree) konvergiert nach Änderungen viel schneller als klassisches STP und ist heute Standard, bleibt aber abwärtskompatibel."
+   },
+   {
+    "q": "Zwei Switches sind über zwei Kabel verbunden, eines davon ist dauerhaft blockiert. Was ist die Ursache?",
+    "o": [
+     { "t": "Spanning Tree verhindert die Schleife, indem es einen Port blockiert", "ok": true },
+     { "t": "Die beiden Kabel sind vertauscht angeschlossen", "ok": false },
+     { "t": "Ein Switch kann nur einen Uplink gleichzeitig verwenden", "ok": false },
+     { "t": "Das zweite Kabel ist für das Management-VLAN reserviert", "ok": false }
+    ],
+    "e": "Ohne STP würden Broadcasts endlos kreisen. Der blockierte Port springt erst ein, wenn die aktive Verbindung ausfällt."
+   },
+   {
+    "q": "Welche zwei Vorteile bringt Link Aggregation gegenüber einzelnen Verbindungen zwischen Switches?",
+    "o": [
+     { "t": "Mehr Bandbreite und Ausfallsicherheit", "ok": true },
+     { "t": "Weniger Stromverbrauch und kürzere Kabel", "ok": false },
+     { "t": "Automatische VLAN-Vergabe und DHCP", "ok": false },
+     { "t": "Verschlüsselung und Authentifizierung", "ok": false }
+    ],
+    "e": "Mehrere Ports bilden eine logische Verbindung. STP sieht keine Schleife mehr, alle Leitungen tragen Verkehr, und fällt eine aus, laufen die anderen weiter."
+   },
+   {
+    "q": "Mit welchem Protokoll handeln zwei Switches ein Portbündel aus?",
+    "o": [
+     { "t": "LACP", "ok": true },
+     { "t": "STP", "ok": false },
+     { "t": "DTP", "ok": false },
+     { "t": "LLDP", "ok": false }
+    ],
+    "e": "Link Aggregation Control Protocol, IEEE 802.1AX (früher 802.3ad)."
+   },
+   {
+    "q": "Ein Router hat nur eine Netzwerkschnittstelle, soll aber zwischen drei VLANs routen. Wie gelingt das?",
+    "o": [
+     { "t": "Mit drei Subinterfaces auf einem Trunk, je eines pro VLAN", "ok": true },
+     { "t": "Mit drei IP-Adressen auf einem Access-Port im Standard-VLAN", "ok": false },
+     { "t": "Gar nicht, ein Router braucht pro VLAN eine eigene Schnittstelle", "ok": false },
+     { "t": "Durch Port Security auf dem Switch-Port zum Router", "ok": false }
+    ],
+    "e": "Router on a Stick: Jedes Subinterface versteht das 802.1Q-Tag seines VLANs und ist dessen Standardgateway."
    }
   ]
  },
@@ -11064,6 +11134,76 @@ const POOLS = {
      }
     ],
     "e": "Standardablauf: Request → Verarbeitung → strukturierte Response."
+   },
+   {
+    "q": "Ein XML-Dokument hält alle Syntaxregeln ein, enthält aber ein Element, das in der zugehörigen DTD nicht vorgesehen ist. Wie ist es einzustufen?",
+    "o": [
+     { "t": "Wohlgeformt, aber nicht gültig", "ok": true },
+     { "t": "Gültig, aber nicht wohlgeformt", "ok": false },
+     { "t": "Weder wohlgeformt noch gültig", "ok": false },
+     { "t": "Wohlgeformt und gültig", "ok": false }
+    ],
+    "e": "Wohlgeformt betrifft die Syntax, gültig die Übereinstimmung mit DTD oder XSD."
+   },
+   {
+    "q": "Was kann ein XML-Schema (XSD) im Gegensatz zu einer DTD?",
+    "o": [
+     { "t": "Datentypen wie ganze Zahl oder Datum für Elemente vorschreiben", "ok": true },
+     { "t": "Die Reihenfolge der Elemente im Dokument festlegen", "ok": false },
+     { "t": "Prüfen, ob jedes Tag ordnungsgemäß geschlossen ist", "ok": false },
+     { "t": "Ein XML-Dokument in JSON umwandeln und übertragen", "ok": false }
+    ],
+    "e": "Reihenfolge und Anzahl kann auch eine DTD festlegen. Datentypen sind die Stärke des XSD, das selbst in XML geschrieben ist."
+   },
+   {
+    "q": "Nach welchem Prinzip arbeitet MQTT?",
+    "o": [
+     { "t": "Publish/Subscribe über einen zentralen Broker", "ok": true },
+     { "t": "Request/Response direkt zwischen Sensor und Server", "ok": false },
+     { "t": "Peer-to-Peer ohne zentrale Vermittlungsstelle", "ok": false },
+     { "t": "Polling des Servers durch jeden Client im Sekundentakt", "ok": false }
+    ],
+    "e": "Publisher senden an Topics beim Broker, Subscriber erhalten alle Nachrichten der abonnierten Topics."
+   },
+   {
+    "q": "Welche Aufgabe hat der Broker bei MQTT?",
+    "o": [
+     { "t": "Er nimmt Nachrichten an und verteilt sie an alle Abonnenten des Topics", "ok": true },
+     { "t": "Er misst die Werte und sendet sie an die Sensoren zurück", "ok": false },
+     { "t": "Er verschlüsselt die Nachrichten zwischen zwei Routern", "ok": false },
+     { "t": "Er vergibt den Sensoren per DHCP ihre IP-Adressen", "ok": false }
+    ],
+    "e": "Der Broker entkoppelt Sender und Empfänger: Sie kennen sich gegenseitig nicht."
+   },
+   {
+    "q": "Welches QoS-Level stellt bei MQTT sicher, dass eine Nachricht genau einmal ankommt?",
+    "o": [
+     { "t": "QoS 2", "ok": true },
+     { "t": "QoS 0", "ok": false },
+     { "t": "QoS 1", "ok": false },
+     { "t": "QoS 3", "ok": false }
+    ],
+    "e": "QoS 0: höchstens einmal, QoS 1: mindestens einmal, QoS 2: genau einmal per vierstufigem Handshake."
+   },
+   {
+    "q": "Ein Dashboard soll alle Nachrichten unterhalb von lager/ empfangen, egal wie tief. Welches Topic abonniert es?",
+    "o": [
+     { "t": "lager/#", "ok": true },
+     { "t": "lager/+", "ok": false },
+     { "t": "lager/*", "ok": false },
+     { "t": "lager/all", "ok": false }
+    ],
+    "e": "# steht für beliebig viele Ebenen darunter, + für genau eine Ebene."
+   },
+   {
+    "q": "Über welchen Port läuft MQTT mit TLS-Verschlüsselung standardmäßig?",
+    "o": [
+     { "t": "8883", "ok": true },
+     { "t": "1883", "ok": false },
+     { "t": "443", "ok": false },
+     { "t": "5683", "ok": false }
+    ],
+    "e": "1883 ist der unverschlüsselte Standardport, 8883 der Port für MQTT über TLS."
    }
   ]
  },
@@ -13261,6 +13401,96 @@ const POOLS = {
      { "t": "Broadcast-Verkehr innerhalb des eigenen Netzsegments", "ok": false }
     ],
     "e": "Bei verschlüsseltem Verkehr bleiben nur Metadaten wie Ziel, Menge und Zeitpunkt sichtbar. Ebenfalls unsichtbar bleibt netzbasierten Systemen der Verkehr, der sie gar nicht passiert, etwa zwischen zwei Rechnern im selben Segment oder zwischen virtuellen Maschinen auf demselben Host."
+   },
+   {
+    "q": "Wodurch unterscheidet sich eine Stateful-Packet-Inspection-Firewall von einem einfachen Paketfilter?",
+    "o": [
+     { "t": "Sie führt eine Verbindungstabelle und erkennt zugehörige Antwortpakete", "ok": true },
+     { "t": "Sie liest den Inhalt jeder E-Mail und filtert Schadsoftware heraus", "ok": false },
+     { "t": "Sie arbeitet ausschließlich auf Schicht 2 mit MAC-Adressen", "ok": false },
+     { "t": "Sie entscheidet nur anhand der Uhrzeit und des Benutzers", "ok": false }
+    ],
+    "e": "Antworten auf ausgehende Verbindungen werden automatisch zugelassen, gefälschte Antwortpakete ohne passende Verbindung abgewiesen."
+   },
+   {
+    "q": "Welche Firewall-Art arbeitet auf Schicht 7 und leitet jede Verbindung als Stellvertreter neu weiter?",
+    "o": [
+     { "t": "Application Level Gateway (Proxy)", "ok": true },
+     { "t": "Zustandsloser Paketfilter", "ok": false },
+     { "t": "Stateful Packet Inspection", "ok": false },
+     { "t": "Layer-2-Switch mit Port Security", "ok": false }
+    ],
+    "e": "Der Proxy versteht das Protokoll, kann Inhalte filtern und verhindert direkten Kontakt der Clients nach außen."
+   },
+   {
+    "q": "Was bietet eine Next Generation Firewall zusätzlich zu einer klassischen Stateful-Firewall?",
+    "o": [
+     { "t": "Anwendungserkennung unabhängig vom Port und ein integriertes IPS", "ok": true },
+     { "t": "Sie ersetzt den Router und vergibt IP-Adressen per DHCP", "ok": false },
+     { "t": "Sie verschlüsselt alle internen Verbindungen automatisch", "ok": false },
+     { "t": "Sie benötigt kein Regelwerk mehr, weil sie selbst lernt", "ok": false }
+    ],
+    "e": "NGFWs erkennen Anwendungen, ordnen Verbindungen Benutzern zu, erkennen Angriffsmuster und können TLS-Verkehr prüfen."
+   },
+   {
+    "q": "Eine Firewall-Regel ganz oben erlaubt jeglichen Verkehr aus dem LAN. Darunter steht eine Regel, die Port 25 aus dem LAN sperrt. Was passiert mit Port 25?",
+    "o": [
+     { "t": "Er ist erlaubt, weil die erste passende Regel entscheidet", "ok": true },
+     { "t": "Er ist gesperrt, weil Sperrregeln immer Vorrang haben", "ok": false },
+     { "t": "Er ist gesperrt, weil die speziellere Regel gewinnt", "ok": false },
+     { "t": "Die Firewall meldet einen Konflikt und blockiert alles", "ok": false }
+    ],
+    "e": "Die Regeln werden von oben nach unten geprüft. Eine zu allgemeine Regel weit oben macht speziellere darunter wirkungslos."
+   },
+   {
+    "q": "Welche Server gehören typischerweise in eine DMZ?",
+    "o": [
+     { "t": "Server, die aus dem Internet erreichbar sein müssen, etwa der Webserver", "ok": true },
+     { "t": "Der Domänencontroller und der Dateiserver der Personalabteilung", "ok": false },
+     { "t": "Alle Arbeitsplatzrechner der Geschäftsführung", "ok": false },
+     { "t": "Die Datenbank mit den Kundendaten ohne Webanbindung", "ok": false }
+    ],
+    "e": "Wird ein DMZ-Server übernommen, steht der Angreifer erst in der Lobby, das interne Netz bleibt durch eine weitere Firewall getrennt."
+   },
+   {
+    "q": "Welche MDM-Funktionen schützen bei Verlust eines Smartphones am besten vor Missbrauch?",
+    "o": [
+     { "t": "Fernsperre und Fernlöschung", "ok": true },
+     { "t": "Ortung und Geräteinventar", "ok": false },
+     { "t": "App-Store und Software-Updates", "ok": false },
+     { "t": "E-Mail-Profil und Kamera-Steuerung", "ok": false }
+    ],
+    "e": "Ortung hilft beim Wiederfinden, verhindert aber nicht das Auslesen. Sperren und Löschen machen die Daten unzugänglich."
+   },
+   {
+    "q": "Wie schützt ein MDM bei BYOD die privaten Daten des Mitarbeiters?",
+    "o": [
+     { "t": "Firmendaten liegen getrennt in einem Container, nur dieser wird verwaltet", "ok": true },
+     { "t": "Das MDM verschlüsselt private Daten mit dem Schlüssel der Firma", "ok": false },
+     { "t": "Private Apps werden beim Einbinden des Geräts deinstalliert", "ok": false },
+     { "t": "Die IT sieht private Daten nur nach Freigabe durch den Betriebsrat", "ok": false }
+    ],
+    "e": "Arbeitsprofil oder Container trennen beide Welten. Beim selektiven Wipe wird nur der Firmenbereich gelöscht."
+   },
+   {
+    "q": "Was bedeutet COPE bei mobilen Geräten?",
+    "o": [
+     { "t": "Das Gerät gehört der Firma, darf aber auch privat genutzt werden", "ok": true },
+     { "t": "Mitarbeiter bringen ihr privates Gerät mit und nutzen es dienstlich", "ok": false },
+     { "t": "Mitarbeiter wählen ein Firmengerät aus einer freigegebenen Liste", "ok": false },
+     { "t": "Firmengeräte dürfen das Gebäude grundsätzlich nicht verlassen", "ok": false }
+    ],
+    "e": "Corporate Owned, Personally Enabled. Bei BYOD gehört das Gerät dem Mitarbeiter, bei CYOD wählt er aus einer Liste."
+   },
+   {
+    "q": "Worin unterscheidet sich ein Pepper von einem Salt beim Passwort-Hashing?",
+    "o": [
+     { "t": "Der Pepper ist für alle gleich und liegt geheim außerhalb der Datenbank", "ok": true },
+     { "t": "Der Pepper wird pro Nutzer neu erzeugt und neben dem Hash gespeichert", "ok": false },
+     { "t": "Der Pepper ersetzt das langsame Hashverfahren durch ein schnelleres", "ok": false },
+     { "t": "Der Pepper verschlüsselt den Hash, damit er sich zurückrechnen lässt", "ok": false }
+    ],
+    "e": "Der Salt steht pro Nutzer offen neben dem Hash. Der Pepper fehlt dem Angreifer, wenn er nur die Datenbank erbeutet."
    }
   ]
  },
@@ -13686,6 +13916,56 @@ const POOLS = {
      { "t": "Ausschließlich die betroffenen Personen benachrichtigen, ohne Behörde", "ok": false }
     ],
     "e": "Nach Art. 33 DSGVO meldet der Verantwortliche eine Datenschutzverletzung binnen 72 Stunden nach Bekanntwerden. Bei voraussichtlich hohem Risiko kommt nach Art. 34 DSGVO die Benachrichtigung der Betroffenen hinzu. Merksatz: Die DSFA fragt vorab, ob die Verarbeitung starten darf; die Meldepflicht greift, wenn danach etwas schiefgeht."
+   },
+   {
+    "q": "Ein Serverraum wird mit einer Chipkartenschließung gesichert. Welches Kontrollziel der TOM wird damit umgesetzt?",
+    "o": [
+     { "t": "Zutrittskontrolle", "ok": true },
+     { "t": "Zugangskontrolle", "ok": false },
+     { "t": "Zugriffskontrolle", "ok": false },
+     { "t": "Weitergabekontrolle", "ok": false }
+    ],
+    "e": "Zutritt betrifft die Räume. Zugang betrifft die Benutzung der Systeme, Zugriff die Daten innerhalb der Systeme."
+   },
+   {
+    "q": "Nach fünf Minuten ohne Eingabe sperrt sich der Bildschirm automatisch. Welches Kontrollziel ist das?",
+    "o": [
+     { "t": "Zugangskontrolle", "ok": true },
+     { "t": "Zutrittskontrolle", "ok": false },
+     { "t": "Zugriffskontrolle", "ok": false },
+     { "t": "Eingabekontrolle", "ok": false }
+    ],
+    "e": "Die Sperre verhindert, dass Unbefugte das System benutzen. Merkbild: Zutritt die Füße, Zugang die Finger, Zugriff die Augen auf die Daten."
+   },
+   {
+    "q": "Ein Mitarbeiter der Buchhaltung kann am Rechner zwar arbeiten, die Personalakten aber nicht öffnen. Welches Kontrollziel greift hier?",
+    "o": [
+     { "t": "Zugriffskontrolle", "ok": true },
+     { "t": "Zugangskontrolle", "ok": false },
+     { "t": "Zutrittskontrolle", "ok": false },
+     { "t": "Trennungsgebot", "ok": false }
+    ],
+    "e": "Er hat Zugang zum System, aber das Rechtekonzept beschränkt seinen Zugriff auf die Daten, die er für seine Aufgabe braucht."
+   },
+   {
+    "q": "Welche Maßnahme dient der Eingabekontrolle?",
+    "o": [
+     { "t": "Protokollieren, wer welchen Datensatz geändert hat", "ok": true },
+     { "t": "Verschlüsseln der Daten beim Versand per E-Mail", "ok": false },
+     { "t": "Abschließen des Archivraums nach Feierabend", "ok": false },
+     { "t": "Tägliches Sichern der Datenbank auf ein Band", "ok": false }
+    ],
+    "e": "Eingabekontrolle macht nachvollziehbar, wer was eingegeben, geändert oder gelöscht hat. Dafür braucht es persönliche Konten statt geteilter."
+   },
+   {
+    "q": "Nach einem Diebstahl von Kundendaten: Wann müssen die Betroffenen nach Art. 34 DSGVO nicht benachrichtigt werden?",
+    "o": [
+     { "t": "Wenn die Daten wirksam verschlüsselt waren und der Schlüssel nicht betroffen ist", "ok": true },
+     { "t": "Wenn das Unternehmen weniger als 250 Mitarbeiter beschäftigt", "ok": false },
+     { "t": "Wenn die Aufsichtsbehörde nicht innerhalb von 72 Stunden antwortet", "ok": false },
+     { "t": "Wenn die Daten nur in Deutschland gespeichert waren", "ok": false }
+    ],
+    "e": "Ohne lesbare Daten entsteht kein hohes Risiko für die Betroffenen. Die Meldung an die Aufsichtsbehörde nach Art. 33 bleibt davon unabhängig zu prüfen."
    }
   ]
  },
@@ -17465,6 +17745,586 @@ const POOLS = {
      { "t": "Die Daten müssen dadurch nur noch einmal im Jahr gesichert werden", "ok": false }
     ],
     "e": "Eine räumlich getrennte Kopie schützt gegen lokale Katastrophen, die alle Kopien am selben Ort gleichzeitig treffen würden; Kern des '1' in der 3-2-1-Regel."
+   },
+   {
+    "q": "In einem RAID 10 aus acht Platten fallen gleichzeitig zwei Platten aus. Wann gehen Daten verloren?",
+    "o": [
+     { "t": "Wenn beide Platten zum selben Spiegelpaar gehören", "ok": true },
+     { "t": "Immer, RAID 10 verkraftet nur einen einzigen Ausfall", "ok": false },
+     { "t": "Nie, RAID 10 verkraftet bis zu vier beliebige Ausfälle", "ok": false },
+     { "t": "Nur wenn eine der Platten die Paritätsplatte war", "ok": false }
+    ],
+    "e": "RAID 10 übersteht zwei Ausfälle in verschiedenen Spiegelpaaren. Fällt ein ganzes Paar aus, fehlen Streifen, und der Verbund ist verloren. RAID 6 übersteht zwei beliebige Ausfälle."
+   },
+   {
+    "q": "Ein RAID 6 aus Platten zu je 8 TB soll 96 TB netto bieten. Wie viele Platten werden benötigt?",
+    "o": [
+     { "t": "14", "ok": true },
+     { "t": "12", "ok": false },
+     { "t": "13", "ok": false },
+     { "t": "24", "ok": false }
+    ],
+    "e": "96 TB ÷ 8 TB = 12 Datenplatten, plus 2 für die doppelte Parität ergibt 14."
+   },
+   {
+    "q": "Warum ist ein Snapshot kein Backup?",
+    "o": [
+     { "t": "Er liegt auf demselben System und geht mit ihm verloren", "ok": true },
+     { "t": "Er speichert nur Dateinamen, aber keine Inhalte", "ok": false },
+     { "t": "Er lässt sich nur einmal wiederherstellen und verfällt danach", "ok": false },
+     { "t": "Er kann nur bei ausgeschalteten Systemen angelegt werden", "ok": false }
+    ],
+    "e": "Ein Snapshot ist ideal, um nach einem missglückten Update zurückzuspringen. Gegen Hardwaredefekt, Brand oder Diebstahl schützt nur eine getrennte Sicherung."
+   },
+   {
+    "q": "Was ist der Vorteil synchroner gegenüber asynchroner Replikation?",
+    "o": [
+     { "t": "Im Ernstfall gehen praktisch keine Daten verloren", "ok": true },
+     { "t": "Sie funktioniert über beliebig große Entfernungen", "ok": false },
+     { "t": "Sie belastet die Leitung zwischen den Standorten weniger", "ok": false },
+     { "t": "Sie schützt zuverlässig vor Ransomware", "ok": false }
+    ],
+    "e": "Ein Schreibvorgang gilt erst als fertig, wenn beide Seiten ihn gespeichert haben. Dafür muss die Leitung schnell und die Entfernung begrenzt sein."
+   },
+   {
+    "q": "Die Wiederherstellung vom Band dauert acht Stunden, das ist zu lange. Welche Maßnahme verkürzt die Wiederherstellungszeit?",
+    "o": [
+     { "t": "Zuerst auf Festplattenspeicher sichern und von dort wiederherstellen", "ok": true },
+     { "t": "Die Vollsicherung statt wöchentlich täglich erstellen", "ok": false },
+     { "t": "Die Bänder in einem zweiten Gebäude lagern", "ok": false },
+     { "t": "Die Aufbewahrungsdauer der Bänder verlängern", "ok": false }
+    ],
+    "e": "Disk-to-Disk-to-Tape: Die schnelle Wiederherstellung kommt vom Festplattenspeicher, das Band bleibt als Auslagerung. Öfter sichern verkleinert den Datenverlust, nicht die Dauer."
+   }
+  ]
+ },
+ "os": {
+  "name": "Betriebssysteme & Benutzer",
+  "q": [
+   {
+    "q": "Ein Kunde kann eine 6 GB große Videodatei nicht auf seinen leeren 64-GB-USB-Stick kopieren. Was ist die wahrscheinlichste Ursache?",
+    "o": [
+     { "t": "Der Stick ist mit FAT32 formatiert, das keine Dateien über 4 GiB speichert", "ok": true },
+     { "t": "Der Stick ist mit exFAT formatiert, das große Videodateien grundsätzlich ablehnt", "ok": false },
+     { "t": "Der USB-Anschluss liefert zu wenig Strom für Dateien dieser Größe", "ok": false },
+     { "t": "Windows erlaubt auf Wechseldatenträgern höchstens 4 GB pro Kopiervorgang", "ok": false }
+    ],
+    "e": "FAT32 begrenzt einzelne Dateien auf 4 GiB, egal wie viel Platz frei ist. Abhilfe: den Stick nach dem Sichern der Daten mit exFAT formatieren."
+   },
+   {
+    "q": "Welches Dateisystem eignet sich für einen USB-Stick, der an Windows, macOS und Linux gelesen werden soll und Dateien über 4 GiB aufnehmen muss?",
+    "o": [
+     { "t": "exFAT", "ok": true },
+     { "t": "FAT32", "ok": false },
+     { "t": "NTFS", "ok": false },
+     { "t": "ext4", "ok": false }
+    ],
+    "e": "exFAT hat keine 4-GiB-Grenze und wird von allen drei Systemen gelesen und beschrieben. NTFS kann macOS ohne Zusatzsoftware nur lesen, ext4 kennt Windows nicht."
+   },
+   {
+    "q": "Wozu dient das Journaling eines Dateisystems?",
+    "o": [
+     { "t": "Es hält das Dateisystem nach einem Absturz in einem stimmigen Zustand", "ok": true },
+     { "t": "Es protokolliert, welcher Benutzer welche Datei geöffnet hat", "ok": false },
+     { "t": "Es komprimiert selten genutzte Dateien automatisch im Hintergrund", "ok": false },
+     { "t": "Es verschlüsselt alle Änderungen, bevor sie geschrieben werden", "ok": false }
+    ],
+    "e": "Das Dateisystem notiert geplante Änderungen, bevor es sie ausführt. Nach einem Stromausfall wird der Vorgang anhand des Journals abgeschlossen oder zurückgenommen."
+   },
+   {
+    "q": "Was ist der wesentliche Unterschied zwischen einer Arbeitsgruppe und einer Domäne?",
+    "o": [
+     { "t": "In der Domäne liegen die Benutzerkonten zentral auf einem Domänencontroller", "ok": true },
+     { "t": "In der Arbeitsgruppe liegen die Benutzerkonten zentral auf einem Dateiserver", "ok": false },
+     { "t": "Eine Domäne funktioniert nur mit Linux-Clients, eine Arbeitsgruppe nur mit Windows", "ok": false },
+     { "t": "In der Domäne braucht jeder Rechner eine eigene öffentliche IP-Adresse", "ok": false }
+    ],
+    "e": "In der Arbeitsgruppe verwaltet jeder Rechner seine Konten selbst. In der Domäne meldet man sich an jedem Rechner mit demselben zentralen Konto an."
+   },
+   {
+    "q": "Welche Aufgabe übernimmt ein Domänencontroller im Active Directory?",
+    "o": [
+     { "t": "Er prüft die Anmeldungen und hält das Verzeichnis der Konten bereit", "ok": true },
+     { "t": "Er verteilt IP-Adressen an alle Clients der Domäne", "ok": false },
+     { "t": "Er leitet Datenpakete zwischen den Subnetzen der Domäne weiter", "ok": false },
+     { "t": "Er sichert nachts die Benutzerprofile auf ein Bandlaufwerk", "ok": false }
+    ],
+    "e": "Der DC authentifiziert Benutzer und Computer, meist per Kerberos, und stellt das Verzeichnis per LDAP bereit. IP-Adressen verteilt DHCP."
+   },
+   {
+    "q": "Warum betreibt man in einer Domäne mindestens zwei Domänencontroller?",
+    "o": [
+     { "t": "Fällt der einzige DC aus, kann sich niemand mehr neu anmelden", "ok": true },
+     { "t": "Jeder Domänencontroller verwaltet höchstens 50 Benutzerkonten", "ok": false },
+     { "t": "Ein DC übernimmt die Anmeldung, der zweite die Gruppenrichtlinien", "ok": false },
+     { "t": "Microsoft lizenziert die Domäne nur mit mindestens zwei Servern", "ok": false }
+    ],
+    "e": "Die DCs gleichen ihre Daten gegenseitig ab. Fällt einer aus, übernimmt der andere die Anmeldungen."
+   },
+   {
+    "q": "Ohne welchen Dienst findet ein Windows-Client seinen Domänencontroller nicht?",
+    "o": [
+     { "t": "DNS", "ok": true },
+     { "t": "DHCP", "ok": false },
+     { "t": "NTP", "ok": false },
+     { "t": "SMTP", "ok": false }
+    ],
+    "e": "Der Client sucht den DC über spezielle DNS-Einträge. Fehlt der richtige DNS-Server, schlägt schon der Domänenbeitritt fehl."
+   },
+   {
+    "q": "Was legt eine Gruppenrichtlinie (GPO) fest?",
+    "o": [
+     { "t": "Einstellungen, die zentral an Rechner und Benutzer einer OU verteilt werden", "ok": true },
+     { "t": "Die Reihenfolge, in der Benutzer sich an einem Rechner anmelden dürfen", "ok": false },
+     { "t": "Die Mitgliedschaft eines Benutzers in den Sicherheitsgruppen der Domäne", "ok": false },
+     { "t": "Die IP-Adressbereiche, die der DHCP-Server an die Clients vergibt", "ok": false }
+    ],
+    "e": "Typisch sind Passwortrichtlinie, Bildschirmsperre, Netzlaufwerke, Druckerzuordnung, USB-Sperre und Softwareverteilung."
+   },
+   {
+    "q": "In welcher Reihenfolge werden Gruppenrichtlinien angewendet?",
+    "o": [
+     { "t": "Lokal, Standort, Domäne, Organisationseinheit", "ok": true },
+     { "t": "Organisationseinheit, Domäne, Standort, Lokal", "ok": false },
+     { "t": "Domäne, Lokal, Organisationseinheit, Standort", "ok": false },
+     { "t": "Standort, Organisationseinheit, Lokal, Domäne", "ok": false }
+    ],
+    "e": "Merkwort LSDOU. Was später angewendet wird, gewinnt: Die Richtlinie der OU überschreibt die der Domäne."
+   },
+   {
+    "q": "Freigabe: Jeder darf Lesen. NTFS: Gruppe Vertrieb darf Ändern. Welches Recht hat ein Vertriebsmitarbeiter über das Netzlaufwerk?",
+    "o": [
+     { "t": "Lesen", "ok": true },
+     { "t": "Ändern", "ok": false },
+     { "t": "Vollzugriff", "ok": false },
+     { "t": "Keinen Zugriff", "ok": false }
+    ],
+    "e": "Über das Netzwerk müssen beide Schichten passieren. Es gilt die strengere, hier die Freigabe mit Lesen."
+   },
+   {
+    "q": "Derselbe Mitarbeiter meldet sich direkt am Dateiserver an. Freigabe: Jeder Lesen, NTFS: Vertrieb Ändern. Welches Recht hat er jetzt?",
+    "o": [
+     { "t": "Ändern", "ok": true },
+     { "t": "Lesen", "ok": false },
+     { "t": "Vollzugriff", "ok": false },
+     { "t": "Keinen Zugriff", "ok": false }
+    ],
+    "e": "Freigabeberechtigungen wirken nur beim Zugriff über das Netzwerk. Lokal gilt allein die NTFS-Berechtigung."
+   },
+   {
+    "q": "Ein Benutzer ist Mitglied in zwei Gruppen. Gruppe A darf einen Ordner lesen, Gruppe B darf ihn ändern. Welche NTFS-Berechtigung hat er?",
+    "o": [
+     { "t": "Ändern, weil sich Rechte innerhalb einer Schicht addieren", "ok": true },
+     { "t": "Lesen, weil immer das geringere Recht gewinnt", "ok": false },
+     { "t": "Keine, weil widersprüchliche Rechte sich aufheben", "ok": false },
+     { "t": "Vollzugriff, weil zwei Gruppenrechte zusammen alles erlauben", "ok": false }
+    ],
+    "e": "Zulassen-Rechte verschiedener Gruppen addieren sich. Nur ein ausdrückliches Verweigern würde alles Zulassen überstimmen."
+   },
+   {
+    "q": "Welche Regel gilt, wenn einem Benutzer über eine Gruppe ein Recht zugelassen und über eine andere ausdrücklich verweigert wird?",
+    "o": [
+     { "t": "Das ausdrückliche Verweigern hat Vorrang", "ok": true },
+     { "t": "Das Zulassen hat Vorrang, weil es zuerst geprüft wird", "ok": false },
+     { "t": "Es gilt die Gruppe, der der Benutzer zuerst beigetreten ist", "ok": false },
+     { "t": "Der Administrator muss beim Zugriff jedes Mal entscheiden", "ok": false }
+    ],
+    "e": "Verweigern schlägt Zulassen. Deshalb setzt man Verweigern sparsam ein, sonst sperrt man versehentlich ganze Gruppen aus."
+   },
+   {
+    "q": "Wofür steht das Prinzip AGDLP bei der Rechtevergabe im Active Directory?",
+    "o": [
+     { "t": "Konten in globale Gruppen, diese in domänenlokale Gruppen, nur diese erhalten Rechte", "ok": true },
+     { "t": "Administratoren vergeben Rechte grundsätzlich direkt an einzelne Benutzerkonten", "ok": false },
+     { "t": "Alle Gruppen dürfen lesen, nur Administratoren erhalten Schreibrechte", "ok": false },
+     { "t": "Jede Abteilung erhält eine eigene Domäne mit eigenem Domänencontroller", "ok": false }
+    ],
+    "e": "So ändert man bei einem Abteilungswechsel nur eine Gruppenmitgliedschaft statt vieler Ordnerrechte."
+   },
+   {
+    "q": "Welche Rechte ergeben sich unter Linux aus chmod 750?",
+    "o": [
+     { "t": "Besitzer rwx, Gruppe r-x, andere keine Rechte", "ok": true },
+     { "t": "Besitzer rwx, Gruppe rw-, andere r--", "ok": false },
+     { "t": "Besitzer r-x, Gruppe rwx, andere keine Rechte", "ok": false },
+     { "t": "Besitzer rw-, Gruppe r--, andere --x", "ok": false }
+    ],
+    "e": "r = 4, w = 2, x = 1, je Klasse addiert: 7 = rwx, 5 = r-x, 0 = keine Rechte."
+   },
+   {
+    "q": "Warum sollte ein Administrator im Alltag mit einem Standardkonto arbeiten?",
+    "o": [
+     { "t": "Schadsoftware läuft dann nur mit den eingeschränkten Rechten des Kontos", "ok": true },
+     { "t": "Standardkonten melden sich schneller an als Administratorkonten", "ok": false },
+     { "t": "Administratorkonten dürfen keine E-Mails abrufen", "ok": false },
+     { "t": "Nur Standardkonten erhalten die Gruppenrichtlinien der Domäne", "ok": false }
+    ],
+    "e": "Das ist das Prinzip der geringsten Rechte. Für Verwaltungsaufgaben nutzt man ein getrenntes Administratorkonto."
+   },
+   {
+    "q": "Was ist ein servergespeichertes Profil (Roaming Profile)?",
+    "o": [
+     { "t": "Ein Benutzerprofil, das bei jeder Anmeldung vom Server geladen wird", "ok": true },
+     { "t": "Ein Profil, das Notebooks beim Wechsel zwischen WLANs automatisch anpasst", "ok": false },
+     { "t": "Eine Sicherungskopie des Profils, die nur der Administrator einsehen kann", "ok": false },
+     { "t": "Ein Gastprofil, das bei der Abmeldung vollständig gelöscht wird", "ok": false }
+    ],
+    "e": "So findet der Benutzer an jedem Rechner seine Umgebung vor. Wegen langer Anmeldezeiten leitet man große Ordner zusätzlich per Ordnerumleitung um."
+   },
+   {
+    "q": "Welche Aufgabe hat das TPM im Zusammenspiel mit BitLocker?",
+    "o": [
+     { "t": "Es bewahrt den Schlüssel auf und gibt ihn nur bei unveränderter Startkette frei", "ok": true },
+     { "t": "Es verschlüsselt den Netzwerkverkehr zwischen Client und Domänencontroller", "ok": false },
+     { "t": "Es ersetzt das Benutzerpasswort durch einen Fingerabdruck", "ok": false },
+     { "t": "Es erstellt bei jedem Start eine Sicherung der verschlüsselten Daten", "ok": false }
+    ],
+    "e": "Wurde der Bootloader manipuliert oder die SSD in einen anderen Rechner gesteckt, bleibt der Schlüssel im TPM, und BitLocker verlangt den Wiederherstellungsschlüssel."
+   },
+   {
+    "q": "Wo sollte der BitLocker-Wiederherstellungsschlüssel eines Firmennotebooks aufbewahrt werden?",
+    "o": [
+     { "t": "Zentral im Active Directory oder in Entra ID", "ok": true },
+     { "t": "Als Ausdruck in der Notebooktasche", "ok": false },
+     { "t": "Als Textdatei auf dem Desktop des Notebooks", "ok": false },
+     { "t": "Auf einem USB-Stick, der dauerhaft im Notebook steckt", "ok": false }
+    ],
+    "e": "Liegt der Schlüssel beim Gerät, hilft die Verschlüsselung bei Diebstahl nicht. Geht er verloren, sind die Daten nach einem Mainboardtausch weg."
+   },
+   {
+    "q": "Ein Musterrechner soll als Image auf 20 Geräte verteilt werden. Was muss vorher unter Windows geschehen?",
+    "o": [
+     { "t": "Das System wird mit Sysprep verallgemeinert", "ok": true },
+     { "t": "Die Festplatte wird mit FAT32 neu formatiert", "ok": false },
+     { "t": "Der Rechner wird aus der Domäne entfernt und neu gestartet", "ok": false },
+     { "t": "BitLocker wird mit einem gemeinsamen Schlüssel aktiviert", "ok": false }
+    ],
+    "e": "Sysprep entfernt rechnerspezifische Kennungen wie die SID. Sonst tragen alle Klone dieselbe Kennung, was in der Domäne zu Problemen führt."
+   },
+   {
+    "q": "Über welches Verfahren startet ein Rechner ohne USB-Stick direkt über die Netzwerkkarte, um ein Image zu laden?",
+    "o": [
+     { "t": "PXE", "ok": true },
+     { "t": "WOL", "ok": false },
+     { "t": "RDP", "ok": false },
+     { "t": "SNMP", "ok": false }
+    ],
+    "e": "Beim PXE-Start holt sich der Rechner per DHCP eine Adresse und den Ort des Bootprogramms und lädt es vom Server."
+   },
+   {
+    "q": "Was gehört nach der AP1 zwingend zur Übergabe eines eingerichteten Arbeitsplatzes?",
+    "o": [
+     { "t": "Die Einweisung des Benutzers und ein Übergabeprotokoll", "ok": true },
+     { "t": "Die Übergabe des lokalen Administratorpassworts an den Benutzer", "ok": false },
+     { "t": "Die Deaktivierung der Updates für die ersten 30 Tage", "ok": false },
+     { "t": "Ein Lizenzaudit durch den Hersteller des Betriebssystems", "ok": false }
+    ],
+    "e": "Der Prüfungsbereich nennt ausdrücklich, Kunden in die Nutzung einzuweisen. Das Protokoll hält fest, was übergeben wurde und dass es funktioniert."
+   }
+  ]
+ },
+ "arbeit": {
+  "name": "Ausbildung, Arbeitsrecht & Rechtsformen",
+  "q": [
+   {
+    "q": "Wie lange darf die Probezeit in einem Berufsausbildungsverhältnis nach BBiG dauern?",
+    "o": [
+     { "t": "Mindestens einen, höchstens vier Monate", "ok": true },
+     { "t": "Mindestens drei, höchstens sechs Monate", "ok": false },
+     { "t": "Genau sechs Monate, wie im Arbeitsvertrag", "ok": false },
+     { "t": "Höchstens zwei Wochen ab Ausbildungsbeginn", "ok": false }
+    ],
+    "e": "Das BBiG schreibt eine Probezeit von einem bis vier Monaten vor. Die sechs Monate gelten für normale Arbeitsverhältnisse."
+   },
+   {
+    "q": "Ein Auszubildender ist in der dritten Woche seiner Probezeit. Wie kann der Betrieb kündigen?",
+    "o": [
+     { "t": "Jederzeit ohne Kündigungsfrist, aber schriftlich", "ok": true },
+     { "t": "Mit einer Frist von vier Wochen zum Monatsende", "ok": false },
+     { "t": "Nur mit Zustimmung der IHK und des Betriebsrats", "ok": false },
+     { "t": "Gar nicht, in der Probezeit ist Kündigung ausgeschlossen", "ok": false }
+    ],
+    "e": "In der Probezeit können beide Seiten jederzeit ohne Frist kündigen. Die Schriftform gilt trotzdem."
+   },
+   {
+    "q": "Eine Auszubildende will nach der Probezeit die Ausbildung abbrechen und Pflegefachfrau werden. Welche Kündigungsfrist gilt für sie?",
+    "o": [
+     { "t": "Vier Wochen", "ok": true },
+     { "t": "Zwei Wochen", "ok": false },
+     { "t": "Drei Monate zum Quartalsende", "ok": false },
+     { "t": "Sie kann nach der Probezeit gar nicht kündigen", "ok": false }
+    ],
+    "e": "Wer die Ausbildung aufgibt oder einen anderen Beruf erlernen will, kann nach der Probezeit mit vier Wochen Frist kündigen."
+   },
+   {
+    "q": "Der Ausbildungsvertrag endet laut Vertrag am 31. Juli. Die Abschlussprüfung wird am 20. Juni bestanden und das Ergebnis am selben Tag bekanntgegeben. Wann endet die Ausbildung?",
+    "o": [
+     { "t": "Am 20. Juni mit Bekanntgabe des Ergebnisses", "ok": true },
+     { "t": "Am 31. Juli, wie im Vertrag vereinbart", "ok": false },
+     { "t": "Am 30. Juni, zum Ende des laufenden Monats", "ok": false },
+     { "t": "Mit Zugang des schriftlichen Prüfungszeugnisses", "ok": false }
+    ],
+    "e": "Bei vorzeitig bestandener Prüfung endet das Ausbildungsverhältnis mit der Bekanntgabe des Ergebnisses durch den Prüfungsausschuss."
+   },
+   {
+    "q": "Ein Absolvent arbeitet nach dem Ende seiner Ausbildung weiter, ohne dass etwas vereinbart wurde. Was gilt?",
+    "o": [
+     { "t": "Ein unbefristetes Arbeitsverhältnis ist entstanden", "ok": true },
+     { "t": "Die Ausbildung verlängert sich automatisch um ein Jahr", "ok": false },
+     { "t": "Es entsteht ein befristetes Arbeitsverhältnis für sechs Monate", "ok": false },
+     { "t": "Er arbeitet ohne Vertrag und hat keinen Anspruch auf Lohn", "ok": false }
+    ],
+    "e": "Wird ohne Vereinbarung weiterbeschäftigt, gilt nach BBiG ein Arbeitsverhältnis auf unbestimmte Zeit als begründet."
+   },
+   {
+    "q": "Welche Pflicht hat der Ausbildende nach dem BBiG?",
+    "o": [
+     { "t": "Die Ausbildungsmittel kostenlos zur Verfügung stellen", "ok": true },
+     { "t": "Die Fahrtkosten zur Berufsschule vollständig erstatten", "ok": false },
+     { "t": "Den Auszubildenden nach der Prüfung unbefristet übernehmen", "ok": false },
+     { "t": "Das Berichtsheft anstelle des Auszubildenden führen", "ok": false }
+    ],
+    "e": "Werkzeuge, Software und sonstige Ausbildungsmittel stellt der Betrieb kostenlos. Das Berichtsheft führt der Auszubildende selbst."
+   },
+   {
+    "q": "Welche Pflicht hat der Auszubildende?",
+    "o": [
+     { "t": "Den Ausbildungsnachweis führen und die Berufsschule besuchen", "ok": true },
+     { "t": "Die Ausbildungsmittel auf eigene Kosten anschaffen", "ok": false },
+     { "t": "Den Ausbildungsplan selbst aufstellen und bei der IHK einreichen", "ok": false },
+     { "t": "Seine Vergütung mit dem Betriebsrat jährlich neu aushandeln", "ok": false }
+    ],
+    "e": "Zu den Pflichten des Auszubildenden gehören Lernpflicht, Berufsschulbesuch, Ausbildungsnachweis, Weisungen befolgen und Schweigepflicht."
+   },
+   {
+    "q": "Wer ist für die Ausbildung zum Fachinformatiker die zuständige Stelle?",
+    "o": [
+     { "t": "Die Industrie- und Handelskammer (IHK)", "ok": true },
+     { "t": "Die Handwerkskammer (HWK) des Wohnorts", "ok": false },
+     { "t": "Die örtliche Agentur für Arbeit", "ok": false },
+     { "t": "Das zuständige Gewerbeaufsichtsamt", "ok": false }
+    ],
+    "e": "Die IHK führt das Verzeichnis der Ausbildungsverhältnisse, berät und nimmt die Prüfungen ab."
+   },
+   {
+    "q": "Wie lange darf ein 17-jähriger Auszubildender nach dem JArbSchG höchstens arbeiten?",
+    "o": [
+     { "t": "8 Stunden täglich und 40 Stunden wöchentlich", "ok": true },
+     { "t": "10 Stunden täglich und 48 Stunden wöchentlich", "ok": false },
+     { "t": "6 Stunden täglich und 30 Stunden wöchentlich", "ok": false },
+     { "t": "9 Stunden täglich und 45 Stunden wöchentlich", "ok": false }
+    ],
+    "e": "Für Jugendliche gelten 8 Stunden am Tag und 40 Stunden in der Woche an fünf Tagen."
+   },
+   {
+    "q": "Eine 16-Jährige arbeitet an einem Tag 7 Stunden. Wie lang müssen ihre Ruhepausen insgesamt mindestens sein?",
+    "o": [
+     { "t": "60 Minuten", "ok": true },
+     { "t": "30 Minuten", "ok": false },
+     { "t": "45 Minuten", "ok": false },
+     { "t": "15 Minuten", "ok": false }
+    ],
+    "e": "Bei mehr als 6 Stunden Arbeitszeit verlangt das JArbSchG 60 Minuten Pause, bei mehr als 4,5 bis 6 Stunden 30 Minuten."
+   },
+   {
+    "q": "Ein Auszubildender wird am 10. Februar 17 Jahre alt. Wie viel Urlaub steht ihm in diesem Kalenderjahr nach dem JArbSchG mindestens zu?",
+    "o": [
+     { "t": "27 Werktage", "ok": true },
+     { "t": "25 Werktage", "ok": false },
+     { "t": "30 Werktage", "ok": false },
+     { "t": "24 Werktage", "ok": false }
+    ],
+    "e": "Maßgeblich ist das Alter zu Beginn des Kalenderjahres. Am 1. Januar war er noch nicht 17, also 27 Werktage."
+   },
+   {
+    "q": "Ein 16-jähriger Auszubildender hat montags sechs Unterrichtsstunden à 45 Minuten. Was gilt für diesen Tag?",
+    "o": [
+     { "t": "Er wird mit 8 Stunden angerechnet und muss nicht mehr in den Betrieb", "ok": true },
+     { "t": "Er muss nach der Schule noch zwei Stunden im Betrieb arbeiten", "ok": false },
+     { "t": "Er wird mit 4,5 Stunden angerechnet, der Rest wird nachgearbeitet", "ok": false },
+     { "t": "Er zählt als Urlaubstag und wird vom Urlaubsanspruch abgezogen", "ok": false }
+    ],
+    "e": "Einmal pro Woche wird ein Berufsschultag mit mehr als fünf Unterrichtsstunden mit 8 Stunden angerechnet. Danach ist eine Beschäftigung verboten."
+   },
+   {
+    "q": "Ab welcher Betriebsgröße kann ein Betriebsrat gewählt werden?",
+    "o": [
+     { "t": "Ab in der Regel fünf ständigen wahlberechtigten Arbeitnehmern, davon drei wählbar", "ok": true },
+     { "t": "Ab zehn Arbeitnehmern, wenn der Arbeitgeber zustimmt", "ok": false },
+     { "t": "Ab zwanzig Arbeitnehmern, sonst ist er verboten", "ok": false },
+     { "t": "Ab fünfzig Arbeitnehmern, dann ist er gesetzlich vorgeschrieben", "ok": false }
+    ],
+    "e": "Das BetrVG nennt fünf ständige wahlberechtigte Arbeitnehmer, von denen drei wählbar sind. Ob gewählt wird, entscheidet die Belegschaft."
+   },
+   {
+    "q": "Ein Unternehmen will ein Ticketsystem einführen, das Bearbeitungszeiten je Mitarbeiter speichert. Welches Recht hat der Betriebsrat?",
+    "o": [
+     { "t": "Ein Mitbestimmungsrecht, ohne seine Zustimmung geht es nicht", "ok": true },
+     { "t": "Nur ein Informationsrecht, der Arbeitgeber entscheidet allein", "ok": false },
+     { "t": "Kein Recht, Software gehört zur unternehmerischen Freiheit", "ok": false },
+     { "t": "Ein Vetorecht, das nur das Arbeitsgericht aufheben kann", "ok": false }
+    ],
+    "e": "Technische Einrichtungen, die Leistung oder Verhalten überwachen können, sind mitbestimmungspflichtig. Im Streit entscheidet die Einigungsstelle."
+   },
+   {
+    "q": "Der Arbeitgeber kündigt einem Mitarbeiter, ohne den bestehenden Betriebsrat vorher anzuhören. Was folgt daraus?",
+    "o": [
+     { "t": "Die Kündigung ist unwirksam", "ok": true },
+     { "t": "Die Kündigung ist wirksam, die Frist verlängert sich um einen Monat", "ok": false },
+     { "t": "Die Kündigung ist wirksam, der Betriebsrat erhält eine Abschrift", "ok": false },
+     { "t": "Die Kündigung wird automatisch in eine Abmahnung umgewandelt", "ok": false }
+    ],
+    "e": "Der Betriebsrat ist vor jeder Kündigung anzuhören. Eine ohne Anhörung ausgesprochene Kündigung ist unwirksam."
+   },
+   {
+    "q": "Unter welcher Voraussetzung wird eine Jugend- und Auszubildendenvertretung (JAV) gewählt?",
+    "o": [
+     { "t": "Mindestens fünf Beschäftigte unter 18 oder Azubis unter 25 und ein Betriebsrat", "ok": true },
+     { "t": "Mindestens zehn Auszubildende, unabhängig von einem Betriebsrat", "ok": false },
+     { "t": "Wenn die IHK sie für den Ausbildungsbetrieb ausdrücklich anordnet", "ok": false },
+     { "t": "Mindestens drei Auszubildende im ersten Ausbildungsjahr", "ok": false }
+    ],
+    "e": "Die JAV vertritt Jugendliche und Auszubildende unter 25 und handelt über den Betriebsrat. Ohne Betriebsrat gibt es keine JAV."
+   },
+   {
+    "q": "Der Tarifvertrag sieht 30 Urlaubstage vor, ein Arbeitsvertrag darin nur 26. Was gilt für den tarifgebundenen Mitarbeiter?",
+    "o": [
+     { "t": "30 Tage, weil der Arbeitsvertrag den Tarifvertrag nicht unterschreiten darf", "ok": true },
+     { "t": "26 Tage, weil der Arbeitsvertrag als speziellere Regel vorgeht", "ok": false },
+     { "t": "28 Tage als Mittelwert aus beiden Regelungen", "ok": false },
+     { "t": "24 Werktage, weil dann nur noch das Gesetz gilt", "ok": false }
+    ],
+    "e": "Nach dem Günstigkeitsprinzip darf eine untere Ebene die obere nicht unterschreiten, aber mehr bieten."
+   },
+   {
+    "q": "Was bedeutet die Friedenspflicht im Tarifrecht?",
+    "o": [
+     { "t": "Während der Laufzeit eines Tarifvertrags wird über seine Inhalte nicht gestreikt", "ok": true },
+     { "t": "Arbeitgeber dürfen während einer Tarifrunde niemanden kündigen", "ok": false },
+     { "t": "Betriebsrat und Arbeitgeber dürfen nicht öffentlich streiten", "ok": false },
+     { "t": "Gewerkschaften müssen jeden Streik bei der Polizei anmelden", "ok": false }
+    ],
+    "e": "Die Friedenspflicht sichert die vereinbarten Bedingungen: Streiks über geregelte Punkte sind während der Laufzeit unzulässig."
+   },
+   {
+    "q": "Ein Arbeitgeber kündigt per E-Mail mit eingescannter Unterschrift. Ist die Kündigung wirksam?",
+    "o": [
+     { "t": "Nein, sie braucht die Schriftform mit eigenhändiger Unterschrift", "ok": true },
+     { "t": "Ja, wenn die E-Mail eine Lesebestätigung enthält", "ok": false },
+     { "t": "Ja, die elektronische Form ist gleichwertig", "ok": false },
+     { "t": "Nein, Kündigungen müssen notariell beurkundet werden", "ok": false }
+    ],
+    "e": "Für die Kündigung eines Arbeitsverhältnisses ist die elektronische Form ausdrücklich ausgeschlossen. Nötig ist ein unterschriebenes Papier."
+   },
+   {
+    "q": "Ein Mitarbeiter ist seit sechs Jahren im Betrieb. Die Kündigung des Arbeitgebers geht ihm am 10. März zu. Wann endet das Arbeitsverhältnis frühestens?",
+    "o": [
+     { "t": "Am 31. Mai", "ok": true },
+     { "t": "Am 15. April", "ok": false },
+     { "t": "Am 30. April", "ok": false },
+     { "t": "Am 30. Juni", "ok": false }
+    ],
+    "e": "Nach mehr als fünf Jahren gilt für den Arbeitgeber eine Frist von 2 Monaten zum Monatsende: frühestens 10. Mai, also zum 31. Mai."
+   },
+   {
+    "q": "Derselbe Mitarbeiter kündigt selbst, die Kündigung geht am 10. März zu. Wann endet das Arbeitsverhältnis frühestens, wenn der Vertrag nichts anderes regelt?",
+    "o": [
+     { "t": "Am 15. April", "ok": true },
+     { "t": "Am 31. März", "ok": false },
+     { "t": "Am 31. Mai", "ok": false },
+     { "t": "Am 7. April", "ok": false }
+    ],
+    "e": "Für den Arbeitnehmer gilt die Grundfrist von 4 Wochen zum 15. oder zum Monatsende: 7. April, nächster Termin 15. April."
+   },
+   {
+    "q": "Wann gilt das Kündigungsschutzgesetz für einen Arbeitnehmer?",
+    "o": [
+     { "t": "Betrieb mit mehr als zehn Arbeitnehmern und mehr als sechs Monate Betriebszugehörigkeit", "ok": true },
+     { "t": "Ab dem ersten Arbeitstag in jedem Betrieb mit einem Betriebsrat", "ok": false },
+     { "t": "Erst nach zwei Jahren Betriebszugehörigkeit unabhängig von der Größe", "ok": false },
+     { "t": "Nur in Betrieben, die an einen Tarifvertrag gebunden sind", "ok": false }
+    ],
+    "e": "Beide Bedingungen müssen erfüllt sein. Dann braucht eine ordentliche Kündigung einen sozial rechtfertigenden Grund."
+   },
+   {
+    "q": "Innerhalb welcher Frist muss eine Kündigungsschutzklage beim Arbeitsgericht erhoben werden?",
+    "o": [
+     { "t": "Drei Wochen nach Zugang der Kündigung", "ok": true },
+     { "t": "Zwei Wochen nach dem letzten Arbeitstag", "ok": false },
+     { "t": "Drei Monate nach Zugang der Kündigung", "ok": false },
+     { "t": "Bis zum Ende der Kündigungsfrist", "ok": false }
+    ],
+    "e": "Wird die Frist versäumt, gilt die Kündigung als von Anfang an wirksam."
+   },
+   {
+    "q": "Ein Zeugnis bescheinigt, der Mitarbeiter habe seine Aufgaben „stets zu unserer vollen Zufriedenheit“ erledigt. Welcher Note entspricht das etwa?",
+    "o": [
+     { "t": "Gut", "ok": true },
+     { "t": "Sehr gut", "ok": false },
+     { "t": "Befriedigend", "ok": false },
+     { "t": "Ausreichend", "ok": false }
+    ],
+    "e": "„stets zu unserer vollsten Zufriedenheit“ steht für sehr gut, „stets zu unserer vollen“ für gut, „zu unserer vollen“ für befriedigend."
+   },
+   {
+    "q": "Was unterscheidet das qualifizierte vom einfachen Arbeitszeugnis?",
+    "o": [
+     { "t": "Es beurteilt zusätzlich Leistung und Verhalten", "ok": true },
+     { "t": "Es wird von einem Notar beglaubigt", "ok": false },
+     { "t": "Es darf auch negative Beurteilungen ohne Wohlwollen enthalten", "ok": false },
+     { "t": "Es nennt nur Art und Dauer der Tätigkeit", "ok": false }
+    ],
+    "e": "Das einfache Zeugnis nennt Art und Dauer der Tätigkeit, das qualifizierte bewertet auf Verlangen auch Leistung und Verhalten."
+   },
+   {
+    "q": "Wie hoch ist das gesetzliche Mindeststammkapital einer GmbH?",
+    "o": [
+     { "t": "25.000 EUR", "ok": true },
+     { "t": "50.000 EUR", "ok": false },
+     { "t": "12.500 EUR", "ok": false },
+     { "t": "1 EUR", "ok": false }
+    ],
+    "e": "25.000 EUR für die GmbH, 50.000 EUR Grundkapital für die AG. Die UG ist ab 1 EUR möglich."
+   },
+   {
+    "q": "Wie haftet ein Kommanditist in einer KG?",
+    "o": [
+     { "t": "Nur bis zur Höhe seiner Einlage", "ok": true },
+     { "t": "Unbeschränkt mit seinem gesamten Privatvermögen", "ok": false },
+     { "t": "Gar nicht, die Haftung trägt die Bank", "ok": false },
+     { "t": "Gemeinsam mit dem Komplementär zu gleichen Teilen", "ok": false }
+    ],
+    "e": "Der Komplementär haftet unbeschränkt, der Kommanditist nur mit seiner Einlage. Dafür ist er von der Geschäftsführung ausgeschlossen."
+   },
+   {
+    "q": "Drei Freunde betreiben einen Onlinehandel als OHG. Wie haften sie für die Schulden der Gesellschaft?",
+    "o": [
+     { "t": "Unbeschränkt, unmittelbar und gesamtschuldnerisch mit dem Privatvermögen", "ok": true },
+     { "t": "Jeder nur mit seiner Einlage, das Privatvermögen bleibt geschützt", "ok": false },
+     { "t": "Nur der Gesellschafter, der den Vertrag unterschrieben hat", "ok": false },
+     { "t": "Gar nicht, die OHG haftet allein mit ihrem Firmenvermögen", "ok": false }
+    ],
+    "e": "In der OHG kann sich ein Gläubiger an jeden Gesellschafter wenden und die ganze Summe verlangen."
+   },
+   {
+    "q": "Welches Organ führt die Geschäfte einer Aktiengesellschaft?",
+    "o": [
+     { "t": "Der Vorstand", "ok": true },
+     { "t": "Der Aufsichtsrat", "ok": false },
+     { "t": "Die Hauptversammlung", "ok": false },
+     { "t": "Der Betriebsrat", "ok": false }
+    ],
+    "e": "Der Vorstand leitet die AG, der Aufsichtsrat bestellt und kontrolliert ihn, die Hauptversammlung der Aktionäre wählt den Aufsichtsrat."
+   },
+   {
+    "q": "Welche Aussage über die Haftung bei der GmbH ist richtig?",
+    "o": [
+     { "t": "Die GmbH haftet mit ihrem ganzen Vermögen, die Gesellschafter nur mit ihrer Einlage", "ok": true },
+     { "t": "Die GmbH haftet nur bis 25.000 EUR, darüber hinaus niemand", "ok": false },
+     { "t": "Der Geschäftsführer haftet immer unbeschränkt mit seinem Privatvermögen", "ok": false },
+     { "t": "Die Gesellschafter haften wie in der OHG unbeschränkt und gesamtschuldnerisch", "ok": false }
+    ],
+    "e": "Beschränkt ist das Risiko der Gesellschafter, nicht die Haftung der Gesellschaft selbst."
    }
   ]
  },
@@ -17815,6 +18675,76 @@ const POOLS = {
      { "t": "Es begrenzt das Ergebnis auf die jeweils erste gefundene Zeile", "ok": false }
     ],
     "e": "DISTINCT wirkt nur auf die Ausgabe; die gespeicherten Daten bleiben unverändert. Der Unterschied zwischen Ergebnis und Tabelle ist die eigentliche Prüfungsfalle."
+   },
+   {
+    "q": "Was bedeutet referenzielle Integrität in einer relationalen Datenbank?",
+    "o": [
+     { "t": "Jeder Fremdschlüssel verweist auf einen tatsächlich vorhandenen Datensatz", "ok": true },
+     { "t": "Jede Tabelle besitzt einen Primärschlüssel aus genau einer Spalte", "ok": false },
+     { "t": "Alle Tabellen sind vollständig in der dritten Normalform", "ok": false },
+     { "t": "Jeder Datensatz wird beim Speichern zusätzlich gesichert", "ok": false }
+    ],
+    "e": "Referenzielle Integrität verhindert verwaiste Datensätze, etwa Bestellungen, deren Kunde nicht mehr existiert."
+   },
+   {
+    "q": "Der Fremdschlüssel kunde_id in der Tabelle bestellung ist mit ON DELETE CASCADE angelegt. Was passiert beim Löschen eines Kunden mit drei Bestellungen?",
+    "o": [
+     { "t": "Der Kunde und seine drei Bestellungen werden gelöscht", "ok": true },
+     { "t": "Das Löschen wird verweigert, solange Bestellungen existieren", "ok": false },
+     { "t": "Der Kunde wird gelöscht, kunde_id der Bestellungen wird NULL", "ok": false },
+     { "t": "Nur die Bestellungen werden gelöscht, der Kunde bleibt", "ok": false }
+    ],
+    "e": "CASCADE löscht die Kinddatensätze mit. RESTRICT würde das Löschen verweigern, SET NULL den Verweis leeren."
+   },
+   {
+    "q": "Ohne Angabe einer ON-DELETE-Regel soll ein Kunde gelöscht werden, der noch Bestellungen hat. Was passiert?",
+    "o": [
+     { "t": "Die Datenbank verweigert das Löschen mit einer Fehlermeldung", "ok": true },
+     { "t": "Die Bestellungen werden automatisch mitgelöscht", "ok": false },
+     { "t": "Die Bestellungen erhalten automatisch den nächsten Kunden", "ok": false },
+     { "t": "Der Kunde wird gelöscht, die Bestellungen bleiben unverändert", "ok": false }
+    ],
+    "e": "Standard ist NO ACTION bzw. RESTRICT: Der Elterndatensatz bleibt, solange Kinddatensätze auf ihn verweisen."
+   },
+   {
+    "q": "Wodurch unterscheidet sich ein Trigger von einer gespeicherten Prozedur?",
+    "o": [
+     { "t": "Der Trigger startet von selbst bei einem Ereignis, die Prozedur nur per CALL", "ok": true },
+     { "t": "Der Trigger darf keine Daten ändern, die Prozedur dagegen schon", "ok": false },
+     { "t": "Der Trigger läuft im Browser, die Prozedur auf dem Datenbankserver", "ok": false },
+     { "t": "Der Trigger ist ein Index, die Prozedur eine gespeicherte Sicht", "ok": false }
+    ],
+    "e": "Trigger reagieren auf Ereignisse an einer Tabelle, gespeicherte Prozeduren werden mit CALL ausdrücklich aufgerufen."
+   },
+   {
+    "q": "Ein Onlineshop speichert Produkte mit sehr unterschiedlichen Eigenschaften, jedes Produkt als JSON-Objekt. Welche Datenbankart passt?",
+    "o": [
+     { "t": "Eine dokumentenorientierte NoSQL-Datenbank", "ok": true },
+     { "t": "Eine Key-Value-Datenbank ohne Struktur", "ok": false },
+     { "t": "Eine Graphdatenbank mit Knoten und Kanten", "ok": false },
+     { "t": "Eine relationale Datenbank mit einer Spalte je Eigenschaft", "ok": false }
+    ],
+    "e": "Dokumentendatenbanken speichern Objekte mit jeweils eigener Struktur, meist als JSON."
+   },
+   {
+    "q": "Wofür eignet sich eine Key-Value-Datenbank besonders?",
+    "o": [
+     { "t": "Als schneller Zwischenspeicher für Sitzungsdaten", "ok": true },
+     { "t": "Für komplexe Auswertungen mit vielen JOINs", "ok": false },
+     { "t": "Für Beziehungen in einem sozialen Netzwerk", "ok": false },
+     { "t": "Für Buchhaltung mit strengen Transaktionen", "ok": false }
+    ],
+    "e": "Key-Value-Speicher liefern zu einem Schlüssel blitzschnell den Wert, mehr können sie nicht."
+   },
+   {
+    "q": "Was bedeutet „eventual consistency“ bei verteilten NoSQL-Datenbanken?",
+    "o": [
+     { "t": "Nach einer Änderung sind alle Kopien erst nach kurzer Zeit wieder gleich", "ok": true },
+     { "t": "Jede Transaktion wird sofort auf allen Servern gleichzeitig sichtbar", "ok": false },
+     { "t": "Die Datenbank prüft Fremdschlüssel erst am Ende des Tages", "ok": false },
+     { "t": "Daten werden nur gespeichert, wenn alle Server zustimmen", "ok": false }
+    ],
+    "e": "Verteilte Systeme lockern die strenge Konsistenz zugunsten von Geschwindigkeit und Verfügbarkeit."
    }
   ]
  },
@@ -18307,6 +19237,66 @@ const POOLS = {
      { "t": "Die formale Abnahme des Werks durch den Auftraggeber protokollieren", "ok": false }
     ],
     "e": "Lessons Learned sind Wissenssicherung, keine Schuldzuweisung und kein Abnahmeprotokoll; was lief gut, was künftig anders."
+   },
+   {
+    "q": "Welcher Aspekt gehört zum rechtlichen Umfeld bei der Einführung einer digitalen Zeiterfassung?",
+    "o": [
+     { "t": "Mitbestimmung des Betriebsrats und Datenschutz", "ok": true },
+     { "t": "Vorhandene Netzwerkinfrastruktur in den Filialen", "ok": false },
+     { "t": "Budget und erwartete Einsparungen", "ok": false },
+     { "t": "Akzeptanz der Beschäftigten", "ok": false }
+    ],
+    "e": "Eine Zeiterfassung kann Verhalten und Leistung überwachen, deshalb greifen § 87 BetrVG und die DSGVO. Infrastruktur ist technisches, Budget wirtschaftliches, Akzeptanz soziales Umfeld."
+   },
+   {
+    "q": "Was wird in einer Stakeholderanalyse je Stakeholder festgehalten?",
+    "o": [
+     { "t": "Erwartungen und Befürchtungen sowie Einfluss und Interesse", "ok": true },
+     { "t": "Stundensatz, Urlaubstage, Qualifikation und Verfügbarkeit", "ok": false },
+     { "t": "Arbeitspakete, Dauer, Abhängigkeiten und Puffer", "ok": false },
+     { "t": "Kostenstelle, Budget, Abrechnungsart und Freigabe", "ok": false }
+    ],
+    "e": "Aus den Befürchtungen werden Risiken und Maßnahmen. Einfluss und Interesse bestimmen, wie eng jemand eingebunden wird."
+   },
+   {
+    "q": "Ein Stakeholder hat großen Einfluss, aber wenig Interesse am Projekt. Wie geht man mit ihm um?",
+    "o": [
+     { "t": "Zufriedenstellen", "ok": true },
+     { "t": "Eng einbinden", "ok": false },
+     { "t": "Regelmäßig informieren", "ok": false },
+     { "t": "Nur beobachten", "ok": false }
+    ],
+    "e": "Viel Einfluss und viel Interesse: eng einbinden. Wenig Einfluss, viel Interesse: informieren. Wenig von beidem: beobachten."
+   },
+   {
+    "q": "Welche Tätigkeit gehört zur Vorbereitung des Abschlussberichts eines Projekts?",
+    "o": [
+     { "t": "Soll-Ist-Vergleich der Ergebnisse mit dem Pflichtenheft", "ok": true },
+     { "t": "Erstellen des Projektstrukturplans mit allen Arbeitspaketen", "ok": false },
+     { "t": "Formulieren der Projektziele nach der SMART-Regel", "ok": false },
+     { "t": "Auswahl eines passenden Vorgehensmodells", "ok": false }
+    ],
+    "e": "Am Ende wird verglichen, was bestellt und was geliefert wurde, dazu Termin und Budget. Die anderen Tätigkeiten gehören an den Projektanfang."
+   },
+   {
+    "q": "Welche Rechtsfolge hat die Abnahme beim Werkvertrag?",
+    "o": [
+     { "t": "Die Vergütung wird fällig und die Gewährleistungsfrist beginnt", "ok": true },
+     { "t": "Der Auftragnehmer darf ab jetzt keine Mängel mehr beheben", "ok": false },
+     { "t": "Der Vertrag wird in einen Dienstvertrag umgewandelt", "ok": false },
+     { "t": "Der Auftraggeber verliert jedes Recht auf Nacherfüllung", "ok": false }
+    ],
+    "e": "Mit der Abnahme geht außerdem die Gefahr auf den Auftraggeber über. Deshalb wird sie schriftlich protokolliert."
+   },
+   {
+    "q": "Was ist das Ziel von Lessons Learned am Projektende?",
+    "o": [
+     { "t": "Erfahrungen festhalten, damit spätere Projekte davon profitieren", "ok": true },
+     { "t": "Schuldige für Terminverzug und Mehrkosten benennen", "ok": false },
+     { "t": "Die Abnahme durch den Auftraggeber ersetzen", "ok": false },
+     { "t": "Die Leistung der Teammitglieder benoten", "ok": false }
+    ],
+    "e": "Es geht um Lernen, nicht um Schuld. Das Wissen soll im Unternehmen bleiben und nicht nur in einzelnen Köpfen."
    }
   ]
  },
@@ -18682,6 +19672,76 @@ const POOLS = {
      { "t": "Die Übertragung des Eigentums an der eingesetzten Software", "ok": false }
     ],
     "e": "Der Dienstvertrag schuldet die Tätigkeit, nicht den Erfolg. Eine Erfolgshaftung entsteht daraus nicht."
+   },
+   {
+    "q": "30 Mitarbeiter arbeiten jeweils mit Notebook und Smartphone auf einen Server zu. Welche Zugriffslizenz ist günstiger?",
+    "o": [
+     { "t": "User CAL, weil es weniger Menschen als Geräte gibt", "ok": true },
+     { "t": "Device CAL, weil jedes Gerät einzeln abgesichert sein muss", "ok": false },
+     { "t": "Device CAL, weil Smartphones keine User CAL nutzen dürfen", "ok": false },
+     { "t": "Beide gleich teuer, weil sich die Zahl der Zugriffe nicht ändert", "ok": false }
+    ],
+    "e": "User CAL: 30 Lizenzen. Device CAL: 60 Lizenzen. Merksatz: Mehr Geräte als Menschen, dann User CAL."
+   },
+   {
+    "q": "In einer Produktion teilen sich 60 Mitarbeiter in drei Schichten 20 Terminals. Welche Zugriffslizenz ist günstiger?",
+    "o": [
+     { "t": "Device CAL", "ok": true },
+     { "t": "User CAL", "ok": false },
+     { "t": "Named User", "ok": false },
+     { "t": "OEM-Lizenz", "ok": false }
+    ],
+    "e": "20 Device CAL gegen 60 User CAL. Mehr Menschen als Geräte, dann Device CAL."
+   },
+   {
+    "q": "Was kennzeichnet eine OEM-Lizenz?",
+    "o": [
+     { "t": "Sie wird mit neuer Hardware geliefert und ist an dieses Gerät gebunden", "ok": true },
+     { "t": "Sie erlaubt beliebig viele Installationen an einem Standort", "ok": false },
+     { "t": "Sie gilt nur, solange monatlich gezahlt wird", "ok": false },
+     { "t": "Sie legt den Quellcode offen und erlaubt Änderungen", "ok": false }
+    ],
+    "e": "Wird der Rechner ausgemustert, endet auch die OEM-Lizenz. Sie lässt sich nicht auf neue Hardware übertragen."
+   },
+   {
+    "q": "Ein Unternehmen will eine GPL-lizenzierte Bibliothek in sein verkauftes Produkt einbauen, ohne den eigenen Quellcode offenzulegen. Was ist das Problem?",
+    "o": [
+     { "t": "Die GPL verlangt bei Weitergabe, auch das eigene Programm offenzulegen", "ok": true },
+     { "t": "Die GPL verbietet jede gewerbliche Nutzung von Open-Source-Code", "ok": false },
+     { "t": "GPL-Bibliotheken dürfen nur in Linux-Programmen verwendet werden", "ok": false },
+     { "t": "Die GPL verlangt eine Lizenzgebühr pro verkauftem Exemplar", "ok": false }
+    ],
+    "e": "Copyleft: Abgeleitete Werke müssen bei Weitergabe ebenfalls unter der GPL stehen. Freizügige Lizenzen wie MIT verlangen im Kern nur den Lizenzhinweis."
+   },
+   {
+    "q": "Was ist der Unterschied zwischen einem Update und einem Upgrade?",
+    "o": [
+     { "t": "Ein Update behebt Fehler, ein Upgrade bringt eine neue Hauptversion", "ok": true },
+     { "t": "Ein Update ist kostenpflichtig, ein Upgrade grundsätzlich kostenlos", "ok": false },
+     { "t": "Ein Update betrifft Hardware, ein Upgrade ausschließlich Software", "ok": false },
+     { "t": "Ein Update ändert die Oberfläche, ein Upgrade nur die Sicherheit", "ok": false }
+    ],
+    "e": "Updates schließen Lücken innerhalb derselben Version und sind meist kostenlos. Upgrades bringen neue Funktionen und kosten meist extra."
+   },
+   {
+    "q": "Welche Lizenzform begrenzt die Zahl der gleichzeitigen Nutzer über einen Lizenzserver?",
+    "o": [
+     { "t": "Concurrent User (Floating)", "ok": true },
+     { "t": "Named User (personengebunden)", "ok": false },
+     { "t": "OEM-Lizenz (gerätegebunden)", "ok": false },
+     { "t": "Standortlizenz (Site License)", "ok": false }
+    ],
+    "e": "Sinnvoll, wenn viele die Software gelegentlich brauchen, aber nie alle gleichzeitig."
+   },
+   {
+    "q": "Was ist Shareware?",
+    "o": [
+     { "t": "Software, die man kostenlos testen darf und danach bezahlen muss", "ok": true },
+     { "t": "Software, deren Quellcode jeder verändern und weitergeben darf", "ok": false },
+     { "t": "Software, die nur gemeinsam mit einem Gerät verkauft wird", "ok": false },
+     { "t": "Software, die mehrere Benutzer gleichzeitig verwenden dürfen", "ok": false }
+    ],
+    "e": "Nach der Testphase wird sie kostenpflichtig oder schränkt Funktionen ein. Freeware ist dauerhaft kostenlos, Open Source zusätzlich quelloffen."
    }
   ]
  },
@@ -18947,6 +20007,66 @@ const POOLS = {
      { "t": "Dem primären Sektor", "ok": false }
     ],
     "e": "Der quintäre Sektor betrachtet die Haushalte als eigenständigen Bereich: Sie treten als Konsumenten auf und stellen zugleich Arbeitskraft bereit. Der quartäre Sektor umfasst dagegen Forschung, Beratung und Datenanalyse."
+   },
+   {
+    "q": "In welcher Reihenfolge laufen die Konjunkturphasen ab?",
+    "o": [
+     { "t": "Aufschwung, Hochkonjunktur, Abschwung, Tiefstand", "ok": true },
+     { "t": "Hochkonjunktur, Aufschwung, Tiefstand, Abschwung", "ok": false },
+     { "t": "Tiefstand, Hochkonjunktur, Aufschwung, Abschwung", "ok": false },
+     { "t": "Aufschwung, Abschwung, Hochkonjunktur, Tiefstand", "ok": false }
+    ],
+    "e": "Nach dem Aufschwung folgt der Boom, dann der Abschwung (Rezession) und der Tiefstand (Depression)."
+   },
+   {
+    "q": "Welches Merkmal passt zur Hochkonjunktur?",
+    "o": [
+     { "t": "Voll ausgelastete Kapazitäten und steigende Preise", "ok": true },
+     { "t": "Hohe Arbeitslosigkeit und sinkende Preise", "ok": false },
+     { "t": "Überkapazitäten und sehr niedrige Zinsen", "ok": false },
+     { "t": "Kurzarbeit und aufgeschobene Investitionen", "ok": false }
+    ],
+    "e": "Im Boom ist die Nachfrage hoch, Fachkräfte werden knapp und die Preise steigen."
+   },
+   {
+    "q": "Welcher Wert ist ein Frühindikator der Konjunktur?",
+    "o": [
+     { "t": "Die Auftragseingänge der Industrie", "ok": true },
+     { "t": "Die Arbeitslosenquote", "ok": false },
+     { "t": "Die Steuereinnahmen des Vorjahres", "ok": false },
+     { "t": "Die Verbraucherpreise des Vormonats", "ok": false }
+    ],
+    "e": "Aufträge kommen vor der Produktion. Arbeitslosigkeit, Preise und Steuereinnahmen reagieren verzögert."
+   },
+   {
+    "q": "Was gehört nicht zu den Zielen des magischen Vierecks?",
+    "o": [
+     { "t": "Ausgeglichener Staatshaushalt", "ok": true },
+     { "t": "Stabiles Preisniveau", "ok": false },
+     { "t": "Hoher Beschäftigungsstand", "ok": false },
+     { "t": "Außenwirtschaftliches Gleichgewicht", "ok": false }
+    ],
+    "e": "Das vierte Ziel ist stetiges und angemessenes Wachstum. Ein ausgeglichener Haushalt gehört nicht dazu."
+   },
+   {
+    "q": "Die Wirtschaft steckt in einer Rezession. Was entspricht einer antizyklischen Fiskalpolitik?",
+    "o": [
+     { "t": "Der Staat erhöht seine Ausgaben und senkt Steuern", "ok": true },
+     { "t": "Der Staat kürzt Ausgaben, weil die Steuereinnahmen sinken", "ok": false },
+     { "t": "Der Staat erhöht Steuern, um Schulden schneller abzubauen", "ok": false },
+     { "t": "Die EZB erhöht den Leitzins, um die Inflation zu senken", "ok": false }
+    ],
+    "e": "Antizyklisch heißt gegen die Welle: im Abschwung Nachfrage schaffen, im Boom sparen."
+   },
+   {
+    "q": "Welche Wirkung hat eine Erhöhung des Leitzinses durch die EZB in der Regel?",
+    "o": [
+     { "t": "Kredite werden teurer, Nachfrage und Inflation werden gebremst", "ok": true },
+     { "t": "Kredite werden billiger, Investitionen nehmen deutlich zu", "ok": false },
+     { "t": "Die Löhne steigen automatisch im gleichen Verhältnis", "ok": false },
+     { "t": "Die Arbeitslosigkeit sinkt sofort, weil mehr gespart wird", "ok": false }
+    ],
+    "e": "Höhere Zinsen dämpfen Kreditnachfrage und Konsum und wirken so gegen steigende Preise."
    }
   ]
  },
@@ -19722,6 +20842,146 @@ const POOLS = {
      { "t": "Aufwand und Nutzen", "ok": false }
     ],
     "e": "Wird an einer Ecke gezogen, verändern sich die anderen. Wer Termin und Budget hält, geht bei gleichem Umfang bei der Qualität ins Risiko."
+   },
+   {
+    "q": "Was kennzeichnet einen White-Box-Test?",
+    "o": [
+     { "t": "Die Testfälle werden aus dem bekannten Quellcode abgeleitet", "ok": true },
+     { "t": "Die Testfälle werden nur aus der Spezifikation abgeleitet", "ok": false },
+     { "t": "Der Test wird ausschließlich vom Auftraggeber durchgeführt", "ok": false },
+     { "t": "Der Test prüft nur die Benutzeroberfläche des Programms", "ok": false }
+    ],
+    "e": "Beim White-Box-Test kennt der Tester den Code und prüft gezielt Anweisungen, Zweige und Pfade. Der Black-Box-Test geht nur von der Spezifikation aus."
+   },
+   {
+    "q": "Ein Programm prüft eine Bedingung ohne Sonst-Zweig. Wie viele Testfälle braucht man für die Zweigüberdeckung?",
+    "o": [
+     { "t": "2", "ok": true },
+     { "t": "1", "ok": false },
+     { "t": "3", "ok": false },
+     { "t": "4", "ok": false }
+    ],
+    "e": "Für C1 muss auch der leere Nein-Zweig durchlaufen werden. Für die Anweisungsüberdeckung C0 würde ein Testfall mit erfüllter Bedingung reichen."
+   },
+   {
+    "q": "Zwei Bedingungen stehen nacheinander, beide ohne Sonst-Zweig. Wie viele Testfälle braucht die Pfadüberdeckung?",
+    "o": [
+     { "t": "4", "ok": true },
+     { "t": "1", "ok": false },
+     { "t": "2", "ok": false },
+     { "t": "3", "ok": false }
+    ],
+    "e": "Alle Kombinationen müssen durchlaufen werden: ja/ja, ja/nein, nein/ja, nein/nein. Bei n Bedingungen sind es 2 hoch n Pfade."
+   },
+   {
+    "q": "Ab 50 EUR Bestellwert ist der Versand kostenlos. Welche Werte prüft die Grenzwertanalyse an dieser Grenze?",
+    "o": [
+     { "t": "49,99 EUR und 50,00 EUR", "ok": true },
+     { "t": "25,00 EUR und 75,00 EUR", "ok": false },
+     { "t": "0,00 EUR und 100,00 EUR", "ok": false },
+     { "t": "50,00 EUR und 51,00 EUR", "ok": false }
+    ],
+    "e": "Getestet wird direkt unter und auf der Grenze. So fällt ein > statt >= sofort auf."
+   },
+   {
+    "q": "Ein Programm läuft ohne Fehlermeldung, berechnet aber den Bruttopreis falsch. Welche Fehlerart liegt vor?",
+    "o": [
+     { "t": "Logischer (semantischer) Fehler", "ok": true },
+     { "t": "Syntaxfehler beim Übersetzen", "ok": false },
+     { "t": "Laufzeitfehler mit Absturz", "ok": false },
+     { "t": "Kompatibilitätsfehler", "ok": false }
+    ],
+    "e": "Syntaxfehler meldet der Compiler, Laufzeitfehler führen zum Absturz. Logische Fehler zeigen sich nur an falschen Ergebnissen."
+   },
+   {
+    "q": "Welche Fehlerart liegt vor, wenn ein Programm beim Zugriff auf ein Arrayfeld außerhalb der Größe abbricht?",
+    "o": [
+     { "t": "Laufzeitfehler", "ok": true },
+     { "t": "Syntaxfehler", "ok": false },
+     { "t": "Logischer Fehler", "ok": false },
+     { "t": "Entwurfsfehler", "ok": false }
+    ],
+    "e": "Der Code ist korrekt geschrieben und wird übersetzt. Erst bei der Ausführung tritt der ungültige Zugriff auf."
+   },
+   {
+    "q": "Welche Teststufe prüft das Zusammenspiel mehrerer Module über ihre Schnittstellen?",
+    "o": [
+     { "t": "Integrationstest", "ok": true },
+     { "t": "Modultest", "ok": false },
+     { "t": "Abnahmetest", "ok": false },
+     { "t": "Regressionstest", "ok": false }
+    ],
+    "e": "Der Modultest prüft Bausteine einzeln, der Integrationstest ihr Zusammenspiel, der Systemtest das Ganze, der Abnahmetest die Erfüllung des Auftrags."
+   },
+   {
+    "q": "Wozu dient ein Regressionstest?",
+    "o": [
+     { "t": "Er prüft nach einer Änderung, ob bisher Funktionierendes noch funktioniert", "ok": true },
+     { "t": "Er prüft, ob ein Programm unter hoher Last langsamer wird", "ok": false },
+     { "t": "Er ermittelt, wie viele Fehler noch im Programm stecken", "ok": false },
+     { "t": "Er vergleicht zwei Programmversionen auf ihre Dateigröße", "ok": false }
+    ],
+    "e": "Änderungen haben oft Nebenwirkungen an Stellen, die niemand im Blick hatte. Regressionstests werden deshalb meist automatisiert."
+   },
+   {
+    "q": "Was geschieht bei Continuous Integration nach jeder Änderung im gemeinsamen Repository?",
+    "o": [
+     { "t": "Eine Pipeline baut den Code automatisch und führt alle Tests aus", "ok": true },
+     { "t": "Ein Tester prüft die Änderung am Ende des Monats von Hand", "ok": false },
+     { "t": "Die Änderung geht ohne Prüfung direkt in die Produktion", "ok": false },
+     { "t": "Der Projektleiter genehmigt die Änderung per E-Mail", "ok": false }
+    ],
+    "e": "CI liefert innerhalb von Minuten Rückmeldung, ob eine Änderung etwas kaputt gemacht hat."
+   },
+   {
+    "q": "Worin unterscheidet sich Continuous Deployment von Continuous Delivery?",
+    "o": [
+     { "t": "Jede erfolgreich getestete Version geht ohne manuelle Freigabe live", "ok": true },
+     { "t": "Es werden keine automatisierten Tests mehr ausgeführt", "ok": false },
+     { "t": "Die Software wird nur einmal jährlich ausgeliefert", "ok": false },
+     { "t": "Der Code wird nicht mehr in Git versioniert", "ok": false }
+    ],
+    "e": "Bei Delivery ist jede Version auslieferbar und wird per Knopfdruck freigegeben, bei Deployment entfällt der Knopfdruck."
+   },
+   {
+    "q": "Was ist die wichtigste Voraussetzung, damit CI/CD tatsächlich Qualität sichert?",
+    "o": [
+     { "t": "Eine gute Abdeckung mit automatisierten Tests", "ok": true },
+     { "t": "Ein möglichst großer Server für die Pipeline", "ok": false },
+     { "t": "Ein Release nur nach Freigabe durch die Geschäftsführung", "ok": false },
+     { "t": "Möglichst seltene und große Zusammenführungen", "ok": false }
+    ],
+    "e": "Ohne Tests baut die Pipeline nur und liefert Fehler schneller aus."
+   },
+   {
+    "q": "Eine Webanwendung lässt sich nur mit der Maus bedienen. Gegen welchen WCAG-Grundsatz verstößt sie?",
+    "o": [
+     { "t": "Bedienbar", "ok": true },
+     { "t": "Wahrnehmbar", "ok": false },
+     { "t": "Verständlich", "ok": false },
+     { "t": "Robust", "ok": false }
+    ],
+    "e": "Bedienbar verlangt, dass alle Funktionen auch per Tastatur und mit Hilfsmitteln erreichbar sind."
+   },
+   {
+    "q": "In einem Formular sind Pflichtfelder nur durch rote Umrandung gekennzeichnet. Warum ist das nicht barrierefrei?",
+    "o": [
+     { "t": "Information wird allein über Farbe vermittelt", "ok": true },
+     { "t": "Rote Farbe ist im Web grundsätzlich verboten", "ok": false },
+     { "t": "Pflichtfelder dürfen in Formularen nicht vorkommen", "ok": false },
+     { "t": "Die Umrandung verlangsamt das Laden der Seite", "ok": false }
+    ],
+    "e": "Wer Farben nicht unterscheidet oder einen Screenreader nutzt, bekommt die Information nicht. Text oder Symbol muss dazukommen."
+   },
+   {
+    "q": "Welches Gesetz verpflichtet seit 2025 auch viele private Anbieter wie Onlineshops zur Barrierefreiheit?",
+    "o": [
+     { "t": "Das Barrierefreiheitsstärkungsgesetz (BFSG)", "ok": true },
+     { "t": "Die Datenschutz-Grundverordnung (DSGVO)", "ok": false },
+     { "t": "Das Telekommunikationsgesetz (TKG)", "ok": false },
+     { "t": "Das Berufsbildungsgesetz (BBiG)", "ok": false }
+    ],
+    "e": "Die BITV 2.0 gilt für öffentliche Stellen, das BFSG seit Juni 2025 für viele Produkte und Dienstleistungen privater Anbieter."
    }
   ]
  },
@@ -20283,6 +21543,86 @@ const POOLS = {
      { "t": "Die Beschaffung nach dem jeweils niedrigsten Anschaffungspreis", "ok": false }
     ],
     "e": "Weitere Maßnahmen sind energieeffiziente Hardware, Virtualisierung, SSD statt HDD, aktive Energiesparfunktionen und eine längere Nutzungsdauer."
+   },
+   {
+    "q": "Welche USV-Bauart versorgt die Last ständig über den Wechselrichter und hat deshalb keine Umschaltzeit?",
+    "o": [
+     { "t": "VFI (Online, Doppelwandler)", "ok": true },
+     { "t": "VFD (Offline, Standby)", "ok": false },
+     { "t": "VI (Line-Interactive)", "ok": false },
+     { "t": "Jede USV mit ausreichender Akkukapazität", "ok": false }
+    ],
+    "e": "Bei der VFI hängt die Last nie direkt am Netz. Fällt der Strom aus, ändert sich für die Geräte nichts."
+   },
+   {
+    "q": "Wie arbeitet eine USV der Bauart VFD?",
+    "o": [
+     { "t": "Die Last hängt am Netz, erst bei Ausfall schaltet sie auf den Akku um", "ok": true },
+     { "t": "Die Last hängt immer am Wechselrichter, das Netz lädt nur den Akku", "ok": false },
+     { "t": "Ein Regler gleicht Schwankungen aus, der Akku springt nie ein", "ok": false },
+     { "t": "Sie versorgt die Last abwechselnd aus Netz und Akku", "ok": false }
+    ],
+    "e": "Offline- oder Standby-USV: günstig, aber mit einigen Millisekunden Umschaltzeit. Typisch für einzelne Arbeitsplätze."
+   },
+   {
+    "q": "Was kann eine Line-Interactive-USV (VI) zusätzlich zu einer Offline-USV?",
+    "o": [
+     { "t": "Über- und Unterspannung ausregeln, ohne den Akku zu belasten", "ok": true },
+     { "t": "Die Last ohne jede Umschaltzeit dauerhaft über den Akku versorgen", "ok": false },
+     { "t": "Die Frequenz der Netzspannung vollständig vom Netz entkoppeln", "ok": false },
+     { "t": "Bei Stromausfall automatisch ein Notstromaggregat ersetzen", "ok": false }
+    ],
+    "e": "Ein Spannungsregler gleicht Schwankungen aus. Bei einem echten Ausfall wird aber auch hier umgeschaltet."
+   },
+   {
+    "q": "Ein Server nimmt 600 W Wirkleistung auf, der Leistungsfaktor beträgt 0,8. Welche Scheinleistung muss die USV mindestens liefern?",
+    "o": [
+     { "t": "750 VA", "ok": true },
+     { "t": "480 VA", "ok": false },
+     { "t": "600 VA", "ok": false },
+     { "t": "1.200 VA", "ok": false }
+    ],
+    "e": "Scheinleistung = Wirkleistung ÷ cos φ = 600 W ÷ 0,8 = 750 VA."
+   },
+   {
+    "q": "Eine USV versorgt die Last bei voller Ladung 40 Minuten. Der Akku soll nicht unter 25 % fallen, das Notstromaggregat braucht 6 Minuten bis zur Bereitschaft. Bei welchem Ladestand muss es starten?",
+    "o": [
+     { "t": "40 %", "ok": true },
+     { "t": "25 %", "ok": false },
+     { "t": "31 %", "ok": false },
+     { "t": "15 %", "ok": false }
+    ],
+    "e": "100 % reichen 40 Minuten, also 2,5 % pro Minute. 6 Minuten verbrauchen 15 %. Start bei 25 % + 15 % = 40 %."
+   },
+   {
+    "q": "Welches Auto-ID-Verfahren erfasst eine ganze Palette Waren beim Durchfahren eines Lagertors ohne Sichtkontakt?",
+    "o": [
+     { "t": "RFID", "ok": true },
+     { "t": "Barcode", "ok": false },
+     { "t": "QR-Code", "ok": false },
+     { "t": "NFC", "ok": false }
+    ],
+    "e": "RFID-Transponder werden per Funk ausgelesen, auch durch Verpackung und viele gleichzeitig (Pulkerfassung). NFC reicht nur wenige Zentimeter."
+   },
+   {
+    "q": "Warum hat NFC absichtlich eine Reichweite von nur wenigen Zentimetern?",
+    "o": [
+     { "t": "Der Nutzer soll das Gerät bewusst heranhalten, etwa beim Bezahlen", "ok": true },
+     { "t": "Höhere Reichweiten sind mit 13,56 MHz physikalisch nicht erreichbar", "ok": false },
+     { "t": "Die Akkus von Smartphones würden sonst zu schnell leer", "ok": false },
+     { "t": "Nur so lassen sich Daten zwischen zwei Geräten verschlüsseln", "ok": false }
+    ],
+    "e": "Die kurze Distanz macht ungewolltes Auslesen schwer und den Vorgang zu einer bewussten Handlung."
+   },
+   {
+    "q": "Wozu dient die letzte Ziffer einer EAN-13?",
+    "o": [
+     { "t": "Sie ist eine Prüfziffer, die Lesefehler und Zahlendreher erkennt", "ok": true },
+     { "t": "Sie gibt das Herstellungsland der Ware an", "ok": false },
+     { "t": "Sie zählt, wie oft der Artikel bereits verkauft wurde", "ok": false },
+     { "t": "Sie kennzeichnet die Mehrwertsteuerstufe des Artikels", "ok": false }
+    ],
+    "e": "Die ersten zwölf Ziffern werden abwechselnd mit 1 und 3 gewichtet und addiert. Die Prüfziffer ergänzt die Summe zur nächsten Zehnerzahl."
    }
   ]
  },
@@ -20651,11 +21991,11 @@ const CAT_GROUPS = [
   { id:'sec', titel:'IT-Sicherheit & Datenschutz',
     keys:['security','datenschutz','krypto','grundschutz','malware','haertung','mailsec'] },
   { id:'sys', titel:'Systeme, Storage & Virtualisierung',
-    keys:['virt','hyperv','storage','raid','diagnose','medien','hardware'] },
+    keys:['os','virt','hyperv','storage','raid','diagnose','medien','hardware'] },
   { id:'dev', titel:'Softwareentwicklung & Grundlagen',
     keys:['sql','oop','zahlen','speicher','logik'] },
   { id:'bwl', titel:'BWL, Prozesse & Recht',
-    keys:['projekt','qm','epk','itil','kalkulation','vertraege','markt','marketing','doku'] },
+    keys:['projekt','qm','epk','itil','kalkulation','vertraege','arbeit','markt','marketing','doku'] },
 ];
 
 function makeChip(key){
@@ -21629,9 +22969,9 @@ document.getElementById('wrongResetBtn').addEventListener('click', () => {
 const READER_TOPICS = [
   { id:'netz', titel:'Netzwerke',           ids:['r-osi','r-tcpip','r-ip','r-subnetting','r-routing','r-vlan','r-wlan','r-vpn','r-dnsdhcp','r-ethernet','r-ports','r-header','r-mux','r-ausdehnung','r-topo','r-fddi','r-voip','r-api','r-verkabelung','r-medien'] },
   { id:'sec',  titel:'IT-Sicherheit',       ids:['r-security','r-datenschutz','r-krypto','r-grundschutz','r-malware','r-haertung','r-mailsec'] },
-  { id:'sys',  titel:'Systeme & Storage',   ids:['r-virt','r-hyperv','r-storage','r-raid','r-diagnose','r-hardware'] },
+  { id:'sys',  titel:'Systeme & Storage',   ids:['r-os','r-virt','r-hyperv','r-storage','r-raid','r-diagnose','r-hardware'] },
   { id:'dev',  titel:'Software & Grundlagen', ids:['r-sql','r-oop','r-zahlen','r-speicher','r-logik'] },
-  { id:'bwl',  titel:'BWL & Prozesse',      ids:['r-projekt','r-qm','r-epk','r-itil','r-kalkulation','r-vertraege','r-markt','r-marketing','r-doku'] },
+  { id:'bwl',  titel:'BWL & Prozesse',      ids:['r-projekt','r-qm','r-epk','r-itil','r-kalkulation','r-vertraege','r-arbeit','r-markt','r-marketing','r-doku'] },
 ];
 
 (function initTopicBubbles(){
@@ -22796,7 +24136,146 @@ const GLOSSAR = [{"a":"2FA","f":"Zwei-Faktor-Authentifizierung","d":"Anmeldung m
 {"a":"extend","f":"Extend-Beziehung (UML)","d":"Die Erweiterung läuft nur unter einer Bedingung. Gestrichelter Pfeil von der Erweiterung zum Basis-Anwendungsfall."},
 {"a":"Fork","f":"Gabelung (UML)","d":"Schwarzer Balken im Aktivitätsdiagramm, der den Ablauf in parallel laufende Stränge aufteilt."},
 {"a":"Join","f":"Vereinigung (UML)","d":"Schwarzer Balken im Aktivitätsdiagramm, der parallele Stränge zusammenführt und wartet, bis alle fertig sind."},
-{"a":"Swimlane","d":"Spalte oder Zeile im Aktivitätsdiagramm, die Aktionen einem Verantwortlichen zuordnet."}];
+{"a":"Swimlane","d":"Spalte oder Zeile im Aktivitätsdiagramm, die Aktionen einem Verantwortlichen zuordnet."},
+{"a":"NTFS","f":"New Technology File System","d":"Standard-Dateisystem von Windows mit Rechten, Journaling, Kompression und Verschlüsselung einzelner Dateien."},
+{"a":"FAT32","f":"File Allocation Table, 32 Bit","d":"Altes, sehr kompatibles Dateisystem ohne Rechte und Journal. Einzelne Dateien dürfen höchstens 4 GiB groß sein."},
+{"a":"exFAT","f":"Extended File Allocation Table","d":"Dateisystem für USB-Sticks und Speicherkarten ohne 4-GiB-Grenze, lesbar unter Windows, macOS und Linux."},
+{"a":"ext4","f":"Fourth Extended File System","d":"Standard-Dateisystem vieler Linux-Distributionen, mit Journaling und Unix-Rechten."},
+{"a":"Journaling","d":"Das Dateisystem notiert geplante Änderungen vorab. Nach einem Absturz wird der Vorgang anhand des Journals abgeschlossen oder zurückgenommen."},
+{"a":"Active Directory","f":"AD","d":"Verzeichnisdienst von Microsoft. Verwaltet Benutzer, Gruppen und Computer einer Domäne zentral."},
+{"a":"Domänencontroller","f":"DC","d":"Server, der in einer Windows-Domäne die Anmeldungen prüft und das Active Directory bereitstellt."},
+{"a":"Arbeitsgruppe","d":"Rechnerverbund ohne zentrale Verwaltung. Jeder Rechner führt seine Benutzerkonten selbst."},
+{"a":"OU","f":"Organizational Unit","d":"Organisationseinheit im Active Directory, etwa eine Abteilung. Gruppenrichtlinien lassen sich gezielt auf OUs anwenden."},
+{"a":"GPO","f":"Group Policy Object","d":"Gruppenrichtlinie: Einstellungen, die zentral an Rechner und Benutzer einer Domäne oder OU verteilt werden."},
+{"a":"LSDOU","f":"Lokal, Standort, Domäne, OU","d":"Reihenfolge, in der Gruppenrichtlinien angewendet werden. Die zuletzt angewendete gewinnt."},
+{"a":"NTFS-Berechtigung","d":"Recht auf Ordner oder Datei, das bei jedem Zugriff gilt, lokal und über das Netzwerk."},
+{"a":"Freigabeberechtigung","d":"Recht auf einen freigegebenen Ordner, das nur beim Zugriff über das Netzwerk gilt. Zusammen mit NTFS gilt die strengere Stufe."},
+{"a":"AGDLP","f":"Accounts, Global, Domain Local, Permissions","d":"Muster der Rechtevergabe im Active Directory: Konten in globale Gruppen, diese in domänenlokale Gruppen, nur diese erhalten Rechte."},
+{"a":"Roaming Profile","f":"Servergespeichertes Profil","d":"Benutzerprofil, das bei der Anmeldung vom Server geladen und bei der Abmeldung zurückgeschrieben wird."},
+{"a":"UAC","f":"User Account Control","d":"Benutzerkontensteuerung von Windows. Fragt nach, bevor ein Programm mit Administratorrechten startet."},
+{"a":"TPM","f":"Trusted Platform Module","d":"Sicherheitschip, der Schlüssel geschützt speichert und die Startkette prüft. Für Windows 11 in Version 2.0 Pflicht."},
+{"a":"BitLocker","d":"Vollverschlüsselung von Datenträgern unter Windows. Der Schlüssel liegt im TPM, für Notfälle gibt es einen Wiederherstellungsschlüssel."},
+{"a":"Sysprep","f":"System Preparation Tool","d":"Windows-Werkzeug, das ein System vor dem Klonen verallgemeinert und rechnerspezifische Kennungen wie die SID entfernt."},
+{"a":"VFD","f":"Voltage and Frequency Dependent","d":"USV-Bauart Offline oder Standby. Die Last hängt am Netz, bei Ausfall wird mit kurzer Umschaltzeit auf den Akku umgeschaltet."},
+{"a":"VI","f":"Voltage Independent","d":"USV-Bauart Line-Interactive. Regelt Spannungsschwankungen aus, schaltet bei Ausfall auf den Akku um."},
+{"a":"VFI","f":"Voltage and Frequency Independent","d":"USV-Bauart Online oder Doppelwandler. Die Last hängt immer am Wechselrichter, es gibt keine Umschaltzeit."},
+{"a":"Scheinleistung","d":"Leistung in Voltampere (VA), die eine Stromquelle wie eine USV liefern muss. Wirkleistung = Scheinleistung × Leistungsfaktor."},
+{"a":"Leistungsfaktor","f":"cos φ","d":"Verhältnis von Wirkleistung (W) zu Scheinleistung (VA). Bei 0,8 brauchen 600 W eine Scheinleistung von 750 VA."},
+{"a":"EAN","f":"European Article Number","d":"Artikelnummer im Strichcode, meist 13-stellig (heute offiziell GTIN). Die letzte Ziffer ist eine Prüfziffer."},
+{"a":"RFID","f":"Radio Frequency Identification","d":"Funkgestützte Identifikation über Transponder. Kein Sichtkontakt nötig, viele Etiketten lassen sich gleichzeitig erfassen."},
+{"a":"QR-Code","f":"Quick Response Code","d":"Zweidimensionaler Code mit Fehlerkorrektur, z. B. für Links, Tickets oder WLAN-Zugangsdaten. Bösartige QR-Codes führen auf Phishing-Seiten (Quishing)."},
+{"a":"Snapshot","d":"Eingefrorener Zustand eines Datenträgers oder einer VM zu einem Zeitpunkt. Schnell erstellt, aber kein Backup, weil er auf demselben System liegt."},
+{"a":"Replikation","d":"Laufendes Kopieren von Daten auf ein zweites System, synchron (kein Datenverlust, kurze Distanz) oder asynchron (kurze Verzögerung, beliebige Distanz)."},
+{"a":"Paketfilter","d":"Firewall, die anhand von IP-Adressen, Protokoll und Ports entscheidet, ohne den Verbindungszustand zu kennen."},
+{"a":"Stateful Packet Inspection","f":"SPI","d":"Firewall mit Verbindungstabelle. Antworten auf erlaubte Verbindungen werden automatisch zugelassen, gefälschte Antwortpakete abgewiesen."},
+{"a":"Application Level Gateway","f":"ALG","d":"Firewall auf Schicht 7, die als Stellvertreter (Proxy) jede Verbindung annimmt, den Inhalt prüft und neu weiterleitet."},
+{"a":"NGFW","f":"Next Generation Firewall","d":"Firewall mit Anwendungserkennung unabhängig vom Port, Benutzerbezug, integriertem IPS und TLS-Inspektion."},
+{"a":"WAF","f":"Web Application Firewall","d":"Filter vor einer Webanwendung, der Angriffe wie SQL-Injection und Cross-Site-Scripting in HTTP-Anfragen abfängt."},
+{"a":"Default Deny","d":"Grundregel eines Regelwerks: Alles, was nicht ausdrücklich erlaubt ist, wird verboten."},
+{"a":"MDM","f":"Mobile Device Management","d":"Zentrale Verwaltung mobiler Geräte: Profile, Richtlinien, App-Verteilung, Fernsperre und Fernlöschung."},
+{"a":"BYOD","f":"Bring Your Own Device","d":"Mitarbeiter nutzen private Geräte auch dienstlich. Firmendaten liegen dann getrennt in einem Container."},
+{"a":"COPE","f":"Corporate Owned, Personally Enabled","d":"Das Gerät gehört der Firma, darf aber auch privat genutzt werden."},
+{"a":"Remote Wipe","d":"Fernlöschung eines verlorenen oder gestohlenen Geräts, vollständig oder nur des Firmenbereichs (selektiver Wipe)."},
+{"a":"CAL","f":"Client Access License","d":"Zugriffslizenz für einen Serverdienst, je Benutzer (User CAL) oder je Gerät (Device CAL)."},
+{"a":"OEM-Lizenz","f":"Original Equipment Manufacturer","d":"Lizenz, die mit neuer Hardware ausgeliefert wird und an dieses Gerät gebunden ist."},
+{"a":"Volumenlizenz","d":"Vertrag über viele Lizenzen auf einmal, zentral verwaltet und mit Mengenrabatt."},
+{"a":"Freeware","d":"Dauerhaft kostenlos nutzbare Software, meist ohne offenen Quellcode. Gewerbliche Nutzung ist nicht immer erlaubt."},
+{"a":"Shareware","d":"Software, die man kostenlos testen darf und danach bezahlen muss."},
+{"a":"Open Source","d":"Software mit offenem Quellcode, die unter den Bedingungen ihrer Lizenz genutzt, verändert und weitergegeben werden darf."},
+{"a":"Copyleft","d":"Lizenzprinzip, z. B. der GPL: Abgeleitete Werke müssen bei Weitergabe unter derselben Lizenz stehen und ihren Quellcode offenlegen."},
+{"a":"GPL","f":"GNU General Public License","d":"Verbreitete Open-Source-Lizenz mit Copyleft."},
+{"a":"Upgrade","d":"Wechsel auf eine neue Hauptversion mit neuen Funktionen, meist kostenpflichtig. Ein Update behebt dagegen Fehler innerhalb einer Version."},
+{"a":"Black-Box-Test","d":"Test anhand der Spezifikation, ohne Kenntnis des Quellcodes, z. B. mit Äquivalenzklassen und Grenzwerten."},
+{"a":"White-Box-Test","d":"Test anhand des bekannten Quellcodes, gemessen an der Überdeckung von Anweisungen, Zweigen oder Pfaden."},
+{"a":"Anweisungsüberdeckung","f":"C0","d":"Jede Anweisung des Programms wird von mindestens einem Testfall ausgeführt."},
+{"a":"Zweigüberdeckung","f":"C1","d":"Jeder Zweig wird mindestens einmal durchlaufen, auch ein leerer Sonst-Zweig."},
+{"a":"Pfadüberdeckung","f":"C2","d":"Jeder mögliche Weg durch das Programm wird durchlaufen. Bei n Bedingungen hintereinander sind das 2 hoch n Pfade."},
+{"a":"Äquivalenzklasse","d":"Gruppe von Eingaben, die ein Programm gleich behandeln soll. Je Klasse genügt ein Testfall."},
+{"a":"Grenzwertanalyse","d":"Testverfahren, das die Werte direkt an den Grenzen der Äquivalenzklassen prüft, weil dort häufig Fehler stecken."},
+{"a":"Regressionstest","d":"Wiederholung bestehender Tests nach einer Änderung, um Nebenwirkungen zu finden."},
+{"a":"Syntaxfehler","d":"Verstoß gegen die Regeln der Programmiersprache, z. B. ein fehlendes Semikolon. Der Compiler bricht ab."},
+{"a":"Laufzeitfehler","d":"Fehler, der erst bei der Ausführung auftritt, z. B. Division durch null oder ein Index außerhalb des Arrays."},
+{"a":"Logischer Fehler","f":"Semantischer Fehler","d":"Das Programm läuft ohne Fehlermeldung, liefert aber ein falsches Ergebnis."},
+{"a":"Umfeldanalyse","d":"Untersuchung der technischen, rechtlichen, wirtschaftlichen, organisatorischen und sozialen Einflüsse auf ein Projekt."},
+{"a":"Stakeholder","d":"Person oder Gruppe, die von einem Projekt betroffen ist oder Einfluss darauf hat."},
+{"a":"Abnahmeprotokoll","d":"Schriftliche Bestätigung des Auftraggebers, dass die Leistung abgenommen wurde, mit eventuellen Mängeln und Fristen."},
+{"a":"Lessons Learned","d":"Festgehaltene Erfahrungen aus einem Projekt, damit spätere Projekte davon profitieren."},
+{"a":"Link Aggregation","d":"Bündelung mehrerer physischer Ports zu einer logischen Verbindung für mehr Bandbreite und Ausfallsicherheit."},
+{"a":"LACP","f":"Link Aggregation Control Protocol","d":"Protokoll nach IEEE 802.1AX, mit dem zwei Geräte ein Portbündel aushandeln."},
+{"a":"Subinterface","d":"Logische Unterschnittstelle einer physischen Routerschnittstelle, z. B. eine pro VLAN."},
+{"a":"Router on a Stick","d":"Router, der über einen einzigen Trunk mit Subinterfaces zwischen mehreren VLANs routet."},
+{"a":"GPON","f":"Gigabit Passive Optical Network","d":"Glasfasertechnik, bei der ein passiver Splitter eine Faser auf viele Anschlüsse verteilt. Die Bandbreite wird geteilt."},
+{"a":"Zutrittskontrolle","d":"Kontrollziel der TOM: Unbefugte erhalten keinen Zutritt zu Räumen, in denen Daten verarbeitet werden."},
+{"a":"Zugangskontrolle","d":"Kontrollziel der TOM: Unbefugte können die IT-Systeme nicht benutzen, z. B. durch Anmeldung und Bildschirmsperre."},
+{"a":"Zugriffskontrolle","d":"Kontrollziel der TOM: Berechtigte sehen und ändern nur die Daten, die sie für ihre Aufgabe brauchen."},
+{"a":"Zero Trust","d":"Sicherheitsmodell ohne vertrauenswürdiges Innen: Jeder Zugriff wird geprüft, auch aus dem eigenen Netz."},
+{"a":"Primärschlüssel","f":"Primary Key","d":"Spalte oder Spaltenkombination, die jede Zeile einer Tabelle eindeutig kennzeichnet, etwa die Kundennummer. Darf nicht leer sein und sich nicht wiederholen."},
+{"a":"Fremdschlüssel","f":"Foreign Key","d":"Spalte, die auf den Primärschlüssel einer anderen Tabelle verweist und so zwei Tabellen verbindet, etwa kunde_id in der Tabelle bestellung."},
+{"a":"Referenzielle Integrität","d":"Jeder Fremdschlüssel zeigt auf einen tatsächlich vorhandenen Datensatz. Die Datenbank verhindert so verwaiste Datensätze, etwa Bestellungen ohne Kunden."},
+{"a":"ON DELETE CASCADE","d":"Regel am Fremdschlüssel: Beim Löschen des Elterndatensatzes werden die Kinddatensätze mitgelöscht. Alternativen sind RESTRICT (Löschen verweigern, Standard) und SET NULL (Verweis leeren)."},
+{"a":"Trigger","d":"SQL-Code, der automatisch vor oder nach INSERT, UPDATE oder DELETE auf einer Tabelle läuft, etwa um Änderungen zu protokollieren oder Bestände nachzuführen."},
+{"a":"Stored Procedure","f":"Gespeicherte Prozedur","d":"Benanntes SQL-Programm mit Parametern, das in der Datenbank liegt und mit CALL aufgerufen wird. Bündelt wiederkehrende Abläufe an einer Stelle."},
+{"a":"Pepper","d":"Geheimer Zusatzwert beim Passwort-Hashing, für alle Nutzer gleich und außerhalb der Datenbank gespeichert. Ergänzt den Salt, der pro Nutzer neben dem Hash steht."},
+{"a":"Duales System","d":"Berufsausbildung an zwei Lernorten: praktisch im Betrieb nach Ausbildungsrahmenplan, theoretisch in der Berufsschule nach Rahmenlehrplan."},
+{"a":"BBiG","f":"Berufsbildungsgesetz","d":"Regelt die Berufsausbildung: Ausbildungsvertrag, Probezeit von einem bis vier Monaten, Pflichten beider Seiten, Kündigung, Prüfung und Zeugnis."},
+{"a":"Probezeit","d":"Erprobungsphase zu Beginn eines Vertrags. In der Ausbildung ein bis vier Monate mit Kündigung jederzeit ohne Frist, im Arbeitsverhältnis höchstens sechs Monate mit zwei Wochen Frist."},
+{"a":"Ausbildungsnachweis","f":"Berichtsheft","d":"Vom Auszubildenden geführter Nachweis über die Ausbildungsinhalte. Der Ausbildende sieht ihn regelmäßig durch, er ist Voraussetzung für die Zulassung zur Prüfung."},
+{"a":"JArbSchG","f":"Jugendarbeitsschutzgesetz","d":"Schützt Beschäftigte unter 18: höchstens 8 Stunden am Tag und 40 in der Woche, Pausen, Nachtruhe von 20 bis 6 Uhr, Berufsschulanrechnung und 25 bis 30 Werktage Urlaub."},
+{"a":"Betriebsrat","d":"Gewählte Vertretung der Arbeitnehmer gegenüber dem Arbeitgeber, möglich ab fünf ständigen wahlberechtigten Arbeitnehmern. Amtszeit vier Jahre, Rechte von Information bis Mitbestimmung."},
+{"a":"JAV","f":"Jugend- und Auszubildendenvertretung","d":"Vertritt Beschäftigte unter 18 und Auszubildende unter 25. Wird gewählt, wenn mindestens fünf von ihnen im Betrieb sind und ein Betriebsrat besteht. Amtszeit zwei Jahre."},
+{"a":"Mitbestimmungsrecht","d":"Stärkstes Beteiligungsrecht des Betriebsrats: Ohne seine Zustimmung darf der Arbeitgeber nicht handeln, etwa bei Arbeitszeitregeln oder technischen Einrichtungen zur Leistungs- und Verhaltenskontrolle."},
+{"a":"Betriebsvereinbarung","d":"Schriftliche Vereinbarung zwischen Arbeitgeber und Betriebsrat, die für alle Beschäftigten des Betriebs gilt, etwa zur Einführung einer Zeiterfassung."},
+{"a":"Tarifvertrag","d":"Vertrag zwischen Gewerkschaft und Arbeitgeberverband oder einzelnem Arbeitgeber über Löhne, Arbeitszeit und Urlaub. Während der Laufzeit gilt Friedenspflicht."},
+{"a":"Tarifautonomie","d":"Recht von Gewerkschaften und Arbeitgeberverbänden, Arbeitsbedingungen ohne staatliche Einmischung auszuhandeln."},
+{"a":"Günstigkeitsprinzip","d":"Eine niedrigere Regelungsebene darf von der höheren abweichen, wenn das für den Arbeitnehmer günstiger ist, sie aber nicht unterschreiten. Reihenfolge: Gesetz, Tarifvertrag, Betriebsvereinbarung, Arbeitsvertrag."},
+{"a":"Friedenspflicht","d":"Verbot von Streiks über Punkte, die in einem laufenden Tarifvertrag geregelt sind."},
+{"a":"Ordentliche Kündigung","d":"Kündigung unter Einhaltung der Kündigungsfrist. Grundfrist nach § 622 BGB: 4 Wochen zum 15. oder zum Monatsende, für den Arbeitgeber je nach Betriebszugehörigkeit länger."},
+{"a":"Außerordentliche Kündigung","f":"Fristlose Kündigung","d":"Kündigung ohne Frist aus wichtigem Grund, etwa Diebstahl. Muss innerhalb von zwei Wochen nach Kenntnis des Grundes erklärt werden."},
+{"a":"Aufhebungsvertrag","d":"Einvernehmliche Beendigung eines Arbeitsverhältnisses durch Vertrag. Kündigungsfristen und Kündigungsschutz gelten dabei nicht."},
+{"a":"Abmahnung","d":"Formelle Rüge eines Fehlverhaltens mit Androhung arbeitsrechtlicher Folgen. Vor einer verhaltensbedingten Kündigung in der Regel erforderlich."},
+{"a":"Kündigungsschutzgesetz","f":"KSchG","d":"Gilt bei mehr als zehn Arbeitnehmern und mehr als sechs Monaten Betriebszugehörigkeit. Eine ordentliche Kündigung braucht dann einen personen-, verhaltens- oder betriebsbedingten Grund. Klagefrist drei Wochen."},
+{"a":"Arbeitszeugnis","d":"Bescheinigung bei Ende des Arbeitsverhältnisses. Das einfache nennt Art und Dauer der Tätigkeit, das qualifizierte beurteilt auf Verlangen auch Leistung und Verhalten. Muss wahr und wohlwollend sein."},
+{"a":"Einzelunternehmen","d":"Unternehmen mit einem Inhaber, der allein entscheidet und unbeschränkt mit seinem Privatvermögen haftet. Mit Handelsregistereintrag als e. K."},
+{"a":"GbR","f":"Gesellschaft bürgerlichen Rechts","d":"Zusammenschluss von mindestens zwei Personen zu einem gemeinsamen Zweck, ohne Mindestkapital. Alle Gesellschafter haften unbeschränkt und gesamtschuldnerisch."},
+{"a":"OHG","f":"Offene Handelsgesellschaft","d":"Personengesellschaft zum Betrieb eines Handelsgewerbes. Alle Gesellschafter haften unbeschränkt, unmittelbar und gesamtschuldnerisch, jeder darf die Geschäfte führen."},
+{"a":"KG","f":"Kommanditgesellschaft","d":"Personengesellschaft mit mindestens einem Komplementär, der unbeschränkt haftet und die Geschäfte führt, und mindestens einem Kommanditisten, der nur mit seiner Einlage haftet."},
+{"a":"Komplementär","d":"Vollhafter in einer KG: haftet unbeschränkt mit seinem Privatvermögen und führt die Geschäfte."},
+{"a":"Kommanditist","d":"Teilhafter in einer KG: haftet nur bis zur Höhe seiner Einlage und ist von der Geschäftsführung ausgeschlossen."},
+{"a":"GmbH","f":"Gesellschaft mit beschränkter Haftung","d":"Kapitalgesellschaft mit mindestens 25.000 EUR Stammkapital. Die Gesellschaft haftet mit ihrem Vermögen, die Gesellschafter nur mit ihrer Einlage. Geleitet vom Geschäftsführer."},
+{"a":"UG (haftungsbeschränkt)","f":"Unternehmergesellschaft","d":"Variante der GmbH, gründbar ab 1 EUR Stammkapital. Ein Viertel des Jahresgewinns muss als Rücklage angespart werden, bis 25.000 EUR erreicht sind."},
+{"a":"AG","f":"Aktiengesellschaft","d":"Kapitalgesellschaft mit mindestens 50.000 EUR Grundkapital, aufgeteilt in Aktien. Organe: Vorstand (leitet), Aufsichtsrat (kontrolliert), Hauptversammlung (Aktionäre)."},
+{"a":"Personengesellschaft","d":"Gesellschaft, bei der die Gesellschafter persönlich im Mittelpunkt stehen und zumindest einer unbeschränkt haftet: GbR, OHG, KG."},
+{"a":"Kapitalgesellschaft","d":"Gesellschaft als eigene juristische Person mit Mindestkapital, bei der die Gesellschafter nur mit ihrer Einlage haften: GmbH, UG, AG."},
+{"a":"Konjunktur","d":"Wellenförmige Schwankung der Wirtschaftstätigkeit um den langfristigen Trend, mit den Phasen Aufschwung, Hochkonjunktur, Abschwung und Tiefstand."},
+{"a":"Rezession","d":"Abschwung der Konjunktur: Produktion und Nachfrage gehen zurück, Investitionen werden aufgeschoben, Kurzarbeit und Entlassungen nehmen zu."},
+{"a":"Hochkonjunktur","f":"Boom","d":"Konjunkturphase mit voll ausgelasteten Kapazitäten, Vollbeschäftigung und steigenden Preisen."},
+{"a":"Frühindikator","d":"Konjunkturkennzahl, die sich vor der Gesamtwirtschaft verändert, etwa Auftragseingänge oder der ifo-Geschäftsklimaindex."},
+{"a":"Spätindikator","d":"Konjunkturkennzahl, die erst verzögert reagiert, etwa Arbeitslosenquote, Preisentwicklung oder Steuereinnahmen."},
+{"a":"Magisches Viereck","d":"Die vier Ziele des Stabilitätsgesetzes: stabiles Preisniveau, hoher Beschäftigungsstand, außenwirtschaftliches Gleichgewicht, stetiges und angemessenes Wachstum. Nicht alle gleichzeitig erreichbar."},
+{"a":"Antizyklische Fiskalpolitik","d":"Staatliche Ausgaben- und Steuerpolitik gegen die Konjunkturwelle: im Abschwung mehr ausgeben und Steuern senken, im Boom sparen."},
+{"a":"Leitzins","d":"Zinssatz, zu dem sich Banken bei der Zentralbank Geld leihen. Steigt er, werden Kredite teurer, Nachfrage und Inflation werden gebremst."},
+{"a":"Wohlgeformt","d":"Ein XML-Dokument ist wohlgeformt, wenn es die Syntaxregeln einhält: ein Wurzelelement, alle Tags geschlossen und korrekt verschachtelt, Attributwerte in Anführungszeichen."},
+{"a":"Gültig (XML)","f":"Valide","d":"Ein XML-Dokument ist gültig, wenn es wohlgeformt ist und zu seiner DTD oder seinem XML-Schema passt."},
+{"a":"DTD","f":"Document Type Definition","d":"Beschreibt, welche Elemente und Attribute ein XML-Dokument in welcher Reihenfolge und Anzahl enthalten darf. Kennt kaum Datentypen."},
+{"a":"XSD","f":"XML Schema Definition","d":"Strukturbeschreibung für XML, selbst in XML geschrieben. Kann im Unterschied zur DTD Datentypen und genaue Mindest- und Höchstanzahlen vorschreiben."},
+{"a":"MQTT","f":"Message Queuing Telemetry Transport","d":"Schlankes Nachrichtenprotokoll für das Internet der Dinge nach dem Publish/Subscribe-Prinzip über einen Broker. Läuft über TCP, Port 1883, mit TLS 8883."},
+{"a":"Publish/Subscribe","d":"Kommunikationsmuster, bei dem Sender Nachrichten unter einem Thema veröffentlichen und alle Abonnenten dieses Themas sie erhalten. Sender und Empfänger kennen sich nicht."},
+{"a":"MQTT-Broker","d":"Zentrale Vermittlungsstelle bei MQTT: nimmt Nachrichten der Publisher an und verteilt sie an alle Subscriber des jeweiligen Topics."},
+{"a":"MQTT-Topic","d":"Hierarchischer Name einer Nachrichtenrubrik wie lager/halle1/temperatur. Beim Abonnieren steht + für eine Ebene und # für alle Ebenen darunter."},
+{"a":"NoSQL","f":"Not only SQL","d":"Datenbanken ohne festes Tabellenschema: dokumentenorientiert, Key-Value, spaltenorientiert oder als Graph. Gut für wechselnde Strukturen und Verteilung auf viele Server."},
+{"a":"Dokumentenorientierte Datenbank","d":"NoSQL-Datenbank, die Datensätze als Dokumente meist im JSON-Format speichert, jedes mit eigener Struktur. Beispiel: MongoDB."},
+{"a":"Key-Value-Datenbank","d":"NoSQL-Datenbank, die zu einem Schlüssel einen Wert speichert, sonst nichts. Sehr schnell, typisch als Cache und für Sitzungsdaten. Beispiel: Redis."},
+{"a":"Graphdatenbank","d":"NoSQL-Datenbank aus Knoten und Kanten, optimiert für Beziehungen, etwa in sozialen Netzwerken oder bei Empfehlungen. Beispiel: Neo4j."},
+{"a":"ACID","d":"Eigenschaften zuverlässiger Transaktionen: Atomarität (ganz oder gar nicht), Konsistenz, Isolation und Dauerhaftigkeit."},
+{"a":"Eventual Consistency","d":"Bei verteilten Datenbanken sind nach einer Änderung nicht sofort, aber nach kurzer Zeit alle Kopien wieder gleich."},
+{"a":"Continuous Delivery","d":"Erweiterung von Continuous Integration: Jede geprüfte Version ist jederzeit auslieferbar, die Freigabe in die Produktion erfolgt per Knopfdruck. Bei Continuous Deployment automatisch."},
+{"a":"CI/CD-Pipeline","d":"Automatischer Ablauf, den jede Codeänderung durchläuft: bauen, testen, prüfen und gegebenenfalls ausliefern. Fällt ein Schritt durch, stoppt die Pipeline."},
+{"a":"DevOps","d":"Arbeitsweise, bei der Entwicklung (Development) und Betrieb (Operations) eng zusammenarbeiten und Auslieferung und Betrieb weitgehend automatisieren."},
+{"a":"Barrierefreiheit","d":"Gestaltung von Software, Webseiten und Geräten so, dass Menschen mit und ohne Einschränkungen sie ohne fremde Hilfe nutzen können."},
+{"a":"WCAG","f":"Web Content Accessibility Guidelines","d":"Internationale Richtlinien für barrierefreie Webinhalte mit den vier Grundsätzen wahrnehmbar, bedienbar, verständlich und robust."},
+{"a":"BFSG","f":"Barrierefreiheitsstärkungsgesetz","d":"Verpflichtet seit Juni 2025 viele private Anbieter von Produkten und Diensten, etwa Onlineshops und Bankdienste, zur Barrierefreiheit."},
+{"a":"BITV 2.0","f":"Barrierefreie-Informationstechnik-Verordnung","d":"Verpflichtet öffentliche Stellen des Bundes, ihre Webseiten und Apps barrierefrei zu gestalten."},
+{"a":"Screenreader","d":"Software, die Bildschirminhalte vorliest oder auf einer Braillezeile ausgibt. Braucht sauberes HTML mit Beschriftungen und Alternativtexten."}];
 
 // ---- Bibliothek: Render + Suche ----
 const libList = document.getElementById('libList');
@@ -22852,11 +24331,13 @@ renderLib(GLOSSAR_SORTED);
   if (!reader || typeof GLOSSAR === 'undefined') return;
 
   var CURATED = {
+    "r-os": ["NTFS","FAT32","exFAT","ext4","Journaling","Active Directory","Domänencontroller","Arbeitsgruppe","OU","GPO","LSDOU","AGDLP","Kerberos","LDAP","DNS","UAC","TPM","BitLocker","Secure Boot","Sysprep","PXE","Least Privilege"],
+    "r-arbeit": ["Duales System","BBiG","Probezeit","Ausbildungsnachweis","JArbSchG","Betriebsrat","JAV","Mitbestimmungsrecht","Betriebsvereinbarung","Tarifvertrag","Tarifautonomie","Günstigkeitsprinzip","Friedenspflicht","Aufhebungsvertrag","Abmahnung","Kündigungsschutzgesetz","Arbeitszeugnis","Einzelunternehmen","GbR","OHG","KG","Komplementär","Kommanditist","GmbH","UG (haftungsbeschränkt)","AG","Personengesellschaft","Kapitalgesellschaft"],
     "r-marketing": ["Marketing-Mix","AIDA","BCG-Matrix","Cash Cow","Question Mark","Poor Dog","Skimming","Penetration","Primärforschung","Sekundärforschung","Marktanalyse","Marktbeobachtung","Marktprognose","Verkaufsförderung","Zufallsauswahl","Quotenauswahl","Gebrauchsmuster","Designschutz","Urheberrecht","Marktsegmentierung","USP"],
     "r-ap1": ["FAZ","FEZ","SAZ","SEZ","USV","TOM","AVV","RPO","RTO","TCO","Amortisationsdauer","EVA-Prinzip"],
-    "r-api": ["REST","PUT","PATCH","OAuth","Bearer-Token","SOAP","idempotent","API-Key"],
-    "r-raid": ["RAID","Hot-Spare","RPO","RTO","GFS","Generationenprinzip","Tower of Hanoi","Air Gap","NAS","Hot Swap","Rebuild","NVMe","Parität","Striping","Mirroring","Verfügbarkeit","RAID-Controller","Hot Spare","Single Point of Failure","BBU"],
-    "r-datenschutz": ["DSGVO","BDSG","TOM","AVV","DSFA","DSB"],
+    "r-api": ["REST","PUT","PATCH","OAuth","Bearer-Token","SOAP","idempotent","API-Key","DTD","XSD","MQTT","Publish/Subscribe"],
+    "r-raid": ["RAID","Hot-Spare","RPO","RTO","GFS","Generationenprinzip","Tower of Hanoi","Air Gap","NAS","Hot Swap","Rebuild","NVMe","Parität","Striping","Mirroring","Verfügbarkeit","RAID-Controller","Hot Spare","Single Point of Failure","BBU","Snapshot","Replikation"],
+    "r-datenschutz": ["DSGVO","BDSG","TOM","AVV","DSFA","DSB","Zutrittskontrolle","Zugangskontrolle","Zugriffskontrolle"],
     "r-diagnose": ["ICMP","DNS","MAC"],
     "r-dnsdhcp": ["DORA","Resolver","APIPA","TLD","TTL","DNS","DHCP","CNAME","Lease","Relay-Agent"],
     "r-ethernet": ["Auto-Negotiation","CSMA/CD","CSMA/CA","MTU","FCS","Uplink"],
@@ -22864,18 +24345,18 @@ renderLib(GLOSSAR_SORTED);
     "r-header": ["TTL","RTT","ICMP"],
     "r-hyperv": ["Hypervisor","Baremetal","Hosted","Para-Virtualisierung"],
     "r-ip": ["ARP","NDP","SLAAC","APIPA","ARP-Cache","Multicast","Broadcast","IANA","RIR","Netzklasse"],
-    "r-security": ["CIA","2FA","DMZ","IDS","IPS","Honeypot","Phishing","Pentest","Authentifizierung","Autorisierung","Vertraulichkeit","Integrität","Verfügbarkeit"],
-    "r-medien": ["UTP","STP","MST","LWL","OUI","ADSL","SDSL","VDSL"],
+    "r-security": ["CIA","2FA","DMZ","IDS","IPS","Honeypot","Phishing","Pentest","Authentifizierung","Autorisierung","Vertraulichkeit","Integrität","Verfügbarkeit","Paketfilter","Stateful Packet Inspection","Application Level Gateway","NGFW","WAF","Default Deny","MDM","BYOD","COPE","Remote Wipe","Zero Trust","Pepper"],
+    "r-medien": ["UTP","STP","MST","LWL","OUI","ADSL","SDSL","VDSL","GPON","SLA"],
     "r-logik": ["AND","OR","XOR","NAND","NOR","XNOR"],
     "r-mux": ["MUX","DEMUX","TDM","FDM","WDM","CDM"],
     "r-ausdehnung": ["BAN","PAN","CAN","MAN","GAN","MPLS"],
     "r-oop": ["SDLC","Spaghetticode","Algorithmus","Determinismus","Terminierung","Pseudocode","Iteration","Instanz","Konstruktor","Kapselung","Vererbung","Polymorphie","Abstraktion","Klassendiagramm","Generalisierung","Interface","Aggregation","Komposition","Akteur","Use Case","include","extend","Aktivitätsdiagramm","Fork","Join","Swimlane","Sequenzdiagramm"],
     "r-osi": ["OSI","PDU","ASCII","TLS"],
     "r-ports": ["Proxy","SOCKS","RDP","HTTPS","POP3","IMAP","STARTTLS","SMTP","TLS","SSL"],
-    "r-projekt": ["FAZ","FEZ","V-Modell","Spiralmodell","XP","SMART","Tuckman","RACI","Inkrement"],
+    "r-projekt": ["FAZ","FEZ","V-Modell","Spiralmodell","XP","SMART","Tuckman","RACI","Inkrement","Umfeldanalyse","Stakeholder","Abnahmeprotokoll","Lessons Learned"],
     
-    "r-routing": ["STP","NAT","CAM","OSPF","RIP","Trunk","Longest Prefix Match","Cut-Through","Standardgateway","Subnetzmaske","ARP-Cache","Broadcastdomäne"],
-    "r-sql": ["SQL"],
+    "r-routing": ["STP","NAT","CAM","OSPF","RIP","Trunk","Longest Prefix Match","Cut-Through","Standardgateway","Subnetzmaske","ARP-Cache","Broadcastdomäne","Link Aggregation","LACP","Subinterface","Router on a Stick"],
+    "r-sql": ["SQL","Primärschlüssel","Fremdschlüssel","Referenzielle Integrität","ON DELETE CASCADE","Trigger","Stored Procedure","NoSQL","ACID","Eventual Consistency"],
     "r-verkabelung": ["RJ45","ISO"],
     "r-subnetting": ["CIDR","Broadcast","RFC"],
     "r-tcpip": ["QUIC","Congestion Control","HTTP/3"],
@@ -22887,8 +24368,8 @@ renderLib(GLOSSAR_SORTED);
     "r-vpn": ["IPsec","IKE","IKEv2","ISAKMP","ESP","AH","L2TP","OpenVPN","Diffie-Hellman","PFS"],
     "r-wlan": ["SSID","PSK","4-Way-Handshake","SAE","Roaming","Band Steering","IEEE 802.11","Wireless Controller"],
     "r-zahlen": ["MSB","LSB","Nibble","Zweierkomplement"],
-    "r-vertraege": ["Kaufvertrag","Werkvertrag","Dienstvertrag","Leasing","Lieferverzug","Nacherfüllung","Mietvertrag"],
-    "r-markt": ["Polypol","Oligopol","Monopol","Monopson","Primärer Sektor","Tertiärer Sektor","Inflation","Deflation","Stagflation","Kaufkraft","Disinflation","Reallohn","Verbraucherpreisindex","Angebotsschock","Quintärer Sektor","Quartärer Sektor"],
+    "r-vertraege": ["Kaufvertrag","Werkvertrag","Dienstvertrag","Leasing","Lieferverzug","Nacherfüllung","Mietvertrag","CAL","OEM-Lizenz","Volumenlizenz","Freeware","Shareware","Open Source","Copyleft","GPL","Upgrade"],
+    "r-markt": ["Polypol","Oligopol","Monopol","Monopson","Primärer Sektor","Tertiärer Sektor","Inflation","Deflation","Stagflation","Kaufkraft","Disinflation","Reallohn","Verbraucherpreisindex","Angebotsschock","Quintärer Sektor","Quartärer Sektor","Konjunktur","Rezession","Hochkonjunktur","Magisches Viereck","Leitzins"],
     "r-kalkulation": ["Bezugskalkulation","Zieleinkaufspreis","Bareinkaufspreis","Bezugspreis","Ratendarlehen","ROI"],
     "r-malware": ["Wurm","Trojaner","Rootkit","Ransomware","Keylogger","Phishing","Zero-Day","Virus","Botnetz","Backdoor","Spyware","Brute Force","SQL-Injection","XSS","Social Engineering","DDoS"],
     "r-grundschutz": ["BSI","VIVA","IT-Grundschutz","Maximumprinzip","Kumulationseffekt","Schutzbedarfsfeststellung","Risikoanalyse"],
@@ -22896,8 +24377,8 @@ renderLib(GLOSSAR_SORTED);
     "r-speicher": ["Bit","Byte","Nibble","kB","KiB","MiB","GiB","TiB","PB","IEC"],
     "r-itil": ["ITIL","Incident","Problem","Known Error","Change","SLA","OLA","CMDB","Underpinning Contract"],
     "r-mailsec": ["SPF","DKIM","DMARC","Alignment"],
-    "r-hardware": ["ALU","CU","Von-Neumann-Flaschenhals","Harvard-Architektur","Bussystem","HDD","SSD","PCI Express","HDMI","Wirkungsgrad","SMT","Cache","ECC-RAM","BIOS","UEFI","POST","GPT","MBR","Secure Boot","Green IT","NVMe","M.2","SATA","TBW","Wear Leveling"],
-    "r-qm": ["PDCA","Qualitätssicherung","Qualitätskontrolle","Qualitätsplanung","Qualitätsmanagementplan"],
+    "r-hardware": ["ALU","CU","Von-Neumann-Flaschenhals","Harvard-Architektur","Bussystem","HDD","SSD","PCI Express","HDMI","Wirkungsgrad","SMT","Cache","ECC-RAM","BIOS","UEFI","POST","GPT","MBR","Secure Boot","Green IT","NVMe","M.2","SATA","TBW","Wear Leveling","USV","VFD","VFI","Scheinleistung","Leistungsfaktor","RFID","NFC","QR-Code","EAN"],
+    "r-qm": ["PDCA","Qualitätssicherung","Qualitätskontrolle","Qualitätsplanung","Qualitätsmanagementplan","Black-Box-Test","White-Box-Test","Anweisungsüberdeckung","Zweigüberdeckung","Pfadüberdeckung","Äquivalenzklasse","Grenzwertanalyse","Regressionstest","Syntaxfehler","Laufzeitfehler","Logischer Fehler","Modultest","Integrationstest","Abnahmetest","Continuous Delivery","DevOps","Barrierefreiheit","WCAG","BFSG","BITV 2.0","Screenreader"],
     "r-epk": ["EPK","Ereignis","Funktion","Konnektor","BPMN"],
     "r-doku": ["Systemdokumentation","Betriebsdokumentation","Benutzerdokumentation","Projektdokumentation"],
     "r-haertung": ["Härtung","Angriffsfläche","Patchmanagement","Least Privilege","Security by Design","Security by Default","nftables","ufw"]

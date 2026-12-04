@@ -11,12 +11,12 @@ Kostenlos, ohne Anmeldung, ohne Tracking.
 
 | Bereich | Inhalt |
 |---|---|
-| Nachschlagewerk | 48 Kapitel (Netzwerke, IT-Sicherheit, Systeme, Software, Wirtschaft), Volltextsuche |
-| Fragen | 1407 Multiple-Choice-Fragen in 49 Kategorien, Karteikartenmodus, Wiederholung falscher Antworten, Karten zum Ausdrucken |
-| Glossar | 586 Begriffe, Erklärung beim Darüberfahren im Text |
+| Nachschlagewerk | 50 Kapitel (Netzwerke, IT-Sicherheit, Systeme, Software, Wirtschaft), Volltextsuche |
+| Fragen | 1540 Multiple-Choice-Fragen in 51 Kategorien, Karteikartenmodus, Wiederholung falscher Antworten, Karten zum Ausdrucken |
+| Glossar | 725 Begriffe, Erklärung beim Darüberfahren im Text |
 | AP1-Simulator | Übungsprüfungen mit Zeitlimit und Auswertung |
 | Subnetting-Trainer | IPv4 und IPv6 |
-| Code lesen | 11 Kurse, 103 Lektionen: Pseudocode, Softwareplanung, OOP/UML, SQL, Python, JavaScript, Java, C#, C, C++, Prüfungswissen AP2 |
+| Code lesen | 11 Kurse, 133 Lektionen: Pseudocode, Softwareplanung, OOP/UML, SQL, Python, JavaScript, Java, C#, C, C++, Prüfungswissen AP2 |
 
 Code lesen: Erklärung zu jeder Codezeile, Quiz, Übungen, Schritt-für-Schritt-Ausführung von Pseudocode und Java (mit dem JDK aufgezeichnet), interaktive Schreibtischtests, Bug-Arena (Fehlerzeile, Fehlerart und Korrektur finden; jede Korrektur ist mit dem JDK geprüft), JavaScript und SQL laufen im Browser, Autovervollständigung in den Codefeldern, Erklärung von Schlüsselwörtern beim Darüberfahren.
 

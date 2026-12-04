@@ -56,7 +56,7 @@
 <header>
   <div class="wrap">
     <a class="seite-marke" href="/" aria-label="Layer 8 Academy – Startseite"><span class="t-neint">Layer</span> <svg class="title-8" width="44" height="44" viewBox="0 0 120 120" aria-label="L8A" role="img"><path d="M60,60 C34,60 24,26 60,26 C96,26 86,60 60,60 Z" fill="none" stroke="#3ddc84" stroke-width="7" stroke-linecap="round"/><path d="M60,94 C86,94 96,60 60,60 C24,60 34,94 60,94 Z" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="26" x2="18" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="52" x2="30" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><path d="M102,68 L92,94 M102,68 L112,94 M95,86 L107,86" stroke="#3ddc84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> <span class="t-symb">Academy</span></a>
-    <p class="header-specs"><span id="specCats">49</span> Kategorien · <span id="specQs">1407</span> Fragen · <span id="specGloss">586</span> Nachschlagebegriffe</p>
+    <p class="header-specs"><span id="specCats">51</span> Kategorien · <span id="specQs">1540</span> Fragen · <span id="specGloss">725</span> Nachschlagebegriffe</p>
     <div class="a11y-wrap">
       <div class="quick-search" id="quickSearch">
         <button class="qs-toggle" id="qsToggle" aria-label="Begriffe suchen" title="Begriffe suchen" aria-expanded="false">
@@ -182,11 +182,34 @@
 
 <div class="callout"><span class="tag">Prüfungsfalle</span>Die Nutzkapazität wird gern falsch gerechnet. Bei <strong>RAID 5</strong> geht die Kapazität <em>einer</em> Platte für Parität verloren: 4 Platten à 2 TB ergeben 6 TB nutzbar. Bei <strong>RAID 6</strong> sind es zwei Platten, bei <strong>RAID 1</strong> die Hälfte, bei <strong>RAID 10</strong> ebenfalls die Hälfte. Und die wichtigste Aussage überhaupt: <strong>RAID ersetzt keine Datensicherung.</strong> Versehentliches Löschen, Schadsoftware oder ein Brand treffen alle Platten des Verbunds gleichzeitig.</div>
 
+<h3>Zwei Platten fallen gleichzeitig aus: RAID 6 gegen RAID 10</h3>
+<p>RAID 6 und RAID 10 überstehen beide den Ausfall von zwei Platten, aber nicht unter denselben Bedingungen. <strong>RAID 6</strong> verkraftet <em>zwei beliebige</em> Ausfälle, weil die doppelte Parität jede Kombination rekonstruieren kann. <strong>RAID 10</strong> verkraftet zwei Ausfälle nur, wenn sie in <em>verschiedenen</em> Spiegelpaaren liegen. Fallen beide Platten desselben Paares aus, fehlt ein Teil der Streifen vollständig, und der ganze Verbund ist verloren.</p>
+<p>Das Bild dazu: RAID 10 ist eine Reihe von Tandems. Fällt in jedem Tandem einer aus, fährt der Partner weiter. Fallen beide Fahrer desselben Tandems aus, steht genau dieses Rad, und mit ihm die ganze Kolonne.</p>
+<div class="callout"><span class="tag">Rechenbeispiel</span>Ein RAID 6 besteht aus 10 Platten zu je 12 TB. Netto: (10 − 2) × 12 TB = <strong>96 TB</strong>.<br>
+Die Nettokapazität soll auf 192 TB verdoppelt werden. Benötigt werden 192 ÷ 12 = 16 Datenplatten plus 2 für die Parität, also 18 Platten. Zu kaufen sind <strong>8 weitere</strong>.<br>
+Zum Vergleich ein RAID 10 aus denselben 18 Platten: 18 ÷ 2 × 12 TB = <strong>108 TB</strong>. RAID 10 schreibt schneller, verschenkt aber die Hälfte der Kapazität und hält zwei Ausfälle nur mit Glück aus.</div>
+
+<h3>Snapshot, Replikation und schnelle Wiederherstellung</h3>
+<p>Ein <strong>Snapshot</strong> friert den Zustand eines Datenträgers oder einer virtuellen Maschine in einem Augenblick ein. Er entsteht in Sekunden, weil zunächst nur vermerkt wird, welche Blöcke sich danach ändern. Danach kann man auf diesen Stand zurückspringen, etwa nach einem missglückten Update. Ein Snapshot ist aber <strong>kein Backup</strong>: Er liegt auf demselben System. Das Bild dazu ist ein Foto vom Schreibtisch, das in derselben Schublade liegt. Brennt das Büro ab, sind Schreibtisch und Foto weg.</p>
+<p>Bei der <strong>Replikation</strong> werden Daten laufend auf ein zweites System kopiert, oft an einem anderen Standort.</p>
+<ul>
+<li><strong>Synchron:</strong> Ein Schreibvorgang gilt erst als fertig, wenn beide Seiten ihn gespeichert haben. Es geht praktisch nichts verloren (RPO nahe null), aber die Leitung muss schnell und die Entfernung begrenzt sein, sonst bremst jedes Speichern.</li>
+<li><strong>Asynchron:</strong> Das zweite System wird mit kurzer Verzögerung nachgezogen. Das geht über weite Entfernungen, im Ernstfall fehlen aber die letzten Sekunden oder Minuten.</li>
+</ul>
+<p>Replikation hat dieselbe Schwäche wie RAID: Sie kopiert auch Fehler. Verschlüsselt Ransomware die Daten, wird die Verschlüsselung brav auf das zweite System übertragen. Ohne Versionen und echte, getrennte Sicherungen hilft sie dann nicht.</p>
+<table>
+<tr><th>Ziel</th><th>Geeignete Maßnahmen</th></tr>
+<tr><td>Wiederherstellung schneller (kleinere <strong>RTO</strong>)</td><td>Sicherung zuerst auf Festplattenspeicher statt direkt auf Band (Disk-to-Disk-to-Tape), Wiederherstellung direkt aus dem Backup-Speicher (Instant Restore), Snapshots für schnelles Zurückspringen, Standby-System mit replizierten Daten</td></tr>
+<tr><td>Weniger Datenverlust (kleinere <strong>RPO</strong>)</td><td>Häufigere inkrementelle Sicherungen, laufende Sicherung jeder Änderung (Continuous Data Protection), Replikation auf ein zweites System</td></tr>
+</table>
+<div class="callout"><span class="tag">Prüfungsfalle</span>Ein Band (LTO) ist günstig, langlebig und lässt sich offline lagern, die Wiederherstellung großer Datenmengen dauert aber Stunden. Fragt die Aufgabe nach einer kürzeren Wiederherstellungszeit, ist „öfter sichern“ die falsche Antwort: Das verkleinert den Datenverlust (RPO), nicht die Dauer (RTO).</div>
+
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="/nachschlagen/datenschutz-informationssicherheit/">Informationssicherheit &amp; Datenschutz</a> · <a href="/nachschlagen/bsi-grundschutz/">BSI-Grundschutz &amp; Schutzbedarf</a> · <a href="/nachschlagen/storage-systeme/">Storage-Systeme</a></div>
 </section>
 <section class="seite-feld">
 <h2>Mehr aus Systeme &amp; Storage</h2>
 <ul class="seite-karten">
+  <li><a href="/nachschlagen/betriebssysteme-benutzerverwaltung/"><span class="sk-titel">Betriebssysteme &amp; Benutzerverwaltung</span><span class="sk-text">Der Prüfungsbereich der AP1 heißt Einrichten eines IT-gestützten Arbeitsplatzes . Wer einen Arbeitsplatz einrichtet, entscheidet über Dateisystem …</span></a></li>
   <li><a href="/nachschlagen/virtualisierung/"><span class="sk-titel">Virtualisierung Grundlagen</span><span class="sk-text">Virtuell heißt: nicht real vorhanden, aber real erscheinend. Die virtuelle Infrastruktur läuft dabei auf echter Hardware, Virtualisierung von …</span></a></li>
   <li><a href="/nachschlagen/hypervisor/"><span class="sk-titel">Hypervisor &amp; Virtualisierungstechnik</span><span class="sk-text">Ein Hypervisor erstellt und verwaltet virtuelle Maschinen und stellt ihnen eine Abstraktionsschicht aus virtueller Hardware bereit.</span></a></li>
   <li><a href="/nachschlagen/storage-systeme/"><span class="sk-titel">Storage-Systeme</span><span class="sk-text">Block-Storage: Der Speicher wird in gleich große Blöcke aufgeteilt und ohne eigene Struktur bereitgestellt.</span></a></li>
@@ -203,7 +226,7 @@
   <a href="/nachschlagen/osi-modell/" data-r="r-osi">OSI-Modell</a> · <a href="/nachschlagen/subnetting/" data-r="r-subnetting">Subnetting</a> · <a href="/nachschlagen/ipv4-ipv6/" data-r="r-ip">IPv4 &amp; IPv6</a> · <a href="/nachschlagen/it-sicherheit/" data-r="r-security">IT-Sicherheit</a> · <a href="/nachschlagen/verschluesselung-pki/" data-r="r-krypto">Verschlüsselung</a> · <a href="/nachschlagen/datenschutz-informationssicherheit/" data-r="r-datenschutz">Datenschutz</a> · <a href="/nachschlagen/projektmanagement/" data-r="r-projekt">Projektmanagement</a> · <a href="/nachschlagen/it-hardware-energie/" data-r="r-hardware">IT-Hardware</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/" data-r="r-ap1">Wissenswertes zur AP1</a> ·
   <a href="/nachschlagen/">Alle Kapitel einzeln</a> · <a href="/#glossar" data-ansicht="lib">Glossar</a>
 </nav>
-<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">49</span> Kategorien · <span id="footQs">1407</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
+<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">51</span> Kategorien · <span id="footQs">1540</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
 <div class="footer-copy">© 2026 boxberger.app · <a href="/#impressum" class="imprint-link">Impressum &amp; Datenschutz</a></div>
 </div></footer>
 
