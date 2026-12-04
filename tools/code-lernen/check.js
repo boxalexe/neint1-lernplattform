@@ -91,6 +91,7 @@ function checkParts(where, parts) {
       if (!r.error && p.expectError) bad(w + ': sollte einen Fehler erzeugen, tut es aber nicht');
     }
     if (p.uml) { try { const d = UML.parse(p.uml); if (!d.classes.length) bad(w + ': UML ohne Klassen'); UML.classDiagram(p.uml); } catch (e) { bad(w + ': UML ' + e.message); } }
+    if (p.erd) { const n = new Set([...p.erd.ent, ...(p.erd.rel || [])].map((e) => e[0])); for (const l of p.erd.link || []) for (const x of [l[0], l[1]]) if (!n.has(x)) bad(w + ': ERD kennt ' + x + ' nicht'); try { UML.erd(p.erd); } catch (e) { bad(w + ': ERD ' + e.message); } }
     if (p.seq) { for (const m of p.seq.msgs) for (const n of [m[0], m[1]]) if (!p.seq.actors.includes(n)) bad(w + ': Sequenz kennt ' + n + ' nicht'); }
   }
 }

@@ -15,7 +15,8 @@ global.window = globalThis;
 const WURZEL = path.join(__dirname, '..', '..'), CL = path.join(WURZEL, 'code-lernen');
 require(path.join(CL, 'js/pseudo.js')); require(path.join(CL, 'js/uml.js')); require(path.join(CL, 'js/core.js'));
 const A = globalThis.Academy, UML = globalThis.UML, esc = A.esc, md = A.md, inl = A.inl;
-const VORLAGE = fs.readFileSync(path.join(CL, 'index.html'), 'utf8');
+// CRLF entfernen: Mit core.autocrlf checkt Git die Vorlage unter Windows mit CRLF aus, die Seiten werden aber mit LF verglichen
+const VORLAGE = fs.readFileSync(path.join(CL, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 for (const f of [...VORLAGE.matchAll(/src="(?:\/code-lernen\/)?(js\/content\/[^"?]+)[^"]*"/g)].map((m) => m[1])) require(path.join(CL, f));
 const NUR_PRUEFEN = process.argv.includes('--pruefen');
 const SITE = 'https://layer8academy.boxberger.app', BASE = '/code-lernen/';
@@ -53,6 +54,7 @@ function partHtml(p) {
   if (p.nsd) s += diagramm(UML.nsd, p.nsd);
   if (p.usecase) s += diagramm(UML.useCase, p.usecase);
   if (p.activity) s += diagramm(UML.activity, p.activity);
+  if (p.erd) s += diagramm(UML.erd, p.erd);
   if (p.table) s += '<div class="tbl-wrap"><table class="res"><thead><tr>' + p.table.head.map((c) => '<th>' + inl(c) + '</th>').join('') + '</tr></thead><tbody>' + p.table.rows.map((r) => '<tr>' + r.map((c) => '<td>' + inl(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   return s;
 }

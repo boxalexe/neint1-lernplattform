@@ -477,6 +477,7 @@
     if (p.nsd) s += '<div class="uml-wrap">' + UML.nsd(p.nsd) + '</div>';
     if (p.usecase) s += '<div class="uml-wrap">' + UML.useCase(p.usecase) + '</div>';
     if (p.activity) s += '<div class="uml-wrap">' + UML.activity(p.activity) + '</div>';
+    if (p.erd) s += '<div class="uml-wrap">' + UML.erd(p.erd) + '</div>';
     if (p.table) s += '<div class="tbl-wrap"><table class="res"><thead><tr>' + p.table.head.map((c) => '<th>' + A.inl(c) + '</th>').join('') + '</tr></thead><tbody>' + p.table.rows.map((r) => '<tr>' + r.map((c) => '<td>' + A.inl(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
     return s;
   }

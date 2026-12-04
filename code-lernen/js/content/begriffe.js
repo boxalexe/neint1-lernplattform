@@ -184,6 +184,20 @@
     ['XML', 'Extensible Markup Language: Textformat, das Daten zwischen Start- und End-Tags speichert. Wohlgeformt, wenn es die XML-Regeln einhält, gültig, wenn es zusätzlich seiner DTD oder seinem Schema entspricht.'],
     ['DTD', 'Document Type Definition: legt für ein XML-Dokument fest, welche Elemente und Attribute es gibt, in welcher Reihenfolge und wie oft sie vorkommen dürfen.'],
     ['Factory Method', 'Erzeugungsmuster: Eine abstrakte Methode in der Oberklasse erzeugt das Produkt, jede Unterklasse überschreibt sie und legt so fest, welches konkrete Objekt entsteht. Alle Produkte brauchen eine gemeinsame Schnittstelle.'],
-    ['Wächterbedingung (Guard)', 'Bedingung in eckigen Klammern an einem Übergang im Zustands- oder Aktivitätsdiagramm, z. B. `[ladung < 20]`. Der Übergang findet nur statt, wenn sie wahr ist.']
+    ['Wächterbedingung (Guard)', 'Bedingung in eckigen Klammern an einem Übergang im Zustands- oder Aktivitätsdiagramm, z. B. `[ladung < 20]`. Der Übergang findet nur statt, wenn sie wahr ist.'],
+    ['Kreuzprodukt (CROSS JOIN)', 'Kombiniert jede Zeile der einen Tabelle mit jeder Zeile der anderen, auch kartesisches Produkt genannt. Die Zeilenzahl ist links mal rechts. Entsteht auch versehentlich, wenn beim impliziten JOIN `FROM a, b` die Bedingung im WHERE fehlt.'],
+    ['FULL OUTER JOIN', 'Liefert alle Zeilen beider Tabellen: passende Paare kombiniert, Zeilen ohne Partner links oder rechts mit NULL aufgefüllt. MySQL kennt ihn nicht, dort ersetzt man ihn durch LEFT JOIN UNION RIGHT JOIN.'],
+    ['SELF JOIN', 'JOIN einer Tabelle mit sich selbst, z. B. Mitarbeiter mit ihrer Leitung aus derselben Tabelle. Beide Rollen brauchen eigene Aliasse. Im ERM eine rekursive Beziehung.'],
+    ['COALESCE', 'SQL-Funktion, die den ersten Wert liefert, der nicht NULL ist: `COALESCE(t.name, \'ohne Team\')`. Mit genau zwei Werten entspricht sie `IFNULL` in MySQL und SQLite.'],
+    ['Sicht (View)', 'Gespeicherte Abfrage, die sich wie eine Tabelle abfragen lässt (`CREATE VIEW name AS SELECT …`). Sie enthält keine eigenen Daten und zeigt immer den aktuellen Stand. Dient der Vereinfachung, der Wiederverwendung und dem Zugriffsschutz.'],
+    ['SQL-Sprachteile (DDL, DML, DCL, TCL)', 'Einteilung der SQL-Befehle: DDL definiert die Struktur (CREATE, ALTER, DROP), DML ändert Daten (INSERT, UPDATE, DELETE), DQL liest (SELECT), DCL vergibt Rechte (GRANT, REVOKE), TCL steuert Transaktionen (COMMIT, ROLLBACK).'],
+    ['Prinzip der minimalen Rechte (Least Privilege)', 'Jeder Benutzer und jede Anwendung erhält nur die Rechte, die für die Aufgabe nötig sind. Begrenzt den Schaden bei Fehlern und Angriffen, etwa einer SQL-Injection.'],
+    ['Funktionale Abhängigkeit', 'B ist funktional abhängig von A (A → B), wenn zu jedem Wert von A genau ein Wert von B gehört, z. B. PLZ → Ort. Grundlage der 2. und 3. Normalform.'],
+    ['Partielle Abhängigkeit', 'Ein Nicht-Schlüssel-Attribut hängt nur von einem Teil eines zusammengesetzten Primärschlüssels ab. Verstößt gegen die 2. Normalform.'],
+    ['Transitive Abhängigkeit', 'Ein Nicht-Schlüssel-Attribut hängt über ein anderes Nicht-Schlüssel-Attribut vom Schlüssel ab, z. B. KundeNr → PLZ → Ort. Verstößt gegen die 3. Normalform.'],
+    ['Chen-Notation', 'Darstellung eines ERM mit Rechtecken (Entitäten), Rauten (Beziehungen) und Ellipsen (Attribute, Schlüssel unterstrichen). Kardinalitäten wie 1, n, m stehen an den Linien.'],
+    ['(min,max)-Notation', 'ERM-Notation, bei der an jeder Entität steht, an wie vielen Beziehungen sie mindestens und höchstens teilnimmt, z. B. Kunde (0,n), Bestellung (1,1). Wird umgekehrt zur Chen-Notation gelesen.'],
+    ['Relationenschema', 'Textuelle Beschreibung der Tabellen einer Datenbank mit Attributen und Schlüsseln, z. B. Bestellung(BestNr, Datum, #KundeNr). Primärschlüssel unterstrichen, Fremdschlüssel mit # oder ↑ markiert.'],
+    ['Fall-through', 'Verhalten von switch in Java, C, C++ und JavaScript: Fehlt am Ende eines case das break, laufen auch die Anweisungen der folgenden Fälle, bis ein break oder das Ende des switch erreicht ist.']
   ].forEach(([n, t]) => A.term(n, t));
 })();

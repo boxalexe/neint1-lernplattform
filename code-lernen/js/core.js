@@ -30,6 +30,7 @@
   A.nsd = (blocks, h, p) => ({ h, p, nsd: blocks });
   A.usecase = (spec, h, p) => ({ h, p, usecase: spec });
   A.activity = (spec, h, p) => ({ h, p, activity: spec });
+  A.erd = (spec, h, p) => ({ h, p, erd: spec });
   A.seq = (actors, msgs, h, p) => ({ h, p, seq: { actors, msgs } });
   A.q = (q, o, a, e) => ({ q, o, a, e });
   // Aufgaben

@@ -369,5 +369,65 @@
     return s + '</svg>';
   }
 
-  g.UML = { parse, classDiagram, sequence, nsd, useCase, activity };
+  /*
+   * ER-Diagramm in Chen-Notation auf einem festen Raster:
+   *   { ent: [['Kunde', spalte, zeile, ['_KundeNr', 'Name'], 'o']],   Entität (Rechteck), Attribute oben ('o') oder unten ('u'), _ = Schlüssel (unterstrichen)
+   *     rel: [['bestellt', spalte, zeile, ['Datum'], 'r']],           Beziehung (Raute), optional mit eigenen Attributen: unten (Standard), 'o' oben, 'r' rechts
+   *     link: [['Kunde', 'bestellt', '1'], ['bestellt', 'Bestellung', 'n']] }   Linie mit Kardinalität am Ende der Entität
+   */
+  function erd(d) {
+    const CW = 220, RH = 190, TOP = 20, EW = 116, EH = 38, RW = 120, RHH = 30;
+    const cols = Math.max(...[...d.ent, ...(d.rel || [])].map((e) => e[1])) + 1, rows = Math.max(...[...d.ent, ...(d.rel || [])].map((e) => e[2])) + 1;
+    const W = cols * CW, H = TOP + rows * RH;
+    const node = {};
+    const cx = (c) => c * CW + CW / 2, cy = (r) => TOP + r * RH + RH / 2;
+    d.ent.forEach(([n, c, r]) => { node[n] = { kind: 'e', x: cx(c), y: cy(r) }; });
+    (d.rel || []).forEach(([n, c, r]) => { node[n] = { kind: 'r', x: cx(c), y: cy(r) }; });
+    // Randpunkt eines Knotens in Richtung (tx, ty): Rechteck bzw. Raute
+    const edge = (p, tx, ty) => {
+      const dx = tx - p.x, dy = ty - p.y;
+      if (!dx && !dy) return [p.x, p.y];
+      const t = p.kind === 'e' ? 1 / Math.max(Math.abs(dx) / (EW / 2), Math.abs(dy) / (EH / 2)) : 1 / (Math.abs(dx) / (RW / 2) + Math.abs(dy) / RHH);
+      return [p.x + dx * t, p.y + dy * t];
+    };
+    let minX = 0, maxX = W;
+    const ell = (x, y, name) => {
+      const key = name[0] === '_', t = key ? name.slice(1) : name, rx = Math.max(34, t.length * 3.5 + 12);
+      minX = Math.min(minX, x - rx - 4); maxX = Math.max(maxX, x + rx + 4);
+      return { rx, svg: '<ellipse class="u-box" cx="' + x.toFixed(1) + '" cy="' + y + '" rx="' + rx.toFixed(1) + '" ry="14"/><text class="u-mem" x="' + x.toFixed(1) + '" y="' + (y + 4) + '" text-anchor="middle"' + (key ? ' text-decoration="underline" font-weight="700"' : '') + '>' + esc(t) + '</text>' };
+    };
+    // Attribute fächerförmig über bzw. unter dem Knoten, mit Linie zum Knoten
+    const attrs = (p, list, up, h, right) => {
+      if (!list || !list.length) return '';
+      if (right) return list.map((a, i) => { const e0 = ell(0, 0, a), ax = p.x + RW / 2 + 18 + e0.rx, ay = p.y - (list.length - 1) * 17 + i * 34; return '<line class="u-line" x1="' + (ax - e0.rx).toFixed(1) + '" y1="' + ay + '" x2="' + (p.x + RW / 4) + '" y2="' + p.y + '"/>' + ell(ax, ay, a).svg; }).join('');
+      const parts = list.map((a) => ell(0, 0, a)), gap = 8, total = parts.reduce((s, q) => s + q.rx * 2, 0) + gap * (list.length - 1);
+      let x = p.x - total / 2, s = '';
+      const y = up ? p.y - h / 2 - 46 : p.y + h / 2 + 46;
+      list.forEach((a, i) => {
+        const rx = parts[i].rx, ax = x + rx;
+        s += '<line class="u-line" x1="' + ax.toFixed(1) + '" y1="' + (up ? y + 14 : y - 14) + '" x2="' + p.x + '" y2="' + (up ? p.y - h / 2 : p.y + h / 2) + '"/>' + ell(ax, y, a).svg;
+        x += rx * 2 + gap;
+      });
+      return s;
+    };
+    let s = '';
+    (d.link || []).forEach(([a, b, card]) => {
+      const p = node[a], q = node[b];
+      if (!p || !q) return;
+      const [x1, y1] = edge(p, q.x, q.y), [x2, y2] = edge(q, p.x, p.y);
+      s += '<line class="u-line" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+      if (card) {
+        // Kardinalität nahe der Entität, seitlich versetzt, damit sie nicht auf der Linie liegt
+        const e = p.kind === 'e' ? [x1, y1, x2, y2] : [x2, y2, x1, y1], len = Math.hypot(e[2] - e[0], e[3] - e[1]) || 1;
+        const ux = (e[2] - e[0]) / len, uy = (e[3] - e[1]) / len, lx = e[0] + ux * 16 - uy * 10, ly = e[1] + uy * 16 + ux * 10 + 4;
+        s += '<text class="u-mul" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-weight="700">' + esc(card) + '</text>';
+      }
+    });
+    d.ent.forEach(([n, , , at, side]) => { const p = node[n]; s += attrs(p, at, side !== 'u', EH) + '<rect class="u-box" x="' + (p.x - EW / 2) + '" y="' + (p.y - EH / 2) + '" width="' + EW + '" height="' + EH + '" rx="1"/><text class="u-name" x="' + p.x + '" y="' + (p.y + 5) + '" text-anchor="middle">' + esc(n) + '</text>'; });
+    (d.rel || []).forEach(([n, , , at, side]) => { const p = node[n]; s += attrs(p, at, side === 'o', RHH * 2, side === 'r') + '<path class="u-box" d="M' + (p.x - RW / 2) + ',' + p.y + ' L' + p.x + ',' + (p.y - RHH) + ' L' + (p.x + RW / 2) + ',' + p.y + ' L' + p.x + ',' + (p.y + RHH) + ' z"/><text class="u-mem" x="' + p.x + '" y="' + (p.y + 4) + '" text-anchor="middle">' + esc(n) + '</text>'; });
+    const x0 = Math.floor(minX), w = Math.ceil(maxX - x0);
+    return '<svg class="uml" viewBox="' + x0 + ' 0 ' + w + ' ' + H + '" style="max-width:' + w + 'px" xmlns="http://www.w3.org/2000/svg" role="img">' + s + '</svg>';
+  }
+
+  g.UML = { parse, classDiagram, sequence, nsd, useCase, activity, erd };
 })(typeof window !== 'undefined' ? window : globalThis);
