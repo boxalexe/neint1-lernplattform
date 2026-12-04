@@ -51,16 +51,28 @@
      Ein Pfeil pro Codeblock (host), den der gerade offene Modus steuert. */
   const JUMPS = new Set();
   const JUMP_DIR = { down: ['↓', 'Nächste Zeile (weiter unten)'], up: ['↑', 'Nächste Zeile (zurück nach oben, zum Beispiel in einer Schleife)'], same: ['↻', 'Dieselbe Zeile kommt noch einmal dran'], start: ['→', 'Hier geht es los'] };
+  // Smartphone (schmal oder Touch): kein Pfeil, stattdessen leuchtet die nächste Zeile schwächer und ist selbst der Knopf
+  const JUMP_LINES = window.matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1024px)');
   window.addEventListener('resize', () => JUMPS.forEach((j) => j.place()));
+  JUMP_LINES.addEventListener('change', () => JUMPS.forEach((j) => j.place()));
   function jumpArrow(host) {
     if (host._jump) return host._jump;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'jump'; b.hidden = true;
     host.appendChild(b);
-    let row = null, fn = null;
+    let row = null, fn = null, next = null;
     b.addEventListener('click', (e) => { e.stopPropagation(); if (fn) fn(); });
+    // Tippen auf die markierte nächste Zeile führt den Schritt aus (vor den übrigen Klick-Handlern des Codeblocks)
+    host.addEventListener('click', (e) => {
+      const t = e.target.closest('tr.jump-next');
+      if (!t || !host.contains(t) || !fn || !JUMP_LINES.matches) return;
+      e.stopImmediatePropagation(); fn();
+    });
+    const mark = (on) => { host.querySelectorAll('tr.jump-next').forEach((t) => { if (t !== next || !on) t.classList.remove('jump-next'); }); if (on && next && next.isConnected) next.classList.add('jump-next'); };
     const place = () => {
-      if (!row || !row.isConnected) { b.hidden = true; return; }
+      if (!row || !row.isConnected) { b.hidden = true; mark(false); return; }
+      if (JUMP_LINES.matches) { b.hidden = true; mark(true); return; }
+      mark(false);
       const anchor = $('pre', row) || row, h = host.getBoundingClientRect(), r = anchor.getBoundingClientRect(), mid = r.top + r.height / 2;
       const sc = row.closest('.tr-code'), s = sc && sc.getBoundingClientRect();
       const main = host.closest('#main'), pad = main ? parseFloat(getComputedStyle(main).paddingLeft) || 0 : 0;
@@ -70,9 +82,10 @@
       b.style.visibility = s && (mid < s.top || mid > s.bottom) ? 'hidden' : '';
     };
     const j = host._jump = {
-      set(r, dir, f) {
-        row = r || null; fn = f || null;
-        if (!row) { b.hidden = true; JUMPS.delete(j); return; }
+      // r: Zeile, neben der der Pfeil steht; nx: Zeile, zu der der Schritt führt (Smartphone-Markierung, sonst r)
+      set(r, dir, f, nx) {
+        row = r || null; fn = f || null; next = nx || row;
+        if (!row) { b.hidden = true; mark(false); JUMPS.delete(j); return; }
         const [sym, label] = JUMP_DIR[dir] || JUMP_DIR.down;
         b.textContent = sym; b.title = label; b.setAttribute('aria-label', label); b.dataset.dir = dir;
         JUMPS.add(j); place(); requestAnimationFrame(place);
@@ -102,7 +115,7 @@
       if (!nx) { jump.set(null); return; }
       if (i < 0) { jump.set(rowOf(nx), 'start', step); return; }
       const cur = ev[i];
-      jump.set(rowOf(cur), nx.end || nx.line > cur.line ? 'down' : nx.line < cur.line ? 'up' : 'same', step);
+      jump.set(rowOf(cur), nx.end || nx.line > cur.line ? 'down' : nx.line < cur.line ? 'up' : 'same', step, rowOf(nx));
     }
     codeEl.addEventListener('scroll', () => { if (jump) jump.place(); });
     function paint() {
@@ -156,7 +169,7 @@
       act = Math.max(0, Math.min(lines.length - 1, n)); $$('tr', table).forEach((t) => t.classList.toggle('active', +t.dataset.i === act));
       const t = $('tr[data-i="' + act + '"]', table); if (t) t.scrollIntoView({ block: 'nearest' });
       const c = $('.fc-pos', extra); if (c) c.textContent = 'Zeile ' + (act + 1) + ' von ' + lines.length;
-      if (focus) { const nx = nextNote(act, 1); jump.set(nx < 0 ? null : t, 'down', () => setAct(nx)); }
+      if (focus) { const nx = nextNote(act, 1); jump.set(nx < 0 ? null : t, 'down', () => setAct(nx), nx < 0 ? null : $('tr[data-i="' + nx + '"]', table)); }
     };
     el.addEventListener('click', (e) => {
       const row = e.target.closest('tr[data-i]');
@@ -619,9 +632,12 @@
     h += '<h2>' + esc(c.title) + '</h2><div class="cmp">';
     for (const t of A.tracks) {
       if (['pseudo', 'oop', 'sql'].includes(t.id)) continue;
-      const s = t.lessons.find((x) => x.concept === cid); if (!s) continue;
-      const part = (s.parts || []).find((p) => p.code); if (!part) continue;
-      h += '<div class="cmp-card"><div class="cmp-h"><b>' + esc(t.title) + '</b><a href="' + lessonUrl(t.id + '-' + cid) + '">Zur Lektion</a></div>' + mount('code', { part: Object.assign({}, part, { noRun: true }) }) + '</div>';
+      // Ohne eigene Lektion zum Thema: gemeinsames Vergleichsbeispiel des Konzepts, verlinkt auf die Lektion, die es behandelt (compareFrom)
+      const s = t.lessons.find((x) => x.concept === cid), alt = !s && c.compareCode && c.compareCode[t.id];
+      if (!s && !alt) continue;
+      const part = alt || (s.parts || []).find((p) => p.code); if (!part) continue;
+      const ziel = s ? cid : c.compareFrom; if (!ziel || !t.lessons.some((x) => x.concept === ziel)) continue;
+      h += '<div class="cmp-card"><div class="cmp-h"><b>' + esc(t.title) + '</b><a href="' + lessonUrl(t.id + '-' + ziel) + '">Zur Lektion</a></div>' + mount('code', { part: Object.assign({}, part, { noRun: true }) }) + '</div>';
     }
     return h + '</div>';
   }

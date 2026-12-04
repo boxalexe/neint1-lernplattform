@@ -199,6 +199,14 @@ function checkParts(where, parts) {
   }
   // Bei vier Antworten wäre die richtige zufällig in etwa 25 % die längste; deutlich mehr wäre ein Muster zum Raten
   if (nLongest / nUnique > 0.4) warn('Bei ' + Math.round(100 * nLongest / nUnique) + ' % der Quizfragen ist die richtige Antwort die längste (Ziel höchstens 40 %)');
+  // Vergleichsbeispiele der Konzepte (Sprachvergleich ohne eigene Lektion)
+  for (const c of Object.values(A.concepts)) for (const [lang, p] of Object.entries(c.compareCode || {})) {
+    const w = 'Sprachvergleich ' + c.id + ' [' + lang + ']';
+    if (!p.code || p.code.lang !== lang) { bad(w + ': Sprache passt nicht'); continue; }
+    const b = balanced(lang, p.code.lines.map((l) => l[0])); if (b) bad(w + ': ' + b);
+    if (!c.compareFrom) bad(w + ': compareFrom fehlt');
+    else if (!A.tracks.some((t) => t.id === lang && t.lessons.some((x) => x.concept === c.compareFrom))) bad(w + ': Kurs ' + lang + ' hat keine Lektion ' + c.compareFrom);
+  }
   for (const [i, g] of A.glossary.entries()) if (!g.name || !g.text) bad('Glossar-Eintrag ' + i + ' unvollständig');
   const glSeen = new Set(); for (const g of A.glossary) { const k = (g.name || '').toLowerCase(); if (glSeen.has(k)) bad('Glossar: „' + g.name + '“ doppelt'); glSeen.add(k); }
   for (const [k, v] of Object.entries(A.pseudoSamples || {})) { const r = Pseudo.run(v, { inputs: ['6'] }); if (r.error) bad('Pseudocode-Beispiel „' + k + '“: ' + r.error.msg); }
