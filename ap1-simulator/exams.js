@@ -2105,6 +2105,289 @@ const EXAMS = [
     ]
   }
   ]
+},
+{
+  examId: "AP1-SIM-09",
+  title: "AP1-Prüfungssimulation 09 — Ingenieurbüro (Schwerpunkte nach Häufigkeit)",
+  branche: "Ingenieurbüro",
+  themen: ["Nutzwertanalyse", "Bezugskalkulation", "Leasing oder Kauf", "Mängelrüge", "Englischer Fachtext", "Netzteil-Dimensionierung", "Übertragungszeit", "IPv4-Subnetting", "APIPA", "Telearbeit", "Schutzziele", "Schutzbedarf", "Phishing", "Digitale Signatur", "KI und Datenschutz", "VPN", "Netzplan", "Einführungsstrategie", "Vier-Ohren-Modell", "ER-Modell", "Schreibtischtest"],
+  durationMinutes: 90,
+  maxPoints: 100,
+  disclaimer: "Unverbindliche Übungssimulation. Keine offizielle IHK-Prüfung und keine verbindliche Bewertung.",
+  scenario: "Sie sind Auszubildende oder Auszubildender bei der Datenwerk Nordhessen GmbH, einem IT-Systemhaus in Kassel. Ihr Kunde, das Ingenieurbüro Kranich & Partner GmbH, plant Brücken, Kläranlagen und Wasserwerke und beschäftigt 46 Mitarbeitende an zwei Standorten. Das Büro ersetzt zwölf veraltete CAD-Arbeitsplätze, ermöglicht der Konstruktion Telearbeit und führt ein Dokumentenmanagementsystem (DMS) ein, das die bisherige Ablage in Ordnern auf Netzlaufwerken ablöst. Sie begleiten das Projekt von der Beschaffung bis zur Einführung.",
+  tasks: [
+  {
+    id: "1", title: "Beschaffung der CAD-Arbeitsplätze", points: 25,
+    context: "Für die zwölf neuen CAD-Workstations liegen drei Angebote vor. Sie wurden nach vier Kriterien auf einer Skala von 1 (schlecht) bis 10 (sehr gut) bewertet.\n\nGewichtung: Preis 35 %, Grafikleistung 30 %, Service und Garantie 20 %, Lautstärke 15 %\n\nAngebot A: Preis 7, Grafikleistung 8, Service 6, Lautstärke 7\nAngebot B: Preis 9, Grafikleistung 6, Service 7, Lautstärke 6\nAngebot C: Preis 6, Grafikleistung 9, Service 8, Lautstärke 6",
+    subtasks: [
+      { id:"1a", operator:"Berechnen Sie", points:6, answerType:"number_with_working", required:true,
+        prompt:"Berechnen Sie den Nutzwert jedes Angebots und entscheiden Sie, welches Angebot beauftragt wird. Nennen Sie außerdem einen Nachteil der Nutzwertanalyse, der sich an diesem Ergebnis zeigt.",
+        minRequirements:"Teilnutzwerte, drei Nutzwerte, Entscheidung, Nachteil mit Bezug zum Ergebnis",
+        fallbackValue:"A 7,10 | B 7,25 | C 7,30",
+        solution:"A: 0,35 × 7 + 0,30 × 8 + 0,20 × 6 + 0,15 × 7 = 2,45 + 2,40 + 1,20 + 1,05 = 7,10\nB: 0,35 × 9 + 0,30 × 6 + 0,20 × 7 + 0,15 × 6 = 3,15 + 1,80 + 1,40 + 0,90 = 7,25\nC: 0,35 × 6 + 0,30 × 9 + 0,20 × 8 + 0,15 × 6 = 2,10 + 2,70 + 1,60 + 0,90 = 7,30\nEntscheidung: Angebot C mit 7,30.\nNachteil: Gewichtung und Bewertung sind subjektiv. B und C liegen nur 0,05 auseinander, schon eine leicht andere Gewichtung des Preises würde B gewinnen lassen.",
+        rubric:[
+          {id:"s9-1a-r1", criterion:"Ansatz Gewichtung × Bewertung erkennbar", points:1},
+          {id:"s9-1a-r2", criterion:"Nutzwert A = 7,10", points:1},
+          {id:"s9-1a-r3", criterion:"Nutzwert B = 7,25", points:1},
+          {id:"s9-1a-r4", criterion:"Nutzwert C = 7,30", points:1},
+          {id:"s9-1a-r5", criterion:"Angebot C als Entscheidung", points:1},
+          {id:"s9-1a-r6", criterion:"Nachteil Subjektivität oder knapper Abstand begründet", points:1}
+        ]},
+      { id:"1b", operator:"Berechnen Sie", points:6, answerType:"number_with_working", required:true,
+        prompt:"Angebot C nennt einen Listenpreis von 2.390,00 EUR netto je Workstation. Der Händler gewährt 8 % Mengenrabatt und 2 % Skonto bei Zahlung innerhalb von 10 Tagen. Für Lieferung und Aufstellung berechnet er pauschal 240,00 EUR.\n\nBerechnen Sie für die zwölf Geräte schrittweise den Zieleinkaufspreis, den Bareinkaufspreis und den Bezugspreis sowie den Bezugspreis je Gerät. Runden Sie auf zwei Nachkommastellen.",
+        minRequirements:"Listenpreis gesamt, Rabatt, Zieleinkaufspreis, Skonto, Bareinkaufspreis, Bezugspreis gesamt und je Gerät",
+        fallbackValue:"Bezugspreis 26.097,89 EUR, je Gerät 2.174,82 EUR",
+        solution:"Listenpreis: 12 × 2.390,00 = 28.680,00 EUR\n− Rabatt 8 %: 2.294,40 EUR\n= Zieleinkaufspreis: 26.385,60 EUR\n− Skonto 2 % vom Zieleinkaufspreis: 527,71 EUR\n= Bareinkaufspreis: 25.857,89 EUR\n+ Bezugskosten: 240,00 EUR\n= Bezugspreis: 26.097,89 EUR\nJe Gerät: 26.097,89 ÷ 12 = 2.174,82 EUR",
+        rubric:[
+          {id:"s9-1b-r1", criterion:"Listenpreis gesamt 28.680,00 EUR", points:1},
+          {id:"s9-1b-r2", criterion:"Zieleinkaufspreis 26.385,60 EUR", points:1},
+          {id:"s9-1b-r3", criterion:"Skonto vom Zieleinkaufspreis berechnet", points:1},
+          {id:"s9-1b-r4", criterion:"Bareinkaufspreis 25.857,89 EUR", points:1},
+          {id:"s9-1b-r5", criterion:"Bezugspreis 26.097,89 EUR", points:1},
+          {id:"s9-1b-r6", criterion:"Bezugspreis je Gerät 2.174,82 EUR", points:1}
+        ]},
+      { id:"1c", operator:"Vergleichen Sie", points:5, answerType:"number_with_working", required:true,
+        prompt:"Alternativ bietet eine Leasinggesellschaft dieselben Geräte für 69,00 EUR netto je Gerät und Monat bei 36 Monaten Laufzeit an.\n\nVergleichen Sie die Kosten von Kauf und Leasing je Gerät und für alle zwölf Geräte über die Laufzeit. Nennen Sie zwei Gründe, aus denen sich das Büro trotz des Ergebnisses für Leasing entscheiden könnte.",
+        minRequirements:"Leasingkosten je Gerät, Differenz je Gerät und gesamt, zwei Gründe",
+        fallbackValue:"Leasing 2.484,00 EUR je Gerät, Mehrkosten 309,18 EUR je Gerät bzw. 3.710,11 EUR gesamt",
+        solution:"Leasing je Gerät: 36 × 69,00 = 2.484,00 EUR\nMehrkosten je Gerät: 2.484,00 − 2.174,82 = 309,18 EUR\nGesamt: 12 × 2.484,00 = 29.808,00 EUR, Mehrkosten 29.808,00 − 26.097,89 = 3.710,11 EUR\nGründe für Leasing: Die Liquidität bleibt erhalten, weil keine Investition von rund 26.000 EUR auf einmal anfällt. Die Raten sind fest planbar. Nach drei Jahren werden die Geräte gegen aktuelle getauscht, was bei CAD mit steigenden Anforderungen an die Grafikleistung sinnvoll ist. Entsorgung und Rücknahme übernimmt der Leasinggeber.",
+        rubric:[
+          {id:"s9-1c-r1", criterion:"Leasingkosten 2.484,00 EUR je Gerät", points:1},
+          {id:"s9-1c-r2", criterion:"Mehrkosten 309,18 EUR je Gerät", points:1},
+          {id:"s9-1c-r3", criterion:"Mehrkosten gesamt 3.710,11 EUR", points:1},
+          {id:"s9-1c-r4", criterion:"Erster Grund fachlich passend", points:1},
+          {id:"s9-1c-r5", criterion:"Zweiter Grund fachlich passend", points:1}
+        ]},
+      { id:"1d", operator:"Erläutern Sie", points:4, answerType:"text", required:true,
+        prompt:"Das Büro kauft die Geräte. Bei der Lieferung fällt auf, dass zwei der zwölf Workstations wegen eines defekten Netzteils nicht starten.\n\nBenennen Sie die Art der Kaufvertragsstörung. Erläutern Sie, was das Büro als Kaufmann jetzt beachten muss, und nennen Sie das Recht, das es vorrangig geltend machen kann.",
+        minRequirements:"Art der Störung, Rügepflicht beim Handelskauf, vorrangiges Recht",
+        fallbackValue:null,
+        solution:"Art: mangelhafte Lieferung (Schlechtleistung), es liegt ein Sachmangel vor.\nBeide Vertragspartner sind Kaufleute, es handelt sich um einen zweiseitigen Handelskauf. Das Büro muss die Ware unverzüglich nach der Lieferung prüfen und den Mangel unverzüglich beim Händler anzeigen (Mängelrüge). Versäumt es das, gilt die Ware als genehmigt und die Rechte gehen verloren.\nVorrangig: Nacherfüllung, wahlweise durch Nachbesserung (Reparatur) oder Ersatzlieferung. Erst wenn diese fehlschlägt, kommen Rücktritt, Minderung oder Schadensersatz in Betracht.",
+        rubric:[
+          {id:"s9-1d-r1", criterion:"Mangelhafte Lieferung bzw. Sachmangel benannt", points:1},
+          {id:"s9-1d-r2", criterion:"Unverzügliche Prüfung und Rüge beim Handelskauf", points:1},
+          {id:"s9-1d-r3", criterion:"Folge einer versäumten Rüge erläutert", points:1},
+          {id:"s9-1d-r4", criterion:"Nacherfüllung als vorrangiges Recht", points:1}
+        ]},
+      { id:"1e", operator:"Beantworten Sie", points:4, answerType:"text", required:true,
+        prompt:"Dem Angebot liegt folgender Auszug aus den Herstellerunterlagen bei:\n\nWarranty information – W7 Workstation\nThe W7 comes with a 3-year limited warranty including next business day on-site service. Batteries, keyboards and mice are covered for 12 months only. The warranty does not cover damage caused by accidents, liquid spills, power surges or unauthorized modifications. To activate on-site service, the product must be registered online within 30 days of delivery. Unregistered products are repaired as return-to-base service, which usually takes 10 to 15 business days. Hard drives replaced under warranty must be returned to the manufacturer unless the customer has purchased the Keep Your Drive option.\n\nBeantworten Sie auf Deutsch:\na) Wie lange gilt die Garantie für die Workstation, in welcher Form wird der Service erbracht, und welche Teile sind kürzer abgedeckt?\nb) Was muss das Büro tun, damit der Vor-Ort-Service gilt, und was geschieht sonst?\nc) Warum ist die Option Keep Your Drive für dieses Büro wichtig?",
+        minRequirements:"Dauer und Serviceform, kürzer abgedeckte Teile, Registrierung und Folge, Begründung Datenschutz",
+        fallbackValue:null,
+        solution:"a) Drei Jahre Garantie mit Vor-Ort-Service am nächsten Werktag. Akkus, Tastaturen und Mäuse sind nur zwölf Monate abgedeckt.\nb) Das Gerät muss innerhalb von 30 Tagen nach Lieferung online registriert werden. Sonst wird nur im Werk repariert (Einsenden), das dauert meist 10 bis 15 Werktage.\nc) Ohne die Option muss eine getauschte Festplatte an den Hersteller zurück. Auf ihr liegen vertrauliche Pläne, etwa von Wasserwerken, und Kundendaten. Mit Keep Your Drive bleibt der Datenträger im Büro und kann sicher vernichtet werden.",
+        rubric:[
+          {id:"s9-1e-r1", criterion:"Drei Jahre, Vor-Ort-Service am nächsten Werktag", points:1},
+          {id:"s9-1e-r2", criterion:"Akkus, Tastaturen, Mäuse nur zwölf Monate", points:1},
+          {id:"s9-1e-r3", criterion:"Registrierung binnen 30 Tagen, sonst Einsenden mit langer Dauer", points:1},
+          {id:"s9-1e-r4", criterion:"Datenträger mit vertraulichen Daten verbleibt im Büro", points:1}
+        ]}
+    ]
+  },
+  {
+    id: "2", title: "Arbeitsplatztechnik, Netzwerk und Telearbeit", points: 25,
+    context: "Die neuen Workstations werden im Konstruktionsbereich aufgestellt und in ein eigenes CAD-VLAN eingebunden. Projektarchive werden regelmäßig zu einem Cloud-Speicher hochgeladen. Rechnen Sie bei Dezimalpräfixen mit Faktor 1.000 und bei Binärpräfixen mit Faktor 1.024.",
+    subtasks: [
+      { id:"2a", operator:"Ermitteln Sie", points:4, answerType:"number_with_working", required:true,
+        prompt:"Eine Workstation enthält folgende Komponenten mit ihrer maximalen Leistungsaufnahme:\n\nProzessor 125 W\nGrafikkarte 285 W\nMainboard und Arbeitsspeicher 55 W\nzwei NVMe-SSDs je 7 W\nLüfter und USB-Geräte 36 W\n\nDas Netzteil soll 30 % Reserve bieten. Lieferbar sind Netzteile mit 550 W, 650 W, 750 W und 850 W. Ermitteln Sie die passende Größe.",
+        minRequirements:"Gesamtleistung, Leistung mit Reserve, Auswahl",
+        fallbackValue:"515 W, mit Reserve 669,5 W, Netzteil 750 W",
+        solution:"Gesamt: 125 + 285 + 55 + 2 × 7 + 36 = 515 W\nMit Reserve: 515 W × 1,3 = 669,5 W\nGewählt wird das kleinste ausreichende Netzteil: 750 W. 650 W wäre zu knapp.",
+        rubric:[
+          {id:"s9-2a-r1", criterion:"Gesamtleistung 515 W, beide SSDs gezählt", points:1},
+          {id:"s9-2a-r2", criterion:"Reserve korrekt aufgeschlagen: 669,5 W", points:1},
+          {id:"s9-2a-r3", criterion:"Netzteil 750 W gewählt", points:1},
+          {id:"s9-2a-r4", criterion:"Begründung, warum 650 W nicht reicht", points:1}
+        ]},
+      { id:"2b", operator:"Berechnen Sie", points:5, answerType:"number_with_working", required:true,
+        prompt:"Ein Projektarchiv ist 18 GiB groß. Der Internetanschluss bietet 100 Mbit/s im Upload, davon stehen erfahrungsgemäß 80 % für die Übertragung zur Verfügung. Berechnen Sie die Übertragungsdauer in Minuten. Runden Sie auf eine Nachkommastelle.",
+        minRequirements:"Umrechnung GiB in Bit, nutzbare Rate, Dauer in Sekunden und Minuten",
+        fallbackValue:"rund 32,2 Minuten",
+        solution:"Datenmenge: 18 × 1.024³ Byte = 19.327.352.832 Byte\nIn Bit: × 8 = 154.618.822.656 bit\nNutzbare Rate: 100 Mbit/s × 0,8 = 80 Mbit/s = 80.000.000 bit/s\nDauer: 154.618.822.656 ÷ 80.000.000 = 1.932,7 s\nIn Minuten: 1.932,7 ÷ 60 ≈ 32,2 Minuten",
+        rubric:[
+          {id:"s9-2b-r1", criterion:"GiB mit 1.024³ in Byte umgerechnet", points:1},
+          {id:"s9-2b-r2", criterion:"Byte mit 8 in Bit umgerechnet", points:1},
+          {id:"s9-2b-r3", criterion:"Nutzbare Rate 80 Mbit/s mit 1.000er-Präfix", points:1},
+          {id:"s9-2b-r4", criterion:"Rund 1.932,7 Sekunden", points:1},
+          {id:"s9-2b-r5", criterion:"Rund 32,2 Minuten", points:1}
+        ]},
+      { id:"2c", operator:"Ermitteln Sie", points:6, answerType:"table", required:true,
+        prompt:"Das CAD-VLAN nutzt das Netz 192.168.40.0/26.\n\nErmitteln Sie die Subnetzmaske in Dezimalschreibweise, die Anzahl nutzbarer Hostadressen, die erste und letzte nutzbare Adresse sowie die Broadcastadresse.\nEin Großformatdrucker ist mit 192.168.40.70/26 konfiguriert. Beurteilen Sie, ob eine Workstation im CAD-VLAN ihn ohne Router erreicht.",
+        minRequirements:"Maske, Hostanzahl, erste und letzte Adresse, Broadcast, Beurteilung des Druckers",
+        fallbackValue:"255.255.255.192 | 62 Hosts | .1 bis .62 | Broadcast .63",
+        solution:"Subnetzmaske: 255.255.255.192\nNutzbare Hosts: 2⁶ − 2 = 62\nErste Adresse: 192.168.40.1\nLetzte Adresse: 192.168.40.62\nBroadcast: 192.168.40.63\nDrucker: 192.168.40.70 liegt im Netz 192.168.40.64/26 (Bereich .64 bis .127), also in einem anderen Subnetz. Ohne Router ist er nicht erreichbar. Entweder bekommt der Drucker eine Adresse aus .1 bis .62, oder zwischen den Netzen wird geroutet.",
+        rubric:[
+          {id:"s9-2c-r1", criterion:"Maske 255.255.255.192", points:1},
+          {id:"s9-2c-r2", criterion:"62 nutzbare Hosts", points:1},
+          {id:"s9-2c-r3", criterion:"Erste .1 und letzte .62", points:1},
+          {id:"s9-2c-r4", criterion:"Broadcast .63", points:1},
+          {id:"s9-2c-r5", criterion:"Drucker liegt im Netz .64/26", points:1},
+          {id:"s9-2c-r6", criterion:"Nicht direkt erreichbar, Lösung genannt", points:1}
+        ]},
+      { id:"2d", operator:"Erläutern Sie", points:5, answerType:"text", required:true,
+        prompt:"An einer neuen Workstation im Besprechungsraum zeigt ipconfig die Adresse 169.254.13.7 mit der Maske 255.255.0.0 und kein Standardgateway an.\n\nErläutern Sie, was diese Adresse bedeutet, nennen Sie zwei mögliche Ursachen und beschreiben Sie einen sinnvollen ersten Prüfschritt.",
+        minRequirements:"Bedeutung APIPA, kein DHCP erreicht, zwei Ursachen, ein Prüfschritt",
+        fallbackValue:null,
+        solution:"Die Adresse stammt aus dem APIPA-Bereich 169.254.0.0/16 (Link-Local). Der Rechner hat keine Antwort von einem DHCP-Server erhalten und sich selbst eine Adresse gegeben. Damit kommuniziert er nur mit Geräten im selben Segment, die ebenfalls APIPA nutzen, nicht mit dem Firmennetz oder dem Internet.\nMögliche Ursachen: Netzwerkkabel nicht gesteckt oder defekt, Datendose nicht gepatcht, Switchport im falschen VLAN ohne DHCP, DHCP-Server ausgefallen, Adresspool erschöpft.\nErster Prüfschritt von unten nach oben: Link-LED an Netzwerkkarte und Switch prüfen, dann mit ipconfig /release und ipconfig /renew eine neue Adresse anfordern.",
+        rubric:[
+          {id:"s9-2d-r1", criterion:"APIPA bzw. automatische Privatadresse erkannt", points:1},
+          {id:"s9-2d-r2", criterion:"Kein DHCP-Server erreicht, nur lokale Kommunikation", points:1},
+          {id:"s9-2d-r3", criterion:"Erste Ursache plausibel", points:1},
+          {id:"s9-2d-r4", criterion:"Zweite Ursache plausibel", points:1},
+          {id:"s9-2d-r5", criterion:"Sinnvoller erster Prüfschritt", points:1}
+        ]},
+      { id:"2e", operator:"Beschreiben Sie", points:5, answerType:"text", required:true,
+        prompt:"Drei Konstrukteure sollen künftig an zwei festen Tagen pro Woche zu Hause arbeiten. Das Büro richtet ihnen dafür jeweils einen Arbeitsplatz in der Wohnung ein. Einer der drei schlägt vor, stattdessen einfach mit dem Notebook am Küchentisch zu arbeiten.\n\nBeschreiben Sie, wie diese Arbeitsform nach der Arbeitsstättenverordnung bezeichnet wird und was daraus für das Büro folgt. Nennen Sie drei Ausstattungsmerkmale, die den Arbeitsplatz ergonomisch machen.",
+        minRequirements:"Telearbeitsplatz, Folge für den Arbeitgeber, drei Ausstattungsmerkmale",
+        fallbackValue:null,
+        solution:"Es handelt sich um einen Telearbeitsplatz: einen vom Arbeitgeber fest eingerichteten Bildschirmarbeitsplatz im Privatbereich mit vereinbarter Arbeitszeit. Das Büro muss die Ausstattung bereitstellen und die Anforderungen an Bildschirmarbeitsplätze erfüllen. Der Küchentisch mit Notebook genügt dem nicht.\nAusstattung: externer, höhenverstellbarer und entspiegelter Monitor, bei CAD besser zwei; Dockingstation; separate Tastatur und Maus; höhenverstellbarer Bürostuhl mit verstellbarer Rückenlehne; ausreichend großer Tisch; Aufstellung parallel zum Fenster; ausreichende Beleuchtung.",
+        rubric:[
+          {id:"s9-2e-r1", criterion:"Telearbeitsplatz benannt", points:1},
+          {id:"s9-2e-r2", criterion:"Arbeitgeber stellt Ausstattung, Ergonomieanforderungen gelten", points:1},
+          {id:"s9-2e-r3", criterion:"Erstes Ausstattungsmerkmal", points:1},
+          {id:"s9-2e-r4", criterion:"Zweites Ausstattungsmerkmal", points:1},
+          {id:"s9-2e-r5", criterion:"Drittes Ausstattungsmerkmal", points:1}
+        ]}
+    ]
+  },
+  {
+    id: "3", title: "IT-Sicherheit und Datenschutz", points: 25,
+    context: "Auf dem zentralen Projektserver liegen Pläne, Berechnungen und Angebote. Ein Teil der Projekte betrifft die Wasserversorgung mehrerer Gemeinden.",
+    subtasks: [
+      { id:"3a", operator:"Ordnen Sie zu", points:3, answerType:"text", required:true,
+        prompt:"Ordnen Sie jedem Vorfall das verletzte Schutzziel zu.\n\n1. Der Projektserver ist nach einem Hardwaredefekt zwei Tage nicht erreichbar.\n2. In einem Statikplan wurde unbemerkt eine Bewehrungsangabe geändert.\n3. Eine Angebotskalkulation wird versehentlich an einen Wettbewerber gemailt.",
+        minRequirements:"Drei richtige Zuordnungen",
+        fallbackValue:null,
+        solution:"1. Verfügbarkeit\n2. Integrität\n3. Vertraulichkeit",
+        rubric:[
+          {id:"s9-3a-r1", criterion:"Vorfall 1: Verfügbarkeit", points:1},
+          {id:"s9-3a-r2", criterion:"Vorfall 2: Integrität", points:1},
+          {id:"s9-3a-r3", criterion:"Vorfall 3: Vertraulichkeit", points:1}
+        ]},
+      { id:"3b", operator:"Ermitteln Sie", points:4, answerType:"text", required:true,
+        prompt:"Für das Schutzziel Vertraulichkeit wurden folgende Schutzbedarfe festgestellt:\n\nKontaktdaten der Mitarbeitenden: normal\nAngebotskalkulationen: hoch\nPläne der Wasserwerke: sehr hoch\n\nErmitteln Sie den Schutzbedarf des Projektservers, nennen Sie das Prinzip, nach dem Sie vorgehen, und leiten Sie eine konkrete Maßnahme ab.",
+        minRequirements:"Schutzbedarf sehr hoch, Maximumprinzip mit Erklärung, Maßnahme",
+        fallbackValue:null,
+        solution:"Schutzbedarf des Servers: sehr hoch.\nPrinzip: Maximumprinzip. Ein System erbt den höchsten Schutzbedarf der Daten und Anwendungen, die es verarbeitet. Der Server ist nur so sicher, wie es die schutzbedürftigsten Daten verlangen.\nMaßnahmen: Verschlüsselung der Daten, Zugriff nur für berechtigte Projektgruppen nach dem Need-to-know-Prinzip, Mehrfaktor-Anmeldung, Protokollierung der Zugriffe, Trennung der Wasserwerksprojekte auf ein eigenes, besonders geschütztes System.",
+        rubric:[
+          {id:"s9-3b-r1", criterion:"Schutzbedarf sehr hoch", points:1},
+          {id:"s9-3b-r2", criterion:"Maximumprinzip benannt", points:1},
+          {id:"s9-3b-r3", criterion:"Prinzip richtig erklärt", points:1},
+          {id:"s9-3b-r4", criterion:"Passende Maßnahme", points:1}
+        ]},
+      { id:"3c", operator:"Nennen Sie", points:4, answerType:"text", required:true,
+        prompt:"Eine Mitarbeiterin erhält folgende E-Mail:\n\nAbsender: it-support@kranich-partner-mail.com\nBetreff: DRINGEND: Ihr Postfach wird gelöscht\n\nSehr geehrte Nutzerin, sehr geehrter Nutzer,\nIhr Postfach hat das Speicherlimit überschritten. Alle E-Mails werden in 24 Stunden unwiderruflich gelöscht. Bestätigen Sie jetzt Ihre Zugangsdaten unter http://kranich-partner.login-mailupdate.com\nIhre IT-Abteilung\n\nNennen Sie drei Merkmale, an denen die Mitarbeiterin den Phishing-Versuch erkennen kann, und das richtige Verhalten.",
+        minRequirements:"Drei Merkmale, richtiges Verhalten",
+        fallbackValue:null,
+        solution:"Merkmale: fremde Absenderdomäne, die nur ähnlich wie die Firmendomäne aussieht; Link auf eine fremde Domäne (login-mailupdate.com) über unverschlüsseltes http; Zeitdruck und Drohung mit Löschung; unpersönliche Anrede; Aufforderung, Zugangsdaten einzugeben, was eine echte IT nie verlangt; das Büro hat gar keine eigene IT-Abteilung, sondern einen externen Dienstleister.\nVerhalten: nicht auf den Link klicken, keine Daten eingeben, die Mail an den IT-Dienstleister bzw. die zuständige Stelle melden und danach löschen. Wurde schon etwas eingegeben, sofort das Passwort ändern und den Vorfall melden.",
+        rubric:[
+          {id:"s9-3c-r1", criterion:"Erstes Merkmal", points:1},
+          {id:"s9-3c-r2", criterion:"Zweites Merkmal", points:1},
+          {id:"s9-3c-r3", criterion:"Drittes Merkmal", points:1},
+          {id:"s9-3c-r4", criterion:"Nicht klicken und melden", points:1}
+        ]},
+      { id:"3d", operator:"Beschreiben Sie", points:6, answerType:"text", required:true,
+        prompt:"Pläne, die an Behörden gehen, sollen künftig digital signiert werden.\n\nBeschreiben Sie, wie eine digitale Signatur erstellt und vom Empfänger geprüft wird. Gehen Sie dabei auf Hashwert sowie privaten und öffentlichen Schlüssel ein. Nennen Sie die beiden Schutzziele, die die Signatur sicherstellt, und erläutern Sie, warum sie die Vertraulichkeit nicht schützt.",
+        minRequirements:"Hash bilden, mit privatem Schlüssel signieren, Prüfung mit öffentlichem Schlüssel und Hashvergleich, zwei Schutzziele, Abgrenzung Vertraulichkeit",
+        fallbackValue:null,
+        solution:"Erstellen: Aus dem Plan wird ein Hashwert berechnet. Dieser Hashwert wird mit dem privaten Schlüssel des Absenders verschlüsselt, das Ergebnis ist die Signatur. Sie wird zusammen mit dem Dokument verschickt.\nPrüfen: Der Empfänger entschlüsselt die Signatur mit dem öffentlichen Schlüssel des Absenders und erhält den ursprünglichen Hashwert. Gleichzeitig berechnet er selbst den Hashwert des empfangenen Dokuments. Stimmen beide überein, ist das Dokument unverändert und stammt vom Inhaber des privaten Schlüssels. Die Zuordnung des öffentlichen Schlüssels zur Person bestätigt ein Zertifikat.\nSchutzziele: Integrität und Authentizität, zusätzlich Nichtabstreitbarkeit.\nVertraulichkeit: Das Dokument selbst bleibt im Klartext lesbar, signiert wird nur der Hashwert. Wer mitliest, kann den Inhalt sehen. Dafür müsste zusätzlich verschlüsselt werden.",
+        rubric:[
+          {id:"s9-3d-r1", criterion:"Hashwert des Dokuments wird gebildet", points:1},
+          {id:"s9-3d-r2", criterion:"Signieren mit dem privaten Schlüssel des Absenders", points:1},
+          {id:"s9-3d-r3", criterion:"Prüfen mit dem öffentlichen Schlüssel des Absenders", points:1},
+          {id:"s9-3d-r4", criterion:"Vergleich der Hashwerte", points:1},
+          {id:"s9-3d-r5", criterion:"Integrität und Authentizität", points:1},
+          {id:"s9-3d-r6", criterion:"Inhalt bleibt lesbar, keine Vertraulichkeit", points:1}
+        ]},
+      { id:"3e", operator:"Erläutern Sie", points:4, answerType:"text", required:true,
+        prompt:"Mehrere Mitarbeitende lassen Projektbeschreibungen von einem frei zugänglichen KI-Chatbot formulieren und kopieren dafür Namen und Adressen von Grundstückseigentümern in die Eingabe.\n\nErläutern Sie zwei Risiken dieses Vorgehens und nennen Sie zwei Regeln, die das Büro für den KI-Einsatz festlegen sollte.",
+        minRequirements:"Zwei Risiken, zwei Regeln",
+        fallbackValue:null,
+        solution:"Risiken: Personenbezogene Daten gehen ohne Rechtsgrundlage und ohne Vertrag zur Auftragsverarbeitung an einen Dritten, möglicherweise in ein Drittland, das ist ein Verstoß gegen die DSGVO. Eingaben können beim Anbieter gespeichert und zum Training verwendet werden, damit verlassen auch vertrauliche Projektinformationen das Büro. Die erzeugten Texte können sachlich falsch sein (Halluzinationen).\nRegeln: keine personenbezogenen oder vertraulichen Daten in frei zugängliche KI-Dienste eingeben; nur freigegebene Werkzeuge mit Unternehmensvertrag, Auftragsverarbeitung und Verarbeitung in der EU nutzen; KI-Ergebnisse vor der Verwendung fachlich prüfen; Beschäftigte im Umgang mit KI schulen.",
+        rubric:[
+          {id:"s9-3e-r1", criterion:"Erstes Risiko erläutert", points:1},
+          {id:"s9-3e-r2", criterion:"Zweites Risiko erläutert", points:1},
+          {id:"s9-3e-r3", criterion:"Erste Regel", points:1},
+          {id:"s9-3e-r4", criterion:"Zweite Regel", points:1}
+        ]},
+      { id:"3f", operator:"Erläutern Sie", points:4, answerType:"text", required:true,
+        prompt:"Die Telearbeitsplätze greifen über das Internet auf den Projektserver zu. Erläutern Sie, wozu dafür ein VPN eingesetzt wird, und nennen Sie zwei weitere Maßnahmen, die das Notebook zu Hause absichern.",
+        minRequirements:"Zweck des VPN mit Begründung, zwei weitere Maßnahmen",
+        fallbackValue:null,
+        solution:"Das VPN baut einen verschlüsselten Tunnel zwischen Notebook und Firmennetz auf. Die Daten sind auf dem Weg durch das Internet und das private WLAN gegen Mitlesen und Verändern geschützt, und nur authentifizierte Geräte und Personen erhalten Zugang zum internen Netz. Der Projektserver muss so nicht direkt aus dem Internet erreichbar sein.\nWeitere Maßnahmen: Mehrfaktor-Authentifizierung für die VPN-Anmeldung, Festplattenverschlüsselung, automatische Bildschirmsperre, aktuelle Updates und Virenschutz, keine Nutzung durch Familienangehörige, Firewall am Notebook.",
+        rubric:[
+          {id:"s9-3f-r1", criterion:"Verschlüsselter Tunnel ins Firmennetz", points:1},
+          {id:"s9-3f-r2", criterion:"Schutz vor Mitlesen oder nur authentifizierter Zugang begründet", points:1},
+          {id:"s9-3f-r3", criterion:"Erste weitere Maßnahme", points:1},
+          {id:"s9-3f-r4", criterion:"Zweite weitere Maßnahme", points:1}
+        ]}
+    ]
+  },
+  {
+    id: "4", title: "DMS-Einführung, Kommunikation und Datenmodell", points: 25,
+    context: "Das neue Dokumentenmanagementsystem wird als Projekt eingeführt. Die Vorgänge mit Dauer in Arbeitstagen:\n\nA Ist-Analyse der Ablage: 3, ohne Vorgänger\nB Server bereitstellen: 4, nach A\nC DMS konfigurieren: 5, nach B\nD Altdaten migrieren: 4, nach B\nE Key User schulen: 2, nach C\nF Pilotbetrieb in der Abteilung Statik: 5, nach C und D\nG Rollout und Einweisung aller Beschäftigten: 3, nach E und F",
+    subtasks: [
+      { id:"4a", operator:"Ermitteln Sie", points:6, answerType:"table", required:true,
+        prompt:"Ermitteln Sie für jeden Vorgang FAZ, FEZ, SAZ, SEZ und den Gesamtpuffer. Geben Sie die Projektdauer und den kritischen Pfad an.",
+        minRequirements:"Vorwärts- und Rückwärtsrechnung, Puffer, Projektdauer, kritischer Pfad",
+        fallbackValue:"Projektdauer 20 Tage, kritischer Pfad A–B–C–F–G",
+        solution:"Vorgang | FAZ | FEZ | SAZ | SEZ | GP\nA | 0 | 3 | 0 | 3 | 0\nB | 3 | 7 | 3 | 7 | 0\nC | 7 | 12 | 7 | 12 | 0\nD | 7 | 11 | 8 | 12 | 1\nE | 12 | 14 | 15 | 17 | 3\nF | 12 | 17 | 12 | 17 | 0\nG | 17 | 20 | 17 | 20 | 0\n\nF wartet auf C und D: FAZ = max(12, 11) = 12. G wartet auf E und F: FAZ = max(14, 17) = 17.\nRückwärts: C hat die Nachfolger E (SAZ 15) und F (SAZ 12), es zählt das kleinere SAZ, also SEZ = 12.\nProjektdauer: 20 Arbeitstage\nKritischer Pfad: A – B – C – F – G",
+        rubric:[
+          {id:"s9-4a-r1", criterion:"Vorwärtsrechnung A bis D korrekt", points:1},
+          {id:"s9-4a-r2", criterion:"F und G mit spätestem Vorgänger (12 und 17)", points:1},
+          {id:"s9-4a-r3", criterion:"Rückwärtsrechnung mit kleinstem SAZ der Nachfolger", points:1},
+          {id:"s9-4a-r4", criterion:"Puffer D = 1 und E = 3", points:1},
+          {id:"s9-4a-r5", criterion:"Projektdauer 20 Tage", points:1},
+          {id:"s9-4a-r6", criterion:"Kritischer Pfad A–B–C–F–G", points:1}
+        ]},
+      { id:"4b", operator:"Erläutern Sie", points:4, answerType:"text", required:true,
+        prompt:"Die Geschäftsführung möchte auf Vorgang F verzichten: Das DMS soll an einem Montag für alle 46 Beschäftigten freigeschaltet und das alte Ordnersystem am selben Tag gesperrt werden.\n\nBenennen Sie diese Einführungsstrategie, erläutern Sie zwei Vorteile des geplanten Pilotbetriebs und nennen Sie ein Risiko des Vorschlags der Geschäftsführung.",
+        minRequirements:"Sofortumstellung benannt, zwei Vorteile Pilot, ein Risiko",
+        fallbackValue:null,
+        solution:"Strategie der Geschäftsführung: Sofortumstellung zum Stichtag (Big Bang).\nVorteile des Pilotbetriebs: Fehler in Konfiguration, Rechten oder migrierten Daten zeigen sich in einer Abteilung, bevor alle betroffen sind. Die Pilotnutzer sammeln Erfahrung und unterstützen später als Ansprechpartner die Kolleginnen und Kollegen. Die Schulung für alle kann auf Basis der Erfahrungen verbessert werden.\nRisiko der Sofortumstellung: Fällt das DMS aus oder fehlen nach der Migration Dokumente, steht das ganze Büro still, und es gibt keine Rückfallebene, weil die alte Ablage gesperrt ist.",
+        rubric:[
+          {id:"s9-4b-r1", criterion:"Sofortumstellung bzw. Stichtagsumstellung benannt", points:1},
+          {id:"s9-4b-r2", criterion:"Erster Vorteil Pilotbetrieb", points:1},
+          {id:"s9-4b-r3", criterion:"Zweiter Vorteil Pilotbetrieb", points:1},
+          {id:"s9-4b-r4", criterion:"Risiko ohne Rückfallebene oder Betriebsstillstand", points:1}
+        ]},
+      { id:"4c", operator:"Formulieren Sie", points:4, answerType:"text", required:true,
+        prompt:"In der Einweisung sagt ein langjähriger Bauzeichner: „Mit den alten Ordnern habe ich jeden Plan in zehn Sekunden gefunden.“\n\nFormulieren Sie nach dem Vier-Ohren-Modell für jede der vier Seiten, was diese Äußerung mitteilen kann.",
+        minRequirements:"Sachinhalt, Selbstkundgabe, Beziehung, Appell",
+        fallbackValue:null,
+        solution:"Sachinhalt: Im bisherigen Ordnersystem hat er Pläne sehr schnell gefunden.\nSelbstkundgabe: Ich bin unsicher, ob ich mit dem neuen System zurechtkomme, und hänge an meinem eingespielten Ablauf.\nBeziehung: Ihr vom IT-Dienstleister habt etwas verändert, das gut funktioniert hat, und nicht nach unserer Arbeitsweise gefragt.\nAppell: Zeigen Sie mir, wie ich im DMS genauso schnell finde, oder lassen Sie mir die alte Ablage.",
+        rubric:[
+          {id:"s9-4c-r1", criterion:"Sachinhalt passend", points:1},
+          {id:"s9-4c-r2", criterion:"Selbstkundgabe passend", points:1},
+          {id:"s9-4c-r3", criterion:"Beziehungsseite passend", points:1},
+          {id:"s9-4c-r4", criterion:"Appell passend", points:1}
+        ]},
+      { id:"4d", operator:"Modellieren Sie", points:6, answerType:"diagram_text", required:true,
+        prompt:"Im DMS werden Projekte verwaltet. Beschreiben Sie zu folgendem Sachverhalt ein ER-Modell mit Entitätstypen, Beziehungen und Kardinalitäten und überführen Sie es anschließend in Tabellen mit Primärschlüsseln (PK) und Fremdschlüsseln (FK).\n\nEin Kunde (KundenNr, Name, Ort) beauftragt beliebig viele Projekte.\nEin Projekt (ProjektNr, Bezeichnung, Beginn) gehört zu genau einem Kunden.\nAn einem Projekt arbeiten mehrere Mitarbeitende, und jede Person (PersonalNr, Name) arbeitet an mehreren Projekten.\nFür jede Zuordnung werden die Rolle im Projekt und die geplanten Stunden festgehalten.",
+        minRequirements:"Drei Entitätstypen, 1:n und n:m mit Attributen an der Beziehung, vier Tabellen mit PK und FK",
+        fallbackValue:null,
+        solution:"ER-Modell:\n[Kunde] 1 —— <beauftragt> —— n [Projekt]\n[Mitarbeiter] n —— <arbeitet mit> —— m [Projekt], an der Beziehung die Attribute Rolle und geplante Stunden\n\nTabellen:\nKunde (KundenNr PK, Name, Ort)\nProjekt (ProjektNr PK, Bezeichnung, Beginn, KundenNr FK → Kunde)\nMitarbeiter (PersonalNr PK, Name)\nProjektmitarbeit (PersonalNr PK/FK → Mitarbeiter, ProjektNr PK/FK → Projekt, Rolle, GeplanteStunden)\n\nRolle und Stunden gehören weder zur Person allein noch zum Projekt allein, sondern zur einzelnen Zuordnung. Deshalb stehen sie in der Zwischentabelle.",
+        rubric:[
+          {id:"s9-4d-r1", criterion:"Entitätstypen Kunde, Projekt, Mitarbeiter", points:1},
+          {id:"s9-4d-r2", criterion:"Kunde–Projekt als 1:n", points:1},
+          {id:"s9-4d-r3", criterion:"Mitarbeiter–Projekt als n:m", points:1},
+          {id:"s9-4d-r4", criterion:"Rolle und Stunden an der Beziehung", points:1},
+          {id:"s9-4d-r5", criterion:"Fremdschlüssel KundenNr in Projekt", points:1},
+          {id:"s9-4d-r6", criterion:"Zwischentabelle mit zusammengesetztem PK und den Attributen", points:1}
+        ]},
+      { id:"4e", operator:"Führen Sie einen Schreibtischtest durch", points:5, answerType:"table", required:true,
+        prompt:"Ein Programm im DMS wertet die gebuchten Arbeitsstunden einer Woche gegen die Sollzeit von 8 Stunden aus.\n\n 1  stunden = [7.5, 9, 8, 10.5, 6]\n 2  soll = 8\n 3  plus = 0\n 4  minus = 0\n 5  FÜR i VON 0 BIS 4\n 6      diff = stunden[i] - soll\n 7      WENN diff > 0 DANN\n 8          plus = plus + diff\n 9      SONST\n10          minus = minus - diff\n11      ENDE WENN\n12  ENDE FÜR\n13  AUSGABE plus, minus, plus - minus\n\nFüllen Sie für jeden Durchlauf eine Zeile mit den Spalten i | stunden[i] | diff | plus | minus aus und geben Sie die Ausgabe an.\nBeim Wert 8 läuft das Programm in den SONST-Zweig. Beurteilen Sie, ob dadurch ein falsches Ergebnis entsteht.\nÄndern Sie Zeile 5 so, dass das Programm für Listen beliebiger Länge funktioniert.",
+        minRequirements:"Fünf Tabellenzeilen, Ausgabe, Beurteilung diff = 0, geänderte Zeile 5",
+        fallbackValue:"plus = 3.5, minus = 2.5, Saldo = 1",
+        solution:"i | stunden[i] | diff | plus | minus\n0 | 7.5  | -0.5 | 0   | 0.5\n1 | 9    | 1    | 1   | 0.5\n2 | 8    | 0    | 1   | 0.5\n3 | 10.5 | 2.5  | 3.5 | 0.5\n4 | 6    | -2   | 3.5 | 2.5\n\nAusgabe: 3.5, 2.5, 1\nBei diff = 0 wird minus = minus − 0 gerechnet, der Wert bleibt gleich. Das Ergebnis ist also richtig, es wird nur eine überflüssige Zuweisung ausgeführt.\nZeile 5: FÜR i VON 0 BIS LÄNGE(stunden) - 1",
+        rubric:[
+          {id:"s9-4e-r1", criterion:"Zeilen i = 0 bis 2 korrekt", points:1},
+          {id:"s9-4e-r2", criterion:"Zeilen i = 3 und 4 korrekt", points:1},
+          {id:"s9-4e-r3", criterion:"Ausgabe 3.5, 2.5, 1", points:1},
+          {id:"s9-4e-r4", criterion:"diff = 0 verändert minus nicht, Ergebnis richtig", points:1},
+          {id:"s9-4e-r5", criterion:"Schleifenende über Länge − 1", points:1}
+        ]}
+    ]
+  }
+  ]
 }
 ];
 

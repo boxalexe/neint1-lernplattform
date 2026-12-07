@@ -27,7 +27,7 @@ const KAPITEL_SLUG = {
   "r-mailsec": "e-mail-sicherheit", "r-epk": "epk-geschaeftsprozesse", "r-ethernet": "ethernet", "r-fddi": "fddi",
   "r-header": "header-ttl-traceroute", "r-hyperv": "hypervisor", "r-ip": "ipv4-ipv6", "r-doku": "it-dokumentation",
   "r-hardware": "it-hardware-energie", "r-security": "it-sicherheit", "r-itil": "itil-servicemanagement",
-  "r-medien": "kabel-medien-hardware", "r-kalkulation": "kaufmaennisches-rechnen", "r-logik": "logische-verknuepfungen",
+  "r-medien": "kabel-medien-hardware", "r-kalkulation": "kaufmaennisches-rechnen", "r-kommunikation": "kundenberatung-einweisung", "r-ki": "kuenstliche-intelligenz", "r-logik": "logische-verknuepfungen",
   "r-marketing": "marketing-marktforschung", "r-markt": "markt-wirtschaftssektoren", "r-mux": "multiplexing",
   "r-ausdehnung": "netzwerkausdehnung", "r-oop": "oop-uml", "r-osi": "osi-modell", "r-ports": "ports-sockets",
   "r-projekt": "projektmanagement", "r-qm": "qualitaetsmanagement", "r-routing": "routing-switching",
@@ -44,8 +44,8 @@ const FELD_INFO = {
   netz: { slug: "netzwerke", text: "Alles rund um Netzwerke für die AP1: OSI-Modell, TCP/IP, IPv4 und IPv6, Subnetting, Routing und Switching, VLAN, WLAN, VPN, DNS und DHCP, Ports, Verkabelung und Topologien." },
   sec: { slug: "it-sicherheit", text: "IT-Sicherheit und Datenschutz für die AP1: Schutzziele, Verschlüsselung und PKI, BSI-Grundschutz, Schadsoftware und Angriffe, Systemhärtung und E-Mail-Sicherheit." },
   sys: { slug: "systeme-storage", text: "Systeme und Speicher für die AP1: Betriebssysteme und Benutzerverwaltung, Virtualisierung und Hypervisor, Storage-Systeme, Backup und RAID, IT-Hardware und Energie sowie Diagnose und Fehlersuche." },
-  dev: { slug: "software-grundlagen", text: "Software und Grundlagen für die AP1: SQL und Datenbanken, OOP und UML, Zahlensysteme, Speichergrößen und logische Verknüpfungen." },
-  bwl: { slug: "bwl-prozesse", text: "BWL und Prozesse für die AP1: Projektmanagement, Qualitätsmanagement, EPK und Geschäftsprozesse, ITIL, kaufmännisches Rechnen, Verträge, Ausbildung, Arbeitsrecht und Rechtsformen, Markt, Konjunktur und Marketing sowie IT-Dokumentation." }
+  dev: { slug: "software-grundlagen", text: "Software und Grundlagen für die AP1: SQL, Datenbanken und ER-Modell, OOP und UML, Schreibtischtest, Zahlensysteme, Speichergrößen, logische Verknüpfungen und KI im Betrieb." },
+  bwl: { slug: "bwl-prozesse", text: "BWL und Prozesse für die AP1: Projektmanagement, Qualitätsmanagement, EPK und Geschäftsprozesse, ITIL, kaufmännisches Rechnen, Verträge, Ausbildung, Arbeitsrecht und Rechtsformen, Markt, Konjunktur und Marketing, Kundenberatung, Einweisung und Ergonomie sowie IT-Dokumentation." }
 };
 /** Kapitel in der Fußzeile (Startseite und Einzelseiten) */
 const FUSS_KAPITEL = [["r-osi", "OSI-Modell"], ["r-subnetting", "Subnetting"], ["r-ip", "IPv4 & IPv6"], ["r-security", "IT-Sicherheit"], ["r-krypto", "Verschlüsselung"],

@@ -18745,6 +18745,46 @@ const POOLS = {
      { "t": "Daten werden nur gespeichert, wenn alle Server zustimmen", "ok": false }
     ],
     "e": "Verteilte Systeme lockern die strenge Konsistenz zugunsten von Geschwindigkeit und Verfügbarkeit."
+   },
+   {
+    "q": "Wie wird eine n:m-Beziehung im relationalen Modell umgesetzt?",
+    "o": [
+     { "t": "Über eine Zwischentabelle mit zwei Fremdschlüsseln", "ok": true },
+     { "t": "Über einen Fremdschlüssel in einer der Tabellen", "ok": false },
+     { "t": "Über eine Spalte mit mehreren Werten", "ok": false },
+     { "t": "Über das Zusammenlegen beider Tabellen", "ok": false }
+    ],
+    "e": "n:m braucht immer eine eigene Tabelle. Beide Fremdschlüssel bilden zusammen den Primärschlüssel. Eine Spalte mit mehreren Werten verletzt die erste Normalform."
+   },
+   {
+    "q": "Bei einer 1:n-Beziehung zwischen Abteilung und Mitarbeiter: Wo steht der Fremdschlüssel?",
+    "o": [
+     { "t": "In der Tabelle Mitarbeiter", "ok": true },
+     { "t": "In der Tabelle Abteilung", "ok": false },
+     { "t": "In einer eigenen Zwischentabelle", "ok": false },
+     { "t": "In beiden Tabellen gleichzeitig", "ok": false }
+    ],
+    "e": "Der Fremdschlüssel steht auf der n-Seite: Jeder Mitarbeiter verweist auf seine eine Abteilung."
+   },
+   {
+    "q": "Mitarbeiter besuchen Schulungen (n:m). Wohin gehört das Attribut „Teilnahmedatum“?",
+    "o": [
+     { "t": "An die Beziehung, später in die Zwischentabelle", "ok": true },
+     { "t": "In die Tabelle Mitarbeiter", "ok": false },
+     { "t": "In die Tabelle Schulung", "ok": false },
+     { "t": "In eine eigene Tabelle Datum", "ok": false }
+    ],
+    "e": "Das Datum gehört zur einzelnen Teilnahme, weder zum Mitarbeiter allein noch zur Schulung allein. Im Relationenmodell landet es in der Zwischentabelle."
+   },
+   {
+    "q": "Wie wird ein Entitätstyp in der Chen-Notation des ERM dargestellt?",
+    "o": [
+     { "t": "Als Rechteck", "ok": true },
+     { "t": "Als Raute", "ok": false },
+     { "t": "Als Ellipse", "ok": false },
+     { "t": "Als Kreis mit Pfeil", "ok": false }
+    ],
+    "e": "Rechteck für den Entitätstyp, Raute für die Beziehung, Ellipse für das Attribut. Schlüsselattribute werden unterstrichen."
    }
   ]
  },
@@ -19132,6 +19172,36 @@ const POOLS = {
      { "t": "2500", "ok": false }
     ],
     "e": "Der Bonus ist nicht negativ, also wird grundgehalt + bonus zurückgegeben."
+   },
+   {
+    "q": "Was ist der Zweck eines Schreibtischtests?",
+    "o": [
+     { "t": "Einen Algorithmus von Hand Schritt für Schritt nachvollziehen", "ok": true },
+     { "t": "Den Code automatisch auf Syntaxfehler prüfen", "ok": false },
+     { "t": "Die Laufzeit auf echter Hardware messen", "ok": false },
+     { "t": "Den Quellcode in Maschinencode übersetzen", "ok": false }
+    ],
+    "e": "Beim Schreibtischtest trägt man die Variablenwerte nach jedem Schritt in eine Tabelle ein. So findet man logische Fehler und ermittelt die Ausgabe ohne Computer."
+   },
+   {
+    "q": "werte = [4, 9, 2, 7], Index ab 0. max = werte[0], dann für i von 1 bis 3: wenn werte[i] > max, dann max = werte[i]. Welchen Wert hat max am Ende?",
+    "o": [
+     { "t": "9", "ok": true },
+     { "t": "7", "ok": false },
+     { "t": "4", "ok": false },
+     { "t": "2", "ok": false }
+    ],
+    "e": "Start 4. i=1: 9 > 4, max = 9. i=2: 2 > 9 falsch. i=3: 7 > 9 falsch. Ergebnis 9."
+   },
+   {
+    "q": "Welche Aussage trifft auf einen Interpreter zu?",
+    "o": [
+     { "t": "Er führt das Programm zur Laufzeit Anweisung für Anweisung aus", "ok": true },
+     { "t": "Er erzeugt vorab eine eigenständige ausführbare Datei", "ok": false },
+     { "t": "Er meldet alle Syntaxfehler vor dem Programmstart", "ok": false },
+     { "t": "Er macht den Quellcode für die Ausführung überflüssig", "ok": false }
+    ],
+    "e": "Der Interpreter übersetzt beim Ausführen. Fehler fallen erst auf, wenn die Zeile erreicht wird, und Quellcode samt Interpreter werden gebraucht. Die anderen Aussagen beschreiben einen Compiler."
    }
   ]
  },
@@ -19297,6 +19367,36 @@ const POOLS = {
      { "t": "Die Leistung der Teammitglieder benoten", "ok": false }
     ],
     "e": "Es geht um Lernen, nicht um Schuld. Das Wissen soll im Unternehmen bleiben und nicht nur in einzelnen Köpfen."
+   },
+   {
+    "q": "Was zeigt ein Gantt-Diagramm?",
+    "o": [
+     { "t": "Vorgänge als Balken auf einer Zeitachse", "ok": true },
+     { "t": "Vorgänge als Knoten mit FAZ und SAZ", "ok": false },
+     { "t": "Den Geldfluss eines Projekts", "ok": false },
+     { "t": "Die Rollen nach dem RACI-Schema", "ok": false }
+    ],
+    "e": "Das Gantt-Diagramm ist ein Balkenplan. Länge gleich Dauer, Pfeile zeigen Abhängigkeiten. Die Knoten mit FAZ und SAZ gehören zum Netzplan."
+   },
+   {
+    "q": "Welche Dauer hat ein Meilenstein?",
+    "o": [
+     { "t": "Null, er ist ein Ereignis", "ok": true },
+     { "t": "Einen Arbeitstag", "ok": false },
+     { "t": "Eine Woche", "ok": false },
+     { "t": "So lange wie die Phase davor", "ok": false }
+    ],
+    "e": "Ein Meilenstein ist ein Zeitpunkt, an dem ein überprüfbares Ergebnis vorliegen muss. Im Gantt-Diagramm wird er als Raute dargestellt."
+   },
+   {
+    "q": "Welche Formulierung ist als Meilenstein geeignet?",
+    "o": [
+     { "t": "„Pflichtenheft vom Kunden abgenommen“", "ok": true },
+     { "t": "„Entwicklung weitgehend fertig“", "ok": false },
+     { "t": "„Team arbeitet am Prototyp“", "ok": false },
+     { "t": "„Tests laufen gut“", "ok": false }
+    ],
+    "e": "Ein Meilenstein braucht ein messbares, eindeutig erfüllbares Kriterium. „Weitgehend“ oder „läuft gut“ lässt sich nicht prüfen."
    }
   ]
  },
@@ -20172,6 +20272,46 @@ const POOLS = {
      { "t": "Beim Annuitätendarlehen wird die Restschuld erst am Laufzeitende getilgt", "ok": false }
     ],
     "e": "Merkhilfe: Beim Ratendarlehen ist die Tilgung gleich, beim Annuitätendarlehen die Rate. Innerhalb der Annuität sinkt der Zinsanteil, der Tilgungsanteil steigt."
+   },
+   {
+    "q": "In einer Nutzwertanalyse hat Preis das Gewicht 60 % und Service 40 %. Angebot A erhält 7 und 5 Punkte. Wie hoch ist der Nutzwert?",
+    "o": [
+     { "t": "6,2", "ok": true },
+     { "t": "6,0", "ok": false },
+     { "t": "12,0", "ok": false },
+     { "t": "5,8", "ok": false }
+    ],
+    "e": "0,6 × 7 + 0,4 × 5 = 4,2 + 2,0 = 6,2. Teilnutzwert ist immer Gewicht mal Bewertung."
+   },
+   {
+    "q": "Was ist ein typischer Kritikpunkt an der Nutzwertanalyse?",
+    "o": [
+     { "t": "Gewichte und Bewertungen sind subjektiv", "ok": true },
+     { "t": "Sie berücksichtigt nur den Preis", "ok": false },
+     { "t": "Sie lässt sich nicht dokumentieren", "ok": false },
+     { "t": "Sie erlaubt nur zwei Kriterien", "ok": false }
+    ],
+    "e": "Wer gewichtet, beeinflusst das Ergebnis. Eine kleine Änderung der Gewichtung kann die Entscheidung kippen. Dafür macht das Verfahren die Entscheidung nachvollziehbar."
+   },
+   {
+    "q": "Ein Notebook kostet 1.200 Euro, Leasing 38 Euro im Monat über 36 Monate. Wie viel teurer ist Leasing über die Laufzeit?",
+    "o": [
+     { "t": "168 Euro", "ok": true },
+     { "t": "132 Euro", "ok": false },
+     { "t": "38 Euro", "ok": false },
+     { "t": "1.368 Euro", "ok": false }
+    ],
+    "e": "36 × 38 = 1.368 Euro Leasingraten. 1.368 − 1.200 = 168 Euro Mehrkosten."
+   },
+   {
+    "q": "Welcher Vorteil spricht für Leasing statt Kauf?",
+    "o": [
+     { "t": "Kein hoher Kapitalbedarf zu Beginn", "ok": true },
+     { "t": "Über die Laufzeit stets günstiger", "ok": false },
+     { "t": "Das Gerät gehört sofort dem Betrieb", "ok": false },
+     { "t": "Keine Bindung an eine Laufzeit", "ok": false }
+    ],
+    "e": "Leasing schont die Liquidität und erlaubt Austausch nach Laufzeit. Insgesamt ist es meist teurer, das Gerät gehört dem Leasinggeber und man ist an die Laufzeit gebunden."
    }
   ]
  },
@@ -21790,6 +21930,306 @@ const POOLS = {
     "e": "Vor dem Kauf stehen Beratung, Information und Vorführung; während des Kaufs Zahlungsart, Lieferung und Inbetriebnahme; danach Installation, Schulung, Support, Wartung, Garantie und Reparatur. Für IT-Betriebe sind Wartungsvertrag und Reaktionszeiten häufig der ausschlaggebende Grund für den Zuschlag."
    }
   ]
+ },
+ "kommunikation": {
+  "name": "Kundenberatung & Einweisung",
+  "q": [
+   {
+    "q": "Welche Methode der Bedarfsermittlung zeigt am ehesten, wie Anwender tatsächlich arbeiten, auch bei Umwegen, die sie selbst nicht erwähnen?",
+    "o": [
+     { "t": "Die Beobachtung am Arbeitsplatz", "ok": true },
+     { "t": "Der schriftliche Fragebogen", "ok": false },
+     { "t": "Die Analyse vorhandener Dokumente", "ok": false },
+     { "t": "Das Interview mit der Geschäftsführung", "ok": false }
+    ],
+    "e": "Bei der Beobachtung sieht man die echten Abläufe. Fragebogen und Interview geben nur wieder, was die Befragten für wichtig halten oder erinnern."
+   },
+   {
+    "q": "Welcher Nachteil gehört typisch zum Fragebogen als Methode der Bedarfsermittlung?",
+    "o": [
+     { "t": "Rückfragen sind nicht möglich", "ok": true },
+     { "t": "Er erreicht nur sehr wenige Personen", "ok": false },
+     { "t": "Die Auswertung ist kaum möglich", "ok": false },
+     { "t": "Er stört die Anwender bei der Arbeit", "ok": false }
+    ],
+    "e": "Ein Fragebogen erreicht viele Personen mit wenig Aufwand und ist gut auswertbar. Unklare Antworten lassen sich aber nicht hinterfragen."
+   },
+   {
+    "q": "Welche Frage ist eine offene Frage?",
+    "o": [
+     { "t": "„Wie läuft die Terminvergabe heute ab?“", "ok": true },
+     { "t": "„Nutzen Sie Outlook für Termine?“", "ok": false },
+     { "t": "„Lieber Notebook oder fester PC?“", "ok": false },
+     { "t": "„Sie wollen doch sicher Support?“", "ok": false }
+    ],
+    "e": "Offene Fragen beginnen mit einem W-Wort und lassen den Kunden frei erzählen. Die anderen sind geschlossen, alternativ und suggestiv."
+   },
+   {
+    "q": "Wozu dient eine Kontrollfrage wie „Habe ich richtig verstanden, dass …?“ im Beratungsgespräch?",
+    "o": [
+     { "t": "Sie sichert das gemeinsame Verständnis ab", "ok": true },
+     { "t": "Sie lenkt den Kunden zu einem Produkt", "ok": false },
+     { "t": "Sie beendet das Gespräch höflich", "ok": false },
+     { "t": "Sie ersetzt die schriftliche Anforderung", "ok": false }
+    ],
+    "e": "Mit der Kontrollfrage fasst man das Gehörte zusammen und lässt es bestätigen. So fallen Missverständnisse auf, bevor gebaut wird."
+   },
+   {
+    "q": "Ein Anwender ruft an: „Der Drucker ist schon wieder kaputt!“ Welche Seite der Nachricht ist „Kümmern Sie sich sofort darum“?",
+    "o": [
+     { "t": "Der Appell", "ok": true },
+     { "t": "Der Sachinhalt", "ok": false },
+     { "t": "Die Selbstkundgabe", "ok": false },
+     { "t": "Die Beziehungsseite", "ok": false }
+    ],
+    "e": "Der Appell ist das, wozu der Sender den Empfänger bringen will. Sachinhalt wäre „Der Drucker funktioniert nicht“, Selbstkundgabe „Ich bin genervt“."
+   },
+   {
+    "q": "Im Vier-Ohren-Modell: Was drückt die Beziehungsseite einer Äußerung aus?",
+    "o": [
+     { "t": "Wie der Sender zum Empfänger steht", "ok": true },
+     { "t": "Welche Fakten mitgeteilt werden", "ok": false },
+     { "t": "Was der Sender über sich verrät", "ok": false },
+     { "t": "Wozu der Empfänger handeln soll", "ok": false }
+    ],
+    "e": "Die Beziehungsseite zeigt, was der Sender vom Empfänger hält. Fakten sind der Sachinhalt, Persönliches die Selbstkundgabe, Handlungswünsche der Appell."
+   },
+   {
+    "q": "Welche Aussage formuliert einen Kundennutzen statt eines technischen Merkmals?",
+    "o": [
+     { "t": "„Ihre Kasse läuft weiter, auch wenn ein Server ausfällt.“", "ok": true },
+     { "t": "„Das System nutzt zwei gespiegelte Server mit RAID 1.“", "ok": false },
+     { "t": "„Die Server stehen in zwei getrennten Rechenzentren.“", "ok": false },
+     { "t": "„Die Datenbank wird synchron auf beide Knoten repliziert.“", "ok": false }
+    ],
+    "e": "Zielgruppengerecht heißt: sagen, was der Kunde davon hat. Gespiegelte Server und Replikation sind die Technik dahinter, nicht der Nutzen."
+   },
+   {
+    "q": "Ein Betrieb mit 400 Beschäftigten an vier Standorten führt eine neue Software ein. Welche Schulungsform spart am meisten Aufwand und lässt trotzdem Ansprechpartner vor Ort?",
+    "o": [
+     { "t": "Multiplikatorenschulung mit Key Usern", "ok": true },
+     { "t": "Einzelschulung am jeweiligen Arbeitsplatz", "ok": false },
+     { "t": "Präsenzschulung aller in der Zentrale", "ok": false },
+     { "t": "Nur ein gedrucktes Benutzerhandbuch", "ok": false }
+    ],
+    "e": "Bei der Multiplikatorenschulung werden wenige Key User intensiv geschult und geben ihr Wissen weiter. Sie bleiben vor Ort als Ansprechpartner."
+   },
+   {
+    "q": "Welcher Vorteil gehört zum Video-Tutorial als Schulungsform?",
+    "o": [
+     { "t": "Beliebig oft und zu jeder Zeit abrufbar", "ok": true },
+     { "t": "Rückfragen werden sofort beantwortet", "ok": false },
+     { "t": "Es veraltet bei Updates nie", "ok": false },
+     { "t": "Die Erstellung kostet kaum Zeit", "ok": false }
+    ],
+    "e": "Videos lassen sich im eigenen Tempo wiederholen. Rückfragen sind nicht möglich, die Erstellung ist aufwendig und nach Updates müssen sie neu gedreht werden."
+   },
+   {
+    "q": "Welche Einführungsstrategie hat das höchste Risiko, aber keinen Doppelaufwand?",
+    "o": [
+     { "t": "Die Sofortumstellung zum Stichtag", "ok": true },
+     { "t": "Der Parallelbetrieb von Alt und Neu", "ok": false },
+     { "t": "Die stufenweise Einführung", "ok": false },
+     { "t": "Der Pilotbetrieb mit einer Abteilung", "ok": false }
+    ],
+    "e": "Beim Stichtag wird komplett umgestellt. Treten Fehler auf, trifft es sofort den ganzen Betrieb, und es gibt keine Rückfallebene."
+   },
+   {
+    "q": "Was ist der typische Nachteil des Parallelbetriebs?",
+    "o": [
+     { "t": "Daten und Arbeit fallen doppelt an", "ok": true },
+     { "t": "Es gibt keine Rückfallebene", "ok": false },
+     { "t": "Fehler treffen sofort alle Bereiche", "ok": false },
+     { "t": "Ergebnisse lassen sich nicht vergleichen", "ok": false }
+    ],
+    "e": "Im Parallelbetrieb laufen Alt und Neu gleichzeitig. Das ist sicher und vergleichbar, kostet aber doppelte Pflege und Arbeitszeit."
+   },
+   {
+    "q": "Welche Maßnahme senkt den Widerstand der Beschäftigten gegen ein neues System am wirksamsten?",
+    "o": [
+     { "t": "Früh informieren und Betroffene beteiligen", "ok": true },
+     { "t": "Das System ohne Ankündigung einführen", "ok": false },
+     { "t": "Das alte System sofort sperren", "ok": false },
+     { "t": "Schulungen erst nach dem Start anbieten", "ok": false }
+    ],
+    "e": "Widerstand entsteht meist aus Unsicherheit und fehlender Information. Frühe Information, Beteiligung und rechtzeitige Schulung schaffen Akzeptanz."
+   },
+   {
+    "q": "Was gehört nicht zwingend in ein Einweisungs- oder Übergabeprotokoll?",
+    "o": [
+     { "t": "Die Einkaufspreise der Geräte", "ok": true },
+     { "t": "Die eingewiesenen Personen", "ok": false },
+     { "t": "Die behandelten Inhalte", "ok": false },
+     { "t": "Die Unterschrift des Kunden", "ok": false }
+    ],
+    "e": "Das Protokoll belegt Übergabe und Einweisung: Datum, Personen, Geräte mit Seriennummern, Inhalte, offene Punkte, Unterschrift. Preise gehören in Angebot und Rechnung."
+   },
+   {
+    "q": "Welche Voraussetzung gehört zu einer datenschutzkonformen Fernwartung?",
+    "o": [
+     { "t": "Der Anwender stimmt jeder Sitzung zu", "ok": true },
+     { "t": "Der Dienstleister verbindet sich jederzeit", "ok": false },
+     { "t": "Die Verbindung läuft unverschlüsselt", "ok": false },
+     { "t": "Sitzungen werden nicht protokolliert", "ok": false }
+    ],
+    "e": "Fernwartung braucht Zustimmung und Sichtbarkeit für den Anwender, eine verschlüsselte, authentifizierte Verbindung und Protokollierung. Bei Zugriff auf personenbezogene Daten zusätzlich einen Vertrag zur Auftragsverarbeitung."
+   },
+   {
+    "q": "Was unterscheidet einen Telearbeitsplatz nach der Arbeitsstättenverordnung vom mobilen Arbeiten?",
+    "o": [
+     { "t": "Er ist vom Arbeitgeber fest eingerichtet", "ok": true },
+     { "t": "Er befindet sich immer im Büro", "ok": false },
+     { "t": "Er braucht keinen Bildschirm", "ok": false },
+     { "t": "Er unterliegt keinen Ergonomieregeln", "ok": false }
+    ],
+    "e": "Der Telearbeitsplatz ist ein vom Arbeitgeber fest eingerichteter Bildschirmarbeitsplatz im Privatbereich. Für ihn gelten die Anforderungen an Bildschirmarbeit. Mobiles Arbeiten hat keinen festen Platz."
+   },
+   {
+    "q": "Warum ist ein Notebook allein für dauerhafte Bildschirmarbeit ergonomisch ungünstig?",
+    "o": [
+     { "t": "Bildschirm und Tastatur sind fest verbunden", "ok": true },
+     { "t": "Notebooks haben zu wenig Arbeitsspeicher", "ok": false },
+     { "t": "Notebook-Displays sind immer zu hell", "ok": false },
+     { "t": "Notebooks dürfen nicht im Netz hängen", "ok": false }
+    ],
+    "e": "Man kann Bildschirmhöhe und Tastaturposition nicht getrennt einstellen und sitzt mit gesenktem Kopf. Abhilfe: Dockingstation mit externem Monitor, Tastatur und Maus."
+   },
+   {
+    "q": "Wie sollte ein Bildschirm zum Fenster aufgestellt werden?",
+    "o": [
+     { "t": "Blickrichtung parallel zur Fensterfront", "ok": true },
+     { "t": "Mit dem Rücken zum Fenster sitzend", "ok": false },
+     { "t": "Direkt mit Blick ins Fenster", "ok": false },
+     { "t": "Bildschirm mit Rückseite zur Wand", "ok": false }
+    ],
+    "e": "Parallel zum Fenster gibt es weder Blendung (Blick ins Licht) noch Spiegelungen (Fenster im Rücken spiegelt sich im Bildschirm)."
+   }
+  ]
+ },
+ "ki": {
+  "name": "KI im Betrieb",
+  "q": [
+   {
+    "q": "Was unterscheidet maschinelles Lernen von klassischer Programmierung?",
+    "o": [
+     { "t": "Das System lernt Muster aus Trainingsdaten", "ok": true },
+     { "t": "Das System folgt nur festen Wenn-dann-Regeln", "ok": false },
+     { "t": "Das System braucht keine Daten mehr", "ok": false },
+     { "t": "Das System läuft nur auf Grafikkarten", "ok": false }
+    ],
+    "e": "Klassisch schreibt der Entwickler die Regeln. Beim maschinellen Lernen leitet das Modell sie aus Beispielen ab."
+   },
+   {
+    "q": "Was ist mit einer „Halluzination“ eines Sprachmodells gemeint?",
+    "o": [
+     { "t": "Eine plausibel klingende, aber falsche Antwort", "ok": true },
+     { "t": "Eine absichtlich verweigerte, gesperrte Antwort", "ok": false },
+     { "t": "Eine Antwort in einer nicht gewählten Sprache", "ok": false },
+     { "t": "Ein Absturz des Modells während der Berechnung", "ok": false }
+    ],
+    "e": "Sprachmodelle erzeugen wahrscheinliche Fortsetzungen, keine geprüften Fakten. Erfundene Quellen oder Zahlen klingen oft überzeugend. Deshalb muss ein Mensch die Ergebnisse prüfen."
+   },
+   {
+    "q": "Welches Verfahren ist überwachtes Lernen?",
+    "o": [
+     { "t": "Training mit als Spam markierten E-Mails", "ok": true },
+     { "t": "Kunden ohne Vorgaben in Gruppen teilen", "ok": false },
+     { "t": "Ein Roboter lernt durch Belohnung", "ok": false },
+     { "t": "Ein Modell beantwortet eine Anfrage", "ok": false }
+    ],
+    "e": "Überwachtes Lernen nutzt beschriftete Daten. Gruppen ohne Vorgabe finden ist unüberwacht, Belohnung ist bestärkendes Lernen, Anfragen beantworten ist Inferenz."
+   },
+   {
+    "q": "Was bezeichnet Inferenz bei einem KI-Modell?",
+    "o": [
+     { "t": "Die Nutzung des fertig trainierten Modells", "ok": true },
+     { "t": "Das Sammeln und Aufbereiten der Trainingsdaten", "ok": false },
+     { "t": "Das Beschriften der Beispieldaten von Hand", "ok": false },
+     { "t": "Das Löschen veralteter Modellversionen", "ok": false }
+    ],
+    "e": "Beim Training lernt das Modell, bei der Inferenz wird es angewendet und beantwortet Anfragen."
+   },
+   {
+    "q": "Warum dürfen Mitarbeitende keine Kundendaten in einen frei zugänglichen KI-Chatbot eingeben?",
+    "o": [
+     { "t": "Die Daten gehen ohne Vertrag an einen Dritten", "ok": true },
+     { "t": "Chatbots verstehen keine Namen", "ok": false },
+     { "t": "Kundendaten machen das Modell langsamer", "ok": false },
+     { "t": "Die Eingabe ist technisch nicht möglich", "ok": false }
+    ],
+    "e": "Ohne Vertrag zur Auftragsverarbeitung fehlt die Rechtsgrundlage. Die Daten können beim Anbieter gespeichert, in einem Drittland verarbeitet oder fürs Training genutzt werden."
+   },
+   {
+    "q": "Welche Maßnahme macht den Einsatz eines KI-Dienstes im Betrieb am ehesten datenschutzkonform?",
+    "o": [
+     { "t": "Unternehmensvertrag mit Auftragsverarbeitung", "ok": true },
+     { "t": "Nutzung privater Konten der Beschäftigten", "ok": false },
+     { "t": "Eingabe der Daten nur außerhalb der Arbeitszeit", "ok": false },
+     { "t": "Verzicht auf jede schriftliche Regelung", "ok": false }
+    ],
+    "e": "Eine Unternehmenslizenz mit Vertrag zur Auftragsverarbeitung, Verarbeitung in der EU und ohne Training mit den Eingaben schafft die Grundlage. Private Konten sind Schatten-IT."
+   },
+   {
+    "q": "Welche Pflicht gilt nach der KI-Verordnung der EU für einen Kundenservice-Chatbot?",
+    "o": [
+     { "t": "Nutzer müssen erkennen, dass es eine KI ist", "ok": true },
+     { "t": "Der Chatbot muss vorab behördlich zugelassen sein", "ok": false },
+     { "t": "Der Chatbot ist grundsätzlich verboten", "ok": false },
+     { "t": "Für Chatbots gelten keinerlei Pflichten", "ok": false }
+    ],
+    "e": "Chatbots gehören zur Stufe mit begrenztem Risiko. Dort gilt eine Transparenzpflicht: Menschen müssen wissen, dass sie mit einer KI sprechen."
+   },
+   {
+    "q": "Welcher KI-Einsatz gilt nach der KI-Verordnung als Hochrisiko?",
+    "o": [
+     { "t": "Automatische Vorauswahl von Bewerbungen", "ok": true },
+     { "t": "Spamfilter im E-Mail-Programm", "ok": false },
+     { "t": "Gegnersteuerung in einem Videospiel", "ok": false },
+     { "t": "Rechtschreibkorrektur in der Textverarbeitung", "ok": false }
+    ],
+    "e": "Systeme, die über Beschäftigung, Kredit oder Zugang zu wichtigen Leistungen mitentscheiden, sind Hochrisiko. Spamfilter, Spiele und Rechtschreibhilfe sind minimales Risiko."
+   },
+   {
+    "q": "Was bedeutet „Human in the Loop“ beim KI-Einsatz?",
+    "o": [
+     { "t": "Ein Mensch prüft, bevor die Ausgabe wirkt", "ok": true },
+     { "t": "Ein Mensch trainiert das Modell von Hand", "ok": false },
+     { "t": "Die KI ersetzt den Menschen vollständig", "ok": false },
+     { "t": "Der Mensch darf die KI nicht abschalten", "ok": false }
+    ],
+    "e": "KI liefert Entwürfe. Ein Mensch kontrolliert und entscheidet, bevor ein Ergebnis Folgen hat, und bleibt verantwortlich."
+   },
+   {
+    "q": "Woher kommt Bias, also Verzerrung, in den Ergebnissen eines KI-Modells meistens?",
+    "o": [
+     { "t": "Aus einseitigen Trainingsdaten", "ok": true },
+     { "t": "Aus zu schnellen Prozessoren", "ok": false },
+     { "t": "Aus der Verschlüsselung der Eingaben", "ok": false },
+     { "t": "Aus einer zu kurzen Antwortlänge", "ok": false }
+    ],
+    "e": "Ein Modell übernimmt die Muster seiner Trainingsdaten, auch Vorurteile und Lücken darin. Wer etwa nur mit Daten einer Gruppe trainiert, benachteiligt andere."
+   },
+   {
+    "q": "Welcher Prompt liefert voraussichtlich das brauchbarste Ergebnis?",
+    "o": [
+     { "t": "Rolle, Kontext, Aufgabe und Format genannt", "ok": true },
+     { "t": "Nur ein einzelnes Stichwort ohne Zusammenhang", "ok": false },
+     { "t": "Möglichst viele echte Kundendaten als Beispiel", "ok": false },
+     { "t": "Eine kurze Frage ohne Zielgruppe und Format", "ok": false }
+    ],
+    "e": "Ein guter Prompt sagt, wer schreibt, für wen, was genau gebraucht wird und in welcher Form. Personenbezogene Daten bleiben draußen."
+   },
+   {
+    "q": "Welcher Einsatz ist ein Beispiel für Predictive Maintenance?",
+    "o": [
+     { "t": "Wartung aus Sensordaten vor dem Ausfall planen", "ok": true },
+     { "t": "Tickets nach ihrer Eingangszeit sortieren", "ok": false },
+     { "t": "Geräte nach festem Kalender austauschen", "ok": false },
+     { "t": "Fehler erst nach dem Ausfall des Geräts beheben", "ok": false }
+    ],
+    "e": "Vorausschauende Wartung wertet Sensordaten aus und erkennt Muster, die einem Ausfall vorausgehen. Gewartet wird dann, wenn es nötig ist, nicht nach Kalender."
+   }
+  ]
  }
 };
 /* ============ ENGINE ============ */
@@ -21993,9 +22433,9 @@ const CAT_GROUPS = [
   { id:'sys', titel:'Systeme, Storage & Virtualisierung',
     keys:['os','virt','hyperv','storage','raid','diagnose','medien','hardware'] },
   { id:'dev', titel:'Softwareentwicklung & Grundlagen',
-    keys:['sql','oop','zahlen','speicher','logik'] },
+    keys:['sql','oop','zahlen','speicher','logik','ki'] },
   { id:'bwl', titel:'BWL, Prozesse & Recht',
-    keys:['projekt','qm','epk','itil','kalkulation','vertraege','arbeit','markt','marketing','doku'] },
+    keys:['projekt','qm','epk','itil','kalkulation','vertraege','arbeit','markt','marketing','kommunikation','doku'] },
 ];
 
 function makeChip(key){
@@ -22970,8 +23410,8 @@ const READER_TOPICS = [
   { id:'netz', titel:'Netzwerke',           ids:['r-osi','r-tcpip','r-ip','r-subnetting','r-routing','r-vlan','r-wlan','r-vpn','r-dnsdhcp','r-ethernet','r-ports','r-header','r-mux','r-ausdehnung','r-topo','r-fddi','r-voip','r-api','r-verkabelung','r-medien'] },
   { id:'sec',  titel:'IT-Sicherheit',       ids:['r-security','r-datenschutz','r-krypto','r-grundschutz','r-malware','r-haertung','r-mailsec'] },
   { id:'sys',  titel:'Systeme & Storage',   ids:['r-os','r-virt','r-hyperv','r-storage','r-raid','r-diagnose','r-hardware'] },
-  { id:'dev',  titel:'Software & Grundlagen', ids:['r-sql','r-oop','r-zahlen','r-speicher','r-logik'] },
-  { id:'bwl',  titel:'BWL & Prozesse',      ids:['r-projekt','r-qm','r-epk','r-itil','r-kalkulation','r-vertraege','r-arbeit','r-markt','r-marketing','r-doku'] },
+  { id:'dev',  titel:'Software & Grundlagen', ids:['r-sql','r-oop','r-zahlen','r-speicher','r-logik','r-ki'] },
+  { id:'bwl',  titel:'BWL & Prozesse',      ids:['r-projekt','r-qm','r-epk','r-itil','r-kalkulation','r-vertraege','r-arbeit','r-markt','r-marketing','r-kommunikation','r-doku'] },
 ];
 
 (function initTopicBubbles(){
@@ -24275,7 +24715,7 @@ const GLOSSAR = [{"a":"2FA","f":"Zwei-Faktor-Authentifizierung","d":"Anmeldung m
 {"a":"WCAG","f":"Web Content Accessibility Guidelines","d":"Internationale Richtlinien für barrierefreie Webinhalte mit den vier Grundsätzen wahrnehmbar, bedienbar, verständlich und robust."},
 {"a":"BFSG","f":"Barrierefreiheitsstärkungsgesetz","d":"Verpflichtet seit Juni 2025 viele private Anbieter von Produkten und Diensten, etwa Onlineshops und Bankdienste, zur Barrierefreiheit."},
 {"a":"BITV 2.0","f":"Barrierefreie-Informationstechnik-Verordnung","d":"Verpflichtet öffentliche Stellen des Bundes, ihre Webseiten und Apps barrierefrei zu gestalten."},
-{"a":"Screenreader","d":"Software, die Bildschirminhalte vorliest oder auf einer Braillezeile ausgibt. Braucht sauberes HTML mit Beschriftungen und Alternativtexten."}];
+{"a":"Screenreader","d":"Software, die Bildschirminhalte vorliest oder auf einer Braillezeile ausgibt. Braucht sauberes HTML mit Beschriftungen und Alternativtexten."},{"a":"Compiler","f":"Übersetzer","d":"Übersetzt den gesamten Quellcode vorab in Maschinencode. Es entsteht eine ausführbare Datei, Syntaxfehler werden vor dem Start gemeldet. Beispiele: C, C++, Rust."},{"a":"Interpreter","f":"","d":"Übersetzt und führt ein Programm zur Laufzeit Anweisung für Anweisung aus. Fehler fallen erst beim Erreichen der Zeile auf. Beispiele: Python, PHP, Bash."},{"a":"Schreibtischtest","f":"Trace-Tabelle","d":"Einen Algorithmus von Hand durchspielen und die Werte aller Variablen nach jedem Schritt in eine Tabelle eintragen. Findet logische Fehler und ermittelt die Ausgabe."},{"a":"Struktogramm","f":"Nassi-Shneiderman-Diagramm","d":"Grafische Darstellung eines Algorithmus aus ineinander geschachtelten Blöcken für Sequenz, Verzweigung und Schleife. Kennt keine Sprünge."},{"a":"ERM","f":"Entity-Relationship-Modell","d":"Entwurfsmodell einer Datenbank mit Entitätstypen (Rechteck), Attributen (Ellipse) und Beziehungen (Raute) samt Kardinalitäten."},{"a":"Kardinalität","f":"","d":"Gibt im ERM an, mit wie vielen Entitäten der anderen Seite eine Entität in Beziehung steht: 1:1, 1:n oder n:m. n:m braucht in Tabellen eine Zwischentabelle."},{"a":"Zwischentabelle","f":"Verknüpfungstabelle","d":"Bildet eine n:m-Beziehung im relationalen Modell ab. Enthält die Fremdschlüssel beider Tabellen, die zusammen den Primärschlüssel bilden, dazu Attribute der Beziehung."},{"a":"Anwendungsfalldiagramm","f":"Use-Case-Diagramm","d":"UML-Diagramm, das zeigt, welche Akteure welche Funktionen eines Systems nutzen. Akteure als Strichmännchen, Anwendungsfälle als Ellipsen innerhalb der Systemgrenze."},{"a":"Gantt-Diagramm","f":"Balkenplan","d":"Stellt Projektvorgänge als Balken auf einer Zeitachse dar, Länge gleich Dauer. Anschaulich für Statusberichte, Puffer sind schlechter ablesbar als im Netzplan."},{"a":"Meilenstein","f":"","d":"Ereignis ohne Dauer im Projekt, an dem ein überprüfbares Zwischenergebnis vorliegen muss. Dient als Kontrollpunkt, im Gantt-Diagramm als Raute dargestellt."},{"a":"Netzplan","f":"Netzplantechnik","d":"Darstellung der Projektvorgänge mit Abhängigkeiten. Vorwärts- und Rückwärtsrechnung liefern FAZ, FEZ, SAZ, SEZ, Puffer und den kritischen Pfad."},{"a":"Wasserfallmodell","f":"","d":"Klassisches Vorgehensmodell mit streng nacheinander ablaufenden Phasen. Gut planbar bei stabilen Anforderungen, späte Änderungen sind teuer."},{"a":"Nutzwertanalyse","f":"","d":"Vergleicht Alternativen nach gewichteten Kriterien. Teilnutzwert = Gewicht mal Bewertung, die Summe ergibt den Nutzwert. Nachteil: Gewichtung ist subjektiv."},{"a":"Rabatt","f":"","d":"Preisnachlass, der vom Listenpreis abgezogen wird, etwa als Mengen- oder Treuerabatt. Ergebnis ist der Zieleinkaufspreis."},{"a":"Skonto","f":"","d":"Nachlass für Zahlung innerhalb einer kurzen Frist, berechnet vom Zieleinkaufspreis. Ergebnis ist der Bareinkaufspreis."},{"a":"Make or Buy","f":"Eigenfertigung oder Fremdbezug","d":"Entscheidung, ob eine Leistung selbst erstellt oder eingekauft wird, etwa eigene Software gegen Standardsoftware. Kriterien: Kosten, Know-how, Abhängigkeit, Zeit."},{"a":"Vier-Ohren-Modell","f":"Kommunikationsquadrat nach Schulz von Thun","d":"Jede Äußerung hat vier Seiten: Sachinhalt, Selbstkundgabe, Beziehung und Appell. Missverständnisse entstehen, wenn der Empfänger mit einem anderen Ohr hört als gemeint."},{"a":"Change Management","f":"","d":"Zwei Bedeutungen: in der Organisation das Begleiten von Veränderungen bei Menschen und Abläufen, in ITIL der geregelte Prozess für Änderungen an IT-Systemen."},{"a":"Parallelbetrieb","f":"","d":"Einführungsstrategie, bei der altes und neues System eine Zeit lang gleichzeitig laufen. Sicher und vergleichbar, aber doppelter Aufwand."},{"a":"Sofortumstellung","f":"Stichtagsumstellung, Big Bang","d":"Einführungsstrategie, bei der zu einem Termin komplett auf das neue System umgestellt wird. Schnell und ohne Doppelaufwand, aber ohne Rückfallebene."},{"a":"Pilotbetrieb","f":"","d":"Einführungsstrategie, bei der zunächst eine kleine Gruppe mit dem neuen System arbeitet. Fehler zeigen sich im kleinen Kreis, Pilotnutzer werden zu Multiplikatoren."},{"a":"Multiplikatorenschulung","f":"Train the Trainer","d":"Wenige Key User werden intensiv geschult und geben ihr Wissen an Kolleginnen und Kollegen weiter. Spart Kosten, schafft Ansprechpartner vor Ort."},{"a":"Key User","f":"Schlüsselanwender","d":"Besonders geschulter Anwender in einer Fachabteilung, erster Ansprechpartner für Kollegen und Bindeglied zur IT."},{"a":"Telearbeitsplatz","f":"","d":"Nach Arbeitsstättenverordnung ein vom Arbeitgeber fest eingerichteter Bildschirmarbeitsplatz im Privatbereich der Beschäftigten. Abzugrenzen vom mobilen Arbeiten ohne festen Platz."},{"a":"Dual Stack","f":"","d":"Übergangstechnik, bei der eine Schnittstelle gleichzeitig IPv4- und IPv6-Adressen hat. Bietet ein Ziel beides, wird meist IPv6 bevorzugt."},{"a":"DS-Lite","f":"Dual-Stack Lite","d":"Anschlussvariante mit echtem IPv6, während IPv4 zum Provider getunnelt und dort per Carrier-Grade-NAT umgesetzt wird. Keine eigene öffentliche IPv4-Adresse."},{"a":"Link-Local-Adresse","f":"fe80::/10","d":"IPv6-Adresse, die jede Schnittstelle automatisch erhält und die nur im eigenen Netzsegment gilt. Wird von Routern nicht weitergeleitet."},{"a":"S/FTP","f":"Screened/Foiled Twisted Pair","d":"Kupferkabel mit Gesamtschirm aus Geflecht und zusätzlicher Folie um jedes Adernpaar. Typisch für Cat 7."},{"a":"Machine Learning","f":"Maschinelles Lernen","d":"Teilgebiet der KI, bei dem ein System Muster aus Trainingsdaten lernt, statt fest programmierte Regeln abzuarbeiten. Lernarten: überwacht, unüberwacht, bestärkend."},{"a":"Inferenz","f":"","d":"Nutzung eines fertig trainierten KI-Modells, das Anfragen beantwortet. Gegenstück zum rechenintensiven Training."},{"a":"Bias","f":"Verzerrung","d":"Systematische Schieflage in KI-Ergebnissen, meist übernommen aus einseitigen Trainingsdaten. Kann zu Benachteiligung bestimmter Gruppen führen."},{"a":"AI Act","f":"KI-Verordnung der EU","d":"Ordnet KI-Systeme nach Risiko ein: unannehmbar (verboten), hoch (strenge Pflichten), begrenzt (Transparenzpflicht, etwa Chatbots), minimal (keine besonderen Pflichten)."},{"a":"Predictive Maintenance","f":"Vorausschauende Wartung","d":"Wartung auf Grundlage von Sensordaten, aus denen ein bevorstehender Ausfall erkannt wird, statt nach festem Kalender oder erst nach dem Defekt."}];
 
 // ---- Bibliothek: Render + Suche ----
 const libList = document.getElementById('libList');
@@ -24344,19 +24784,19 @@ renderLib(GLOSSAR_SORTED);
     "r-fddi": ["FDDI"],
     "r-header": ["TTL","RTT","ICMP"],
     "r-hyperv": ["Hypervisor","Baremetal","Hosted","Para-Virtualisierung"],
-    "r-ip": ["ARP","NDP","SLAAC","APIPA","ARP-Cache","Multicast","Broadcast","IANA","RIR","Netzklasse"],
+    "r-ip": ["ARP","NDP","SLAAC","APIPA","ARP-Cache","Multicast","Broadcast","IANA","RIR","Netzklasse","Dual Stack","DS-Lite"],
     "r-security": ["CIA","2FA","DMZ","IDS","IPS","Honeypot","Phishing","Pentest","Authentifizierung","Autorisierung","Vertraulichkeit","Integrität","Verfügbarkeit","Paketfilter","Stateful Packet Inspection","Application Level Gateway","NGFW","WAF","Default Deny","MDM","BYOD","COPE","Remote Wipe","Zero Trust","Pepper"],
-    "r-medien": ["UTP","STP","MST","LWL","OUI","ADSL","SDSL","VDSL","GPON","SLA"],
+    "r-medien": ["UTP","STP","MST","LWL","OUI","ADSL","SDSL","VDSL","GPON","SLA","S/FTP"],
     "r-logik": ["AND","OR","XOR","NAND","NOR","XNOR"],
     "r-mux": ["MUX","DEMUX","TDM","FDM","WDM","CDM"],
     "r-ausdehnung": ["BAN","PAN","CAN","MAN","GAN","MPLS"],
-    "r-oop": ["SDLC","Spaghetticode","Algorithmus","Determinismus","Terminierung","Pseudocode","Iteration","Instanz","Konstruktor","Kapselung","Vererbung","Polymorphie","Abstraktion","Klassendiagramm","Generalisierung","Interface","Aggregation","Komposition","Akteur","Use Case","include","extend","Aktivitätsdiagramm","Fork","Join","Swimlane","Sequenzdiagramm"],
+    "r-oop": ["SDLC","Spaghetticode","Algorithmus","Determinismus","Terminierung","Pseudocode","Iteration","Instanz","Konstruktor","Kapselung","Vererbung","Polymorphie","Abstraktion","Klassendiagramm","Generalisierung","Interface","Aggregation","Komposition","Akteur","Use Case","include","extend","Aktivitätsdiagramm","Fork","Join","Swimlane","Sequenzdiagramm","Compiler","Interpreter","Schreibtischtest"],
     "r-osi": ["OSI","PDU","ASCII","TLS"],
     "r-ports": ["Proxy","SOCKS","RDP","HTTPS","POP3","IMAP","STARTTLS","SMTP","TLS","SSL"],
-    "r-projekt": ["FAZ","FEZ","V-Modell","Spiralmodell","XP","SMART","Tuckman","RACI","Inkrement","Umfeldanalyse","Stakeholder","Abnahmeprotokoll","Lessons Learned"],
+    "r-projekt": ["FAZ","FEZ","V-Modell","Spiralmodell","XP","SMART","Tuckman","RACI","Inkrement","Umfeldanalyse","Stakeholder","Abnahmeprotokoll","Lessons Learned","Gantt-Diagramm","Meilenstein"],
     
     "r-routing": ["STP","NAT","CAM","OSPF","RIP","Trunk","Longest Prefix Match","Cut-Through","Standardgateway","Subnetzmaske","ARP-Cache","Broadcastdomäne","Link Aggregation","LACP","Subinterface","Router on a Stick"],
-    "r-sql": ["SQL","Primärschlüssel","Fremdschlüssel","Referenzielle Integrität","ON DELETE CASCADE","Trigger","Stored Procedure","NoSQL","ACID","Eventual Consistency"],
+    "r-sql": ["SQL","Primärschlüssel","Fremdschlüssel","Referenzielle Integrität","ON DELETE CASCADE","Trigger","Stored Procedure","NoSQL","ACID","Eventual Consistency","ERM","Kardinalität","Zwischentabelle"],
     "r-verkabelung": ["RJ45","ISO"],
     "r-subnetting": ["CIDR","Broadcast","RFC"],
     "r-tcpip": ["QUIC","Congestion Control","HTTP/3"],
@@ -24370,7 +24810,7 @@ renderLib(GLOSSAR_SORTED);
     "r-zahlen": ["MSB","LSB","Nibble","Zweierkomplement"],
     "r-vertraege": ["Kaufvertrag","Werkvertrag","Dienstvertrag","Leasing","Lieferverzug","Nacherfüllung","Mietvertrag","CAL","OEM-Lizenz","Volumenlizenz","Freeware","Shareware","Open Source","Copyleft","GPL","Upgrade"],
     "r-markt": ["Polypol","Oligopol","Monopol","Monopson","Primärer Sektor","Tertiärer Sektor","Inflation","Deflation","Stagflation","Kaufkraft","Disinflation","Reallohn","Verbraucherpreisindex","Angebotsschock","Quintärer Sektor","Quartärer Sektor","Konjunktur","Rezession","Hochkonjunktur","Magisches Viereck","Leitzins"],
-    "r-kalkulation": ["Bezugskalkulation","Zieleinkaufspreis","Bareinkaufspreis","Bezugspreis","Ratendarlehen","ROI"],
+    "r-kalkulation": ["Bezugskalkulation","Zieleinkaufspreis","Bareinkaufspreis","Bezugspreis","Ratendarlehen","ROI","Nutzwertanalyse","Rabatt","Skonto"],
     "r-malware": ["Wurm","Trojaner","Rootkit","Ransomware","Keylogger","Phishing","Zero-Day","Virus","Botnetz","Backdoor","Spyware","Brute Force","SQL-Injection","XSS","Social Engineering","DDoS"],
     "r-grundschutz": ["BSI","VIVA","IT-Grundschutz","Maximumprinzip","Kumulationseffekt","Schutzbedarfsfeststellung","Risikoanalyse"],
     "r-storage": ["DAS","NAS","SAN","SAS","Block-Storage","File-Storage","Objekt-Storage","Objektspeicher","Blockspeicher"],
@@ -24380,6 +24820,8 @@ renderLib(GLOSSAR_SORTED);
     "r-hardware": ["ALU","CU","Von-Neumann-Flaschenhals","Harvard-Architektur","Bussystem","HDD","SSD","PCI Express","HDMI","Wirkungsgrad","SMT","Cache","ECC-RAM","BIOS","UEFI","POST","GPT","MBR","Secure Boot","Green IT","NVMe","M.2","SATA","TBW","Wear Leveling","USV","VFD","VFI","Scheinleistung","Leistungsfaktor","RFID","NFC","QR-Code","EAN"],
     "r-qm": ["PDCA","Qualitätssicherung","Qualitätskontrolle","Qualitätsplanung","Qualitätsmanagementplan","Black-Box-Test","White-Box-Test","Anweisungsüberdeckung","Zweigüberdeckung","Pfadüberdeckung","Äquivalenzklasse","Grenzwertanalyse","Regressionstest","Syntaxfehler","Laufzeitfehler","Logischer Fehler","Modultest","Integrationstest","Abnahmetest","Continuous Delivery","DevOps","Barrierefreiheit","WCAG","BFSG","BITV 2.0","Screenreader"],
     "r-epk": ["EPK","Ereignis","Funktion","Konnektor","BPMN"],
+    "r-kommunikation": ["Vier-Ohren-Modell","Sofortumstellung","Parallelbetrieb","Pilotbetrieb","Multiplikatorenschulung","Key User","Change Management","Telearbeitsplatz"],
+    "r-ki": ["Machine Learning","Deep Learning","LLM","Inferenz","Bias","AI Act","Predictive Maintenance","Halluzinationen"],
     "r-doku": ["Systemdokumentation","Betriebsdokumentation","Benutzerdokumentation","Projektdokumentation"],
     "r-haertung": ["Härtung","Angriffsfläche","Patchmanagement","Least Privilege","Security by Design","Security by Default","nftables","ufw"]
   };

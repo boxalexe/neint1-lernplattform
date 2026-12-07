@@ -49,14 +49,14 @@
     if (t && t !== 'default') document.documentElement.setAttribute('data-theme', t);
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="/styles.css?v=20261204a">
-<link rel="stylesheet" href="/seiten.css?v=20261204a">
+<link rel="stylesheet" href="/styles.css?v=20261207a">
+<link rel="stylesheet" href="/seiten.css?v=20261207a">
 </head>
 <body class="seite">
 <header>
   <div class="wrap">
     <a class="seite-marke" href="/" aria-label="Layer 8 Academy – Startseite"><span class="t-neint">Layer</span> <svg class="title-8" width="44" height="44" viewBox="0 0 120 120" aria-label="L8A" role="img"><path d="M60,60 C34,60 24,26 60,26 C96,26 86,60 60,60 Z" fill="none" stroke="#3ddc84" stroke-width="7" stroke-linecap="round"/><path d="M60,94 C86,94 96,60 60,60 C24,60 34,94 60,94 Z" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="26" x2="18" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><line x1="18" y1="52" x2="30" y2="52" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/><path d="M102,68 L92,94 M102,68 L112,94 M95,86 L107,86" stroke="#3ddc84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> <span class="t-symb">Academy</span></a>
-    <p class="header-specs"><span id="specCats">51</span> Kategorien · <span id="specQs">1540</span> Fragen · <span id="specGloss">725</span> Nachschlagebegriffe</p>
+    <p class="header-specs"><span id="specCats">53</span> Kategorien · <span id="specQs">1583</span> Fragen · <span id="specGloss">758</span> Nachschlagebegriffe</p>
     <div class="a11y-wrap">
       <div class="quick-search" id="quickSearch">
         <button class="qs-toggle" id="qsToggle" aria-label="Begriffe suchen" title="Begriffe suchen" aria-expanded="false">
@@ -130,6 +130,18 @@
 <p><strong>Programmieren</strong> umfasst den gesamten Entwurf: Problem analysieren, Lösungslogik strukturieren und beschreiben, etwa mit Pseudocode oder UML. <strong>Codieren</strong> ist nur der handwerkliche Teil, also die Übersetzung des fertigen Entwurfs in eine konkrete Programmiersprache wie Java oder C++.</p>
 <div class="callout"><span class="tag">Prüfungsfalle</span>Programmieren und Codieren sind nicht dasselbe. Wer nur codiert, setzt einen fertigen Entwurf um; das Programmieren schließt Analyse und Modellierung mit ein.</div>
 
+<h3>Compiler und Interpreter</h3>
+<p>Quellcode ist für Menschen geschrieben, der Prozessor versteht nur Maschinencode. Die Übersetzung übernimmt ein <strong>Compiler</strong> oder ein <strong>Interpreter</strong>.</p>
+<table>
+<tr><th></th><th>Compiler</th><th>Interpreter</th></tr>
+<tr><td>Arbeitsweise</td><td>Übersetzt das ganze Programm vorab in Maschinencode, es entsteht eine ausführbare Datei</td><td>Übersetzt und führt das Programm Anweisung für Anweisung zur Laufzeit aus</td></tr>
+<tr><td>Fehler</td><td>Syntaxfehler werden vor dem Start für das ganze Programm gemeldet</td><td>Ein Fehler fällt erst auf, wenn die betroffene Zeile erreicht wird</td></tr>
+<tr><td>Geschwindigkeit</td><td>Schnelle Ausführung, das Übersetzen kostet einmalig Zeit</td><td>Langsamer, weil bei jedem Lauf neu übersetzt wird</td></tr>
+<tr><td>Weitergabe</td><td>Läuft ohne Quellcode, aber nur auf der Plattform, für die übersetzt wurde</td><td>Quellcode und Interpreter nötig, dafür auf jeder Plattform mit Interpreter lauffähig</td></tr>
+<tr><td>Beispiele</td><td>C, C++, Go, Rust</td><td>Python, PHP, Bash, JavaScript</td></tr>
+</table>
+<p>Java und C# gehen einen Mittelweg: Der Compiler erzeugt einen plattformunabhängigen <strong>Zwischencode</strong> (Bytecode bzw. CIL), den eine Laufzeitumgebung (JVM bzw. .NET) ausführt und dabei per <strong>Just-in-time-Compiler</strong> in Maschinencode übersetzt. Auch moderne JavaScript-Engines kompilieren just in time. Für die Prüfung zählt das Grundprinzip: vorab komplett übersetzen oder zur Laufzeit Schritt für Schritt.</p>
+
 <h3>Pseudocode und Variablen</h3>
 <p><strong>Pseudocode</strong> beschreibt einen Algorithmus sprach- und plattformunabhängig mit festen Schlüsselwörtern: <code>START</code> und <code>ENDE</code> umrahmen eine Einheit, <code>SETZE</code>, <code>=</code> oder <code>:=</code> weisen einer Variablen einen Wert zu, <code>LIES</code> liest eine Eingabe, <code>SCHREIBE</code> gibt etwas aus.</p>
 <p>Eine <strong>Variable</strong> ist aus Sicht des Programmierers ein benannter Behälter für einen veränderlichen Wert. Technisch steht dahinter ein Speicherbereich im Arbeitsspeicher mit einer Adresse. Im Pseudocode werden <strong>keine Datentypen</strong> angegeben, weil es nur um die Logik geht und der Typ sich aus dem Zusammenhang ergibt. In Programmiersprachen wie Java muss der Datentyp dagegen deklariert werden, damit der Compiler weiß, wie viel Speicher er reserviert (etwa 32 Bit für <code>int</code>, 64 Bit für <code>double</code>).</p>
@@ -156,6 +168,26 @@ Die rechte Seite wird immer zuerst ausgewertet, dann wird das Ergebnis links ges
 <code>&nbsp;&nbsp;SCHREIBE i</code><br>
 <code>ENDE FÜR</code> → gibt 2, 4, 6, 8, 10 aus</div>
 <div class="callout"><span class="tag">Merksatz</span>Kopfgesteuert: 0 oder mehr Durchläufe. Fußgesteuert: mindestens 1 Durchlauf. Zählergesteuert: wenn die Anzahl vorher feststeht.</div>
+
+<h3>Schreibtischtest (Trace-Tabelle)</h3>
+<p>Beim <strong>Schreibtischtest</strong> führt man einen Algorithmus von Hand aus, ohne Computer. Jede Variable bekommt eine Spalte, jeder Schritt eine Zeile, in die man die Werte nach der Ausführung einträgt. So ermittelt man die Ausgabe, findet logische Fehler und prüft Grenzfälle. In der Prüfung ist die Tabelle meist vorgegeben und muss ausgefüllt werden.</p>
+<div class="callout"><span class="tag">Beispiel Maximum suchen</span><code>werte = [4, 9, 2, 7]</code> (Index beginnt bei 0)<br>
+<code>SETZE max = werte[0]</code><br>
+<code>FÜR i VON 1 BIS 3 WIEDERHOLE</code><br>
+<code>&nbsp;&nbsp;WENN werte[i] &gt; max DANN</code><br>
+<code>&nbsp;&nbsp;&nbsp;&nbsp;SETZE max = werte[i]</code><br>
+<code>&nbsp;&nbsp;ENDE WENN</code><br>
+<code>ENDE FÜR</code><br>
+<code>SCHREIBE max</code></div>
+<table>
+<tr><th>Schritt</th><th>i</th><th>werte[i]</th><th>werte[i] &gt; max?</th><th>max</th></tr>
+<tr><td>Start</td><td>–</td><td>–</td><td>–</td><td>4</td></tr>
+<tr><td>1</td><td>1</td><td>9</td><td>9 &gt; 4: wahr</td><td>9</td></tr>
+<tr><td>2</td><td>2</td><td>2</td><td>2 &gt; 9: falsch</td><td>9</td></tr>
+<tr><td>3</td><td>3</td><td>7</td><td>7 &gt; 9: falsch</td><td>9</td></tr>
+<tr><td>Ausgabe</td><td colspan="4">9</td></tr>
+</table>
+<div class="callout"><span class="tag">Typische Stolperstellen</span>Beginnt der Index bei 0 oder bei 1? Läuft die Schleife bis <code>&lt;</code> oder bis <code>&lt;=</code>, also einmal mehr oder weniger? Eine Variable ändert sich erst nach ihrer Zuweisung, vorher gilt der alte Wert. Ganzzahlige Division schneidet ab (7 DIV 2 = 3), <code>MOD</code> liefert den Rest (7 MOD 2 = 1). Wer das Tabellenformat der Aufgabe exakt einhält, bekommt die Punkte auch bei einem Folgefehler weiter unten.</div>
 
 <h3>Objektorientierte Programmierung</h3>
 <p>Die <strong>objektorientierte Programmierung</strong> modelliert Software als Zusammenspiel von Objekten. Eine <strong>Klasse</strong> ist der Bauplan; ein <strong>Objekt</strong> ist eine konkrete Instanz dieses Bauplans. <strong>Attribute</strong> beschreiben den Zustand, <strong>Methoden</strong> das Verhalten. Der <strong>Konstruktor</strong> ist eine spezielle Methode, die ein neues Objekt bei dessen Erzeugung initialisiert.</p>
@@ -256,6 +288,7 @@ Ein <code>alt</code>-Fragment trennt danach den Fall „Anmeldung erfolgreich" v
   <li><a href="/nachschlagen/zahlensysteme/"><span class="sk-titel">Zahlensysteme</span><span class="sk-text">Der wichtigste Merksatz zuerst, weil er alles andere vereinfacht: Man muss im Grunde nur zwei Systeme wirklich beherrschen. Dezimal und Binär.</span></a></li>
   <li><a href="/nachschlagen/speichergroessen-einheiten/"><span class="sk-titel">Speichergrößen &amp; Einheiten</span><span class="sk-text">Jede Angabe über Datenmengen, Leitungsgeschwindigkeiten und Plattenkapazitäten steht auf zwei Grundeinheiten: dem Bit und dem Byte .</span></a></li>
   <li><a href="/nachschlagen/logische-verknuepfungen/"><span class="sk-titel">Logische Verknüpfungen</span><span class="sk-text">Logische Gatter verarbeiten binäre Eingänge (0/1) zu einem Ausgang. Grundlage der Digitaltechnik, und in der Netzwerktechnik konkret beim Subnetting.</span></a></li>
+  <li><a href="/nachschlagen/kuenstliche-intelligenz/"><span class="sk-titel">Künstliche Intelligenz im Betrieb</span><span class="sk-text">KI ist in der AP1 kein Informatikstudium, sondern ein Thema der Beratung: Wofür lässt sich ein KI-Werkzeug im Betrieb sinnvoll einsetzen, welche …</span></a></li>
 </ul>
 </section>
 </div>
@@ -267,7 +300,7 @@ Ein <code>alt</code>-Fragment trennt danach den Fall „Anmeldung erfolgreich" v
   <a href="/nachschlagen/osi-modell/" data-r="r-osi">OSI-Modell</a> · <a href="/nachschlagen/subnetting/" data-r="r-subnetting">Subnetting</a> · <a href="/nachschlagen/ipv4-ipv6/" data-r="r-ip">IPv4 &amp; IPv6</a> · <a href="/nachschlagen/it-sicherheit/" data-r="r-security">IT-Sicherheit</a> · <a href="/nachschlagen/verschluesselung-pki/" data-r="r-krypto">Verschlüsselung</a> · <a href="/nachschlagen/datenschutz-informationssicherheit/" data-r="r-datenschutz">Datenschutz</a> · <a href="/nachschlagen/projektmanagement/" data-r="r-projekt">Projektmanagement</a> · <a href="/nachschlagen/it-hardware-energie/" data-r="r-hardware">IT-Hardware</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/" data-r="r-ap1">Wissenswertes zur AP1</a> ·
   <a href="/nachschlagen/">Alle Kapitel einzeln</a> · <a href="/#glossar" data-ansicht="lib">Glossar</a>
 </nav>
-<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">51</span> Kategorien · <span id="footQs">1540</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
+<p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">53</span> Kategorien · <span id="footQs">1583</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>
 <div class="footer-copy">© 2026 boxberger.app · <a href="/#impressum" class="imprint-link">Impressum &amp; Datenschutz</a></div>
 </div></footer>
 
@@ -275,6 +308,6 @@ Ein <code>alt</code>-Fragment trennt danach den Fall „Anmeldung erfolgreich" v
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>
 </button>
 
-<script src="/seiten.js?v=20261204a"></script>
+<script src="/seiten.js?v=20261207a"></script>
 </body>
 </html>

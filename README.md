@@ -11,9 +11,9 @@ Kostenlos, ohne Anmeldung, ohne Tracking.
 
 | Bereich | Inhalt |
 |---|---|
-| Nachschlagewerk | 50 Kapitel (Netzwerke, IT-Sicherheit, Systeme, Software, Wirtschaft), Volltextsuche |
-| Fragen | 1540 Multiple-Choice-Fragen in 51 Kategorien, Karteikartenmodus, Wiederholung falscher Antworten, Karten zum Ausdrucken |
-| Glossar | 725 Begriffe, Erklärung beim Darüberfahren im Text |
+| Nachschlagewerk | 52 Kapitel (Netzwerke, IT-Sicherheit, Systeme, Software, Wirtschaft), Volltextsuche |
+| Fragen | 1583 Multiple-Choice-Fragen in 53 Kategorien, Karteikartenmodus, Wiederholung falscher Antworten, Karten zum Ausdrucken |
+| Glossar | 758 Begriffe, Erklärung beim Darüberfahren im Text |
 | AP1-Simulator | Übungsprüfungen mit Zeitlimit und Auswertung |
 | Subnetting-Trainer | IPv4 und IPv6 |
 | Code lesen | 11 Kurse, 135 Lektionen: Pseudocode, Softwareplanung, OOP/UML, SQL, Python, JavaScript, Java, C#, C, C++, Prüfungswissen AP2 |
