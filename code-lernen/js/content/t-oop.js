@@ -9,7 +9,7 @@
   A.track({
     id: 'oop', title: 'Modellieren: OOP und UML', tag: 'DENKEN IN OBJEKTEN',
     desc: 'Software entwerfen statt draufloscoden: Klassen, Kapselung, Vererbung, Interfaces, Beziehungen und Sequenzdiagramme am Onlineshop und Ticketsystem – Diagramm und Code immer nebeneinander.',
-    intro: 'Bevor ein Entwickler die erste Zeile Code schreibt, klärt er die Struktur: Welche **Klassen** gibt es, was weiß jede Klasse, wer kennt wen und wer ruft wen auf? Genau dafür gibt es die **objektorientierte Modellierung** mit **UML**. Ein Diagramm zeigt auf einen Blick, wofür man sonst hunderte Zeilen Code lesen müsste.\n\nDieser Kurs arbeitet durchgehend an echten Szenarien (**Onlineshop**, **Benutzerverwaltung**, **IT-Ticketsystem**) und stellt jedes UML-Diagramm direkt neben den passenden Code in Java und Python. Am Ende entwirfst du aus einem Aufgabentext selbst das komplette Shop-Klassendiagramm aus Modul 11 der Sprachkurse. In der **UML-Werkstatt** (Spielwiese) kannst du eigene Diagramme ausprobieren.',
+    intro: 'Bevor ein Entwickler die erste Zeile Code schreibt, klärt er die Struktur: Welche **Klassen** gibt es, was weiß jede Klasse, wer kennt wen und wer ruft wen auf? Genau dafür gibt es die **objektorientierte Modellierung** mit **UML**. Ein Diagramm zeigt auf einen Blick, wofür man sonst hunderte Zeilen Code lesen müsste.\n\nDieser Kurs arbeitet durchgehend an echten Szenarien (**Onlineshop**, **Benutzerverwaltung**, **IT-Ticketsystem**) und stellt jedes UML-Diagramm direkt neben den passenden Code in Java und Python. Am Ende entwirfst du aus einem Aufgabentext selbst das komplette Shop-Klassendiagramm aus Modul 13 der Sprachkurse. In der **UML-Werkstatt** (Spielwiese) kannst du eigene Diagramme ausprobieren.',
     lessons: [
       {
         id: 'warum', standalone: true, domain: 'shop', stage: 1,
@@ -61,8 +61,8 @@
             ['**Polymorphie**', '`zahlungsart.gebuehrInCent()` rechnet je nach Objekt anders', 'Gleicher Aufruf, Verhalten hängt vom konkreten Objekt ab']
           ], 'Die vier Grundprinzipien der OOP', 'Diese vier Begriffe sind fester Prüfungsstoff in AP1 und AP2. Jedes Prinzip hat in diesem Kurs eine eigene Lektion.'),
           A.table(['Thema', 'Vertiefung in den Sprachkursen'], [
-            ['Klassen, `new`, Stack & Heap in Java', '[Java, Modul 7: Klassen und Objekte](/code-lernen/kurs/java/oop/)'],
-            ['Klassen, `self` und `__init__` in Python', '[Python, Modul 7: Klassen und Objekte](/code-lernen/kurs/python/oop/)'],
+            ['Klassen, `new`, Stack & Heap in Java', '[Java, Modul 9: Klassen und Objekte](/code-lernen/kurs/java/oop/)'],
+            ['Klassen, `self` und `__init__` in Python', '[Python, Modul 9: Klassen und Objekte](/code-lernen/kurs/python/oop/)'],
             ['Wie man überhaupt zu Klassen kommt', '[Lektion 7: Von der Aufgabe zum Klassendiagramm](/code-lernen/kurs/oop/entwurf/)']
           ], 'Dasselbe in Java und Python', 'Hier steht das Modellieren im Mittelpunkt. Die genaue Syntax, Referenzen sowie Stack und Heap vertiefst du direkt in den Sprachkursen.')
         ],
@@ -179,8 +179,8 @@
             ['`+ getAlter(): int` (ohne Attribut `alter`)', '**Berechnetes Attribut**: wird aus `geburtsdatum` frisch berechnet statt doppelt gespeichert']
           ], 'UML-Schreibweisen auf einen Blick', 'Attribute und Methoden zusammen heißen **Member** der Klasse. Ein statisches Attribut erkennt man in Prüfungen am `{static}` oder an der Unterstreichung.'),
           A.table(['Thema', 'Vertiefung in den Sprachkursen'], [
-            ['`private`, Getter/Setter und Passwort-Hash in Java', '[Java, Modul 8: Kapselung](/code-lernen/kurs/java/kapselung/)'],
-            ['`@property` und Validierung in Python', '[Python, Modul 8: Kapselung](/code-lernen/kurs/python/kapselung/)']
+            ['`private`, Getter/Setter und Passwort-Hash in Java', '[Java, Modul 10: Kapselung](/code-lernen/kurs/java/kapselung/)'],
+            ['`@property` und Validierung in Python', '[Python, Modul 10: Kapselung](/code-lernen/kurs/python/kapselung/)']
           ], 'Dasselbe in Java und Python')
         ],
         tips: [
@@ -294,8 +294,8 @@
             ['Richtung', 'nicht umkehrbar', 'Jeder `DigitalArtikel` ist ein `Artikel`, aber nicht jeder `Artikel` ist ein `DigitalArtikel`.']
           ], 'Vererbung im UML richtig zeichnen'),
           A.table(['Thema', 'Vertiefung in den Sprachkursen'], [
-            ['`extends`, `super` und `@Override` in Java', '[Java, Modul 9: Vererbung und Interfaces](/code-lernen/kurs/java/vererbung/)'],
-            ['Vererbung und `super()` in Python', '[Python, Modul 9: Vererbung und Polymorphie](/code-lernen/kurs/python/vererbung/)']
+            ['`extends`, `super` und `@Override` in Java', '[Java, Modul 11: Vererbung und Interfaces](/code-lernen/kurs/java/vererbung/)'],
+            ['Vererbung und `super()` in Python', '[Python, Modul 11: Vererbung und Polymorphie](/code-lernen/kurs/python/vererbung/)']
           ], 'Dasselbe in Java und Python')
         ],
         tips: [
@@ -386,8 +386,8 @@
             ['Wann wählen?', 'Verwandte Klassen teilen Daten und Code', 'Verschiedene Klassen erfüllen denselben Vertrag']
           ], 'Abstrakte Klasse oder Schnittstelle?'),
           A.table(['Thema', 'Vertiefung in den Sprachkursen'], [
-            ['`interface`, `implements` und Polymorphie in Java', '[Java, Modul 9: Vererbung und Interfaces](/code-lernen/kurs/java/vererbung/)'],
-            ['Polymorphie und Duck Typing in Python', '[Python, Modul 9: Vererbung und Polymorphie](/code-lernen/kurs/python/vererbung/)']
+            ['`interface`, `implements` und Polymorphie in Java', '[Java, Modul 11: Vererbung und Interfaces](/code-lernen/kurs/java/vererbung/)'],
+            ['Polymorphie und Duck Typing in Python', '[Python, Modul 11: Vererbung und Polymorphie](/code-lernen/kurs/python/vererbung/)']
           ], 'Dasselbe in Java und Python')
         ],
         tips: [
@@ -482,8 +482,8 @@
             ['`2..5`', 'mindestens zwei, höchstens fünf', 'Liste mit Längenprüfung im Code']
           ], 'Multiplizitäten sicher übersetzen', 'Ein **offener Pfeil** (`-->`) heißt **gerichtete Assoziation**: Nur die Klasse am Pfeilanfang hat das Attribut. Zeigt der Pfeil von `Ticket` zu `Techniker`, kennt das Ticket seinen Bearbeiter, der Techniker speichert aber keine Ticketliste.'),
           A.table(['Thema', 'Vertiefung in anderen Kursen'], [
-            ['Komposition & Assoziation im 4-Klassen-Shop (Java)', '[Java, Modul 11: Zusammenhänge](/code-lernen/kurs/java/architektur/)'],
-            ['Komposition & Assoziation im 4-Klassen-Shop (Python)', '[Python, Modul 11: Zusammenhänge](/code-lernen/kurs/python/architektur/)'],
+            ['Komposition & Assoziation im 4-Klassen-Shop (Java)', '[Java, Modul 13: Zusammenhänge](/code-lernen/kurs/java/architektur/)'],
+            ['Komposition & Assoziation im 4-Klassen-Shop (Python)', '[Python, Modul 13: Zusammenhänge](/code-lernen/kurs/python/architektur/)'],
             ['Kardinalitäten in Datenbanken (1:n, n:m)', '[AP2: ERM und Normalisierung](/code-lernen/kurs/ap2/erm/)']
           ], 'Dasselbe im Code und in Datenbanken')
         ],
@@ -552,7 +552,7 @@
             ['Warenkorb', 'Checkout', '26898', 'ret'],
             ['Checkout', 'RabattRechner', 'rabattInCent(26898)'],
             ['RabattRechner', 'Checkout', '2689', 'ret']
-          ], 'Der echte Shop-Checkout im Sequenzdiagramm', 'Genau diese Aufrufkette läuft in Java und Python Modul 11: `Checkout` fragt den `Warenkorb`, der jede `Position` fragt, die wiederum den `Artikel` nach dem Preis fragt. Danach berechnet der `RabattRechner` 10 % Rabatt ab 100 Euro.'),
+          ], 'Der echte Shop-Checkout im Sequenzdiagramm', 'Genau diese Aufrufkette läuft in Java und Python Modul 13: `Checkout` fragt den `Warenkorb`, der jede `Position` fragt, die wiederum den `Artikel` nach dem Preis fragt. Danach berechnet der `RabattRechner` 10 % Rabatt ab 100 Euro.'),
           CP([
             'class Artikel:',
             '    def __init__(self, preis): self.preis = preis',
@@ -584,7 +584,7 @@
           ], 'Alle Elemente für die IHK-Prüfung'),
           A.table(['Frage im Projekt', 'Passendes Diagramm', 'Wo vertiefen?'], [
             ['Welche Klassen gibt es und wie hängen sie zusammen?', '**Klassendiagramm** (Struktur)', 'Lektionen 1 bis 5 und 7 in diesem Kurs'],
-            ['Wer ruft wen in welcher Reihenfolge auf?', '**Sequenzdiagramm** (Verhalten)', 'diese Lektion + [Java Modul 11](/code-lernen/kurs/java/architektur/)'],
+            ['Wer ruft wen in welcher Reihenfolge auf?', '**Sequenzdiagramm** (Verhalten)', 'diese Lektion + [Java Modul 13](/code-lernen/kurs/java/architektur/)'],
             ['Was können Benutzer mit dem System tun?', '**Anwendungsfalldiagramm** (Use-Case)', '[PSS: Anwendungsfalldiagramm](/code-lernen/kurs/pss/usecase/)'],
             ['Wie läuft ein Geschäftsprozess mit Verzweigungen ab?', '**Aktivitätsdiagramm**', '[PSS: Aktivitätsdiagramm](/code-lernen/kurs/pss/aktivitaet/)']
           ], 'Wann welches UML-Diagramm?')
@@ -662,9 +662,9 @@
             'print("Zu zahlen:", summe - rabatt, "Cent")'
           ], 'Vom Diagramm direkt in lauffähigen Code (Python, mit Ablauf)', { trace: true, praxis: 'Vom Text zum Diagramm und vom Diagramm zum Code: Wer diesen Dreischritt beherrscht, besteht jede AP2-Modellierungsaufgabe und findet sich in jedem Teamprojekt zurecht.' }),
           A.table(['Entwurfs-Ziel', 'Direkt weiter im Code'], [
-            ['Dasselbe 4-Klassen-Modell vollständig in Java', '[Java, Modul 11: Zusammenhänge](/code-lernen/kurs/java/architektur/)'],
-            ['Dasselbe 4-Klassen-Modell vollständig in Python', '[Python, Modul 11: Zusammenhänge](/code-lernen/kurs/python/architektur/)'],
-            ['Clean Code und Refactoring', '[Java, Modul 12: Clean Code](/code-lernen/kurs/java/clean/)']
+            ['Dasselbe 4-Klassen-Modell vollständig in Java', '[Java, Modul 13: Zusammenhänge](/code-lernen/kurs/java/architektur/)'],
+            ['Dasselbe 4-Klassen-Modell vollständig in Python', '[Python, Modul 13: Zusammenhänge](/code-lernen/kurs/python/architektur/)'],
+            ['Clean Code und Refactoring', '[Java, Modul 14: Clean Code](/code-lernen/kurs/java/clean/)']
           ], 'Dasselbe in Java und Python')
         ],
         tips: [

@@ -7,15 +7,15 @@ Nach dem Muster umgebaut (Praxis-Szenario, geprüfte Aufgaben, Brücke zu den an
 | Kurs | Lektionen | Besonderheiten |
 |---|---|---|
 | Java | 16 | Abläufe per JDI aufgezeichnet, Bug-Arena, Clean Code |
-| Python | 14 | Abläufe per `sys.settrace`, gleicher Aufbau wie Java |
-| Pseudocode | 11 | Schreibtischtest und Bug-Arena live über den Interpreter, Brücke zu Java und Python |
+| Python | 16 | Abläufe per `sys.settrace`, gleicher Aufbau wie Java |
+| Pseudocode | 12 | Schreibtischtest und Bug-Arena live über den Interpreter, Brücke zu Java und Python |
 | Modellieren (OOP & UML) | 7 | Diagramm & Code (Java/Python) nebeneinander, Shop/Login/Tickets, Aufgaben in beide Richtungen bis zum 4-Klassen-Shop-Entwurf |
 | Software planen (PSS) | 7 | Durchgehendes Shop-Projekt von Rechnergrundlagen, SDLC & Anforderungen über Use-Case/Aktivität bis PAP/Struktogramm & Pseudocode |
 | Prüfungswissen AP2 | 11 | Dopplung mit PSS bereinigt: `struktogramm` und `uml2` als Prüfungsvertiefung (Zustandsdiagramm, AP2-Fallen) mit Verweisen auf PSS |
-| JavaScript | 14 | Alle 14 Module nach dem Java-/Python-Muster (Shop/Login/Tickets, `#`-Kapselung, 4-Klassen-Architektur, Clean Code, Bug-Arena, JSON/async/DOM); alle Aufgaben per Node-VM geprüft |
-| C# | 14 | Alle 14 Module nach dem Java-/Python-Muster (Shop/Login/Tickets, `TryParse`, `switch`-Ausdruck, Properties, `virtual`/`override`, `IZahlungsmethode`, 4-Klassen-Architektur, Clean Code, Bug-Arena, LINQ) |
-| C | 11 | Durchgehendes Shop-/Ticket-Szenario (`printf`, `char[]`/`strcmp`, `struct` + Zeiger, Fehlercodes, Clean Code, Bug-Arena, `malloc`/`free`) |
-| C++ | 14 | Alle 14 Module nach dem Java-/Python-Muster (Shop/Login/Tickets, `string`, `vector`, Referenzen, `virtual`/`override`, 4-Klassen-Architektur, Clean Code, Bug-Arena, `unique_ptr` & STL-Algorithmen) |
+| JavaScript | 16 | Alle 16 Module nach dem Java-/Python-Muster (Shop/Login/Tickets, `#`-Kapselung, 4-Klassen-Architektur, Clean Code, Bug-Arena, JSON/async/DOM); alle Aufgaben per Node-VM geprüft |
+| C# | 16 | Alle 16 Module nach dem Java-/Python-Muster (Shop/Login/Tickets, `TryParse`, `switch`-Ausdruck, Properties, `virtual`/`override`, `IZahlungsmethode`, 4-Klassen-Architektur, Clean Code, Bug-Arena, LINQ) |
+| C | 13 | Durchgehendes Shop-/Ticket-Szenario (`printf`, `char[]`/`strcmp`, `struct` + Zeiger, Fehlercodes, Clean Code, Bug-Arena, `malloc`/`free`) |
+| C++ | 16 | Alle 16 Module nach dem Java-/Python-Muster (Shop/Login/Tickets, `string`, `vector`, Referenzen, `virtual`/`override`, 4-Klassen-Architektur, Clean Code, Bug-Arena, `unique_ptr` & STL-Algorithmen) |
 
 Alle Kurse sind auf das neue Praxis-Format umgestellt (SQL war bereits im Zielformat).
 

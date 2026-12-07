@@ -45,7 +45,7 @@ function run(lang, code, dir) {
   if (lang === 'javascript') {
     const vm = require('vm');
     const logs = [];
-    const ctx = vm.createContext({ console: { log: (...a) => logs.push(a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')) } });
+    const ctx = vm.createContext({ console: { log: (...a) => logs.push(a.map((x) => (typeof x === 'string' ? x : x === undefined ? 'undefined' : JSON.stringify(x))).join(' ')) } });
     try {
       const script = new vm.Script(code.join('\n'));
       script.runInContext(ctx, { timeout: 1500 });

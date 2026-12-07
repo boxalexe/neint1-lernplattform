@@ -1,4 +1,4 @@
-/* Kurs: JavaScript – 14 Module nach dem Java-/Python-Muster (Onlineshop, Login, Ticketsystem) */
+/* Kurs: JavaScript – 16 Module nach dem Java-/Python-Muster (Onlineshop, Login, Ticketsystem) */
 (function () {
   'use strict';
   const A = window.Academy, C = (lines, h, o) => A.code('javascript', lines, h, o);
@@ -8,7 +8,7 @@
   A.track({
     id: 'javascript', title: 'JavaScript', tag: 'JAVASCRIPT',
     desc: 'Die Sprache des Webs am durchgehenden Onlineshop-Projekt: von console.log, Variablen und Funktionen über Arrays, Klassen, Kapselung und Architektur bis zu Clean Code, Bug-Arena und async/await.',
-    intro: 'JavaScript läuft in jedem Browser und mit Node.js auch auf dem Server. Wie in Java und Python zieht sich ein **Onlineshop für IT-Zubehör** als roter Faden durch alle 14 Module – ergänzt um **Benutzerverwaltung** und **IT-Ticketsystem**.\n\nDer große Vorteil hier: Bei jedem Codebeispiel gibt es den Knopf **„Ausprobieren und ändern“**, mit dem du den Code direkt im Browser starten und umbauen kannst. Außerdem schreibst du in vielen Modulen eigene Funktionen gegen echte Tests.',
+    intro: 'JavaScript läuft in jedem Browser und mit Node.js auch auf dem Server. Wie in Java und Python zieht sich ein **Onlineshop für IT-Zubehör** als roter Faden durch alle 16 Module – ergänzt um **Benutzerverwaltung** und **IT-Ticketsystem**.\n\nDer große Vorteil hier: Bei jedem Codebeispiel gibt es den Knopf **„Ausprobieren und ändern“**, mit dem du den Code direkt im Browser starten und umbauen kannst. Außerdem schreibst du in vielen Modulen eigene Funktionen gegen echte Tests.',
     lessons: [
       /* ---------- 1. Erstes Programm ---------- */
       {
@@ -17,7 +17,7 @@
         goal: 'Du gibst Text und Werte mit console.log aus, setzt Kommentare, nutzt Template-Strings mit Backticks und weißt, wie JavaScript im Browser und in Node.js läuft.',
         terms: ['Quellcode', 'Interpreter', 'Syntaxfehler'],
         parts: [
-          A.text('Der rote Faden dieses Kurses', 'Durch alle 14 Module wächst derselbe Onlineshop wie in Java und Python: Heute schreibt er eine Bestellbestätigung in die Konsole, danach speichert er Preise in Cent, berechnet Versandkosten und Rabatte, durchsucht Ticketlisten und wird schließlich zum sauberen 4-Klassen-Modell ausgebaut. Am Ende folgen **Clean Code**, die **Bug-Arena** und **async/await** für echte Webseiten.'),
+          A.text('Der rote Faden dieses Kurses', 'Durch alle 16 Module wächst derselbe Onlineshop wie in Java und Python: Heute schreibt er eine Bestellbestätigung in die Konsole, danach speichert er Preise in Cent, berechnet Versandkosten und Rabatte, durchsucht Ticketlisten und wird schließlich zum sauberen 4-Klassen-Modell ausgebaut. Am Ende folgen **Clean Code**, die **Bug-Arena** und **async/await** für echte Webseiten.'),
           C([
             '// Bestellbestätigung für den Onlineshop§Ein Kommentar: Alles hinter // ignoriert JavaScript.',
             'console.log("Vielen Dank für deine Bestellung!");§console.log schreibt eine Zeile in die Konsole. Text steht in Anführungszeichen.',
@@ -434,7 +434,340 @@
         ]
       },
 
-      /* ---------- 7. Klassen und Objekte ---------- */
+      /* ---------- 7. Texte verarbeiten ---------- */
+      {
+        id: 'texte', standalone: true, domain: 'tickets', stage: 2,
+        title: 'Texte verarbeiten: Konfigurationen, Namen und Dateinamen',
+        goal: 'Du zerlegst Texte, liest Werte aus Konfigurationszeilen, änderst sie und setzt alles wieder zusammen, vergleichst Strings richtig und erzeugst Dateinamen mit fester Breite.',
+        terms: ['String', ['Unveränderlich (immutable)', 'unveränderlich'], ['Regulärer Ausdruck', 'regulären Ausdruck', 'regulärer Ausdruck'], 'Schaltjahr'],
+        parts: [
+          A.text('Text ist das häufigste Datenformat', 'Konfigurationsdateien, Formulareingaben, Logzeilen, Dateinamen mit Datum: Im Web kommt fast alles als Text an. Wie man Texte Zeichen für Zeichen verarbeitet, zeigt die Lektion [Texte im Pseudocode](/code-lernen/kurs/pseudo/texte/). `split` und `join` kennst du aus der [Array-Lektion](/code-lernen/kurs/javascript/coll/). Hier geht es um die typischen Aufgaben dahinter.\n\nEine Regel gilt für alles in dieser Lektion: Ein String ist in JavaScript **unveränderlich**. Jede Methode wie `toUpperCase` oder `replace` liefert einen **neuen** String, das Original bleibt, wie es war.'),
+          A.table(['Ausdruck', 'Liefert', 'Beispiel mit `t = "Funkmaus"`'], [
+            ['`t.length`', 'Anzahl der Zeichen, eine Eigenschaft ohne Klammern', '`8`'],
+            ['`t[i]`, `t.at(-1)`', 'Zeichen an Index `i`, mit `at` auch von hinten gezählt', '`t[4]` ist `"m"`, `t.at(-1)` ist `"s"`'],
+            ['`t.slice(a, b)`', 'Ausschnitt von Index `a` bis `b - 1`', '`t.slice(0, 4)` ist `"Funk"`'],
+            ['`t.indexOf(x)` / `t.lastIndexOf(x)`', 'erste oder letzte Position von `x`, sonst `-1`', '`t.indexOf("u")` ist `1`, `t.lastIndexOf("u")` ist `6`'],
+            ['`t.includes(x)`', '`true` oder `false`', '`t.includes("maus")` ist `true`'],
+            ['`t.startsWith(x)` / `t.endsWith(x)`', 'beginnt oder endet der Text mit `x`?', '`t.endsWith("maus")` ist `true`'],
+            ['`t.toUpperCase()` / `t.toLowerCase()`', 'neuer Text in Groß- oder Kleinbuchstaben', '`"FUNKMAUS"`'],
+            ['`t.trim()`', 'neuer Text ohne Leerraum am Anfang und Ende', ''],
+            ['`t.replace(a, b)` / `t.replaceAll(a, b)`', 'ersetzt das **erste** oder **jedes** Vorkommen', '`t.replaceAll("u", "o")` ist `"Fonkmaos"`'],
+            ['`t.padStart(n, "0")`', 'füllt vorn auf `n` Zeichen auf', '`"7".padStart(2, "0")` ist `"07"`']
+          ], 'Die wichtigsten String-Methoden'),
+          C([
+            'const config = "resolution: 1920x1080\\nfullscreen: true\\nvsync: true";§Drei Zeilen einer Konfigurationsdatei in einem String. \\n ist der Zeilenumbruch.',
+            'for (const zeile of config.split("\\n")) {§Am Zeilenumbruch zerlegen: ein Array mit drei Zeilen.',
+            '  const pos = zeile.indexOf(":");§Wo endet der Schlüssel? Bei "resolution: 1920x1080" an Index 10.',
+            '  const schluessel = zeile.slice(0, pos);§Alles vor dem Doppelpunkt.',
+            '  const wert = zeile.slice(pos + 1).trim();§Alles dahinter. Ohne zweites Argument geht slice bis zum Ende, trim entfernt das Leerzeichen.',
+            '  console.log(schluessel, "=", wert);',
+            '}'
+          ], 'Eine Konfiguration zeilenweise auslesen', { praxis: 'So lesen Programme `.env`-Dateien, HTTP-Header (`Content-Type: text/html`) und einfache Einstellungsdateien. Für echtes JSON gibt es `JSON.parse`, aber viele Formate sind schlichte „Schlüssel: Wert“-Zeilen.' }),
+          C([
+            'let config = "resolution: 1920x1080\\nfullscreen: true\\nvsync: true";',
+            'const zeilen = config.split("\\n").map((zeile) =>§map baut aus jeder Zeile eine neue. Das Original-Array bleibt unberührt.',
+            '  zeile.startsWith("vsync:") ? "vsync: false" : zeile§Passt der Schlüssel, kommt die neue Zeile, sonst die alte.',
+            ');',
+            'config = zeilen.join("\\n");§Gegenstück zu split: wieder ein einziger Text, Zeilen durch \\n getrennt.',
+            'console.log(config);',
+            'console.log(config.includes("vsync: false"));§Kontrolle: Steht die neue Zeile drin? true.'
+          ], 'Einen Wert ändern und alles wieder zusammensetzen', { praxis: 'Genau so arbeitet ein Einstellungsdialog: Datei lesen, eine Zeile ersetzen, Datei als Ganzes zurückschreiben. Der Rest der Datei bleibt Zeichen für Zeichen erhalten.' }),
+          C([
+            'const schluessel = ["wi", "dth"].join("");§Zur Laufzeit gebaut, wie ein Text aus einer Datei: Inhalt "width".',
+            'console.log(schluessel === "width");§=== vergleicht bei Strings den **Inhalt**: true.',
+            'console.log(schluessel === "Width");§Ein Großbuchstabe Unterschied: false.',
+            'console.log(schluessel.toLowerCase() === "Width".toLowerCase());§Ohne Rücksicht auf Groß- und Kleinschreibung: true.',
+            'console.log("5" == 5, "5" === 5);§== wandelt vorher um und meldet true. === vergleicht auch den Typ: false.'
+          ], 'Trocken: === und ==', { p: 'Anders als in Java vergleicht `===` bei Strings den Inhalt, egal wie der Text entstanden ist. Die Falle in JavaScript ist `==`: Es wandelt Typen stillschweigend um, sodass `"5" == 5` wahr ist. Deshalb gilt in jedem Projekt: immer `===` und `!==`.', praxis: 'Formularfelder liefern immer Strings. Wer die Eingabe „5“ mit `==` gegen die Zahl 5 prüft, merkt nie, dass eine Umwandlung fehlt. Linter wie ESLint melden `==` deshalb standardmäßig.' }),
+          C([
+            'const satz = "Heute Morgen habe ich Tee getrunken.";',
+            'const woerter = satz.split(" ");',
+            'for (let i = 1; i < woerter.length; i += 2) {§Jedes zweite Wort: Index 1, 3 und 5.',
+            '  woerter[i] = "*".repeat(woerter[i].length);§repeat wiederholt den Text: "*".repeat(3) ist "***".',
+            '}',
+            'console.log(woerter.join(" "));§"getrunken." hat mit Punkt 10 Zeichen, also 10 Sterne.'
+          ], 'Jedes zweite Wort maskieren', { praxis: 'Maskieren gehört zum Datenschutz-Alltag: Kreditkarten als `**** **** **** 4242`, Passwörter in Logdateien, Schimpfwortfilter im Chat. Strings ändert man dabei nie direkt, man baut neue.' }),
+          C([
+            'const teile = [];',
+            'for (let nr = 1004; nr <= 1006; nr++) {',
+            '  teile.push(String(nr));§Erst alle Stücke in einem Array sammeln …',
+            '}',
+            'const liste = teile.join(", ");§… dann einmal verbinden. Das Trennzeichen steht nur zwischen den Stücken.',
+            'console.log(liste);',
+            'console.log(liste.split(", ").length);§Gegenstück: wieder zerlegen, zurück bei drei Stücken.',
+            'console.log([...liste].reverse().join(""));§Strings haben kein reverse: erst in ein Array aus Zeichen zerlegen, umdrehen, wieder verbinden.'
+          ], 'Gegenstücke: sammeln und verbinden, zerlegen und umdrehen', { p: '`"abc".reverse()` gibt es nicht und endet mit `TypeError: "abc".reverse is not a function`. `reverse` gehört zu Arrays. Der Umweg über `[...text]` ist die übliche Lösung.', praxis: 'Listen für die Anzeige baut man immer so: erst ein Array füllen, dann einmal `join(", ")`. Dann steht auch hinter dem letzten Eintrag kein überflüssiges Komma.' }),
+          C([
+            'const eingabe = "Tee  getrunken";§Zwei Leerzeichen zwischen den Wörtern.',
+            'console.log(eingabe.split(" ").length, eingabe.split(/\\s+/).length);§split(" ") findet dazwischen ein leeres Stück: 3. Mit dem regulären Ausdruck /\\s+/ zählt beliebig viel Leerraum als ein Trenner: 2.',
+            'const zeile = "proxy: http://10.0.0.1:8080";',
+            'console.log(zeile.split(":", 2));§Das zweite Argument begrenzt die Anzahl und **wirft den Rest weg**: ["proxy", " http"].',
+            'console.log(zeile.slice(zeile.indexOf(":") + 1).trim());§Richtig: nur am ersten Doppelpunkt trennen.'
+          ], 'Falle: split mit Leerzeichen und mit Grenze', { p: 'In Java und Python heißt `split(":", 2)` „höchstens zwei Teile, der Rest bleibt im letzten Teil“. JavaScript schneidet nach zwei Teilen einfach ab. Wer eine URL oder Uhrzeit hinter dem ersten Doppelpunkt braucht, nimmt `indexOf` und `slice`.', praxis: 'Suchfelder, Tags und kopierte Tabellen enthalten oft doppelte Leerzeichen. Für Wörter trennt man mit `/\\s+/` und nach `trim()`, für feste Formate am festen Trennzeichen.' }),
+          C([
+            'function maxTag(jahr, monat) {',
+            '  if ([4, 6, 9, 11].includes(monat)) return 30;',
+            '  if (monat === 2) {§**Schaltjahr**: durch 4 teilbar, aber nicht durch 100, es sei denn durch 400.',
+            '    return (jahr % 4 === 0 && jahr % 100 !== 0) || jahr % 400 === 0 ? 29 : 28;',
+            '  }',
+            '  return 31;',
+            '}',
+            'const zwei = (n) => String(n).padStart(2, "0");§padStart füllt vorn mit Nullen auf zwei Stellen auf.',
+            'const jahr = 2024, monat = 2;',
+            'console.log(`Import_${jahr}${zwei(monat)}${zwei(maxTag(jahr, monat))}.csv`);',
+            'console.log(maxTag(2100, 2), maxTag(2000, 2));§2100 ist durch 100 teilbar, aber nicht durch 400: 28. 2000 ist durch 400 teilbar: 29.'
+          ], 'Dateinamen mit fester Breite und Monatsende', { p: 'JavaScript kann das Monatsende auch selbst: `new Date(2024, 2, 0).getDate()` liefert `29`. Die Falle: Monate zählen im `Date`-Objekt ab 0, die `2` ist also der März, und Tag 0 ist der letzte Tag des Vormonats. Die eigene Funktion ist in der Prüfung gefragt, weil sie die Regel sichtbar macht.', praxis: 'Datum mit fester Breite im Dateinamen (`20240229`) sorgt dafür, dass die Dateien im Explorer alphabetisch gleich chronologisch sortiert sind.' }),
+          A.table(['Hin', 'Zurück', 'Wofür'], [
+            ['`text.split("\\n")`', '`zeilen.join("\\n")`', 'Datei in Zeilen zerlegen und wieder zusammensetzen'],
+            ['`zeile.slice(0, pos)`', '`zeile.slice(pos + 1)`', 'Teil vor und Teil hinter einer Stelle'],
+            ['`t.indexOf(x)`', '`t.lastIndexOf(x)`', 'von vorn oder von hinten suchen'],
+            ['`t.toUpperCase()`', '`t.toLowerCase()`', 'Groß- und Kleinschreibung, aber kein verlustfreier Rückweg'],
+            ['`String(zahl)`', '`Number(text)`', 'Zahl zu Text und zurück'],
+            ['`t.replace(a, b)`', '`t.replaceAll(a, b)`', 'erstes Vorkommen oder alle']
+          ], 'Gegenstücke bei Texten'),
+          A.table(['Aufgabe', 'JavaScript', 'Java', 'Python'], [
+            ['Länge', '`t.length`', '`t.length()`', '`len(t)`'],
+            ['Ausschnitt', '`t.slice(a, b)`', '`t.substring(a, b)`', '`t[a:b]`'],
+            ['Inhalt vergleichen', '`a === b`', '`a.equals(b)`', '`a == b`'],
+            ['Alle ersetzen', '`t.replaceAll(a, b)`', '`t.replace(a, b)`', '`t.replace(a, b)`']
+          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java: Texte](/code-lernen/kurs/java/texte/) und [Python: Texte](/code-lernen/kurs/python/texte/).')
+        ],
+        tips: [
+          A.warn('`t.replace("e", "a")` ersetzt nur das **erste** Vorkommen und ändert `t` nicht. Richtig ist `t = t.replaceAll("e", "a")`.'),
+          A.warn('`indexOf` liefert `-1`, wenn nichts gefunden wird, und `t.slice(0, -1)` schneidet dann stillschweigend das letzte Zeichen ab. Vor dem Ausschneiden prüfen.'),
+          A.tip('`t.length` ist eine Eigenschaft, `t.length()` endet mit einem TypeError. In Java ist es genau umgekehrt.')
+        ],
+        quiz: [
+          A.q('Was liefert `"Funkmaus"[4]`?', ['"m"', '"k"', '"a"', '"Funk"'], 0, 'Gezählt wird ab 0: F ist 0, u ist 1, n ist 2, k ist 3, m ist 4.'),
+          A.q('Was liefert `"a;b;;c".split(";").length`?', ['4', '3', '5', '2'], 0, 'Zwischen den beiden Semikolons steht ein leeres Feld: ["a", "b", "", "c"].'),
+          A.q('Was liefert `"Tee".replace("e", "a")`?', ['"Tae"', '"Taa"', '"Tee"', '"Ta"'], 0, 'replace ersetzt nur das erste Vorkommen. Für alle braucht man replaceAll.'),
+          A.q('Was liefert `"proxy: http://x".split(":", 2)`?', ['["proxy", " http"]', '["proxy", " http://x"]', '["proxy:", " http://x"]', 'einen Fehler'], 0, 'In JavaScript begrenzt das zweite Argument die Anzahl der Teile und verwirft den Rest.'),
+          A.q('Warum schreibt man in JavaScript `===` statt `==`?', ['Weil == Typen vorher umwandelt und "5" == 5 wahr ist', 'Weil == bei Strings nur die Länge vergleicht', 'Weil == bei Strings die Referenz vergleicht', 'Weil == in modernen Browsern nicht mehr erlaubt ist'], 0, '=== vergleicht Wert und Typ, ohne vorher etwas umzuwandeln.'),
+          A.q('Ist 1900 ein Schaltjahr?', ['Nein: durch 100 teilbar, nicht durch 400', 'Ja: 1900 ist durch 4 teilbar', 'Ja: Jahrhundertjahre sind es immer', 'Nein: 1900 ist nicht durch 4 teilbar'], 0, 'Jahrhundertjahre sind nur Schaltjahre, wenn sie durch 400 teilbar sind: 2000 ja, 1900 und 2100 nicht.')
+        ],
+        tasks: [
+          PP('Datenschutz im Log: Was gibt das Programm aus?', ['const w = "Das Passwort lautet Sommer2026 und bleibt geheim".split(" ");', 'for (let i = 1; i < w.length; i += 2) {', '  w[i] = "*".repeat(w[i].length);', '}', 'console.log(w.join(" "));'], 'Das ******** lautet ********** und ****** geheim', 'Zähle die Wörter ab 0. Ersetzt werden die mit ungeradem Index.', 'Index 1 Passwort (8 Zeichen), 3 Sommer2026 (10), 5 bleibt (6).'),
+          PP('Serienbrief: Die Datenbank liefert „Nachname, Vorname“. Was gibt das Programm aus?', ['const roh = "Müller, Lisa";', 'let [nachname, vorname] = roh.split(",");', 'vorname = vorname.trim();', 'console.log("Anrede:", vorname, nachname);', 'console.log(nachname.length, vorname[0]);'], 'Anrede: Lisa Müller\n6 L', 'Nach dem Komma steht ein Leerzeichen. Wo wird es entfernt?', 'split trennt am Komma, trim entfernt das Leerzeichen vor „Lisa“. Müller hat 6 Zeichen, das ü zählt als eines.'),
+          PP('Proxy-Eintrag: Was gibt das Programm aus?', ['const zeile = "proxy: http://10.0.0.1:8080";', 'console.log(zeile.split(":").length);', 'console.log(zeile.split(":", 2).length);', 'console.log(zeile.slice(zeile.lastIndexOf(":") + 1));'], '4\n2\n8080', 'Wie viele Doppelpunkte stehen in der Zeile?', 'Drei Doppelpunkte ergeben vier Teile. Die Grenze 2 schneidet nach zwei Teilen ab. Hinter dem letzten Doppelpunkt steht der Port.'),
+          A.bug('Konfiguration einlesen: Das Programm bricht in der ersten Zeile mit einem TypeError ab.', 'javascript', [
+            'const zeilen = ["# Grafik", "vsync: true", "fullscreen: false"];',
+            'for (const zeile of zeilen) {',
+            '  const wert = zeile.split(":")[1].trim();',
+            '  console.log(wert);',
+            '}'
+          ], { line: 2, kind: 'laufzeit', fixes: [
+            '  if (!zeile.includes(":")) continue;\n  const wert = zeile.split(":")[1].trim();',
+            '  const wert = zeile.split(":")[1]?.trim();',
+            '  const wert = zeile.split(":")[0].trim();',
+            '  const wert = zeile.split(":", 1)[1].trim();'
+          ], expect: 'true\nfalse' }, 'Was liefert split(":") bei einer Zeile ohne Doppelpunkt, und was steht dann an Index 1?', 'Die Kommentarzeile hat keinen Doppelpunkt, split liefert nur ein Stück, Index 1 ist undefined und undefined.trim() ist ein TypeError. Solche Zeilen überspringt man. Mit ?. gibt es zwar keinen Absturz, aber undefined landet in der Ausgabe.'),
+          PP('Import-Dateinamen: Was gibt das Programm aus?', ['function maxTag(jahr, monat) {', '  if ([4, 6, 9, 11].includes(monat)) return 30;', '  if (monat === 2) return (jahr % 4 === 0 && jahr % 100 !== 0) || jahr % 400 === 0 ? 29 : 28;', '  return 31;', '}', 'const zwei = (n) => String(n).padStart(2, "0");', 'for (const [jahr, monat] of [[2023, 12], [2022, 2], [2026, 4]]) {', '  console.log(`Import_${jahr}${zwei(monat)}${zwei(maxTag(jahr, monat))}`);', '}'], 'Import_20231231\nImport_20220228\nImport_20260430', 'Ist 2022 ein Schaltjahr? Wie viele Tage hat der April?', 'Dezember hat 31 Tage, 2022 ist nicht durch 4 teilbar, also hat der Februar 28 Tage, der April hat 30.'),
+          A.js('Schreibe `endung(datei)`: Gib alles hinter dem **letzten** Punkt zurück. Hat der Name keinen Punkt, gib `""` zurück.', 'function endung(datei) {\n  // dein Code\n}', [
+            { fn: 'endung', args: ['bericht.pdf'], expect: 'pdf' },
+            { fn: 'endung', args: ['bericht.final.pdf'], expect: 'pdf' },
+            { fn: 'endung', args: ['README'], expect: '' },
+            { fn: 'endung', args: ['archiv.tar.gz'], expect: 'gz' }
+          ], 'lastIndexOf findet den letzten Punkt. Was liefert es, wenn keiner da ist?', 'function endung(datei) {\n  const pos = datei.lastIndexOf(".");\n  if (pos === -1) return "";\n  return datei.slice(pos + 1);\n}'),
+          A.fill('Lies den Wert hinter dem ersten Doppelpunkt aus.', 'const pos = zeile.{{indexOf}}(":");\nconst wert = zeile.{{slice}}(pos + 1).trim();', 'Erst die Position suchen, dann ab der Stelle dahinter ausschneiden.'),
+          A.choose('Alle drei Varianten geben gleich viele Sterne aus. Welche ist am saubersten?', 'javascript', [
+            ['const wort = "Headset";', 'let sterne = "";', 'for (const zeichen of wort) {', '  sterne = sterne + "*";', '}', 'console.log(sterne);'],
+            ['const wort = "Headset";', 'console.log("*".repeat(wort.length));'],
+            ['const wort = "Headset";', 'console.log(wort.replace(/./g, "*"));']
+          ], { a: 1, expect: '*******' }, 'Welche Variante sagt in einer Zeile, was passieren soll?', 'repeat drückt die Absicht direkt aus: ein Stern, so oft wie das Wort lang ist. Die Schleife baut in jedem Durchlauf einen neuen String. Der reguläre Ausdruck funktioniert, aber /./g muss man erst entziffern.')
+        ]
+      },
+
+      /* ---------- 8. Sortieren, Suchen, Vergleichen ---------- */
+      {
+        id: 'sortieren', standalone: true, domain: 'shop', stage: 2,
+        title: 'Sortieren, Suchen und Vergleichen: Bubblesort, sort und binäre Suche',
+        goal: 'Du führst Bubblesort von Hand und in JavaScript aus, sortierst Zahlen, Texte und Objekte mit einer Vergleichsfunktion, schreibst eine binäre Suche und vergleichst Arrays nach Inhalt und nach Referenz.',
+        terms: [['Bubble Sort', 'Bubblesort'], ['Stabiles Sortierverfahren', 'stabil'], ['Lineare Suche', 'lineare Suche', 'linearen Suche'], ['Binäre Suche', 'binäre Suche', 'binären Suche'], 'O-Notation', 'Referenz', 'Zeichencode'],
+        parts: [
+          A.text('Erst sortieren, dann schnell finden', '„Preis aufsteigend“ im Shop, die Bestsellerliste, die Tabelle mit klickbaren Spaltenköpfen: Sortieren gehört zu jeder Weboberfläche. Die **lineare Suche** aus der [Array-Lektion](/code-lernen/kurs/javascript/coll/) prüft Element für Element, und genau das tun auch `includes`, `indexOf` und `find`. In einem sortierten Array halbiert die **binäre Suche** den Suchbereich bei jedem Schritt. Beide Verfahren von Hand zeigt die Lektion [Standardalgorithmen im Pseudocode](/code-lernen/kurs/pseudo/algos/).\n\nIm Alltag sortierst du mit `sort`. Ein Verfahren wie Bubblesort selbst zu schreiben, ist trotzdem Prüfungsstoff, und es zeigt, was in `sort` steckt.'),
+          A.table(['Durchlauf', 'Vergleich', 'Tauschen?', 'Array danach'], [
+            ['1', '2 und 6', 'nein', '2, 6, 1, 3, 5, 4'],
+            ['1', '6 und 1', 'ja', '2, 1, 6, 3, 5, 4'],
+            ['1', '6 und 3', 'ja', '2, 1, 3, 6, 5, 4'],
+            ['1', '6 und 5', 'ja', '2, 1, 3, 5, 6, 4'],
+            ['1', '6 und 4', 'ja', '2, 1, 3, 5, 4, **6**'],
+            ['2', '2 und 1', 'ja', '1, 2, 3, 5, 4, **6**'],
+            ['2', '2 und 3', 'nein', '1, 2, 3, 5, 4, **6**'],
+            ['2', '3 und 5', 'nein', '1, 2, 3, 5, 4, **6**'],
+            ['2', '5 und 4', 'ja', '1, 2, 3, 4, **5**, **6**'],
+            ['3', '1 und 2, 2 und 3, 3 und 4', 'nein', '1, 2, 3, 4, 5, 6: kein Tausch, fertig']
+          ], 'Bubblesort von Hand: [2, 6, 1, 3, 5, 4]', 'Nach jedem Durchlauf steht der größte noch unsortierte Wert ganz hinten (fett). Der dritte Durchlauf tauscht nichts mehr, also ist das Array sortiert.'),
+          C([
+            'const zahlen = [2, 6, 1, 3, 5, 4];',
+            'const n = zahlen.length;',
+            'for (let durchlauf = 0; durchlauf < n - 1; durchlauf++) {§Höchstens n - 1 Durchläufe.',
+            '  let getauscht = false;§Merkt sich, ob in diesem Durchlauf etwas passiert ist.',
+            '  for (let j = 0; j < n - 1 - durchlauf; j++) {§Hinten stehen schon die fertigen Werte.',
+            '    if (zahlen[j] > zahlen[j + 1]) {',
+            '      [zahlen[j], zahlen[j + 1]] = [zahlen[j + 1], zahlen[j]];§Tausch per Destrukturierung: rechts entsteht ein Array mit beiden Werten, links wird es in umgekehrter Reihenfolge verteilt.',
+            '      getauscht = true;',
+            '    }',
+            '  }',
+            '  console.log(`Durchlauf ${durchlauf + 1}: ${zahlen.join(", ")}`);',
+            '  if (!getauscht) break;§Kein Tausch: fertig, auch wenn noch Durchläufe übrig wären.',
+            '}'
+          ], 'Bubblesort in JavaScript', { praxis: 'Bubblesort braucht im schlechtesten Fall rund n²/2 Vergleiche, in der **O-Notation** O(n²). Bei 10 Artikeln egal, bei 100.000 Bestellungen nicht mehr. Für echte Daten nimmt man `sort`.' }),
+          A.table(['Verfahren', 'Idee', 'Stabil', 'Aufwand'], [
+            ['Bubblesort', 'Nachbarn vergleichen und tauschen', 'ja', 'O(n²)'],
+            ['Selection Sort (Auswahl)', 'das kleinste Element suchen und nach vorn holen', 'nein', 'O(n²)'],
+            ['Insertion Sort (Einfügen)', 'jedes Element in den schon sortierten Teil einfügen', 'ja', 'O(n²), bei fast sortierten Daten schnell'],
+            ['Merge Sort', 'halbieren, beide Hälften sortieren, zusammenführen', 'ja', 'O(n log n)'],
+            ['Quicksort', 'ein Pivot-Element wählen, kleinere links, größere rechts, dann beide Seiten weiter sortieren', 'nein', 'im Mittel O(n log n)']
+          ], 'Sortierverfahren im Überblick', 'Ein Verfahren ist **stabil**, wenn gleich große Elemente ihre bisherige Reihenfolge behalten. `Array.prototype.sort` ist seit ES2019 garantiert stabil, die Browser nutzen intern Mischformen aus Merge und Insertion Sort.'),
+          C([
+            'const preise = [10, 9, 1, 100, 25];',
+            'console.log([...preise].sort().join(", "));§Ohne Vergleichsfunktion wandelt sort jede Zahl in Text um und vergleicht Zeichen für Zeichen: "10" vor "9".',
+            'console.log([...preise].sort((a, b) => a - b).join(", "));§Mit Vergleichsfunktion: negativ heißt a zuerst, positiv heißt b zuerst.',
+            'console.log([...preise].sort((a, b) => b - a).join(", "));§Gegenstück: b - a sortiert absteigend.'
+          ], 'Trocken: Zahlen mit und ohne Vergleichsfunktion', { p: 'Das ist die bekannteste JavaScript-Falle überhaupt. `sort()` ohne Argument sortiert **immer als Text**, auch reine Zahlen-Arrays. `[...preise]` erzeugt vorher eine Kopie, weil `sort` das Array selbst umbaut.', praxis: 'Eine Preistabelle, in der 100 € vor 25 € steht, ist ein klassischer Bug in Webshops. Er fällt erst auf, wenn die Preise unterschiedlich viele Stellen haben.' }),
+          C([
+            'const namen = ["bernd", "Anna", "Ärger", "anton", "Bea"];',
+            'console.log([...namen].sort().join(", "));§Nach Zeichencode: Großbuchstaben (A ist 65) vor Kleinbuchstaben (a ist 97), Umlaute ganz hinten.',
+            'console.log([...namen].sort((a, b) => a.localeCompare(b, "de")).join(", "));§localeCompare kennt die deutsche Sortierreihenfolge: Ä steht bei A, Groß und Klein gemischt.'
+          ], 'Texte sortieren wie im Telefonbuch', { praxis: 'Kundennamen, Städte, Produktnamen: Sobald Menschen eine Liste lesen, gehört `localeCompare` hinein. Mit dem reinen **Zeichencode** steht „Ärger“ hinter „bernd“.' }),
+          C([
+            'const artikel = [',
+            '  { name: "Maus", preis: 1999 },',
+            '  { name: "Kabel", preis: 999 },',
+            '  { name: "Headset", preis: 4950 },',
+            '  { name: "Hub", preis: 1999 }',
+            '];',
+            'const nachPreis = artikel.toSorted((a, b) => a.preis - b.preis);§toSorted liefert ein neues Array, das Original bleibt unverändert.',
+            'for (const a of nachPreis) console.log(a.name, a.preis);§Maus und Hub kosten gleich viel und behalten ihre bisherige Reihenfolge: stabil.',
+            'console.log(artikel[0].name);§Das Original beginnt weiterhin mit Maus.'
+          ], 'Objekte nach einem Feld sortieren', { p: '`toSorted` gibt es seit 2023 in allen aktuellen Browsern und in Node.js 20. In älterem Code steht stattdessen `[...artikel].sort(…)`.', praxis: 'Bestellungen nach Datum, Kunden nach Ort, Tickets nach Priorität: Fast immer sortiert man Datensätze nach einem ihrer Felder.' }),
+          C([
+            'function binaereSuche(liste, gesucht) {',
+            '  let links = 0, rechts = liste.length - 1;',
+            '  while (links <= rechts) {',
+            '    const mitte = Math.floor((links + rechts) / 2);§Ganzzahlige Mitte. JavaScript hat keine Ganzzahldivision, Math.floor rundet ab.',
+            '    if (liste[mitte] === gesucht) return mitte;',
+            '    if (liste[mitte] < gesucht) links = mitte + 1;§Gesuchtes ist größer: rechte Hälfte.',
+            '    else rechts = mitte - 1;§Gesuchtes ist kleiner: linke Hälfte.',
+            '  }',
+            '  return -1;§Bereich leer: nicht vorhanden, wie bei indexOf.',
+            '}',
+            'const preise = [999, 1999, 3490, 4950, 22900];§Aufsteigend sortiert: Voraussetzung für die binäre Suche.',
+            'console.log(binaereSuche(preise, 3490), binaereSuche(preise, 2500));'
+          ], 'Binäre Suche selbst schreiben', { p: 'Anders als Java (`Arrays.binarySearch`) und Python (`bisect`) bringt JavaScript keine binäre Suche mit. `indexOf` und `includes` suchen immer linear. Bei 1000 Elementen braucht die binäre Suche höchstens 10 Schritte, die lineare bis zu 1000.', praxis: 'Postleitzahlen, Artikelnummern, Zeitstempel in Logdateien: Überall, wo große, sortierte Datenmengen im Speicher liegen, lohnt sich die binäre Suche. Datenbanken machen mit ihren Indizes im Grunde dasselbe.' }),
+          C([
+            'function binaereSuche(liste, gesucht) {',
+            '  let links = 0, rechts = liste.length - 1;',
+            '  while (links <= rechts) {',
+            '    const mitte = Math.floor((links + rechts) / 2);',
+            '    if (liste[mitte] === gesucht) return mitte;',
+            '    if (liste[mitte] < gesucht) links = mitte + 1;',
+            '    else rechts = mitte - 1;',
+            '  }',
+            '  return -1;',
+            '}',
+            'const nummern = [4950, 999, 22900, 1999, 3490];§Unsortiert.',
+            'console.log(binaereSuche(nummern, 1999));§1999 steht an Index 3, gemeldet wird -1. Die Suche schaut in die Mitte (22900), schließt daraus, 1999 müsse links liegen, und sucht dort vergeblich.',
+            'nummern.sort((a, b) => a - b);§Erst sortieren …',
+            'console.log(binaereSuche(nummern, 1999));§… dann stimmt es: Index 1.'
+          ], 'Trocken: binäre Suche ohne und mit Sortierung', { praxis: 'Das ist der gefährlichste Fehlertyp: keine Ausnahme, keine Warnung, nur ein falsches Ergebnis. Ein Artikel, der da ist, wird als „nicht vorhanden“ gemeldet.' }),
+          C([
+            'const soll = [35, 0, 8];§Bestand laut Warenwirtschaft.',
+            'const ist = [35, 0, 8];§Bei der Inventur gezählt: gleicher Inhalt, aber ein eigenes Array.',
+            'const auchSoll = soll;§Keine Kopie, sondern eine zweite **Referenz** auf dasselbe Array.',
+            'console.log(soll === ist);§=== vergleicht bei Arrays die Referenz, nicht den Inhalt: false.',
+            'console.log(soll === auchSoll);§Dasselbe Array: true.',
+            'const gleich = soll.length === ist.length && soll.every((x, i) => x === ist[i]);§Inhalt vergleichen: gleiche Länge und jedes Element gleich.',
+            'console.log(gleich);',
+            'auchSoll[1] = 5;§Ändert das gemeinsame Array …',
+            'console.log(soll.join(", "));§… also auch soll.'
+          ], 'Arrays vergleichen: Referenz und Inhalt', { p: 'Hier unterscheiden sich Strings und Arrays: Bei Strings vergleicht `===` den Inhalt, bei Arrays und Objekten nur, ob es dasselbe Objekt ist. Den Inhalt prüft man mit `every` oder, bei einfachen Daten, mit `JSON.stringify(a) === JSON.stringify(b)`.', praxis: 'In React und Vue entscheidet genau dieser Vergleich, ob neu gezeichnet wird: Wer ein Array verändert statt ein neues zu bauen, behält dieselbe Referenz, und die Oberfläche bleibt stehen.' }),
+          C([
+            'const gescannt = [1003, 1001, 1002];§Artikelnummern in der Reihenfolge, in der sie gescannt wurden.',
+            'const erwartet = [1001, 1002, 1003];',
+            'const gleich = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);',
+            'console.log(gleich(gescannt, erwartet));§Gleiche Nummern, andere Reihenfolge: false.',
+            'console.log(gleich(gescannt.toSorted((a, b) => a - b), erwartet));§Sortierte Kopie: true.',
+            'console.log(gescannt.join(", "));§Das Original behält die Scan-Reihenfolge.'
+          ], 'Vergleichen ohne Rücksicht auf die Reihenfolge', { praxis: 'Lieferung gegen Bestellung prüfen, Teilnehmerlisten abgleichen: Ob alles da ist, hängt nicht von der Reihenfolge ab. Sortierte Kopien machen beide Listen vergleichbar.' }),
+          A.table(['Das eine', 'Das andere', 'Unterschied'], [
+            ['`arr.sort(f)`', '`arr.toSorted(f)`', 'sortiert das Array selbst oder liefert ein neues'],
+            ['`(a, b) => a - b`', '`(a, b) => b - a`', 'aufsteigend oder absteigend'],
+            ['`arr.sort()`', '`arr.sort((a, b) => a.localeCompare(b, "de"))`', 'Zeichencode oder deutsche Sortierreihenfolge'],
+            ['`arr.indexOf(x)`', '`binaereSuche(arr, x)`', 'lineare Suche, geht immer, oder binäre Suche, nur sortiert, dafür viel schneller'],
+            ['`a === b`', '`a.every((x, i) => x === b[i])`', 'dieselbe Referenz oder gleicher Inhalt'],
+            ['`const b = a`', '`const b = [...a]`', 'zweite Referenz oder echte Kopie']
+          ], 'Gegenstücke beim Sortieren und Vergleichen'),
+          A.table(['Aufgabe', 'JavaScript', 'Java', 'Python'], [
+            ['Zahlen aufsteigend', '`arr.sort((a, b) => a - b)`', '`Arrays.sort(arr)`', '`liste.sort()`'],
+            ['Sortierte Kopie', '`arr.toSorted(f)`', '`list.stream().sorted().toList()`', '`sorted(liste)`'],
+            ['Binäre Suche', 'selbst schreiben', '`Arrays.binarySearch(arr, x)`', '`bisect_left(liste, x)`'],
+            ['Inhalt vergleichen', '`every` oder `JSON.stringify`', '`Arrays.equals(a, b)`', '`a == b`']
+          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java: Sortieren](/code-lernen/kurs/java/sortieren/) und [Python: Sortieren](/code-lernen/kurs/python/sortieren/).')
+        ],
+        tips: [
+          A.warn('`sort()` ohne Vergleichsfunktion sortiert Zahlen als Text: `[10, 9, 1].sort()` ergibt `[1, 10, 9]`. Bei Zahlen immer `(a, b) => a - b` mitgeben.'),
+          A.warn('`sort` verändert das Array selbst und gibt **dasselbe** Array zurück. `const sortiert = preise.sort(…)` ist keine Kopie: `sortiert === preise` ist `true`.'),
+          A.tip('Beim Bubblesort von Hand: Zähle Vergleiche und Tauschvorgänge getrennt. Bei n Elementen hat der erste Durchlauf n - 1 Vergleiche, jeder weitere einen weniger.')
+        ],
+        quiz: [
+          A.q('Wie sieht `[2, 6, 1, 3, 5, 4]` nach dem ersten Bubblesort-Durchlauf aus?', ['[2, 1, 3, 5, 4, 6]', '[1, 2, 3, 4, 5, 6]', '[2, 1, 6, 3, 5, 4]', '[1, 2, 6, 3, 5, 4]'], 0, 'Die 6 wandert Tausch für Tausch nach hinten. Die anderen Werte rücken je eine Stelle nach vorn.'),
+          A.q('Was liefert `[10, 9, 1].sort()`?', ['[1, 10, 9]', '[1, 9, 10]', '[10, 9, 1]', '[9, 10, 1]'], 0, 'Ohne Vergleichsfunktion wird als Text verglichen: "1" vor "10" vor "9".'),
+          A.q('Was bedeutet ein negativer Rückgabewert der Vergleichsfunktion `(a, b) => …`?', ['a kommt vor b', 'b kommt vor a', 'a und b werden entfernt', 'a und b sind gleich'], 0, 'Negativ: a zuerst. Positiv: b zuerst. Null: Reihenfolge bleibt.'),
+          A.q('Was liefert `[1, 2] === [1, 2]`?', ['false', 'true', 'undefined', 'einen TypeError'], 0, 'Zwei Array-Literale sind zwei verschiedene Objekte. === vergleicht die Referenz.'),
+          A.q('Welche Voraussetzung braucht die binäre Suche?', ['Das Array muss sortiert sein', 'Das Array muss eine gerade Länge haben', 'Das gesuchte Element muss vorhanden sein', 'Das Array darf nur Zahlen enthalten'], 0, 'Nur in einem sortierten Array weiß man nach dem Vergleich mit der Mitte, in welcher Hälfte weitergesucht wird.'),
+          A.q('Wie viele Schritte braucht die binäre Suche bei 1000 Elementen höchstens?', ['10', '500', '1000', '100'], 0, 'Jeder Schritt halbiert den Bereich. 2 hoch 10 ist 1024, also reichen 10 Schritte.')
+        ],
+        tasks: [
+          PP('Bestseller-Ranking: Was gibt das Programm aus?', ['const verkauft = [120, 35, 8, 1500];', 'console.log(verkauft.sort().join(" "));', 'console.log(verkauft.sort((a, b) => b - a).join(" "));'], '120 1500 35 8\n1500 120 35 8', 'Wie vergleicht sort ohne Vergleichsfunktion?', 'Als Text: "120" vor "1500" (2 vor 5), dann "35", dann "8". Mit b - a absteigend nach Zahlenwert.'),
+          PP('Referenzen: Was gibt das Programm aus?', ['const a = [3, 1, 2];', 'const b = a.sort((x, y) => x - y);', 'const c = [...a];', 'c.push(4);', 'console.log(a.join(""), b === a, c.length);'], '123 true 4', 'Gibt sort eine Kopie zurück?', 'sort sortiert a selbst und gibt dasselbe Array zurück, also ist b === a. c ist eine echte Kopie, push ändert nur c.'),
+          A.js('Schreibe `binaereSuche(liste, gesucht)`: Gib den Index von `gesucht` im aufsteigend sortierten Array zurück, sonst `-1`. Nutze **nicht** `indexOf`.', 'function binaereSuche(liste, gesucht) {\n  // dein Code\n}', [
+            { fn: 'binaereSuche', args: [[999, 1999, 3490, 4950, 22900], 4950], expect: 3 },
+            { fn: 'binaereSuche', args: [[999, 1999, 3490, 4950, 22900], 2500], expect: -1 },
+            { fn: 'binaereSuche', args: [[42], 42], expect: 0 },
+            { fn: 'binaereSuche', args: [[], 5], expect: -1 },
+            { fn: 'binaereSuche', args: [[3, 8, 15, 23, 31, 42, 56], 3], expect: 0 }
+          ], 'links und rechts begrenzen den Bereich. Solange links <= rechts, die Mitte prüfen und eine Hälfte verwerfen.', 'function binaereSuche(liste, gesucht) {\n  let links = 0, rechts = liste.length - 1;\n  while (links <= rechts) {\n    const mitte = Math.floor((links + rechts) / 2);\n    if (liste[mitte] === gesucht) return mitte;\n    if (liste[mitte] < gesucht) links = mitte + 1;\n    else rechts = mitte - 1;\n  }\n  return -1;\n}'),
+          A.bug('Preisspanne: Der Shop zeigt als günstigsten Preis 19,99 € und als teuersten 9,99 €.', 'javascript', [
+            'const preise = [999, 22900, 1999, 4950];',
+            'const sortiert = preise.sort();',
+            'console.log("Günstigster:", sortiert[0], "Teuerster:", sortiert[sortiert.length - 1]);'
+          ], { line: 1, kind: 'logik', fixes: [
+            'const sortiert = preise.sort((a, b) => a - b);',
+            'const sortiert = preise.sort((a, b) => b - a);',
+            'const sortiert = preise.sort().reverse();',
+            'const sortiert = [...preise].sort();'
+          ], expect: 'Günstigster: 999 Teuerster: 22900' }, 'Wie vergleicht sort ohne Argument, als Zahl oder als Text?', 'Als Text steht "1999" vor "22900" vor "4950" vor "999". Erst die Vergleichsfunktion a - b sortiert nach Zahlenwert.'),
+          A.bug('Lagerabfrage: Artikel 1999 ist im Lager, die Suche meldet ihn als fehlend.', 'javascript', [
+            'function binaereSuche(liste, gesucht) {',
+            '  let links = 0, rechts = liste.length - 1;',
+            '  while (links <= rechts) {',
+            '    const mitte = Math.floor((links + rechts) / 2);',
+            '    if (liste[mitte] === gesucht) return mitte;',
+            '    if (liste[mitte] < gesucht) links = mitte + 1;',
+            '    else rechts = mitte - 1;',
+            '  }',
+            '  return -1;',
+            '}',
+            'const nummern = [4950, 999, 22900, 1999, 3490];',
+            'const pos = binaereSuche(nummern, 1999);',
+            'console.log(pos >= 0 ? "vorhanden" : "fehlt");'
+          ], { line: 11, kind: 'logik', fixes: [
+            'const pos = binaereSuche(nummern.sort((a, b) => a - b), 1999);',
+            'const pos = binaereSuche(nummern.sort((a, b) => b - a), 1999);',
+            'const pos = binaereSuche(nummern.reverse(), 1999);',
+            'const pos = binaereSuche(nummern, "1999");'
+          ], expect: 'vorhanden' }, 'Was setzt die binäre Suche über das Array voraus?', 'Die Funktion ist richtig, aber das Array ist unsortiert. Absteigend sortiert hilft nicht, weil die Funktion bei einem kleineren Mittelwert rechts weitersucht.'),
+          A.fill('Sortiere eine Kopie absteigend und vergleiche zwei Arrays nach Inhalt.', 'const absteigend = preise.{{toSorted}}((a, b) => {{b - a}});\nconst gleich = a.length === b.length && a.{{every}}((x, i) => x === b[i]);', 'Welche Methode sortiert, ohne das Original zu ändern? Welche prüft, ob alle Elemente eine Bedingung erfüllen?'),
+          A.choose('Alle drei Varianten geben den höchsten Preis aus. Welche ist am saubersten?', 'javascript', [
+            ['const preise = [1999, 4950, 999];', 'preise.sort((a, b) => a - b);', 'console.log(preise[preise.length - 1]);'],
+            ['const preise = [1999, 4950, 999];', 'console.log(Math.max(...preise));'],
+            ['const preise = [1999, 4950, 999];', 'console.log(preise.reduce((max, p) => (p > max ? p : max)));']
+          ], { a: 1, expect: '4950' }, 'Welche Variante verändert nichts und sortiert nicht unnötig?', 'Math.max sagt direkt, was gesucht ist, und läuft einmal durch. Variante 1 sortiert das Original um, nur um einen Wert zu lesen. Variante 3 ist korrekt, baut aber nach, was Math.max schon kann.')
+        ]
+      },
+
+      /* ---------- 9. Klassen und Objekte ---------- */
       {
         concept: 'oop', standalone: true, domain: 'shop', stage: 3,
         title: 'Klassen und Objekte: aus Arrays wird der Artikel',
@@ -467,7 +800,7 @@
           A.table(['JavaScript', 'Java', 'Python'], [
             ['`constructor(name) { this.name = name; }`', '`Artikel(String name) { this.name = name; }`', '`def __init__(self, name): self.name = name`'],
             ['`new Artikel("Maus", 1999, 35)`', '`new Artikel("Maus", 1999, 35)`', '`Artikel("Maus", 1999, 35)`']
-          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 7](/code-lernen/kurs/java/oop/) und [Python, Modul 7](/code-lernen/kurs/python/oop/).')
+          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 9](/code-lernen/kurs/java/oop/) und [Python, Modul 9](/code-lernen/kurs/python/oop/).')
         ],
         tips: [
           A.warn('Vergiss in Methoden innerhalb einer Klasse nicht `this.` vor Attributen: `this.lager`, sonst sucht JavaScript eine lokale Variable `lager`.')
@@ -506,7 +839,7 @@
         ]
       },
 
-      /* ---------- 8. Kapselung ---------- */
+      /* ---------- 10. Kapselung ---------- */
       {
         id: 'kapselung', standalone: true, domain: 'shop', stage: 3,
         title: 'Kapselung: Lagerbestand und Passwort schützen',
@@ -540,7 +873,7 @@
           A.table(['JavaScript', 'Java', 'Python'], [
             ['`#lager` (echt privat)', '`private int lager;`', '`self._lager` (Konvention)'],
             ['`get lager() { … }` / `set lager(v) { … }`', '`getLager()` / `setLager(int v)`', '`@property` / `@lager.setter`']
-          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 8](/code-lernen/kurs/java/kapselung/) und [Python, Modul 8](/code-lernen/kurs/python/kapselung/).')
+          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 10](/code-lernen/kurs/java/kapselung/) und [Python, Modul 10](/code-lernen/kurs/python/kapselung/).')
         ],
         tips: [
           A.warn('Private Felder (`#lager`) müssen am Anfang der Klasse deklariert werden, bevor der `constructor` sie verwendet.')
@@ -586,7 +919,7 @@
         ]
       },
 
-      /* ---------- 9. Vererbung & Polymorphie ---------- */
+      /* ---------- 11. Vererbung & Polymorphie ---------- */
       {
         id: 'vererbung', standalone: true, domain: 'shop', stage: 3,
         title: 'Vererbung und Polymorphie: Artikelarten und Zahlungsmethoden',
@@ -632,7 +965,7 @@
             ['`class Digital extends Artikel`', '`class Digital extends Artikel`', '`class Digital(Artikel):`'],
             ['`super(name, preis);`', '`super(name, preis);`', '`super().__init__(name, preis)`'],
             ['Duck Typing (Interfaces in TypeScript)', '`interface` + `implements`', 'Duck Typing / `ABC`']
-          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 9](/code-lernen/kurs/java/vererbung/), [Python, Modul 9](/code-lernen/kurs/python/vererbung/) und [Modellieren: Polymorphie](/code-lernen/kurs/oop/poly/).')
+          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 11](/code-lernen/kurs/java/vererbung/), [Python, Modul 11](/code-lernen/kurs/python/vererbung/) und [Modellieren: Polymorphie](/code-lernen/kurs/oop/poly/).')
         ],
         tips: [
           A.warn('Greifst du im Konstruktor einer Unterklasse vor `super(...)` auf `this` zu, wirft JavaScript sofort einen `ReferenceError`.')
@@ -664,7 +997,7 @@
         ]
       },
 
-      /* ---------- 10. Exceptions ---------- */
+      /* ---------- 12. Exceptions ---------- */
       {
         concept: 'err', standalone: true, domain: 'shop', stage: 3,
         title: 'Exceptions: Fehler abfangen statt abstürzen',
@@ -709,7 +1042,7 @@
           A.table(['JavaScript', 'Java', 'Python'], [
             ['`try { … } catch (e) { … } finally { … }`', '`try { … } catch (Typ e) { … } finally { … }`', '`try: … except Typ as e: … finally: …`'],
             ['`throw new Error("…");`', '`throw new IllegalArgumentException("…");`', '`raise ValueError("…")`']
-          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 10](/code-lernen/kurs/java/err/) und [Python, Modul 10](/code-lernen/kurs/python/err/).')
+          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 12](/code-lernen/kurs/java/err/) und [Python, Modul 12](/code-lernen/kurs/python/err/).')
         ],
         tips: [
           A.warn('Nie einen leeren `catch (e) {}`-Block schreiben! Er verschluckt Fehler spurlos. Mindestens loggen (inkl. **Stacktrace** `e.stack`) oder dem Nutzer sauber melden.')
@@ -747,14 +1080,14 @@
         ]
       },
 
-      /* ---------- 11. Architektur ---------- */
+      /* ---------- 13. Architektur ---------- */
       {
         id: 'architektur', standalone: true, domain: 'shop', stage: 4,
         title: 'Zusammenhänge: Warenkorb, Position, Artikel und RabattRechner',
         goal: 'Du liest das 4-Klassen-Shop-Modell in JavaScript, erkennst Zuständigkeiten (Single Responsibility) und verfolgst Aufrufe über Klassen- und Sequenzdiagramm.',
         terms: ['Klassendiagramm', 'Sequenzdiagramm', 'Komposition', 'Assoziation', 'Single Responsibility'],
         parts: [
-          A.text('Vier Klassen, eine Bestellung', 'Hier kommt alles aus den Modulen 5 bis 9 zusammen – exakt dasselbe 4-Klassen-Modell wie in Java, Python und im Modellieren-Kurs. Jede Klasse hat **eine klare Aufgabe** (**Single Responsibility**): `Artikel` hält Name und Preis, `Position` rechnet Preis × Menge, `Warenkorb` sammelt Positionen (**Komposition**) und `RabattRechner` kennt die Rabattregel.'),
+          A.text('Vier Klassen, eine Bestellung', 'Hier kommt alles aus den Modulen 5 bis 11 zusammen – exakt dasselbe 4-Klassen-Modell wie in Java, Python und im Modellieren-Kurs. Jede Klasse hat **eine klare Aufgabe** (**Single Responsibility**): `Artikel` hält Name und Preis, `Position` rechnet Preis × Menge, `Warenkorb` sammelt Positionen (**Komposition**) und `RabattRechner` kennt die Rabattregel.'),
           A.uml('klasse Warenkorb\n  - positionen: Array<Position>\n  + hinzufuegen(a: Artikel, menge: number): void\n  + summeInCent(): number\nklasse Position\n  - menge: number\n  + betragInCent(): number\nklasse Artikel\n  - name: String\n  - preisInCent: number\n  + getPreisInCent(): number\nklasse RabattRechner\n  + rabattInCent(summeInCent: number): number\nWarenkorb "1" *-- "*" Position : enthält\nPosition "*" --> "1" Artikel', 'Das Klassendiagramm', 'Komposition (`*--`) zwischen Warenkorb und Position, gerichtete Assoziation (`-->`) von Position zu Artikel.'),
           C([
             'class Artikel {',
@@ -793,8 +1126,8 @@
             ['RabattRechner', 'Checkout', '2689', 'ret']
           ], 'Derselbe Aufruf im Sequenzdiagramm'),
           A.table(['Dasselbe Modell in anderen Kursen', 'Direktlink'], [
-            ['Java, Modul 11', '[Java: Zusammenhänge](/code-lernen/kurs/java/architektur/)'],
-            ['Python, Modul 11', '[Python: Zusammenhänge](/code-lernen/kurs/python/architektur/)'],
+            ['Java, Modul 13', '[Java: Zusammenhänge](/code-lernen/kurs/java/architektur/)'],
+            ['Python, Modul 13', '[Python: Zusammenhänge](/code-lernen/kurs/python/architektur/)'],
             ['Modellieren, Lektion 7', '[Modellieren: Entwurf](/code-lernen/kurs/oop/entwurf/)']
           ], 'Quer durch alle Sprachen')
         ],
@@ -835,7 +1168,7 @@
         ]
       },
 
-      /* ---------- 12. Clean Code ---------- */
+      /* ---------- 14. Clean Code ---------- */
       {
         id: 'clean', standalone: true, domain: 'shop', stage: 4,
         title: 'Clean Code: lesbar schreiben, was andere lesen müssen',
@@ -866,8 +1199,8 @@
             ['eine Funktion rechnet, formatiert und druckt', 'in kleine Funktionen aufteilen', 'Single Responsibility']
           ], 'Checkliste für sauberen Code'),
           A.table(['Dasselbe in anderen Kursen', 'Direktlink'], [
-            ['Java: Clean Code', '[Java, Modul 12](/code-lernen/kurs/java/clean/)'],
-            ['Python: Clean Code', '[Python, Modul 12](/code-lernen/kurs/python/clean/)']
+            ['Java: Clean Code', '[Java, Modul 14](/code-lernen/kurs/java/clean/)'],
+            ['Python: Clean Code', '[Python, Modul 14](/code-lernen/kurs/python/clean/)']
           ], 'Sprachvergleich')
         ],
         tips: [
@@ -899,7 +1232,7 @@
         ]
       },
 
-      /* ---------- 13. Bug-Arena ---------- */
+      /* ---------- 15. Bug-Arena ---------- */
       {
         id: 'bugs', standalone: true, domain: 'shop', stage: 4,
         title: 'Bug-Arena: Fehler finden und beheben',
@@ -973,7 +1306,7 @@
         ]
       },
 
-      /* ---------- 14. Vertiefung: JSON, async/await & DOM ---------- */
+      /* ---------- 16. Vertiefung: JSON, async/await & DOM ---------- */
       {
         id: 'adv', standalone: true, domain: 'shop', stage: 4,
         title: 'Vertiefung: JSON, async/await und Webseiten (DOM)',

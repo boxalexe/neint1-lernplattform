@@ -1,4 +1,4 @@
-/* Kurs: C# – 14 Module nach dem Java-/Python-Muster (Onlineshop, Login, Ticketsystem) */
+/* Kurs: C# – 16 Module nach dem Java-/Python-Muster (Onlineshop, Login, Ticketsystem) */
 (function () {
   'use strict';
   const A = window.Academy, C = (lines, h, o) => A.code('csharp', lines, h, o);
@@ -8,7 +8,7 @@
   A.track({
     id: 'csharp', title: 'C#', tag: 'C#',
     desc: 'Die moderne Sprache der .NET-Welt am durchgehenden Onlineshop-Projekt: von Console.WriteLine, Datentypen und Methoden über List<T>, Properties, Interfaces und Architektur bis zu Clean Code, Bug-Arena und LINQ.',
-    intro: 'C# (gesprochen „C Sharp“) ist streng typisiert und objektorientiert wie Java, aber oft kompakter: Properties, String-Interpolation mit `$`, `switch`-Ausdrücke und LINQ sparen viel Schreibarbeit. Wie in Java, Python und JavaScript zieht sich ein **Onlineshop für IT-Zubehör** als roter Faden durch alle 14 Module – ergänzt um **Benutzerverwaltung** und **IT-Ticketsystem**.\n\nZum Ausprobieren auf deinem Rechner brauchst du das **.NET SDK** (dotnet.microsoft.com): `dotnet new console -o ShopDemo` anlegen und mit `dotnet run` starten. Seit C# 9 erlaubt `Program.cs` Top-Level-Statements direkt ohne Klasse drumherum.',
+    intro: 'C# (gesprochen „C Sharp“) ist streng typisiert und objektorientiert wie Java, aber oft kompakter: Properties, String-Interpolation mit `$`, `switch`-Ausdrücke und LINQ sparen viel Schreibarbeit. Wie in Java, Python und JavaScript zieht sich ein **Onlineshop für IT-Zubehör** als roter Faden durch alle 16 Module – ergänzt um **Benutzerverwaltung** und **IT-Ticketsystem**.\n\nZum Ausprobieren auf deinem Rechner brauchst du das **.NET SDK** (dotnet.microsoft.com): `dotnet new console -o ShopDemo` anlegen und mit `dotnet run` starten. Seit C# 9 erlaubt `Program.cs` Top-Level-Statements direkt ohne Klasse drumherum.',
     lessons: [
       /* ---------- 1. Erstes Programm ---------- */
       {
@@ -17,7 +17,7 @@
         goal: 'Du gibst Text mit Console.WriteLine und Console.Write aus, kennst Top-Level-Statements gegen die klassische Main-Methode und weißt, wie C# mit dem .NET SDK übersetzt und gestartet wird.',
         terms: ['Quellcode', 'Compiler', 'Syntaxfehler'],
         parts: [
-          A.text('Der rote Faden dieses Kurses', 'Durch alle 14 Module wächst derselbe Onlineshop wie in Java, Python und JavaScript: Heute druckt er eine Bestellbestätigung, danach speichert er Preise in Cent, berechnet Versandkosten und Rabatte, durchsucht Ticketlisten und wird schließlich zum sauberen 4-Klassen-Modell ausgebaut.'),
+          A.text('Der rote Faden dieses Kurses', 'Durch alle 16 Module wächst derselbe Onlineshop wie in Java, Python und JavaScript: Heute druckt er eine Bestellbestätigung, danach speichert er Preise in Cent, berechnet Versandkosten und Rabatte, durchsucht Ticketlisten und wird schließlich zum sauberen 4-Klassen-Modell ausgebaut.'),
           C([
             '// Bestellbestätigung für den Onlineshop§Ein Kommentar: alles hinter // ignoriert der Compiler.',
             'Console.WriteLine("Vielen Dank für deine Bestellung!");§Gibt die Zeile aus und macht danach einen Zeilenumbruch. Jede Anweisung endet mit ;.',
@@ -383,7 +383,315 @@
         ]
       },
 
-      /* ---------- 7. Klassen und Objekte ---------- */
+      /* ---------- 7. Texte verarbeiten ---------- */
+      {
+        id: 'texte', standalone: true, domain: 'tickets', stage: 2,
+        title: 'Texte verarbeiten: Konfigurationen, Namen und Dateinamen',
+        goal: 'Du zerlegst Texte, liest Werte aus Konfigurationszeilen, änderst sie und setzt alles wieder zusammen, vergleichst Strings richtig, baust Texte mit StringBuilder und erzeugst Dateinamen mit fester Breite.',
+        terms: ['String', ['Unveränderlich (immutable)', 'unveränderlich'], 'StringBuilder', 'Schaltjahr'],
+        parts: [
+          A.text('Text ist das häufigste Datenformat', 'Konfigurationsdateien, Logzeilen, Namen aus einer Datenbank, Dateinamen mit Datum: Ein großer Teil der Arbeit im IT-Alltag besteht darin, Text zu zerlegen, zu prüfen und neu zusammenzusetzen. Wie das Zeichen für Zeichen funktioniert, zeigt die Lektion [Texte im Pseudocode](/code-lernen/kurs/pseudo/texte/). `Split` und `string.Join` kennst du aus der [Listen-Lektion](/code-lernen/kurs/csharp/coll/). Hier geht es um die typischen Aufgaben dahinter.\n\nEine Regel gilt für alles in dieser Lektion: Ein `string` ist in C# **unveränderlich**. Jede Methode wie `ToUpper` oder `Replace` liefert einen **neuen** String, das Original bleibt, wie es war.'),
+          A.table(['Ausdruck', 'Liefert', 'Beispiel mit `t = "Funkmaus"`'], [
+            ['`t.Length`', 'Anzahl der Zeichen, eine Eigenschaft ohne Klammern', '`8`'],
+            ['`t[i]`, `t[^1]`', 'Zeichen an Index `i`, mit `^` von hinten gezählt', '`t[4]` ist `\'m\'`, `t[^1]` ist `\'s\'`'],
+            ['`t.Substring(start, länge)`', 'Ausschnitt ab `start` mit `länge` Zeichen', '`t.Substring(4, 2)` ist `"ma"`'],
+            ['`t[a..b]`', 'Ausschnitt von Index `a` bis `b - 1`', '`t[0..4]` ist `"Funk"`'],
+            ['`t.IndexOf(x)` / `t.LastIndexOf(x)`', 'erste oder letzte Position von `x`, sonst `-1`', '`t.IndexOf(\'u\')` ist `1`, `t.LastIndexOf(\'u\')` ist `6`'],
+            ['`t.Contains(x)`', '`true` oder `false`', '`t.Contains("maus")` ist `true`'],
+            ['`t.StartsWith(x)` / `t.EndsWith(x)`', 'beginnt oder endet der Text mit `x`?', '`t.EndsWith("maus")` ist `true`'],
+            ['`t.ToUpper()` / `t.ToLower()`', 'neuer Text in Groß- oder Kleinbuchstaben', '`"FUNKMAUS"`'],
+            ['`t.Trim()`', 'neuer Text ohne Leerraum am Anfang und Ende', ''],
+            ['`t.Replace(a, b)`', 'ersetzt **jedes** Vorkommen', '`t.Replace("u", "o")` ist `"Fonkmaos"`'],
+            ['`$"{n:D2}"`', 'Zahl mit mindestens zwei Stellen, vorn mit Nullen', '`7` wird `"07"`']
+          ], 'Die wichtigsten String-Methoden'),
+          C([
+            'string config = "resolution: 1920x1080\\nfullscreen: true\\nvsync: true";§Drei Zeilen einer Konfigurationsdatei in einem String. \\n ist der Zeilenumbruch.',
+            'foreach (string zeile in config.Split(\'\\n\')) {§Am Zeilenumbruch zerlegen: ein Array mit drei Zeilen.',
+            '    int pos = zeile.IndexOf(\':\');§Wo endet der Schlüssel? Bei "resolution: 1920x1080" an Index 10.',
+            '    string schluessel = zeile.Substring(0, pos);§Ab Index 0 genau pos Zeichen: alles vor dem Doppelpunkt.',
+            '    string wert = zeile.Substring(pos + 1).Trim();§Ohne Länge geht Substring bis zum Ende. Trim entfernt das Leerzeichen.',
+            '    Console.WriteLine($"{schluessel} = {wert}");',
+            '}'
+          ], 'Eine Konfiguration zeilenweise auslesen', { praxis: 'So lesen Programme INI-Dateien, HTTP-Header (`Content-Type: text/html`) und einfache Einstellungsdateien. Für JSON gibt es `System.Text.Json`, aber viele Formate sind schlichte „Schlüssel: Wert“-Zeilen.' }),
+          C([
+            'string config = "resolution: 1920x1080\\nfullscreen: true\\nvsync: true";',
+            'string[] zeilen = config.Split(\'\\n\');',
+            'for (int i = 0; i < zeilen.Length; i++) {§for statt foreach, weil wir das Element im Array ersetzen wollen.',
+            '    if (zeilen[i].StartsWith("vsync:")) {',
+            '        zeilen[i] = "vsync: false";§Die Zeile neu bauen und ins Array zurückschreiben.',
+            '    }',
+            '}',
+            'config = string.Join("\\n", zeilen);§Gegenstück zu Split: wieder ein einziger Text, Zeilen durch \\n getrennt.',
+            'Console.WriteLine(config);',
+            'Console.WriteLine(config.Contains("vsync: false"));§Kontrolle: Steht die neue Zeile drin? True.'
+          ], 'Einen Wert ändern und alles wieder zusammensetzen', { praxis: 'Genau so arbeitet ein Einstellungsdialog: Datei lesen, eine Zeile ersetzen, Datei als Ganzes zurückschreiben. Der Rest der Datei bleibt Zeichen für Zeichen erhalten.' }),
+          C([
+            'using System.Text;§Ganz oben in der Datei, für StringBuilder.',
+            'string schluessel = new StringBuilder("wi").Append("dth").ToString();§Zur Laufzeit gebaut, wie ein Text aus einer Datei: Inhalt "width".',
+            'Console.WriteLine(schluessel == "width");§== vergleicht bei string den **Inhalt**: True.',
+            'Console.WriteLine(ReferenceEquals(schluessel, "width"));§Dasselbe Objekt? Nein: False.',
+            'Console.WriteLine(schluessel == "Width");§Ein Großbuchstabe Unterschied: False.',
+            'Console.WriteLine(string.Equals(schluessel, "WIDTH", StringComparison.OrdinalIgnoreCase));§Ohne Rücksicht auf Groß- und Kleinschreibung: True.'
+          ], 'Trocken: == und ReferenceEquals', { p: 'Anders als in Java ist `==` bei `string` in C# so umgebaut, dass es den Inhalt vergleicht. Ob zwei Variablen auf dasselbe Objekt zeigen, fragt man ausdrücklich mit `ReferenceEquals`. Das braucht man bei Texten praktisch nie.', praxis: 'Benutzernamen, Befehle und Dateiendungen vergleicht man meist ohne Groß- und Kleinschreibung. `StringComparison.OrdinalIgnoreCase` ist dafür der übliche Weg, weil es nicht von der Spracheinstellung des Rechners abhängt.' }),
+          C([
+            'string satz = "Heute Morgen habe ich Tee getrunken.";',
+            'string[] woerter = satz.Split(\' \');',
+            'for (int i = 1; i < woerter.Length; i += 2) {§Jedes zweite Wort: Index 1, 3 und 5.',
+            '    woerter[i] = new string(\'*\', woerter[i].Length);§new string(zeichen, anzahl) wiederholt ein Zeichen.',
+            '}',
+            'Console.WriteLine(string.Join(" ", woerter));§"getrunken." hat mit Punkt 10 Zeichen, also 10 Sterne.'
+          ], 'Jedes zweite Wort maskieren', { praxis: 'Maskieren gehört zum Datenschutz-Alltag: Kreditkarten als `**** **** **** 4242`, Passwörter in Logdateien, Schimpfwortfilter im Chat. Strings ändert man dabei nie direkt, man baut neue.' }),
+          C([
+            'using System.Text;',
+            'var sb = new StringBuilder();§Ein veränderlicher Puffer für Text.',
+            'for (int nr = 1004; nr <= 1006; nr++) {',
+            '    if (sb.Length > 0) sb.Append(", ");§Das Trennzeichen nur zwischen den Stücken.',
+            '    sb.Append(nr);',
+            '}',
+            'string liste = sb.ToString();',
+            'Console.WriteLine(liste);',
+            'Console.WriteLine(liste.Split(", ").Length);§Gegenstück: wieder zerlegen, zurück bei drei Stücken.',
+            'char[] zeichen = liste.ToCharArray();§Strings haben kein Reverse: erst in ein char-Array umwandeln …',
+            'Array.Reverse(zeichen);§… das Array umdrehen …',
+            'Console.WriteLine(new string(zeichen));§… und daraus einen neuen String bauen.'
+          ], 'Gegenstücke: sammeln und verbinden, zerlegen und umdrehen', { p: 'Texte mit `+=` in einer Schleife zu verlängern, erzeugt in jedem Durchlauf einen neuen String und kopiert alles Bisherige. Ein **StringBuilder** hängt an denselben Puffer an. Bei drei Stücken egal, bei 100.000 Logzeilen ein Unterschied von Sekunden.', praxis: 'Berichte, CSV-Exporte und HTML-Tabellen entstehen genau so: in einer Schleife Stück für Stück in einen StringBuilder, am Ende einmal `ToString()`.' }),
+          C([
+            'string wort = "Funkmaus";',
+            'Console.WriteLine(wort.Substring(4, 2));§Ab Index 4 **zwei Zeichen**: "ma". In Java hieße substring(4, 2) „bis Index 2“ und würde abbrechen.',
+            'Console.WriteLine(wort[4..6]);§Der Bereich 4..6 meint Index 4 bis 5: ebenfalls "ma".',
+            'string eingabe = "Tee  getrunken";§Zwei Leerzeichen zwischen den Wörtern.',
+            'Console.WriteLine(eingabe.Split(\' \').Length);§Dazwischen entsteht ein leeres Stück: 3.',
+            'Console.WriteLine(eingabe.Split(\' \', StringSplitOptions.RemoveEmptyEntries).Length);§Leere Stücke weglassen: 2.',
+            'Console.WriteLine(string.Join("|", "proxy: http://10.0.0.1:8080".Split(\':\', 2)));§Höchstens zwei Teile, der Rest bleibt im letzten: proxy| http://10.0.0.1:8080.'
+          ], 'Falle: Substring, leere Stücke und Split mit Grenze', { p: 'Der zweite Parameter von `Substring` ist die **Länge**, nicht das Ende. Wer aus Java kommt, liegt hier regelmäßig daneben. Der Bereichsoperator `[a..b]` arbeitet dagegen mit dem Ende, genau wie `substring` in Java.', praxis: 'Benutzereingaben und kopierte Tabellen enthalten oft doppelte Leerzeichen. `RemoveEmptyEntries` gehört deshalb fast immer dazu, wenn man nach Wörtern trennt.' }),
+          C([
+            'static int MaxTag(int jahr, int monat) {',
+            '    if (monat == 4 || monat == 6 || monat == 9 || monat == 11) return 30;',
+            '    if (monat == 2) {§**Schaltjahr**: durch 4 teilbar, aber nicht durch 100, es sei denn durch 400.',
+            '        return (jahr % 4 == 0 && jahr % 100 != 0) || jahr % 400 == 0 ? 29 : 28;',
+            '    }',
+            '    return 31;',
+            '}',
+            'int jahr = 2024, monat = 2;',
+            'Console.WriteLine($"Import_{jahr:D4}{monat:D2}{MaxTag(jahr, monat):D2}.csv");§:D2 füllt auf zwei Stellen mit führender Null auf, :D4 auf vier.',
+            'Console.WriteLine($"{MaxTag(2100, 2)} {MaxTag(2000, 2)}");§2100 ist durch 100 teilbar, aber nicht durch 400: 28. 2000 ist durch 400 teilbar: 29.',
+            'Console.WriteLine(DateTime.DaysInMonth(2024, 2));§Gegenprobe mit der eingebauten Methode: 29.'
+          ], 'Dateinamen mit fester Breite und Monatsende', { p: 'C# kennt das Monatsende selbst: `DateTime.DaysInMonth(jahr, monat)` und `DateTime.IsLeapYear(jahr)`. Die eigene Funktion ist in der Prüfung gefragt, weil sie die Regel sichtbar macht.', praxis: 'Datum mit fester Breite im Dateinamen (`20240229`) sorgt dafür, dass die Dateien im Explorer alphabetisch gleich chronologisch sortiert sind.' }),
+          A.table(['Hin', 'Zurück', 'Wofür'], [
+            ['`text.Split(\'\\n\')`', '`string.Join("\\n", zeilen)`', 'Datei in Zeilen zerlegen und wieder zusammensetzen'],
+            ['`zeile.Substring(0, pos)`', '`zeile.Substring(pos + 1)`', 'Teil vor und Teil hinter einer Stelle'],
+            ['`t.IndexOf(x)`', '`t.LastIndexOf(x)`', 'von vorn oder von hinten suchen'],
+            ['`t.ToUpper()`', '`t.ToLower()`', 'Groß- und Kleinschreibung, aber kein verlustfreier Rückweg'],
+            ['`zahl.ToString()`', '`int.Parse(text)`', 'Zahl zu Text und zurück'],
+            ['`sb.Append(x)`', '`sb.ToString()`', 'Stücke sammeln und als fertigen String abholen']
+          ], 'Gegenstücke bei Texten'),
+          A.table(['Aufgabe', 'C#', 'Java', 'Python'], [
+            ['Länge', '`t.Length`', '`t.length()`', '`len(t)`'],
+            ['Ausschnitt', '`t.Substring(start, länge)`', '`t.substring(start, ende)`', '`t[start:ende]`'],
+            ['Inhalt vergleichen', '`a == b`', '`a.equals(b)`', '`a == b`'],
+            ['Text bauen', '`StringBuilder`', '`StringBuilder`', '`"".join(teile)`']
+          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java: Texte](/code-lernen/kurs/java/texte/) und [Python: Texte](/code-lernen/kurs/python/texte/).')
+        ],
+        tips: [
+          A.warn('Strings sind unveränderlich: `t.Replace("e", "a");` allein ändert nichts. Richtig ist `t = t.Replace("e", "a");`.'),
+          A.warn('`IndexOf` liefert `-1`, wenn nichts gefunden wird. `Substring(0, -1)` wirft dann eine `ArgumentOutOfRangeException`. Vor dem Ausschneiden prüfen.'),
+          A.tip('`\'a\'` ist ein `char`, `"a"` ein `string`. `Split` und `IndexOf` nehmen beides, `new string(\'*\', 3)` nur ein `char`.')
+        ],
+        quiz: [
+          A.q('Was liefert `"Funkmaus"[4]`?', ['\'m\'', '\'k\'', '\'a\'', '"Funk"'], 0, 'Gezählt wird ab 0: F ist 0, u ist 1, n ist 2, k ist 3, m ist 4.'),
+          A.q('Was liefert `"Funkmaus".Substring(4, 2)`?', ['"ma"', '"m"', '"nk"', 'eine ArgumentOutOfRangeException'], 0, 'In C# ist der zweite Parameter die Länge: ab Index 4 zwei Zeichen.'),
+          A.q('Was liefert `"a;b;;c".Split(\';\').Length`?', ['4', '3', '5', '2'], 0, 'Zwischen den beiden Semikolons steht ein leeres Feld: "a", "b", "", "c".'),
+          A.q('Was liefert `"Tee".Replace("e", "a")`?', ['"Taa"', '"Tae"', '"Tee"', '"Ta"'], 0, 'In C# ersetzt Replace jedes Vorkommen. In JavaScript wäre es nur das erste.'),
+          A.q('Warum nimmt man in einer langen Schleife einen `StringBuilder` statt `+=`?', ['Weil += jedes Mal einen neuen String baut und alles kopiert', 'Weil += bei Strings einen Compilerfehler auslöst', 'Weil StringBuilder automatisch Trennzeichen einfügt', 'Weil += nur bei Zahlen funktioniert'], 0, 'Strings sind unveränderlich. StringBuilder hängt an einen Puffer an, ohne jedes Mal neu zu kopieren.'),
+          A.q('Ist 1900 ein Schaltjahr?', ['Nein: durch 100 teilbar, nicht durch 400', 'Ja: 1900 ist durch 4 teilbar', 'Ja: Jahrhundertjahre sind es immer', 'Nein: 1900 ist nicht durch 4 teilbar'], 0, 'Jahrhundertjahre sind nur Schaltjahre, wenn sie durch 400 teilbar sind: 2000 ja, 1900 und 2100 nicht.')
+        ],
+        tasks: [
+          PP('Datenschutz im Log: Was gibt das Programm aus?', ['string[] w = "Das Passwort lautet Sommer2026 und bleibt geheim".Split(\' \');', 'for (int i = 1; i < w.Length; i += 2) {', '    w[i] = new string(\'*\', w[i].Length);', '}', 'Console.WriteLine(string.Join(" ", w));'], 'Das ******** lautet ********** und ****** geheim', 'Zähle die Wörter ab 0. Ersetzt werden die mit ungeradem Index.', 'Index 1 Passwort (8 Zeichen), 3 Sommer2026 (10), 5 bleibt (6).'),
+          PP('Serienbrief: Die Datenbank liefert „Nachname, Vorname“. Was gibt das Programm aus?', ['string roh = "Müller, Lisa";', 'string[] teile = roh.Split(\',\');', 'string nachname = teile[0], vorname = teile[1].Trim();', 'Console.WriteLine($"Anrede: {vorname} {nachname}");', 'Console.WriteLine($"{nachname.Length} {vorname[0]}");'], 'Anrede: Lisa Müller\n6 L', 'Nach dem Komma steht ein Leerzeichen. Wo wird es entfernt?', 'Split trennt am Komma, Trim entfernt das Leerzeichen vor „Lisa“. Müller hat 6 Zeichen, das ü zählt als eines.'),
+          PP('Artikelnummer zerlegen: Was gibt das Programm aus?', ['string nr = "DE-2024-00815";', 'int a = nr.IndexOf(\'-\');', 'int b = nr.LastIndexOf(\'-\');', 'Console.WriteLine(nr.Substring(a + 1, 4));', 'Console.WriteLine(nr.Substring(b + 1));', 'Console.WriteLine(int.Parse(nr.Substring(b + 1)));'], '2024\n00815\n815', 'Der zweite Parameter von Substring ist eine Länge. Was macht int.Parse mit führenden Nullen?', 'Ab dem ersten Bindestrich vier Zeichen: 2024. Hinter dem letzten Bindestrich steht 00815 als Text. int.Parse macht daraus die Zahl 815, die Nullen fallen weg.'),
+          A.bug('Konfiguration einlesen: Das Programm bricht in der ersten Zeile mit einer IndexOutOfRangeException ab.', 'csharp', [
+            'string[] zeilen = { "# Grafik", "vsync: true", "fullscreen: false" };',
+            'foreach (string zeile in zeilen) {',
+            '    string wert = zeile.Split(\':\')[1].Trim();',
+            '    Console.WriteLine(wert);',
+            '}'
+          ], { line: 2, kind: 'laufzeit', fixes: [
+            '    if (!zeile.Contains(\':\')) continue;\n    string wert = zeile.Split(\':\')[1].Trim();',
+            '    string wert = zeile.Split(\':\')[0].Trim();',
+            '    string wert = zeile.Split(\':\', 1)[1].Trim();',
+            '    string wert = zeile.Split(\' \')[1].Trim();'
+          ], expect: 'true\nfalse' }, 'Wie viele Teile liefert Split bei einer Zeile ohne Doppelpunkt?', 'Die Kommentarzeile hat keinen Doppelpunkt. Split liefert ein einziges Stück, Index 1 gibt es nicht. Solche Zeilen überspringt man vorher.'),
+          PP('Import-Dateinamen: Was gibt das Programm aus?', ['static int MaxTag(int jahr, int monat) {', '    if (monat == 4 || monat == 6 || monat == 9 || monat == 11) return 30;', '    if (monat == 2) return (jahr % 4 == 0 && jahr % 100 != 0) || jahr % 400 == 0 ? 29 : 28;', '    return 31;', '}', 'int[,] daten = { { 2023, 12 }, { 2022, 2 }, { 2026, 4 } };', 'for (int i = 0; i < 3; i++) {', '    int j = daten[i, 0], m = daten[i, 1];', '    Console.WriteLine($"Import_{j}{m:D2}{MaxTag(j, m):D2}");', '}'], 'Import_20231231\nImport_20220228\nImport_20260430', 'Ist 2022 ein Schaltjahr? Wie viele Tage hat der April?', 'Dezember hat 31 Tage, 2022 ist nicht durch 4 teilbar, also hat der Februar 28 Tage, der April hat 30.'),
+          A.fill('Lies den Wert hinter dem Doppelpunkt aus.', 'int pos = zeile.{{IndexOf}}(\':\');\nstring wert = zeile.{{Substring}}(pos + 1).Trim();', 'Erst die Position suchen, dann ab der Stelle dahinter ausschneiden.'),
+          A.choose('Alle drei Varianten geben gleich viele Sterne aus. Welche ist am saubersten?', 'csharp', [
+            ['string wort = "Headset";', 'string sterne = "";', 'foreach (char z in wort) {', '    sterne += "*";', '}', 'Console.WriteLine(sterne);'],
+            ['string wort = "Headset";', 'Console.WriteLine(new string(\'*\', wort.Length));'],
+            ['string wort = "Headset";', 'Console.WriteLine(string.Concat(Enumerable.Repeat("*", wort.Length)));']
+          ], { a: 1, expect: '*******' }, 'Welche Variante sagt in einer Zeile, was passieren soll?', 'new string(\'*\', n) drückt die Absicht direkt aus. Die Schleife baut in jedem Durchlauf einen neuen String. Die LINQ-Variante ist richtig, aber umständlich.')
+        ]
+      },
+
+      /* ---------- 8. Sortieren, Suchen, Vergleichen ---------- */
+      {
+        id: 'sortieren', standalone: true, domain: 'shop', stage: 2,
+        title: 'Sortieren, Suchen und Vergleichen: Bubblesort, Array.Sort und BinarySearch',
+        goal: 'Du führst Bubblesort von Hand und in C# aus, sortierst auf- und absteigend und nach eigenem Schlüssel, suchst binär mit Array.BinarySearch und vergleichst Arrays nach Inhalt und nach Referenz.',
+        terms: [['Bubble Sort', 'Bubblesort'], ['Stabiles Sortierverfahren', 'stabil'], ['Lineare Suche', 'lineare Suche', 'linearen Suche'], ['Binäre Suche', 'binäre Suche', 'binären Suche'], 'O-Notation', 'Referenz', 'Zeichencode'],
+        parts: [
+          A.text('Erst sortieren, dann schnell finden', '„Preis aufsteigend“ im Shop, die Bestsellerliste, das Telefonbuch: Sortierte Daten sind leichter zu lesen und viel schneller zu durchsuchen. Die **lineare Suche** aus der [Listen-Lektion](/code-lernen/kurs/csharp/coll/) prüft Element für Element, und genau das tun auch `Contains` und `Array.IndexOf`. In einem sortierten Array halbiert die **binäre Suche** den Suchbereich bei jedem Schritt. Beide Verfahren von Hand zeigt die Lektion [Standardalgorithmen im Pseudocode](/code-lernen/kurs/pseudo/algos/).\n\nIm Programmieralltag sortierst du mit `Array.Sort`, `List.Sort` oder LINQ. Ein Verfahren wie Bubblesort selbst zu schreiben, ist trotzdem Prüfungsstoff, und es zeigt, was in diesen Methoden steckt.'),
+          A.table(['Durchlauf', 'Vergleich', 'Tauschen?', 'Array danach'], [
+            ['1', '2 und 6', 'nein', '2, 6, 1, 3, 5, 4'],
+            ['1', '6 und 1', 'ja', '2, 1, 6, 3, 5, 4'],
+            ['1', '6 und 3', 'ja', '2, 1, 3, 6, 5, 4'],
+            ['1', '6 und 5', 'ja', '2, 1, 3, 5, 6, 4'],
+            ['1', '6 und 4', 'ja', '2, 1, 3, 5, 4, **6**'],
+            ['2', '2 und 1', 'ja', '1, 2, 3, 5, 4, **6**'],
+            ['2', '2 und 3', 'nein', '1, 2, 3, 5, 4, **6**'],
+            ['2', '3 und 5', 'nein', '1, 2, 3, 5, 4, **6**'],
+            ['2', '5 und 4', 'ja', '1, 2, 3, 4, **5**, **6**'],
+            ['3', '1 und 2, 2 und 3, 3 und 4', 'nein', '1, 2, 3, 4, 5, 6: kein Tausch, fertig']
+          ], 'Bubblesort von Hand: [2, 6, 1, 3, 5, 4]', 'Nach jedem Durchlauf steht der größte noch unsortierte Wert ganz hinten (fett). Der dritte Durchlauf tauscht nichts mehr, also ist das Array sortiert.'),
+          C([
+            'int[] zahlen = { 2, 6, 1, 3, 5, 4 };',
+            'int n = zahlen.Length;',
+            'for (int durchlauf = 0; durchlauf < n - 1; durchlauf++) {§Höchstens n - 1 Durchläufe.',
+            '    bool getauscht = false;§Merkt sich, ob in diesem Durchlauf etwas passiert ist.',
+            '    for (int j = 0; j < n - 1 - durchlauf; j++) {§Hinten stehen schon die fertigen Werte.',
+            '        if (zahlen[j] > zahlen[j + 1]) {',
+            '            (zahlen[j], zahlen[j + 1]) = (zahlen[j + 1], zahlen[j]);§Tausch per Tupel: rechts entsteht ein Paar mit beiden Werten, links wird es verteilt. Eine Hilfsvariable ist nicht nötig.',
+            '            getauscht = true;',
+            '        }',
+            '    }',
+            '    Console.WriteLine($"Durchlauf {durchlauf + 1}: {string.Join(", ", zahlen)}");',
+            '    if (!getauscht) break;§Kein Tausch: fertig, auch wenn noch Durchläufe übrig wären.',
+            '}'
+          ], 'Bubblesort in C#', { praxis: 'Bubblesort braucht im schlechtesten Fall rund n²/2 Vergleiche, in der **O-Notation** O(n²). Bei 10 Artikeln egal, bei 100.000 Bestellungen nicht mehr. Für echte Daten nimmt man `Array.Sort`.' }),
+          A.table(['Verfahren', 'Idee', 'Stabil', 'Aufwand'], [
+            ['Bubblesort', 'Nachbarn vergleichen und tauschen', 'ja', 'O(n²)'],
+            ['Selection Sort (Auswahl)', 'das kleinste Element suchen und nach vorn holen', 'nein', 'O(n²)'],
+            ['Insertion Sort (Einfügen)', 'jedes Element in den schon sortierten Teil einfügen', 'ja', 'O(n²), bei fast sortierten Daten schnell'],
+            ['Merge Sort', 'halbieren, beide Hälften sortieren, zusammenführen', 'ja', 'O(n log n)'],
+            ['Quicksort', 'ein Pivot-Element wählen, kleinere links, größere rechts, dann beide Seiten weiter sortieren', 'nein', 'im Mittel O(n log n)']
+          ], 'Sortierverfahren im Überblick', 'Ein Verfahren ist **stabil**, wenn gleich große Elemente ihre bisherige Reihenfolge behalten. Hier unterscheiden sich die C#-Werkzeuge: `Array.Sort` und `List.Sort` arbeiten mit Introsort (Quicksort, Heapsort und Insertion Sort gemischt) und sind **nicht** stabil. LINQ mit `OrderBy` ist stabil.'),
+          C([
+            'int[] preise = { 3490, 999, 22900, 1999, 4950 };',
+            'int[] kopie = (int[])preise.Clone();§Clone erzeugt ein neues Array mit demselben Inhalt.',
+            'Array.Sort(kopie);§Sortiert das Array selbst, aufsteigend. Rückgabe: keine (void).',
+            'Console.WriteLine(string.Join(", ", kopie));',
+            'Array.Reverse(kopie);§Gegenstück: umdrehen ergibt absteigend.',
+            'Console.WriteLine(string.Join(", ", kopie));',
+            'Console.WriteLine(string.Join(", ", preise));§Das Original ist unverändert, weil wir die Kopie sortiert haben.'
+          ], 'Aufsteigend und absteigend', { praxis: 'Die Klickspalte „Preis“ in einem Shop-Backend: einmal aufsteigend, beim zweiten Klick absteigend. Sortiert wird meist eine Kopie, damit die Originalreihenfolge (zum Beispiel nach Bestelleingang) erhalten bleibt.' }),
+          C([
+            'string[] namen = { "bernd", "Anna", "Ärger", "anton", "Bea" };',
+            'Array.Sort(namen, StringComparer.Ordinal);§Ordinal heißt: nach **Zeichencode**. Großbuchstaben (A ist 65) vor Kleinbuchstaben (a ist 97), Umlaute ganz hinten.',
+            'Console.WriteLine(string.Join(", ", namen));',
+            'var deutsch = StringComparer.Create(new System.Globalization.CultureInfo("de-DE"), false);§Ein Vergleicher mit deutscher Sortierreihenfolge.',
+            'Array.Sort(namen, deutsch);',
+            'Console.WriteLine(string.Join(", ", namen));§Ä steht bei A, Groß und Klein gemischt wie im Telefonbuch.'
+          ], 'Trocken: Texte nach Zeichencode und nach Sprache', { p: 'Ohne Vergleicher sortiert `Array.Sort` Texte nach der Spracheinstellung des Rechners. Auf einem deutschen Windows kommt die Telefonbuch-Reihenfolge heraus, auf einem Server mit anderer Einstellung vielleicht nicht. Wer ein festes Ergebnis braucht, gibt den Vergleicher ausdrücklich mit.', praxis: 'Typischer Fehler im Betrieb: Auf dem Entwicklerrechner stimmt die Sortierung, im Docker-Container mit invarianter Kultur steht „Ärger“ plötzlich ganz hinten.' }),
+          C([
+            'var artikel = new List<(string Name, int Preis)> {§Eine Liste von Tupeln mit benannten Feldern.',
+            '    ("Maus", 1999), ("Kabel", 999), ("Headset", 4950), ("Hub", 1999)',
+            '};',
+            'foreach (var a in artikel.OrderBy(a => a.Preis)) {§OrderBy bekommt jedes Element und liefert den Sortierwert. Das Ergebnis ist eine neue Folge.',
+            '    Console.WriteLine($"{a.Name} {a.Preis}");§Maus und Hub kosten gleich viel und behalten ihre Reihenfolge: OrderBy ist stabil.',
+            '}',
+            'Console.WriteLine(artikel.OrderByDescending(a => a.Preis).First().Name);§Gegenstück: absteigend, der teuerste Artikel zuerst.'
+          ], 'Nach eigenem Schlüssel sortieren mit LINQ', { praxis: 'Bestellungen nach Datum, Kunden nach Ort, Tickets nach Priorität: Fast immer sortiert man Datensätze nach einem ihrer Felder. Mit `ThenBy` kommt ein zweites Kriterium dazu, etwa erst nach Preis, dann nach Name.' }),
+          C([
+            'int[] preise = { 999, 1999, 3490, 4950, 22900 };§Aufsteigend sortiert: Voraussetzung für die binäre Suche.',
+            'Console.WriteLine(Array.BinarySearch(preise, 3490));§Gefunden: Index 2.',
+            'int pos = Array.BinarySearch(preise, 2500);',
+            'Console.WriteLine(pos);§Nicht gefunden: eine negative Zahl, hier -3.',
+            'Console.WriteLine(~pos);§Der Operator ~ dreht alle Bits um und liefert die Einfügeposition: 2.'
+          ], 'Binär suchen mit Array.BinarySearch', { p: 'Ein negatives Ergebnis heißt „nicht gefunden“. Es ist nicht einfach `-1`, sondern das Bit-Komplement der Stelle, an der der Wert stehen müsste. Für die Frage „vorhanden?“ reicht `pos >= 0`.', praxis: 'Bei 1000 Elementen braucht die binäre Suche höchstens 10 Schritte, die lineare bis zu 1000. Wer in eine sortierte Liste einfügen will, ohne neu zu sortieren, nutzt genau die Einfügeposition `~pos`.' }),
+          C([
+            'int[] nummern = { 4950, 999, 22900, 1999, 3490 };§Unsortiert.',
+            'Console.WriteLine(Array.BinarySearch(nummern, 1999));§1999 steht an Index 3, gemeldet wird -1. Die Suche schaut in die Mitte (22900), schließt daraus, 1999 müsse links liegen, und sucht dort vergeblich.',
+            'Array.Sort(nummern);§Erst sortieren …',
+            'Console.WriteLine(Array.BinarySearch(nummern, 1999));§… dann stimmt es: Index 1.'
+          ], 'Trocken: binäre Suche ohne und mit Sortierung', { praxis: 'Das ist der gefährlichste Fehlertyp: keine Ausnahme, keine Warnung, nur ein falsches Ergebnis. Ein Artikel, der da ist, wird als „nicht vorhanden“ gemeldet.' }),
+          C([
+            'int[] soll = { 35, 0, 8 };§Bestand laut Warenwirtschaft.',
+            'int[] ist = { 35, 0, 8 };§Bei der Inventur gezählt: gleicher Inhalt, aber ein eigenes Array.',
+            'int[] auchSoll = soll;§Keine Kopie, sondern eine zweite **Referenz** auf dasselbe Array.',
+            'Console.WriteLine(soll == ist);§== vergleicht bei Arrays die Referenz, nicht den Inhalt: False.',
+            'Console.WriteLine(soll == auchSoll);§Dasselbe Array: True.',
+            'Console.WriteLine(soll.SequenceEqual(ist));§Inhalt vergleichen, Element für Element: True.',
+            'auchSoll[1] = 5;§Ändert das gemeinsame Array …',
+            'Console.WriteLine(string.Join(", ", soll));§… also auch soll.'
+          ], 'Arrays vergleichen: Referenz und Inhalt', { p: 'Hier unterscheiden sich `string` und Arrays: Bei `string` vergleicht `==` den Inhalt, bei Arrays und Listen nur, ob es dasselbe Objekt ist. Den Inhalt prüft `SequenceEqual` aus LINQ.', praxis: 'Inventur gegen Warenwirtschaft, Soll-Konfiguration gegen Ist-Konfiguration: Wer hier `==` schreibt, bekommt bei gleichem Inhalt `False` und sucht einen Unterschied, den es nicht gibt.' }),
+          C([
+            'int[] gescannt = { 1003, 1001, 1002 };§Artikelnummern in der Reihenfolge, in der sie gescannt wurden.',
+            'int[] erwartet = { 1001, 1002, 1003 };',
+            'Console.WriteLine(gescannt.SequenceEqual(erwartet));§Gleiche Nummern, andere Reihenfolge: False.',
+            'Console.WriteLine(gescannt.Order().SequenceEqual(erwartet));§Order liefert eine sortierte Folge, das Original bleibt: True.',
+            'Console.WriteLine(string.Join(", ", gescannt));§Das Original behält die Scan-Reihenfolge.'
+          ], 'Vergleichen ohne Rücksicht auf die Reihenfolge', { praxis: 'Lieferung gegen Bestellung prüfen, Teilnehmerlisten abgleichen: Ob alles da ist, hängt nicht von der Reihenfolge ab. Sortierte Folgen machen beide Listen vergleichbar.' }),
+          A.table(['Das eine', 'Das andere', 'Unterschied'], [
+            ['`Array.Sort(arr)`', '`arr.Order()` / `OrderBy(…)`', 'sortiert das Array selbst oder liefert eine neue Folge'],
+            ['`Array.Sort` / `List.Sort`', '`OrderBy`', 'nicht stabil oder stabil'],
+            ['`OrderBy(…)`', '`OrderByDescending(…)`', 'aufsteigend oder absteigend'],
+            ['`Array.IndexOf(arr, x)`', '`Array.BinarySearch(arr, x)`', 'lineare Suche, geht immer, oder binäre Suche, nur sortiert, dafür viel schneller'],
+            ['`a == b`', '`a.SequenceEqual(b)`', 'dieselbe Referenz oder gleicher Inhalt'],
+            ['`int[] b = a;`', '`int[] b = (int[])a.Clone();`', 'zweite Referenz oder echte Kopie']
+          ], 'Gegenstücke beim Sortieren und Vergleichen'),
+          A.table(['Aufgabe', 'C#', 'Java', 'Python'], [
+            ['Array sortieren', '`Array.Sort(arr)`', '`Arrays.sort(arr)`', '`liste.sort()`'],
+            ['Nach Feld sortieren', '`liste.OrderBy(a => a.Preis)`', '`liste.sort(Comparator.comparing(…))`', '`sorted(liste, key=…)`'],
+            ['Binäre Suche', '`Array.BinarySearch(arr, x)`', '`Arrays.binarySearch(arr, x)`', '`bisect_left(liste, x)`'],
+            ['Inhalt vergleichen', '`a.SequenceEqual(b)`', '`Arrays.equals(a, b)`', '`a == b`']
+          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java: Sortieren](/code-lernen/kurs/java/sortieren/) und [Python: Sortieren](/code-lernen/kurs/python/sortieren/).')
+        ],
+        tips: [
+          A.warn('`Array.Sort` gibt nichts zurück. `var x = Array.Sort(arr);` ist ein Compilerfehler. Das Array selbst ist danach sortiert.'),
+          A.warn('`Array.BinarySearch` setzt ein aufsteigend sortiertes Array voraus. Auf unsortierten Daten liefert es falsche Ergebnisse, ohne Fehlermeldung.'),
+          A.tip('Beim Bubblesort von Hand: Zähle Vergleiche und Tauschvorgänge getrennt. Bei n Elementen hat der erste Durchlauf n - 1 Vergleiche, jeder weitere einen weniger.')
+        ],
+        quiz: [
+          A.q('Wie sieht `{ 2, 6, 1, 3, 5, 4 }` nach dem ersten Bubblesort-Durchlauf aus?', ['{ 2, 1, 3, 5, 4, 6 }', '{ 1, 2, 3, 4, 5, 6 }', '{ 2, 1, 6, 3, 5, 4 }', '{ 1, 2, 6, 3, 5, 4 }'], 0, 'Die 6 wandert Tausch für Tausch nach hinten. Die anderen Werte rücken je eine Stelle nach vorn.'),
+          A.q('Was liefert `Array.BinarySearch(new[] { 10, 20, 30 }, 25)`?', ['-3', '2', '-1', '1'], 0, 'Nicht gefunden. 25 gehört an Index 2, das Bit-Komplement ~2 ist -3.'),
+          A.q('Welche Sortierung in C# ist garantiert stabil?', ['OrderBy aus LINQ', 'Array.Sort', 'List.Sort', 'Array.Reverse'], 0, 'Array.Sort und List.Sort nutzen Introsort und sind nicht stabil. OrderBy behält bei gleichen Schlüsseln die Reihenfolge.'),
+          A.q('Was liefert `new[] { 1, 2 } == new[] { 1, 2 }`?', ['False', 'True', 'einen Compilerfehler', 'eine Exception'], 0, 'Zwei Array-Objekte, zwei Referenzen. Für den Inhalt braucht man SequenceEqual.'),
+          A.q('Welche Voraussetzung braucht die binäre Suche?', ['Das Array muss sortiert sein', 'Das Array muss eine gerade Länge haben', 'Das gesuchte Element muss vorhanden sein', 'Das Array darf keine Duplikate enthalten'], 0, 'Nur in einem sortierten Array weiß man nach dem Vergleich mit der Mitte, in welcher Hälfte weitergesucht wird.'),
+          A.q('Wie viele Schritte braucht die binäre Suche bei 1000 Elementen höchstens?', ['10', '500', '1000', '100'], 0, 'Jeder Schritt halbiert den Bereich. 2 hoch 10 ist 1024, also reichen 10 Schritte.')
+        ],
+        tasks: [
+          PP('Postleitzahlen: Was gibt das Programm aus?', ['int[] plz = { 10115, 20095, 34117, 50667, 80331 };', 'int a = Array.BinarySearch(plz, 34117);', 'int b = Array.BinarySearch(plz, 40210);', 'Console.WriteLine($"{a} {b >= 0} {~b}");'], '2 False 3', 'Was bedeutet ein negatives Ergebnis, und was liefert der Operator ~ daraus?', '34117 steht an Index 2. 40210 fehlt, das Ergebnis ist negativ. ~b ist die Einfügeposition: zwischen 34117 und 50667, also Index 3.'),
+          PP('Referenzen: Was gibt das Programm aus?', ['int[] a = { 3, 1, 2 };', 'int[] b = a;', 'int[] c = (int[])a.Clone();', 'Array.Sort(b);', 'Console.WriteLine($"{string.Join("", a)} {string.Join("", c)} {a == b}");'], '123 312 True', 'Ist b eine Kopie oder eine zweite Referenz?', 'b zeigt auf dasselbe Array wie a, also ist a nach dem Sortieren auch sortiert. c ist eine echte Kopie und behält 3, 1, 2.'),
+          PP('Top-Artikel: Was gibt das Programm aus?', ['var verkauft = new List<(string Name, int Stueck)> {', '    ("Maus", 120), ("Kabel", 35), ("Hub", 120), ("Headset", 8)', '};', 'foreach (var v in verkauft.OrderByDescending(v => v.Stueck).Take(3)) {', '    Console.Write(v.Name + " ");', '}', 'Console.WriteLine(verkauft[0].Name);'], 'Maus Hub Kabel Maus', 'OrderByDescending ist stabil. Ändert es die Liste selbst?', 'Maus und Hub haben beide 120 und behalten ihre Reihenfolge. Take(3) nimmt die ersten drei. Die Liste selbst bleibt unverändert, an Index 0 steht weiter Maus.'),
+          A.bug('Preisanzeige: Der Shop soll die Preise absteigend zeigen, zeigt sie aber aufsteigend.', 'csharp', [
+            'int[] preise = { 1999, 22900, 999, 4950 };',
+            'Array.Sort(preise);',
+            'preise.Reverse();',
+            'Console.WriteLine(string.Join(" ", preise));'
+          ], { line: 2, kind: 'logik', fixes: [
+            'Array.Reverse(preise);',
+            'preise.Reverse().ToArray();',
+            'Array.Sort(preise);',
+            'preise.OrderByDescending(p => p);'
+          ], expect: '22900 4950 1999 999' }, 'Ändert preise.Reverse() das Array, oder liefert es nur etwas zurück?', 'Bei einem Array ist preise.Reverse() die LINQ-Methode: Sie liefert eine umgedrehte Folge und lässt das Array, wie es ist. Das Ergebnis wird hier weggeworfen. Array.Reverse dreht das Array selbst um.'),
+          A.bug('Lagerabfrage: Artikel 1999 ist im Lager, die Suche meldet ihn als fehlend.', 'csharp', [
+            'int[] nummern = { 4950, 999, 22900, 1999, 3490 };',
+            'int pos = Array.BinarySearch(nummern, 1999);',
+            'Console.WriteLine(pos >= 0 ? "vorhanden" : "fehlt");'
+          ], { line: 1, kind: 'logik', fixes: [
+            'Array.Sort(nummern);\nint pos = Array.BinarySearch(nummern, 1999);',
+            'Array.Reverse(nummern);\nint pos = Array.BinarySearch(nummern, 1999);',
+            'Array.Sort(nummern, (a, b) => b.CompareTo(a));\nint pos = Array.BinarySearch(nummern, 1999);',
+            'var liste = new List<int>(nummern);\nint pos = liste.BinarySearch(1999);'
+          ], expect: 'vorhanden' }, 'Was setzt die binäre Suche über das Array voraus?', 'Das Array ist unsortiert, die Suche schaut an der falschen Stelle. Erst Array.Sort, dann BinarySearch. Absteigend sortiert hilft nicht, weil BinarySearch aufsteigende Reihenfolge erwartet, und eine Liste mit demselben unsortierten Inhalt hat dasselbe Problem.'),
+          A.fill('Sortiere nach Preis und vergleiche zwei Arrays nach Inhalt.', 'var guenstig = artikel.{{OrderBy}}(a => a.Preis);\nbool gleich = soll.{{SequenceEqual}}(ist);', 'LINQ-Methode zum Sortieren nach einem Schlüssel, LINQ-Methode zum Vergleich Element für Element.'),
+          A.choose('Alle drei Varianten geben den höchsten Preis aus. Welche ist am saubersten?', 'csharp', [
+            ['int[] preise = { 1999, 4950, 999 };', 'Array.Sort(preise);', 'Console.WriteLine(preise[preise.Length - 1]);'],
+            ['int[] preise = { 1999, 4950, 999 };', 'Console.WriteLine(preise.Max());'],
+            ['int[] preise = { 1999, 4950, 999 };', 'int max = preise[0];', 'foreach (int p in preise) if (p > max) max = p;', 'Console.WriteLine(max);']
+          ], { a: 1, expect: '4950' }, 'Welche Variante verändert nichts und sortiert nicht unnötig?', 'Max sagt direkt, was gesucht ist, und läuft einmal durch. Variante 1 sortiert das Original um, nur um einen Wert zu lesen. Variante 3 ist korrekt, baut aber nach, was Max schon kann. In der Prüfung ohne LINQ ist sie die richtige Wahl.')
+        ]
+      },
+
+      /* ---------- 9. Klassen und Objekte ---------- */
       {
         concept: 'oop', standalone: true, domain: 'shop', stage: 3,
         title: 'Klassen und Objekte: aus Arrays wird der Artikel',
@@ -409,7 +717,7 @@
           A.table(['C#', 'Java', 'Python'], [
             ['`public string Name { get; }`', '`private final String name;` + `getName()`', '`@property def name(self): …`'],
             ['`var a = new Artikel(…);`', '`Artikel a = new Artikel(…);`', '`a = Artikel(…)`']
-          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 7](/code-lernen/kurs/java/oop/) und [Python, Modul 7](/code-lernen/kurs/python/oop/).')
+          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 9](/code-lernen/kurs/java/oop/) und [Python, Modul 9](/code-lernen/kurs/python/oop/).')
         ],
         tips: [
           A.warn('`int` und `bool` sind **Werttypen** (Kopie des Werts), `class`-Objekte sind **Referenztypen** (`var b = a;` zeigt auf dasselbe Objekt!).')
@@ -436,7 +744,7 @@
         ]
       },
 
-      /* ---------- 8. Kapselung ---------- */
+      /* ---------- 10. Kapselung ---------- */
       {
         id: 'kapselung', standalone: true, domain: 'shop', stage: 3,
         title: 'Kapselung: Properties, Lagerbestand und Passwort schützen',
@@ -469,8 +777,8 @@
             ['`private`', '`-`', 'nur die eigene Klasse']
           ], 'Die vier Sichtbarkeiten in C#'),
           A.table(['Dasselbe in anderen Kursen', 'Direktlink'], [
-            ['Java: Kapselung', '[Java, Modul 8](/code-lernen/kurs/java/kapselung/)'],
-            ['Python: Kapselung', '[Python, Modul 8](/code-lernen/kurs/python/kapselung/)']
+            ['Java: Kapselung', '[Java, Modul 10](/code-lernen/kurs/java/kapselung/)'],
+            ['Python: Kapselung', '[Python, Modul 10](/code-lernen/kurs/python/kapselung/)']
           ], 'Sprachvergleich')
         ],
         tips: [
@@ -503,7 +811,7 @@
         ]
       },
 
-      /* ---------- 9. Vererbung, Polymorphie & Interfaces ---------- */
+      /* ---------- 11. Vererbung, Polymorphie & Interfaces ---------- */
       {
         id: 'vererbung', standalone: true, domain: 'shop', stage: 3,
         title: 'Vererbung, Polymorphie und Interfaces: Artikelarten und Zahlungsmethoden',
@@ -548,7 +856,7 @@
             ['`: base(name, preis)`', '`super(name, preis);`', '`super().__init__(name, preis)`'],
             ['`virtual` + `override` (Pflicht)', '`@Override` (empfohlen)', 'einfach neu definieren'],
             ['`interface IZahlung` + `: IZahlung`', '`interface Zahlung` + `implements`', 'Duck Typing / `ABC`']
-          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 9](/code-lernen/kurs/java/vererbung/), [Python, Modul 9](/code-lernen/kurs/python/vererbung/) und [Modellieren: Polymorphie](/code-lernen/kurs/oop/poly/).')
+          ], 'Dasselbe in Java und Python', 'Weiter zum Vergleich: [Java, Modul 11](/code-lernen/kurs/java/vererbung/), [Python, Modul 11](/code-lernen/kurs/python/vererbung/) und [Modellieren: Polymorphie](/code-lernen/kurs/oop/poly/).')
         ],
         tips: [
           A.warn('Vergiss in der Oberklasse nicht `virtual`! Ohne `virtual` (oder `abstract`) verbietet der C#-Compiler `override` in der Unterklasse.')
@@ -564,7 +872,7 @@
         ]
       },
 
-      /* ---------- 10. Exceptions ---------- */
+      /* ---------- 12. Exceptions ---------- */
       {
         concept: 'err', standalone: true, domain: 'shop', stage: 3,
         title: 'Exceptions: Fehler abfangen statt abstürzen',
@@ -603,8 +911,8 @@
             ['`ArgumentException`', 'ungültiger Methodenparameter', 'negativer Preis im Konstruktor']
           ], 'Die häufigsten Exceptions im .NET-Stacktrace'),
           A.table(['Dasselbe in anderen Kursen', 'Direktlink'], [
-            ['Java: Exceptions', '[Java, Modul 10](/code-lernen/kurs/java/err/)'],
-            ['Python: Exceptions', '[Python, Modul 10](/code-lernen/kurs/python/err/)']
+            ['Java: Exceptions', '[Java, Modul 12](/code-lernen/kurs/java/err/)'],
+            ['Python: Exceptions', '[Python, Modul 12](/code-lernen/kurs/python/err/)']
           ], 'Sprachvergleich')
         ],
         tips: [
@@ -621,7 +929,7 @@
         ]
       },
 
-      /* ---------- 11. Architektur ---------- */
+      /* ---------- 13. Architektur ---------- */
       {
         id: 'architektur', standalone: true, domain: 'shop', stage: 4,
         title: 'Zusammenhänge: Warenkorb, Position, Artikel und RabattRechner',
@@ -668,8 +976,8 @@
             ['RabattRechner', 'Main', '2689', 'ret']
           ], 'Der Aufruf im Sequenzdiagramm'),
           A.table(['Dasselbe Modell in anderen Kursen', 'Direktlink'], [
-            ['Java, Modul 11', '[Java: Zusammenhänge](/code-lernen/kurs/java/architektur/)'],
-            ['Python, Modul 11', '[Python: Zusammenhänge](/code-lernen/kurs/python/architektur/)'],
+            ['Java, Modul 13', '[Java: Zusammenhänge](/code-lernen/kurs/java/architektur/)'],
+            ['Python, Modul 13', '[Python: Zusammenhänge](/code-lernen/kurs/python/architektur/)'],
             ['Modellieren, Lektion 7', '[Modellieren: Entwurf](/code-lernen/kurs/oop/entwurf/)']
           ], 'Quer durch alle Sprachen')
         ],
@@ -682,7 +990,7 @@
         ]
       },
 
-      /* ---------- 12. Clean Code ---------- */
+      /* ---------- 14. Clean Code ---------- */
       {
         id: 'clean', standalone: true, domain: 'shop', stage: 4,
         title: 'Clean Code: lesbar schreiben, was andere lesen müssen',
@@ -720,7 +1028,7 @@
         ]
       },
 
-      /* ---------- 13. Bug-Arena ---------- */
+      /* ---------- 15. Bug-Arena ---------- */
       {
         id: 'bugs', standalone: true, domain: 'shop', stage: 4,
         title: 'Bug-Arena: Fehler finden und beheben',
@@ -761,7 +1069,7 @@
         ]
       },
 
-      /* ---------- 14. Vertiefung: LINQ & Lambdas ---------- */
+      /* ---------- 16. Vertiefung: LINQ & Lambdas ---------- */
       {
         id: 'adv', standalone: true, domain: 'tickets', stage: 4,
         title: 'Vertiefung: LINQ und Lambdas im Ticketsystem',
@@ -789,7 +1097,7 @@
             ['`.Select(t => …)`', '`.map(t -> …)`', '`SELECT …`'],
             ['`.OrderBy(t => …)`', '`.sorted(…)`', '`ORDER BY …`'],
             ['`.Count()` / `.Sum()`', '`.count()` / `.sum()`', '`COUNT(*)` / `SUM(…)`']
-          ], 'LINQ im Vergleich zu Java Streams und SQL', 'Weiter zum Vergleich: [Java, Modul 14: Streams](/code-lernen/kurs/java/adv/) und [SQL: Filtern mit WHERE](/code-lernen/kurs/sql/where/).')
+          ], 'LINQ im Vergleich zu Java Streams und SQL', 'Weiter zum Vergleich: [Java, Modul 16: Streams](/code-lernen/kurs/java/adv/) und [SQL: Filtern mit WHERE](/code-lernen/kurs/sql/where/).')
         ],
         quiz: [
           A.q('Welche LINQ-Methode entspricht der SQL-Klausel `WHERE`?', ['Where(t => …)', 'Select(t => …)', 'OrderBy(t => …)', 'First(t => …)'], 0, 'Where filtert Elemente nach einer Bedingung.'),
