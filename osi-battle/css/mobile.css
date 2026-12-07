@@ -120,7 +120,7 @@ html, body {
   max-height: none;
   transform: none;
   border-width: 3px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .interaction-zone::before { display: none; }   /* Sprechblasenspitze kostet nur Platz */
 

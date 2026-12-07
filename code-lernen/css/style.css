@@ -8,7 +8,7 @@
 :root {
   --bg: #0a0e12; --panel: #111820; --panel-2: #0d141b; --border: #1e2c38;
   --text: #c9d6e0; --muted: #7d94a6; --cyan: #22d3ee; --green: #3ddc84; --amber: #f5b642; --red: #ff5f6b; --magenta: #ff3df0;
-  --sel: rgba(34, 211, 238, .12); --r: 2px;
+  --sel: rgba(34, 211, 238, .12); --r: 4px;
   --mono: 'DM Mono', Consolas, 'Cascadia Mono', 'Courier New', monospace;
   --ui: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   /* Tokyo Hack: Hintergrund, Text, Zeilennummer, Zeilenmarkierung, Auswahl und Farben der Wortarten */
@@ -134,7 +134,7 @@ table.res th { background: var(--panel); font: 500 .8rem var(--mono); color: var
 /* Sprungpfeil neben der aktuellen Zeile (Schritt für Schritt, Ablauf verfolgen) */
 .jump-host { position: relative; }
 .jump { position: absolute; left: -46px; width: 34px; height: 34px; margin-top: -17px; padding: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
-  font: 700 1.2rem/1 var(--mono); color: var(--cyan); background: #05080c; border: 1px solid var(--cyan); border-radius: 6px;
+  font: 700 1.2rem/1 var(--mono); color: var(--cyan); background: #05080c; border: 1px solid var(--cyan); border-radius: 8px;
   box-shadow: 0 0 12px -2px var(--cyan), inset 0 0 6px -2px var(--cyan); transition: top .18s ease; animation: jump-glow 1.8s ease-in-out infinite; }
 .jump[hidden] { display: none; } /* display: flex oben würde das hidden-Attribut sonst überstimmen */
 .jump:hover:not(:disabled) { background: var(--cyan); color: #05080c; border-color: var(--cyan); }
