@@ -6,7 +6,7 @@ Nach dem Muster umgebaut (Praxis-Szenario, geprüfte Aufgaben, Brücke zu den an
 
 | Kurs | Lektionen | Besonderheiten |
 |---|---|---|
-| Java | 14 | Abläufe per JDI aufgezeichnet, Bug-Arena, Clean Code |
+| Java | 16 | Abläufe per JDI aufgezeichnet, Bug-Arena, Clean Code |
 | Python | 14 | Abläufe per `sys.settrace`, gleicher Aufbau wie Java |
 | Pseudocode | 11 | Schreibtischtest und Bug-Arena live über den Interpreter, Brücke zu Java und Python |
 | Modellieren (OOP & UML) | 7 | Diagramm & Code (Java/Python) nebeneinander, Shop/Login/Tickets, Aufgaben in beide Richtungen bis zum 4-Klassen-Shop-Entwurf |
