@@ -1,10 +1,14 @@
-/* AP1-Prüfungssimulation — Engine
-   Statusfolge: setup -> running -> submitted -> review -> completed */
+/* Prüfungssimulation (AP1 und AP2) — Engine
+   Statusfolge: setup -> running -> submitted -> review -> completed
+   Die Seite legt Titel und Speicherschlüssel über data-Attribute am body fest
+   (data-sim-title, data-sim-prefix); ohne Angabe gilt die AP1-Simulation. */
 (function () {
 'use strict';
 
-var KEY = 'ap1sim_state_v1';
-var DONE_KEY = 'ap1sim_done_v1';
+var SIM_TITLE = document.body.getAttribute('data-sim-title') || 'AP1-Prüfungssimulation';
+var SIM_PREFIX = document.body.getAttribute('data-sim-prefix') || 'ap1sim';
+var KEY = SIM_PREFIX + '_state_v1';
+var DONE_KEY = SIM_PREFIX + '_done_v1';
 var state = null;
 var tickHandle = null;
 
@@ -44,6 +48,10 @@ function fmtTime(ms) {
   var m = Math.floor(total / 60), s = total % 60;
   return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
 }
+// Quelltext und Tabellen mit fester Einrückung (optional je Aufgabe und Teilaufgabe)
+function codeBlock(code, cls) {
+  return code ? '<pre class="' + cls + '">' + esc(code) + '</pre>' : '';
+}
 function showView(id) {
   ['viewSetup', 'viewRun', 'viewReview', 'viewResult'].forEach(function (v) {
     $(v).classList.toggle('active', v === id);
@@ -64,7 +72,7 @@ function setPruefungsleiste(an) {
     if (el) el.hidden = !an;
   });
   var t = $('ehId');
-  if (t && !an) t.textContent = 'AP1-Prüfungssimulation';
+  if (t && !an) t.textContent = SIM_TITLE;
 }
 
 /* ---------- Zen-Modus: Vollbild und Fokus ---------- */
@@ -259,6 +267,7 @@ function renderTasks(exam) {
     var html = '<div class="task-head"><h2>' + esc(t.id) + '. Aufgabe — ' + esc(t.title) +
       '</h2><span class="task-pts">' + t.points + ' Punkte</span></div>';
     if (t.context) html += '<div class="task-context">' + esc(t.context) + '</div>';
+    html += codeBlock(t.code, 'task-code');
     t.subtasks.forEach(function (s) {
       var mono = (s.answerType === 'code' || s.answerType === 'number_with_working' ||
                   s.answerType === 'diagram_text' || s.answerType === 'table');
@@ -267,6 +276,7 @@ function renderTasks(exam) {
         '<span class="sub-op">' + esc(s.operator) + '</span>' +
         '<span class="sub-pts">' + s.points + ' P<span class="filled-dot" data-dot="' + esc(s.id) + '"></span></span></div>' +
         '<div class="sub-prompt">' + esc(s.prompt) + '</div>' +
+        codeBlock(s.code, 'sub-code') +
         (s.minRequirements ? '<div class="sub-min">Erwartet: ' + esc(s.minRequirements) + '</div>' : '') +
         '<textarea data-ans="' + esc(s.id) + '" class="' + (mono ? 'mono' : '') +
         '" placeholder="Ihre Antwort"></textarea></div>';
@@ -331,7 +341,7 @@ $('btnSubmit').addEventListener('click', function () {
   var left = fmtTime(state.endTs - Date.now());
   var txt = 'Verbleibende Zeit: ' + left + '\n' +
     (open ? open + ' Feld(er) sind noch leer und werden mit 0 Punkten bewertet.\n' : 'Alle Felder sind befüllt.\n') +
-    '\nDie Abgabe ist unwiderruflich. Danach sind keine Änderungen mehr möglich.';
+    '\nDie Abgabe ist unwiderruflich. Danach sind keine Änderungen mehr möglich.\n\nIm Lösungsbogen ist die Musterlösung ein Beispiel. Andere fachlich richtige Lösungen zählen genauso.';
   askConfirm('Prüfung abgeben?', txt, function () { doSubmit(false); });
 });
 
@@ -369,6 +379,7 @@ function renderReview() {
     el.className = 'task';
     var html = '<div class="task-head"><h2>' + esc(t.id) + '. Aufgabe — ' + esc(t.title) +
       '</h2><span class="task-pts" data-tsum="' + esc(t.id) + '">0 / ' + t.points + ' P</span></div>';
+    html += codeBlock(t.code, 'task-code');
     t.subtasks.forEach(function (s) {
       var ans = state.answers[s.id];
       var empty = isEmpty(ans);
@@ -377,6 +388,7 @@ function renderReview() {
         '<span class="sub-op">' + esc(s.operator) + '</span>' +
         '<span class="sub-pts">' + s.points + ' P</span></div>' +
         '<div class="sub-prompt">' + esc(s.prompt) + '</div>' +
+        codeBlock(s.code, 'sub-code') +
         '<div class="block"><div class="block-label lbl-answer">Ihre Antwort</div>' +
         '<div class="answer-box' + (empty ? ' empty' : '') + '">' +
         (empty ? 'Keine Antwort abgegeben.' : esc(ans)) + '</div></div>' +

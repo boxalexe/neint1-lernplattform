@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Übungssimulation für die IHK-Abschlussprüfung Teil 1 der IT-Berufe. 90 Minuten, 100 Punkte, offene Aufgaben mit Lösungsbogen zur Selbsteinschätzung.">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=13">
 <link rel="stylesheet" href="/fonts/fonts.css">
 </head>
 <body>
@@ -75,6 +75,7 @@
   </div>
   <div id="taskArea"></div>
   <div class="card submitbar">
+    <div class="infobox" role="note"><strong>Hinweis zur Auswertung:</strong> Die Musterlösung im Lösungsbogen zeigt einen möglichen Weg, keinen Pflichtwortlaut. Andere fachlich richtige Lösungen, Rechenwege, Programmiersprachen und Schreibweisen zählen genauso. Entscheidend ist, ob Ihre Antwort die Anforderung erfüllt.</div>
     <p class="hint" id="submitHint"></p>
     <button class="btn primary" id="btnSubmit">Prüfung abgeben</button>
   </div>
@@ -86,7 +87,7 @@
     <h2>Lösungsbogen</h2>
     <p class="warn">Unverbindliche Selbsteinschätzung, keine IHK&#8209;Bewertung.</p>
     <p id="reviewMeta" class="meta"></p>
-    <p class="hint">Setzen Sie je Kriterium selbst das Häkchen. Fachlich vertretbare Alternativen zur Musterlösung sind möglich und zählen als erfüllt.</p>
+    <div class="infobox" role="note"><strong>Andere Lösungen sind möglich.</strong> Setzen Sie je Kriterium selbst das Häkchen. Die Musterlösung ist ein Beispiel, kein Wortlaut: Fachlich richtige Alternativen, andere Rechenwege, Sprachen oder Schreibweisen gelten als erfüllt. Naheliegende Alternativen sind in der Musterlösung genannt.</div>
   </div>
   <div id="reviewArea"></div>
   <div class="card submitbar">
@@ -132,7 +133,7 @@
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
-<script src="exams.js?v=10"></script>
-<script src="app.js?v=9"></script>
+<script src="exams.js?v=12"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

@@ -367,6 +367,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://layer8academy.boxberger.app/ap2-simulator/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://layer8academy.boxberger.app/code-lernen/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>

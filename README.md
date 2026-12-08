@@ -1,6 +1,6 @@
 # Layer 8 Academy
 
-Lernplattform für die IHK-Abschlussprüfung Teil 1 (AP1) der IT-Berufe, dazu Programmiergrundlagen bis zur AP2.
+Lernplattform für die IHK-Abschlussprüfung Teil 1 (AP1) der IT-Berufe, dazu Programmiergrundlagen und Übungsprüfungen für die AP2.
 Kostenlos, ohne Anmeldung, ohne Tracking.
 
 **Live:** https://layer8academy.boxberger.app/
@@ -15,6 +15,7 @@ Kostenlos, ohne Anmeldung, ohne Tracking.
 | Fragen | 1583 Multiple-Choice-Fragen in 53 Kategorien, Karteikartenmodus, Wiederholung falscher Antworten, Karten zum Ausdrucken |
 | Glossar | 758 Begriffe, Erklärung beim Darüberfahren im Text |
 | AP1-Simulator | Übungsprüfungen mit Zeitlimit und Auswertung |
+| AP2-Simulator | Übungsprüfungen FIAE und FISI, jeweils Teil 1 und Teil 2, mit Lösungsbogen |
 | Subnetting-Trainer | IPv4 und IPv6 |
 | Code lesen | 11 Kurse, 146 Lektionen: Pseudocode, Softwareplanung, OOP/UML, SQL, Python, JavaScript, Java, C#, C, C++, Prüfungswissen AP2 |
 
@@ -34,7 +35,8 @@ Code lesen: Erklärung zu jeder Codezeile, Quiz, Übungen, Schritt-für-Schritt-
 index.html, app.js, styles.css   Hauptseite: Nachschlagewerk, Fragen, Glossar
 seiten.js, seiten.css            Kopf und Navigation der erzeugten Einzelseiten
 nachschlagen/, themen/           erzeugte Kapitel- und Themenseiten
-ap1-simulator/                   Übungsprüfungen
+ap1-simulator/                   Übungsprüfungen AP1 (Prüfungsoberfläche, wird von der AP2 mitgenutzt)
+ap2-simulator/                   Übungsprüfungen AP2 FIAE und FISI
 subnetting-trainer/              Subnetting-Trainer
 code-lernen/
   js/core.js                     Inhaltsmodell, Textformat, Syntaxfärbung

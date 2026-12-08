@@ -34,6 +34,9 @@ body{background:var(--bg);color:var(--text);line-height:1.6;padding:0 0 60px;
   letter-spacing:0.14em;color:var(--amber);margin-bottom:6px}
 .hint{color:var(--muted);font-size:0.85rem;margin-top:10px}
 .warn{color:var(--amber);font-size:0.85rem;margin-top:6px}
+.infobox{border:1px solid var(--border);border-left:3px solid var(--cyan);border-radius:4px;padding:10px 14px;margin:0 0 12px;font-size:0.88rem;line-height:1.55;color:var(--text)}
+.infobox strong{color:var(--cyan);font-weight:600}
+.submitbar .infobox{flex-basis:100%;margin-bottom:0}
 .meta{color:var(--muted);font-size:0.85rem;margin-top:8px}
 .scenario p{white-space:pre-line}
 
@@ -82,6 +85,8 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 .task-head h2{font-family:'DM Mono',monospace;font-size:1.05rem;color:var(--cyan);margin:0}
 .task-pts{font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--muted);white-space:nowrap}
 .task-context{white-space:pre-line;color:var(--text);margin-bottom:18px;font-size:0.95rem}
+.task-code,.sub-code{white-space:pre;overflow-x:auto;font-family:'DM Mono',monospace;font-size:0.82rem;line-height:1.55;
+  background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:10px 14px;margin:0 0 14px;color:var(--text)}
 
 .sub{border-top:1px solid var(--border);padding-top:16px;margin-top:16px}
 .sub:first-of-type{border-top:none;padding-top:0;margin-top:0}

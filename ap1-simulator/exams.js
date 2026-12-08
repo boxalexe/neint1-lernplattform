@@ -34,7 +34,7 @@ const EXAMS = [
         prompt:"Der gewählte Anbieter verlangt 649,00 EUR netto je Tablet. Bei Abnahme von 12 Stück gewährt er 8 % Rabatt, bei Zahlung innerhalb von 10 Tagen zusätzlich 2 % Skonto. Ermitteln Sie den Bruttobetrag bei Skontonutzung (Umsatzsteuersatz 19 %). Runden Sie kaufmännisch auf zwei Nachkommastellen und geben Sie die Einheit an.",
         minRequirements:"Listenpreis, Rabatt, Skonto, Umsatzsteuer, Endbetrag mit Einheit",
         fallbackValue:"8.355,78 EUR",
-        solution:"12 × 649,00 EUR = 7.788,00 EUR\nRabatt 8 %: 7.788,00 × 0,08 = 623,04 EUR → 7.164,96 EUR\nSkonto 2 %: 7.164,96 × 0,02 = 143,30 EUR → 7.021,66 EUR netto\nUmsatzsteuer 19 %: 7.021,66 × 0,19 = 1.334,12 EUR\nBruttobetrag: 8.355,78 EUR",
+        solution:"12 × 649,00 EUR = 7.788,00 EUR\nRabatt 8 %: 7.788,00 × 0,08 = 623,04 EUR → 7.164,96 EUR\nSkonto 2 %: 7.164,96 × 0,02 = 143,30 EUR → 7.021,66 EUR netto\nUmsatzsteuer 19 %: 7.021,66 × 0,19 = 1.334,12 EUR\nBruttobetrag: 8.355,78 EUR\nGleichwertig: in einem Schritt mit Faktoren rechnen (7.788,00 × 0,92 × 0,98 × 1,19). Ob das Skonto vom Netto- oder vom Bruttobetrag abgezogen wird, ändert das Ergebnis nicht.",
         rubric:[
           {id:"1b-r1", criterion:"Listenpreis 7.788,00 EUR korrekt", points:1},
           {id:"1b-r2", criterion:"Rabatt korrekt abgezogen (7.164,96 EUR)", points:1},
@@ -114,7 +114,7 @@ const EXAMS = [
         prompt:"Die Medizintechnik-Geräte sollen künftig zusätzlich über IPv6 erreichbar sein. Erläutern Sie den Unterschied zwischen einer Link-Local-Adresse und einer Global-Unicast-Adresse und beschreiben Sie, wie ein Gerät per SLAAC zu seiner Adresse kommt.",
         minRequirements:"Beide Adressarten abgegrenzt, SLAAC-Ablauf beschrieben",
         fallbackValue:null,
-        solution:"Link-Local (fe80::/10): nur im eigenen Netzsegment gültig, wird nicht geroutet, existiert auf jeder IPv6-Schnittstelle automatisch.\nGlobal Unicast (2000::/3): weltweit eindeutig und routbar, entspricht funktional der öffentlichen IPv4-Adresse.\nSLAAC-Ablauf: Das Gerät bildet zunächst seine Link-Local-Adresse und prüft sie per Duplicate Address Detection. Danach sendet es eine Router Solicitation. Der Router antwortet mit einem Router Advertisement und teilt das Präfix mit. Aus Präfix und selbst gebildetem Interface-Identifier setzt das Gerät seine globale Adresse zusammen.",
+        solution:"Link-Local (fe80::/10): nur im eigenen Netzsegment gültig, wird nicht geroutet, existiert auf jeder IPv6-Schnittstelle automatisch.\nGlobal Unicast (2000::/3): weltweit eindeutig und routbar, entspricht funktional der öffentlichen IPv4-Adresse.\nSLAAC-Ablauf: Das Gerät bildet zunächst seine Link-Local-Adresse und prüft sie per Duplicate Address Detection. Danach sendet es eine Router Solicitation. Der Router antwortet mit einem Router Advertisement und teilt das Präfix mit. Aus Präfix und selbst gebildetem Interface-Identifier setzt das Gerät seine globale Adresse zusammen.\nRouter senden Router Advertisements auch ohne Anfrage in regelmäßigen Abständen. Der Interface-Identifier wird nach EUI-64 aus der MAC-Adresse oder zufällig gebildet (Privacy Extensions); beides ist richtig.",
         rubric:[
           {id:"2c-r1", criterion:"Link-Local korrekt beschrieben (nicht routbar, Segment)", points:1},
           {id:"2c-r2", criterion:"Global Unicast korrekt beschrieben (weltweit routbar)", points:1},
@@ -171,7 +171,7 @@ const EXAMS = [
         prompt:"Befundberichte werden elektronisch an überweisende Arztpraxen übermittelt. Erläutern Sie anhand eines asymmetrischen Verfahrens, wie dabei sichergestellt wird, dass der Bericht tatsächlich vom Therapiezentrum stammt und unterwegs nicht verändert wurde.",
         minRequirements:"Signaturerstellung und Signaturprüfung, Aussage zu Authentizität und Integrität",
         fallbackValue:null,
-        solution:"Über den Befundbericht wird ein Hashwert gebildet. Dieser Hashwert wird mit dem privaten Schlüssel des Therapiezentrums zu einer digitalen Signatur verarbeitet und zusammen mit dem Bericht versendet.\nDie empfangende Praxis prüft die Signatur mit dem öffentlichen Schlüssel des Therapiezentrums und erhält den ursprünglichen Hashwert. Gelingt das, steht die Herkunft fest (Authentizität), da nur der Inhaber des privaten Schlüssels die Signatur erzeugen konnte.\nAnschließend berechnet die Praxis den Hashwert des empfangenen Berichts selbst. Stimmen beide Hashwerte überein, wurde der Bericht nicht verändert (Integrität).\nDie Vertraulichkeit erfordert zusätzlich eine Verschlüsselung, etwa über eine TLS-gesicherte Übertragung.",
+        solution:"Über den Befundbericht wird ein Hashwert gebildet. Dieser Hashwert wird mit dem privaten Schlüssel des Therapiezentrums zu einer digitalen Signatur verarbeitet und zusammen mit dem Bericht versendet.\nDie empfangende Praxis prüft die Signatur mit dem öffentlichen Schlüssel des Therapiezentrums und erhält den ursprünglichen Hashwert. Gelingt das, steht die Herkunft fest (Authentizität), da nur der Inhaber des privaten Schlüssels die Signatur erzeugen konnte.\nAnschließend berechnet die Praxis den Hashwert des empfangenen Berichts selbst. Stimmen beide Hashwerte überein, wurde der Bericht nicht verändert (Integrität).\nDie Vertraulichkeit erfordert zusätzlich eine Verschlüsselung, etwa über eine TLS-gesicherte Übertragung.\nDie Darstellung „Signatur mit dem öffentlichen Schlüssel entschlüsseln“ trifft auf RSA zu; bei anderen Verfahren (z. B. ECDSA) wird die Signatur mit dem öffentlichen Schlüssel direkt gegen den Hashwert geprüft. Ergänzend richtig: Ein Zertifikat einer vertrauenswürdigen Stelle bestätigt, dass der öffentliche Schlüssel zum Therapiezentrum gehört.",
         rubric:[
           {id:"3c-r1", criterion:"Hashwert über die Nachricht gebildet", points:1},
           {id:"3c-r2", criterion:"Signatur mit privatem Schlüssel erzeugt", points:1},
@@ -184,7 +184,7 @@ const EXAMS = [
         prompt:"Je Behandlung entsteht ein Dokumentationsdatensatz von 250 kB. Täglich werden 180 Behandlungen erfasst, das Zentrum hat 250 Öffnungstage im Jahr. Es gilt: 1 kB = 1.000 Byte; für GiB ist mit 1.024 zu rechnen.\n\naa) Berechnen Sie die tägliche Datenmenge in kB.\nab) Berechnen Sie die jährliche Datenmenge in GiB, gerundet auf zwei Nachkommastellen.\nac) Die Jahresdaten werden über eine Leitung mit 50 Mbit/s gesichert. Berechnen Sie die reine Übertragungsdauer in Minuten, gerundet auf eine Nachkommastelle. Rechnen Sie mit dem gerundeten Ergebnis aus ab) weiter.\n\nGeben Sie bei allen Ergebnissen die Einheit an.",
         minRequirements:"Drei Ergebnisse mit Rechenweg und Einheit",
         fallbackValue:"10,48 GiB",
-        solution:"aa) 180 × 250 kB = 45.000 kB pro Tag\n\nab) 45.000 kB × 250 Tage = 11.250.000 kB = 11.250.000.000 Byte\n11.250.000.000 ÷ 1.024³ = 11.250.000.000 ÷ 1.073.741.824 = 10,4774… GiB ≈ 10,48 GiB\n\nac) 10,48 GiB × 1.073.741.824 = 11.252.814.315,52 Byte\n× 8 = 90.022.514.524,16 Bit\n÷ 50.000.000 Bit/s = 1.800,45 s\n1.800,45 ÷ 60 = 30,0 Minuten (gerundet 30,0 min)",
+        solution:"aa) 180 × 250 kB = 45.000 kB pro Tag\n\nab) 45.000 kB × 250 Tage = 11.250.000 kB = 11.250.000.000 Byte\n11.250.000.000 ÷ 1.024³ = 11.250.000.000 ÷ 1.073.741.824 = 10,4774… GiB ≈ 10,48 GiB\n\nac) 10,48 GiB × 1.073.741.824 = 11.252.814.315,52 Byte\n× 8 = 90.022.514.524,16 Bit\n÷ 50.000.000 Bit/s = 1.800,45 s\n1.800,45 ÷ 60 = 30,0 Minuten (gerundet 30,0 min)\nWer mit der ungerundeten Datenmenge (11.250.000.000 Byte) rechnet, erhält 1.800 s, also ebenfalls 30,0 Minuten.",
         rubric:[
           {id:"3d-r1", criterion:"Tagesmenge 45.000 kB korrekt", points:1},
           {id:"3d-r2", criterion:"Jahresmenge in kB oder Byte korrekt ermittelt", points:1},
@@ -357,7 +357,7 @@ const EXAMS = [
         prompt:"Ein Arbeitsplatz erreicht den Kanzleiserver über dessen IP-Adresse problemlos, über den Servernamen jedoch nicht. Benennen Sie die wahrscheinliche Ursache und beschreiben Sie drei Prüfschritte zur Eingrenzung.",
         minRequirements:"Ursache benannt, drei Prüfschritte",
         fallbackValue:null,
-        solution:"Wahrscheinliche Ursache: Die Namensauflösung funktioniert nicht. Da die Verbindung über die IP-Adresse gelingt, sind Verkabelung, Adressvergabe und Routing in Ordnung; der Fehler liegt beim DNS.\nPrüfschritte, zum Beispiel:\n1. Konfigurierten DNS-Server am Client prüfen (ipconfig /all beziehungsweise ip a und resolv.conf).\n2. Namensauflösung gezielt testen (nslookup servername oder dig servername) und prüfen, ob eine Antwort kommt.\n3. Prüfen, ob der Eintrag auf dem DNS-Server existiert und korrekt ist; ergänzend lokalen DNS-Cache leeren.",
+        solution:"Wahrscheinliche Ursache: Die Namensauflösung funktioniert nicht. Da die Verbindung über die IP-Adresse gelingt, sind Verkabelung, Adressvergabe und Routing in Ordnung; der Fehler liegt beim DNS.\nPrüfschritte, zum Beispiel:\n1. Konfigurierten DNS-Server am Client prüfen (ipconfig /all beziehungsweise ip a und resolv.conf).\n2. Namensauflösung gezielt testen (nslookup servername oder dig servername) und prüfen, ob eine Antwort kommt.\n3. Prüfen, ob der Eintrag auf dem DNS-Server existiert und korrekt ist; ergänzend lokalen DNS-Cache leeren.\nWeitere mögliche Ursachen: falscher Eintrag in der hosts-Datei, fehlendes DNS-Suffix, wenn nur der Kurzname statt des vollständigen Namens verwendet wird, oder ein falscher DNS-Server aus der DHCP-Zuweisung.",
         rubric:[
           {id:"s2-2b-r1", criterion:"Namensauflösung als Fehlerbereich erkannt", points:1},
           {id:"s2-2b-r2", criterion:"Begründung über funktionierende IP-Verbindung", points:1},
@@ -381,7 +381,7 @@ const EXAMS = [
         prompt:"Die Belegfreigabe im Mandantenportal soll als Prozess modelliert werden:\nEin Mandant lädt einen Beleg hoch. Das System prüft automatisch, ob die Datei lesbar ist. Ist sie es nicht, wird der Mandant zur erneuten Aufnahme aufgefordert und der Vorgang endet. Ist sie lesbar, prüft eine Fachkraft den Beleg inhaltlich. Bei Beanstandung geht der Beleg mit Hinweis an den Mandanten zurück. Ohne Beanstandung wird der Beleg gleichzeitig gebucht und archiviert. Erst wenn beides abgeschlossen ist, endet der Vorgang.\n\nBeschreiben Sie diesen Ablauf als Aktivitätsdiagramm. Benennen Sie Start- und Endknoten, alle Aktivitäten, die Entscheidungsknoten mit ihren Bedingungen sowie die parallele Verarbeitung. Eine textliche Darstellung mit Pfeilen ist zulässig.",
         minRequirements:"Start, Aktivitäten, zwei Entscheidungen mit Bedingungen, Parallelisierung, Endknoten",
         fallbackValue:null,
-        solution:"Beispielhafte textliche Darstellung:\nStartknoten\n→ Aktivität: Beleg hochladen\n→ Aktivität: automatische Lesbarkeitsprüfung\n→ Entscheidungsknoten: lesbar?\n   [nein] → Aktivität: Mandant zur erneuten Aufnahme auffordern → Endknoten\n   [ja] → Aktivität: inhaltliche Prüfung durch Fachkraft\n→ Entscheidungsknoten: beanstandet?\n   [ja] → Aktivität: Rückgabe mit Hinweis an Mandanten → Endknoten\n   [nein] → Parallelisierung (Splitting)\n        ├ Aktivität: Beleg buchen\n        └ Aktivität: Beleg archivieren\n     → Synchronisation (Join), wenn beide Zweige fertig sind\n→ Endknoten\n\nWichtig: Die Parallelisierung wird durch einen Synchronisationsbalken geöffnet und wieder geschlossen; der Vorgang endet erst, wenn beide Zweige abgeschlossen sind.",
+        solution:"Beispielhafte textliche Darstellung:\nStartknoten\n→ Aktivität: Beleg hochladen\n→ Aktivität: automatische Lesbarkeitsprüfung\n→ Entscheidungsknoten: lesbar?\n   [nein] → Aktivität: Mandant zur erneuten Aufnahme auffordern → Endknoten\n   [ja] → Aktivität: inhaltliche Prüfung durch Fachkraft\n→ Entscheidungsknoten: beanstandet?\n   [ja] → Aktivität: Rückgabe mit Hinweis an Mandanten → Endknoten\n   [nein] → Parallelisierung (Splitting)\n        ├ Aktivität: Beleg buchen\n        └ Aktivität: Beleg archivieren\n     → Synchronisation (Join), wenn beide Zweige fertig sind\n→ Endknoten\n\nWichtig: Die Parallelisierung wird durch einen Synchronisationsbalken geöffnet und wieder geschlossen; der Vorgang endet erst, wenn beide Zweige abgeschlossen sind. Gleichwertig: ein gemeinsamer Endknoten mit vorheriger Zusammenführung (Merge) sowie Aktivitätsbereiche (Swimlanes) für Mandant, System und Fachkraft.",
         rubric:[
           {id:"s2-2d-r1", criterion:"Startknoten und mindestens ein Endknoten vorhanden", points:1},
           {id:"s2-2d-r2", criterion:"Aktivität Hochladen und automatische Prüfung enthalten", points:1},
@@ -426,7 +426,7 @@ const EXAMS = [
         prompt:"Der Zugang zum Mandantenportal erfolgt über HTTPS. Erläutern Sie, warum dabei ein hybrides Verfahren aus asymmetrischer und symmetrischer Verschlüsselung eingesetzt wird, und beschreiben Sie den Ablauf in seinen wesentlichen Schritten.",
         minRequirements:"Begründung des Hybridverfahrens, Ablauf in Schritten",
         fallbackValue:null,
-        solution:"Asymmetrische Verfahren erlauben einen sicheren Schlüsselaustausch ohne vorher geteiltes Geheimnis, sind aber rechenintensiv und für große Datenmengen zu langsam. Symmetrische Verfahren sind schnell, setzen jedoch einen gemeinsamen Schlüssel voraus. Das Hybridverfahren verbindet beide Stärken.\nAblauf:\n1. Der Server weist sich mit seinem Zertifikat aus; der Client prüft es gegen die Zertifizierungsstelle.\n2. Über das asymmetrische Verfahren wird ein gemeinsamer Sitzungsschlüssel ausgehandelt beziehungsweise sicher übertragen.\n3. Die eigentliche Datenübertragung wird mit diesem symmetrischen Sitzungsschlüssel verschlüsselt.\n4. Der Sitzungsschlüssel gilt nur für diese Verbindung und wird danach verworfen.",
+        solution:"Asymmetrische Verfahren erlauben einen sicheren Schlüsselaustausch ohne vorher geteiltes Geheimnis, sind aber rechenintensiv und für große Datenmengen zu langsam. Symmetrische Verfahren sind schnell, setzen jedoch einen gemeinsamen Schlüssel voraus. Das Hybridverfahren verbindet beide Stärken.\nAblauf:\n1. Der Server weist sich mit seinem Zertifikat aus; der Client prüft es gegen die Zertifizierungsstelle.\n2. Über das asymmetrische Verfahren wird ein gemeinsamer Sitzungsschlüssel ausgehandelt beziehungsweise sicher übertragen.\n3. Die eigentliche Datenübertragung wird mit diesem symmetrischen Sitzungsschlüssel verschlüsselt.\n4. Der Sitzungsschlüssel gilt nur für diese Verbindung und wird danach verworfen.\nIn TLS 1.3 wird der Sitzungsschlüssel per Diffie-Hellman ausgehandelt und nicht verschlüsselt übertragen; beide Beschreibungen sind richtig, solange klar wird, dass das asymmetrische Verfahren den gemeinsamen Schlüssel absichert.",
         rubric:[
           {id:"s2-3c-r1", criterion:"Asymmetrisch als langsam, aber für Schlüsselaustausch geeignet", points:1},
           {id:"s2-3c-r2", criterion:"Symmetrisch als schnell für die Nutzdaten", points:1},
@@ -501,7 +501,7 @@ const EXAMS = [
         prompt:"Getestet werden die Beträge 1.200,00 EUR, 1.000,00 EUR und 500,00 EUR.\n\naa) Geben Sie für jeden der drei Beträge den Rückgabewert der Funktion an.\nab) Benennen Sie den vorliegenden Fehler und geben Sie die korrigierten Zeilen 1 und 3 vollständig an.",
         minRequirements:"Drei Rückgabewerte, Fehlerbenennung, korrigierte Zeilen",
         fallbackValue:null,
-        solution:"aa)\n1.200,00 EUR → 10 (korrekt)\n1.000,00 EUR → 5 (falsch, erwartet werden 10)\n500,00 EUR → 0 (falsch, erwartet werden 5)\n\nab) Fehler: Es wird jeweils auf \"größer als\" statt auf \"größer oder gleich\" geprüft. Dadurch fallen genau die Grenzwerte 1000 und 500 in die falsche Stufe (Grenzwertfehler).\nKorrigierte Zeilen:\nZeile 1: WENN betrag >= 1000 DANN\nZeile 3: SONST WENN betrag >= 500 DANN",
+        solution:"aa)\n1.200,00 EUR → 10 (korrekt)\n1.000,00 EUR → 5 (falsch, erwartet werden 10)\n500,00 EUR → 0 (falsch, erwartet werden 5)\n\nab) Fehler: Es wird jeweils auf \"größer als\" statt auf \"größer oder gleich\" geprüft. Dadurch fallen genau die Grenzwerte 1000 und 500 in die falsche Stufe (Grenzwertfehler).\nKorrigierte Zeilen:\nZeile 1: WENN betrag >= 1000 DANN\nZeile 3: SONST WENN betrag >= 500 DANN\nBei Beträgen mit zwei Nachkommastellen gleichwertig: betrag > 999,99 bzw. betrag > 499,99.",
         rubric:[
           {id:"s2-4d-r1", criterion:"Rückgabewert für 1.200 EUR korrekt (10)", points:1},
           {id:"s2-4d-r2", criterion:"Rückgabewert für 1.000 EUR korrekt (5) als falsch erkannt", points:1},
@@ -531,7 +531,7 @@ const EXAMS = [
         prompt:"Beim Abgleich der Belege sind Abweichungen aufgefallen. Nennen Sie drei Prüfungen, die im Rahmen einer sachlichen Rechnungsprüfung durchzuführen sind, und benennen Sie zusätzlich die konkrete Abweichung, die sich aus dem obigen Vorgang ergibt.",
         minRequirements:"Drei Prüfschritte und die konkrete Abweichung",
         fallbackValue:null,
-        solution:"Prüfungen bei der sachlichen Rechnungsprüfung, zum Beispiel:\n— Abgleich der Artikelbezeichnung zwischen Bestellung, Lieferschein und Rechnung\n— Abgleich der Menge zwischen Lieferschein, tatsächlicher Zählung und Rechnung\n— Prüfung des Einzelpreises gegen den bestellten beziehungsweise vereinbarten Preis\n— Prüfung des Umsatzsteuersatzes und der Rechenrichtigkeit\n\nKonkrete Abweichung: Der Lieferschein weist 20 Stück aus, tatsächlich geliefert und berechnet wurden aber nur 18 Stück. Die Rechnung stimmt mit der Zählung überein, der Lieferschein nicht. Es liegt eine Mindermenge gegenüber der Bestellung vor.",
+        solution:"Prüfungen bei der sachlichen Rechnungsprüfung, zum Beispiel:\n— Abgleich der Artikelbezeichnung zwischen Bestellung, Lieferschein und Rechnung\n— Abgleich der Menge zwischen Lieferschein, tatsächlicher Zählung und Rechnung\n— Prüfung des Einzelpreises gegen den bestellten beziehungsweise vereinbarten Preis\n— Prüfung der vereinbarten Konditionen (Rabatt, Skonto, Liefer- und Zahlungsbedingungen)\n— Prüfung von Qualität und Zustand der gelieferten Ware\nDie Prüfung von Umsatzsteuersatz und Rechenrichtigkeit gehört zur rechnerischen Rechnungsprüfung und wird meist im selben Arbeitsgang erledigt.\n\nKonkrete Abweichung: Der Lieferschein weist 20 Stück aus, tatsächlich geliefert und berechnet wurden aber nur 18 Stück. Die Rechnung stimmt mit der Zählung überein, der Lieferschein nicht. Es liegt eine Mindermenge gegenüber der Bestellung vor.",
         rubric:[
           {id:"s3-1a-r1", criterion:"Erste Prüfung fachlich korrekt", points:1},
           {id:"s3-1a-r2", criterion:"Zweite Prüfung fachlich korrekt", points:1},
@@ -543,7 +543,7 @@ const EXAMS = [
         prompt:"Die Rechnung über die tatsächlich gelieferten 18 Handscanner zu je 315,00 EUR netto ist zu prüfen. Der Lieferant gewährt 4 % Rabatt und bei Zahlung innerhalb von 8 Tagen 2 % Skonto. Ermitteln Sie den Bruttobetrag bei Skontonutzung (Umsatzsteuersatz 19 %). Runden Sie kaufmännisch auf zwei Nachkommastellen und geben Sie die Einheit an.",
         minRequirements:"Warenwert, Rabatt, Skonto, Umsatzsteuer, Endbetrag mit Einheit",
         fallbackValue:"6.347,86 EUR",
-        solution:"18 × 315,00 EUR = 5.670,00 EUR\nRabatt 4 %: 5.670,00 × 0,04 = 226,80 EUR → 5.443,20 EUR\nSkonto 2 %: 5.443,20 × 0,02 = 108,86 EUR → 5.334,34 EUR netto\nUmsatzsteuer 19 %: 5.334,34 × 0,19 = 1.013,52 EUR\nBruttobetrag: 6.347,86 EUR",
+        solution:"18 × 315,00 EUR = 5.670,00 EUR\nRabatt 4 %: 5.670,00 × 0,04 = 226,80 EUR → 5.443,20 EUR\nSkonto 2 %: 5.443,20 × 0,02 = 108,86 EUR → 5.334,34 EUR netto\nUmsatzsteuer 19 %: 5.334,34 × 0,19 = 1.013,52 EUR\nBruttobetrag: 6.347,86 EUR\nGleichwertig: in einem Schritt mit Faktoren rechnen (5.670,00 × 0,96 × 0,98 × 1,19). Ob das Skonto vom Netto- oder vom Bruttobetrag abgezogen wird, ändert das Ergebnis nicht.",
         rubric:[
           {id:"s3-1b-r1", criterion:"Warenwert 5.670,00 EUR korrekt", points:1},
           {id:"s3-1b-r2", criterion:"Rabatt korrekt abgezogen (5.443,20 EUR)", points:1},
@@ -556,7 +556,7 @@ const EXAMS = [
         prompt:"Die Lieferung traf erst am 25.03.2026 ein, zugesagt war der 18.03.2026. Benennen Sie die vorliegende Vertragsstörung und erläutern Sie zwei Rechte, die dem Besteller in diesem Fall zustehen können.",
         minRequirements:"Vertragsstörung benannt, zwei Rechte erläutert",
         fallbackValue:null,
-        solution:"Vertragsstörung: Lieferverzug (Schuldnerverzug), da der Lieferant den vereinbarten Liefertermin überschritten hat.\nMögliche Rechte des Bestellers:\n— Weiterhin auf Lieferung bestehen (Erfüllung verlangen), gegebenenfalls unter Fristsetzung\n— Ersatz des durch die Verspätung entstandenen Verzugsschadens verlangen\n— Nach erfolglosem Ablauf einer angemessenen Nachfrist vom Vertrag zurücktreten\n— Bei Fixgeschäften Rücktritt ohne Nachfrist\nWeitere fachlich richtige Antworten sind möglich.",
+        solution:"Vertragsstörung: Lieferverzug (Schuldnerverzug), da der Lieferant den vereinbarten Liefertermin überschritten hat.\nMögliche Rechte des Bestellers:\n— Weiterhin auf Lieferung bestehen (Erfüllung verlangen), gegebenenfalls unter Fristsetzung\n— Ersatz des durch die Verspätung entstandenen Verzugsschadens verlangen\n— Nach erfolglosem Ablauf einer angemessenen Nachfrist vom Vertrag zurücktreten\n— Bei Fixgeschäften Rücktritt ohne Nachfrist\nWeil der Liefertermin kalendermäßig bestimmt war („bis 18.03.2026“), tritt der Verzug ohne Mahnung ein. Schadensersatz setzt zusätzlich voraus, dass der Lieferant die Verspätung zu vertreten hat.\nWeitere fachlich richtige Antworten sind möglich.",
         rubric:[
           {id:"s3-1c-r1", criterion:"Lieferverzug als Vertragsstörung benannt", points:1},
           {id:"s3-1c-r2", criterion:"Überschreitung des vereinbarten Termins als Begründung", points:1},
@@ -728,7 +728,7 @@ const EXAMS = [
         prompt:"Ein Lieferant liefert mehrere Artikel, ein Artikel kann von mehreren Lieferanten bezogen werden. Zu jeder Liefervereinbarung sind der Einkaufspreis und die Lieferzeit in Tagen zu speichern.\n\nModellieren Sie dazu ein Entity-Relationship-Modell. Benennen Sie die Entitäten mit ihren Attributen, kennzeichnen Sie die Primärschlüssel, geben Sie die Kardinalität an und ordnen Sie die Attribute Einkaufspreis und Lieferzeit korrekt zu. Eine textliche Darstellung ist zulässig.",
         minRequirements:"Zwei Entitäten mit Attributen und Primärschlüsseln, Beziehung mit Kardinalität, korrekte Zuordnung der Beziehungsattribute",
         fallbackValue:null,
-        solution:"Entitäten:\nArtikel(ArtikelNr [PK], Bezeichnung, Lagerbestand)\nLieferant(LieferantenNr [PK], Name, Anschrift)\n\nBeziehung: liefert, Kardinalität n : m\nEin Lieferant liefert mehrere Artikel, ein Artikel wird von mehreren Lieferanten geliefert.\n\nDie Attribute Einkaufspreis und Lieferzeit gehören weder zum Artikel noch zum Lieferanten allein, sondern zur Beziehung. Sie werden daher an der Beziehung notiert.\n\nBei der Überführung in Tabellen entsteht daraus eine Zwischentabelle:\nliefert(ArtikelNr [FK], LieferantenNr [FK], Einkaufspreis, Lieferzeit) mit dem zusammengesetzten Primärschlüssel aus ArtikelNr und LieferantenNr.",
+        solution:"Entitäten:\nArtikel(ArtikelNr [PK], Bezeichnung, Lagerbestand)\nLieferant(LieferantenNr [PK], Name, Anschrift)\n\nBeziehung: liefert, Kardinalität n : m\nEin Lieferant liefert mehrere Artikel, ein Artikel wird von mehreren Lieferanten geliefert.\n\nDie Attribute Einkaufspreis und Lieferzeit gehören weder zum Artikel noch zum Lieferanten allein, sondern zur Beziehung. Sie werden daher an der Beziehung notiert.\n\nBei der Überführung in Tabellen entsteht daraus eine Zwischentabelle:\nliefert(ArtikelNr [FK], LieferantenNr [FK], Einkaufspreis, Lieferzeit) mit dem zusammengesetzten Primärschlüssel aus ArtikelNr und LieferantenNr.\nEbenfalls richtig: die Liefervereinbarung als eigene Entität mit zwei 1:n-Beziehungen modellieren oder der Zwischentabelle einen eigenen Schlüssel geben. Die Notation (Chen, Min-Max, Krähenfuß) ist frei wählbar.",
         rubric:[
           {id:"s3-4b-r1", criterion:"Entität Artikel mit Attributen", points:1},
           {id:"s3-4b-r2", criterion:"Entität Lieferant mit Attributen", points:1},
@@ -799,7 +799,7 @@ const EXAMS = [
         prompt:"Der gewählte Anbieter verlangt 1.450,00 EUR netto je Display. Bei Abnahme von 6 Stück gewährt er 6 % Rabatt, bei Zahlung innerhalb von 10 Tagen zusätzlich 2 % Skonto. Ermitteln Sie den Bruttobetrag bei Skontonutzung (Umsatzsteuersatz 19 %). Runden Sie kaufmännisch auf zwei Nachkommastellen und geben Sie die Einheit an.",
         minRequirements:"Listenpreis, Rabatt, Skonto, Umsatzsteuer, Endbetrag mit Einheit",
         fallbackValue:"9.537,18 EUR",
-        solution:"6 × 1.450,00 EUR = 8.700,00 EUR\nRabatt 6 %: 8.700,00 × 0,06 = 522,00 EUR → 8.178,00 EUR\nSkonto 2 %: 8.178,00 × 0,02 = 163,56 EUR → 8.014,44 EUR netto\nUmsatzsteuer 19 %: 8.014,44 × 0,19 = 1.522,74 EUR\nBruttobetrag: 9.537,18 EUR",
+        solution:"6 × 1.450,00 EUR = 8.700,00 EUR\nRabatt 6 %: 8.700,00 × 0,06 = 522,00 EUR → 8.178,00 EUR\nSkonto 2 %: 8.178,00 × 0,02 = 163,56 EUR → 8.014,44 EUR netto\nUmsatzsteuer 19 %: 8.014,44 × 0,19 = 1.522,74 EUR\nBruttobetrag: 9.537,18 EUR\nGleichwertig: in einem Schritt mit Faktoren rechnen (8.700,00 × 0,94 × 0,98 × 1,19). Ob das Skonto vom Netto- oder vom Bruttobetrag abgezogen wird, ändert das Ergebnis nicht.",
         rubric:[
           {id:"s4-1b-r1", criterion:"Listenpreis 8.700,00 EUR korrekt", points:1},
           {id:"s4-1b-r2", criterion:"Rabatt korrekt abgezogen (8.178,00 EUR)", points:1},
@@ -809,7 +809,7 @@ const EXAMS = [
           {id:"s4-1b-r6", criterion:"Einheit angegeben und kaufmännisch gerundet", points:1}
         ]},
       { id:"1c", operator:"Nennen Sie", points:5, answerType:"text", required:true,
-        prompt:"Die Displays sollen sowohl vom fest installierten Raumrechner als auch von mitgebrachten Notebooten der Dozenten angesteuert werden. Nennen Sie drei technische Anforderungen an die Displays oder die Anschlusstechnik und erläutern Sie je Anforderung kurz deren Zweck.",
+        prompt:"Die Displays sollen sowohl vom fest installierten Raumrechner als auch von mitgebrachten Notebooks der Dozenten angesteuert werden. Nennen Sie drei technische Anforderungen an die Displays oder die Anschlusstechnik und erläutern Sie je Anforderung kurz deren Zweck.",
         minRequirements:"Drei Anforderungen mit Zweck",
         fallbackValue:null,
         solution:"Mögliche Anforderungen:\n— Mehrere Bildeingänge (z. B. zweimal HDMI plus USB-C), damit Raumrechner und Gastgerät parallel angeschlossen bleiben können\n— USB-C mit DisplayPort Alt Mode und Power Delivery, damit Gastnotebooks über ein Kabel Bild übertragen und laden\n— Umschaltmöglichkeit der Quelle ohne Umstecken (Fernbedienung oder Tastenfeld)\n— Ausreichende Auflösung und Helligkeit für die Raumgröße und Sitzentfernung\n— Optional drahtlose Präsentation für Gastgeräte ohne passenden Anschluss\nWeitere sinnvolle Antworten sind möglich.",
@@ -835,7 +835,7 @@ const EXAMS = [
         prompt:"An den Schulungsrechnern melden sich täglich wechselnde Personen an. Erläutern Sie, wie sichergestellt wird, dass Teilnehmende weder auf die Daten anderer Kurse noch auf die Systemkonfiguration zugreifen können.",
         minRequirements:"Trennung der Benutzerdaten und Schutz der Systemebene",
         fallbackValue:null,
-        solution:"Jede Person meldet sich mit einem eigenen Benutzerkonto an; Kursdaten liegen in getrennten, rechtlich abgeschotteten Verzeichnissen, auf die nur die jeweilige Gruppe Zugriff hat.\nDie Teilnehmerkonten erhalten keine administrativen Rechte, sodass sich Systemeinstellungen, Treiber oder Software nicht ändern lassen. Ergänzend können die Rechner nach jeder Sitzung auf einen definierten Ausgangszustand zurückgesetzt werden, etwa über ein Abbild oder eine Rücksetzfunktion. Wechseldatenträger und Installationsrechte lassen sich per Richtlinie einschränken.",
+        solution:"Jede Person meldet sich mit einem eigenen Benutzerkonto an; Kursdaten liegen in getrennten, über Berechtigungen abgeschotteten Verzeichnissen, auf die nur die jeweilige Gruppe Zugriff hat.\nDie Teilnehmerkonten erhalten keine administrativen Rechte, sodass sich Systemeinstellungen, Treiber oder Software nicht ändern lassen. Ergänzend können die Rechner nach jeder Sitzung auf einen definierten Ausgangszustand zurückgesetzt werden, etwa über ein Abbild oder eine Rücksetzfunktion. Wechseldatenträger und Installationsrechte lassen sich per Richtlinie einschränken.",
         rubric:[
           {id:"s4-1e-r1", criterion:"Persönliche Benutzerkonten oder Gruppentrennung genannt", points:1},
           {id:"s4-1e-r2", criterion:"Getrennte Datenbereiche je Kurs beschrieben", points:1},
@@ -936,10 +936,10 @@ const EXAMS = [
         prompt:"Teilnehmende melden sich am Lernportal mit Benutzername und Passwort an. Erläutern Sie, wie Passwörter serverseitig sicher gespeichert werden, und begründen Sie, warum eine zusätzliche Absicherung durch einen zweiten Faktor sinnvoll ist.",
         minRequirements:"Speicherverfahren erläutert, zweiter Faktor begründet",
         fallbackValue:null,
-        solution:"Passwörter werden nicht im Klartext und nicht verschlüsselt, sondern als Hashwert gespeichert. Verwendet werden absichtlich langsame Verfahren wie bcrypt, scrypt oder Argon2, die das massenhafte Durchprobieren stark verteuern. Zu jedem Passwort wird ein zufälliger Salt gespeichert und mitgehasht; dadurch ergeben gleiche Passwörter verschiedener Personen unterschiedliche Hashwerte, und vorberechnete Tabellen werden wirkungslos.\nZweiter Faktor: Ein Passwort allein kann erraten, abgeschaut, durch Phishing abgegriffen oder aus einem Datenabfluss bei einem anderen Dienst wiederverwendet werden. Kommt ein zweiter, unabhängiger Faktor hinzu (Besitz, etwa eine App oder ein Token), genügt das gestohlene Passwort allein nicht mehr für die Anmeldung.",
+        solution:"Passwörter werden nicht im Klartext und nicht verschlüsselt, sondern als Hashwert gespeichert. Verwendet werden absichtlich langsame Verfahren wie bcrypt, scrypt, Argon2 oder PBKDF2, die das massenhafte Durchprobieren stark verteuern. Zu jedem Passwort wird ein zufälliger Salt gespeichert und mitgehasht; dadurch ergeben gleiche Passwörter verschiedener Personen unterschiedliche Hashwerte, und vorberechnete Tabellen werden wirkungslos.\nZweiter Faktor: Ein Passwort allein kann erraten, abgeschaut, durch Phishing abgegriffen oder aus einem Datenabfluss bei einem anderen Dienst wiederverwendet werden. Kommt ein zweiter, unabhängiger Faktor hinzu (Besitz, etwa eine App oder ein Token, oder ein biometrisches Merkmal), genügt das gestohlene Passwort allein nicht mehr für die Anmeldung.",
         rubric:[
           {id:"s4-3c-r1", criterion:"Speicherung als Hashwert statt Klartext", points:1},
-          {id:"s4-3c-r2", criterion:"Langsames Hashverfahren genannt (bcrypt, scrypt, Argon2)", points:1},
+          {id:"s4-3c-r2", criterion:"Langsames Hashverfahren genannt (bcrypt, scrypt, Argon2, PBKDF2)", points:1},
           {id:"s4-3c-r3", criterion:"Salt genannt", points:1},
           {id:"s4-3c-r4", criterion:"Wirkung des Salt korrekt erläutert", points:1},
           {id:"s4-3c-r5", criterion:"Risiko eines allein stehenden Passworts benannt", points:1},
@@ -949,7 +949,7 @@ const EXAMS = [
         prompt:"Eine Schulungsaufzeichnung dauert 90 Minuten. Je Minute entstehen 25 MB Videodaten. Es gilt: 1 MB = 1.000.000 Byte; für GiB ist mit 1.024 zu rechnen.\n\naa) Berechnen Sie die Datenmenge einer Aufzeichnung in GiB, gerundet auf zwei Nachkommastellen.\nab) Im Kursjahr entstehen 30 solcher Aufzeichnungen. Berechnen Sie den Speicherbedarf in GiB und rechnen Sie mit dem gerundeten Ergebnis aus aa) weiter.\nac) Der Gesamtbestand wird über eine Leitung mit 200 Mbit/s in ein Rechenzentrum übertragen. Berechnen Sie die reine Übertragungsdauer in Minuten, gerundet auf eine Nachkommastelle.\n\nGeben Sie bei allen Ergebnissen die Einheit an.",
         minRequirements:"Drei Ergebnisse mit Rechenweg und Einheit",
         fallbackValue:"63,00 GiB",
-        solution:"aa) 90 min × 25 MB/min = 2.250 MB = 2.250.000.000 Byte\n2.250.000.000 ÷ 1.024³ = 2.250.000.000 ÷ 1.073.741.824 = 2,0955… GiB ≈ 2,10 GiB\n\nab) 2,10 GiB × 30 = 63,00 GiB\n\nac) 63,00 GiB × 1.073.741.824 = 67.645.734.912 Byte\n× 8 = 541.165.879.296 Bit\n÷ 200.000.000 Bit/s = 2.705,83 s\n2.705,83 ÷ 60 = 45,1 Minuten",
+        solution:"aa) 90 min × 25 MB/min = 2.250 MB = 2.250.000.000 Byte\n2.250.000.000 ÷ 1.024³ = 2.250.000.000 ÷ 1.073.741.824 = 2,0955… GiB ≈ 2,10 GiB\n\nab) 2,10 GiB × 30 = 63,00 GiB\n\nac) 63,00 GiB × 1.073.741.824 = 67.645.734.912 Byte\n× 8 = 541.165.879.296 Bit\n÷ 200.000.000 Bit/s = 2.705,83 s\n2.705,83 ÷ 60 = 45,1 Minuten\nDie Aufgabe schreibt hier kein Weiterrechnen mit dem gerundeten Wert vor. Wer mit der exakten Datenmenge rechnet (30 × 2.250.000.000 Byte = 67.500.000.000 Byte), erhält 2.700 s = 45,0 Minuten; das ist ebenso richtig.",
         rubric:[
           {id:"s4-3d-r1", criterion:"Datenmenge je Aufzeichnung 2.250 MB korrekt", points:1},
           {id:"s4-3d-r2", criterion:"Umrechnung mit 1.024³ angewandt", points:1},
@@ -957,7 +957,7 @@ const EXAMS = [
           {id:"s4-3d-r4", criterion:"Ergebnis ab) 63,00 GiB", points:1},
           {id:"s4-3d-r5", criterion:"Umrechnung Byte in Bit (×8) vorgenommen", points:1},
           {id:"s4-3d-r6", criterion:"Division durch 200.000.000 Bit/s korrekt", points:1},
-          {id:"s4-3d-r7", criterion:"Ergebnis ac) rund 45,1 Minuten", points:1},
+          {id:"s4-3d-r7", criterion:"Ergebnis ac) rund 45,1 Minuten (mit exakter Datenmenge 45,0 Minuten)", points:1},
           {id:"s4-3d-r8", criterion:"Alle Einheiten angegeben", points:1}
         ]}
     ]
@@ -984,7 +984,7 @@ const EXAMS = [
         prompt:"Überführen Sie das Modell in ein relationales Datenmodell. Ein Kurs hat viele Teilnehmende, eine Person kann mehrere Kurse belegen. Geben Sie alle benötigten Tabellen mit ihren Spalten an, kennzeichnen Sie Primärschlüssel mit PK und Fremdschlüssel mit FK und begründen Sie, warum für die Beziehung zwischen Kurs und Teilnehmer eine zusätzliche Tabelle erforderlich ist.",
         minRequirements:"Vier Tabellen mit PK und FK, Begründung der Zwischentabelle",
         fallbackValue:null,
-        solution:"Dozent(dozentenNr PK, name, fachgebiet)\nKurs(kursNr PK, bezeichnung, beginn, dozentenNr FK → Dozent)\nTeilnehmer(teilnehmerNr PK, name, anschrift)\nBelegung(kursNr FK → Kurs, teilnehmerNr FK → Teilnehmer, anmeldedatum)\nDer Primärschlüssel der Tabelle Belegung ist die Kombination aus kursNr und teilnehmerNr.\n\nBegründung: Zwischen Kurs und Teilnehmer besteht eine n:m-Beziehung. Eine solche Beziehung lässt sich nicht durch einen einfachen Fremdschlüssel abbilden, da sonst mehrere Werte in einem Feld stehen müssten. Die Zwischentabelle löst die Beziehung in zwei 1:n-Beziehungen auf und kann zusätzlich beziehungsbezogene Attribute wie das Anmeldedatum aufnehmen.",
+        solution:"Dozent(dozentenNr PK, name, fachgebiet)\nKurs(kursNr PK, bezeichnung, beginn, dozentenNr FK → Dozent)\nTeilnehmer(teilnehmerNr PK, name, anschrift)\nBelegung(kursNr FK → Kurs, teilnehmerNr FK → Teilnehmer, anmeldedatum)\nDer Primärschlüssel der Tabelle Belegung ist die Kombination aus kursNr und teilnehmerNr.\n\nBegründung: Zwischen Kurs und Teilnehmer besteht eine n:m-Beziehung. Eine solche Beziehung lässt sich nicht durch einen einfachen Fremdschlüssel abbilden, da sonst mehrere Werte in einem Feld stehen müssten. Die Zwischentabelle löst die Beziehung in zwei 1:n-Beziehungen auf und kann zusätzlich beziehungsbezogene Attribute wie das Anmeldedatum aufnehmen. Ebenfalls richtig: Die Zwischentabelle erhält einen eigenen Primärschlüssel (z. B. belegungsNr), die beiden Fremdschlüssel bleiben.",
         rubric:[
           {id:"s4-4b-r1", criterion:"Tabelle Dozent mit Primärschlüssel", points:1},
           {id:"s4-4b-r2", criterion:"Tabelle Kurs mit Primärschlüssel", points:1},
@@ -1011,7 +1011,7 @@ const EXAMS = [
         prompt:"Im Lernportal soll ausgewertet werden, wie viele Teilnehmende je Kurs angemeldet sind. Erläutern Sie, mit welchen SQL-Sprachmitteln sich das umsetzen lässt, und beschreiben Sie den Unterschied zwischen WHERE und HAVING an diesem Beispiel.",
         minRequirements:"SQL-Mittel benannt, Unterschied WHERE und HAVING erläutert",
         fallbackValue:null,
-        solution:"Umsetzung: Die Belegungstabelle wird mit GROUP BY nach der Kursnummer gruppiert; die Aggregatfunktion COUNT liefert je Gruppe die Anzahl der Anmeldungen. Über einen JOIN lässt sich zusätzlich die Kursbezeichnung anzeigen.\nUnterschied: WHERE filtert einzelne Zeilen, bevor gruppiert wird, etwa nur Anmeldungen des laufenden Jahres. HAVING filtert erst die fertig gebildeten Gruppen anhand des Aggregatergebnisses, etwa nur Kurse mit mehr als 20 Anmeldungen. Eine Bedingung auf COUNT ist deshalb nur mit HAVING möglich, nicht mit WHERE.",
+        solution:"Umsetzung: Die Belegungstabelle wird mit GROUP BY nach der Kursnummer gruppiert; die Aggregatfunktion COUNT liefert je Gruppe die Anzahl der Anmeldungen. Über einen JOIN lässt sich zusätzlich die Kursbezeichnung anzeigen.\nUnterschied: WHERE filtert einzelne Zeilen, bevor gruppiert wird, etwa nur Anmeldungen des laufenden Jahres. HAVING filtert erst die fertig gebildeten Gruppen anhand des Aggregatergebnisses, etwa nur Kurse mit mehr als 20 Anmeldungen. Eine Bedingung auf COUNT ist deshalb nur mit HAVING möglich, nicht mit WHERE.\nBeispiel: SELECT kursNr, COUNT(*) AS anzahl FROM Belegung WHERE anmeldedatum >= '2026-01-01' GROUP BY kursNr HAVING COUNT(*) > 20;",
         rubric:[
           {id:"s4-4d-r1", criterion:"GROUP BY als Gruppierung genannt", points:1},
           {id:"s4-4d-r2", criterion:"COUNT als Aggregatfunktion genannt", points:1},
@@ -1053,20 +1053,20 @@ const EXAMS = [
       { id:"1b", operator:"Berechnen Sie", points:5, answerType:"number_with_working", required:true,
         prompt:"Der gewählte Anbieter verlangt 1.890,00 EUR netto je Industrie-PC. Bei Abnahme von 8 Stück gewährt er 7 % Rabatt, bei Zahlung innerhalb von 14 Tagen zusätzlich 3 % Skonto. Ermitteln Sie den Bruttobetrag bei Skontonutzung (Umsatzsteuersatz 19 %). Runden Sie kaufmännisch auf zwei Nachkommastellen und geben Sie die Einheit an.",
         minRequirements:"Listenpreis, Rabatt, Skonto, Umsatzsteuer, Endbetrag mit Einheit",
-        fallbackValue:"16.231,30 EUR",
-        solution:"8 × 1.890,00 EUR = 15.120,00 EUR\nRabatt 7 %: 15.120,00 × 0,07 = 1.058,40 EUR → 14.061,60 EUR\nSkonto 3 %: 14.061,60 × 0,03 = 421,85 EUR → 13.639,75 EUR netto\nUmsatzsteuer 19 %: 13.639,75 × 0,19 = 2.591,55 EUR\nBruttobetrag: 16.231,30 EUR",
+        fallbackValue:"16.231,30 EUR (ohne Zwischenrundung 16.231,31 EUR)",
+        solution:"8 × 1.890,00 EUR = 15.120,00 EUR\nRabatt 7 %: 15.120,00 × 0,07 = 1.058,40 EUR → 14.061,60 EUR\nSkonto 3 %: 14.061,60 × 0,03 = 421,85 EUR → 13.639,75 EUR netto\nUmsatzsteuer 19 %: 13.639,75 × 0,19 = 2.591,55 EUR\nBruttobetrag: 16.231,30 EUR\nWer ohne Zwischenrundung in einem Schritt mit Faktoren rechnet (15.120,00 × 0,93 × 0,97 × 1,19 = 16.231,305…), erhält 16.231,31 EUR; auch das ist richtig.",
         rubric:[
           {id:"s5-1b-r1", criterion:"Listenpreis 15.120,00 EUR korrekt", points:1},
           {id:"s5-1b-r2", criterion:"Rabatt korrekt abgezogen (14.061,60 EUR)", points:1},
           {id:"s5-1b-r3", criterion:"Skonto korrekt abgezogen (13.639,75 EUR)", points:1},
           {id:"s5-1b-r4", criterion:"Umsatzsteuer korrekt berechnet (2.591,55 EUR)", points:1},
-          {id:"s5-1b-r5", criterion:"Endbetrag 16.231,30 EUR mit Einheit", points:1}
+          {id:"s5-1b-r5", criterion:"Endbetrag 16.231,30 EUR (ohne Zwischenrundung 16.231,31 EUR) mit Einheit", points:1}
         ]},
       { id:"1c", operator:"Berechnen Sie", points:6, answerType:"number_with_working", required:true,
         prompt:"Einem Industrie-PC fehlt noch das Netzteil. Er ist mit folgenden Komponenten bestückt:\n\n1 × Mainboard 45 W\n2 × CPU je 85 W\n4 × RAM-Riegel je 5 W\n2 × SSD je 8 W\n1 × Grafikeinheit 120 W\n\nBerechnen Sie den Leistungsbedarf. Schlagen Sie auf die ermittelte Leistungsaufnahme aller Komponenten eine Reserve von 20 % auf und berücksichtigen Sie einen Wirkungsgrad des Netzteils von 88 %. Geben Sie anschließend die mindestens erforderliche Netzteilleistung in einer marktüblichen Größe an. Verfügbar sind Netzteile ab 300 W in Abstufungen von 50 W. Der Rechenweg ist anzugeben.",
         minRequirements:"Summe der Komponenten, Reserve, Wirkungsgrad, marktübliche Größe",
         fallbackValue:"550 W",
-        solution:"Leistungsaufnahme der Komponenten:\nMainboard 1 × 45 W = 45 W\nCPU 2 × 85 W = 170 W\nRAM 4 × 5 W = 20 W\nSSD 2 × 8 W = 16 W\nGrafikeinheit 1 × 120 W = 120 W\nSumme: 371 W\n\nReserve 20 %: 371 W × 1,20 = 445,2 W\n\nWirkungsgrad 88 %: 445,2 W ÷ 0,88 = 505,9 W\n\nDas Netzteil muss mindestens 505,9 W liefern. Die nächstgrößere marktübliche Größe ist 550 W.",
+        solution:"Leistungsaufnahme der Komponenten:\nMainboard 1 × 45 W = 45 W\nCPU 2 × 85 W = 170 W\nRAM 4 × 5 W = 20 W\nSSD 2 × 8 W = 16 W\nGrafikeinheit 1 × 120 W = 120 W\nSumme: 371 W\n\nReserve 20 %: 371 W × 1,20 = 445,2 W\n\nWirkungsgrad 88 %: 445,2 W ÷ 0,88 = 505,9 W\n\nDas Netzteil muss mindestens 505,9 W liefern. Die nächstgrößere marktübliche Größe ist 550 W.\nDie Reihenfolge von Reserve und Wirkungsgrad ist beliebig, das Ergebnis bleibt gleich. Fachlicher Hinweis: In der Praxis bezieht sich die Nennleistung eines Netzteils auf die abgegebene Leistung; der Wirkungsgrad bestimmt vor allem die Aufnahme aus dem Stromnetz. Die Aufgabe verlangt ihn, wie viele Prüfungsaufgaben, trotzdem einzurechnen.",
         rubric:[
           {id:"s5-1c-r1", criterion:"Einzelleistungen korrekt multipliziert", points:1},
           {id:"s5-1c-r2", criterion:"Summe 371 W korrekt", points:1},
@@ -1134,7 +1134,7 @@ const EXAMS = [
         prompt:"Zwischen den beiden Standorten besteht eine Standleitung. Erläutern Sie den Unterschied zwischen einem LAN und einem WAN und ordnen Sie die Standortkopplung begründet einer der beiden Netzarten zu.",
         minRequirements:"Beide Netzarten abgegrenzt, begründete Zuordnung",
         fallbackValue:null,
-        solution:"LAN: räumlich begrenztes Netz innerhalb eines Gebäudes oder Geländes, in eigener Verantwortung betrieben, mit hohen Übertragungsraten und geringen Laufzeiten. Typische Technik: Ethernet.\nWAN: überbrückt große geografische Entfernungen und verbindet räumlich getrennte Standorte. Die Übertragungsstrecke wird in der Regel von einem Anbieter bereitgestellt, die Bandbreite ist meist geringer und die Laufzeit höher.\nZuordnung: Die Kopplung der beiden Standorte über eine Standleitung ist ein WAN, da eine öffentliche beziehungsweise angemietete Strecke über eine größere Entfernung genutzt wird und die Infrastruktur nicht vollständig im eigenen Verantwortungsbereich liegt.",
+        solution:"LAN: räumlich begrenztes Netz innerhalb eines Gebäudes oder Geländes, in eigener Verantwortung betrieben, mit hohen Übertragungsraten und geringen Laufzeiten. Typische Technik: Ethernet.\nWAN: überbrückt große geografische Entfernungen und verbindet räumlich getrennte Standorte. Die Übertragungsstrecke wird in der Regel von einem Anbieter bereitgestellt, die Bandbreite ist meist geringer und die Laufzeit höher.\nZuordnung: Die Kopplung der beiden Standorte über eine Standleitung ist ein WAN, da eine öffentliche beziehungsweise angemietete Strecke über eine größere Entfernung genutzt wird und die Infrastruktur nicht vollständig im eigenen Verantwortungsbereich liegt. Liegen beide Standorte in derselben Stadt, ist mit Begründung auch die Einordnung als MAN vertretbar.",
         rubric:[
           {id:"s5-2c-r1", criterion:"LAN als räumlich begrenztes Netz erklärt", points:1},
           {id:"s5-2c-r2", criterion:"Merkmal des LAN genannt (Rate, eigene Infrastruktur)", points:1},
@@ -1204,7 +1204,7 @@ const EXAMS = [
         prompt:"An den Anlagen sind 120 Sensoren angebracht. Jeder Sensor liefert 2 Messwerte pro Sekunde, ein Messwert belegt 48 Byte. Eine Schicht dauert 8 Stunden. Für MiB ist mit 1.024 zu rechnen.\n\naa) Berechnen Sie die anfallende Datenmenge pro Sekunde in Byte.\nab) Berechnen Sie die Datenmenge einer Schicht in MiB, gerundet auf eine Nachkommastelle.\nac) Berechnen Sie die benötigte Übertragungsrate in Mbit/s, gerundet auf zwei Nachkommastellen.\n\nGeben Sie bei allen Ergebnissen die Einheit an.",
         minRequirements:"Drei Ergebnisse mit Rechenweg und Einheit",
         fallbackValue:"11.520 Byte pro Sekunde",
-        solution:"aa) 120 Sensoren × 2 Messwerte/s × 48 Byte = 11.520 Byte pro Sekunde\n\nab) Sekunden je Schicht: 8 × 3.600 = 28.800 s\n11.520 Byte/s × 28.800 s = 331.776.000 Byte\n331.776.000 ÷ 1.024² = 331.776.000 ÷ 1.048.576 = 316,40… MiB ≈ 316,4 MiB\n\nac) 11.520 Byte/s × 8 = 92.160 Bit/s\n92.160 ÷ 1.000.000 = 0,09216 Mbit/s ≈ 0,09 Mbit/s",
+        solution:"aa) 120 Sensoren × 2 Messwerte/s × 48 Byte = 11.520 Byte pro Sekunde\n\nab) Sekunden je Schicht: 8 × 3.600 = 28.800 s\n11.520 Byte/s × 28.800 s = 331.776.000 Byte\n331.776.000 ÷ 1.024² = 331.776.000 ÷ 1.048.576 = 316,40… MiB ≈ 316,4 MiB\n\nac) 11.520 Byte/s × 8 = 92.160 Bit/s\n92.160 ÷ 1.000.000 = 0,09216 Mbit/s ≈ 0,09 Mbit/s\nAuch mit dem Faktor 1.024² gerechnet (0,088 Mibit/s) ergibt sich gerundet 0,09.",
         rubric:[
           {id:"s5-3d-r1", criterion:"Ansatz Sensoren × Messwerte × Byte erkennbar", points:1},
           {id:"s5-3d-r2", criterion:"Ergebnis aa) 11.520 Byte pro Sekunde", points:1},
@@ -1273,275 +1273,6 @@ const EXAMS = [
           {id:"s5-4d-r3", criterion:"Nachteil der ersten Maßnahme genannt", points:1},
           {id:"s5-4d-r4", criterion:"Zweite Maßnahme fachlich korrekt mit Wirkung", points:1},
           {id:"s5-4d-r5", criterion:"Nachteil der zweiten Maßnahme genannt", points:1}
-        ]}
-    ]
-  }
-  ]
-},
-{
-  examId: "AP2-SIM-06",
-  title: "Prüfungssimulation 06 — Serverbetrieb, Cloud und Systemverwaltung",
-  branche: "Systemtechnik (erhöhter Schwerpunkt Systemintegration)",
-  themen: ["Netzteil-Dimensionierung", "UEFI-Härtung", "Sicherheitsmaßnahmen", "Bootmanager", "Zertifikate und PKI", "Load Balancing", "DDoS", "Cloud-Servicemodelle", "Cloud-Bereitstellung", "RTO und RPO", "Ausfallkosten", "Cloud-Datenschutz", "Arrays", "Pseudocode", "Prozessverwaltung"],
-  durationMinutes: 90,
-  maxPoints: 100,
-  disclaimer: "Unverbindliche Übungssimulation. Keine offizielle IHK-Prüfung und keine verbindliche Bewertung. Diese Variante liegt schwerpunktmäßig im Bereich Konzeption und Administration von IT-Systemen und geht damit über die typischen AP1-Inhalte hinaus.",
-  scenario: "Die Nordmark Systemtechnik GmbH in Kiel ist Zulieferer für die Windenergiebranche und beschäftigt 140 Mitarbeitende. Sie arbeiten im Team IT-Systeme und sind in mehrere Vorhaben eingebunden: einen neuen Webserver in Betrieb nehmen, dessen sicheren Betrieb gewährleisten, die Verfügbarkeit der Dienste sicherstellen und eine Software zur Auftragsverwaltung weiterentwickeln.",
-  tasks: [
-  {
-    id: "1", title: "Planung und Inbetriebnahme eines Webservers", points: 28,
-    context: "Im Rechenzentrum der Nordmark Systemtechnik GmbH soll ein neuer Webserver aufgebaut werden.",
-    subtasks: [
-      { id:"1a", operator:"Berechnen Sie", points:6, answerType:"number_with_working", required:true,
-        prompt:"Dem Server fehlt noch das Netzteil. Er ist wie folgt bestückt:\n\n1 × Mainboard 50 W\n2 × CPU je 95 W\n6 × RAM-Riegel je 4 W\n3 × SSD je 9 W\n2 × Netzwerkkarte je 7 W\n\nBerechnen Sie den Leistungsbedarf. Schlagen Sie auf die ermittelte Leistungsaufnahme aller Komponenten einen Leistungspuffer von 20 % auf und gehen Sie von einem Wirkungsgrad des Netzteils von 92 % aus. Bestimmen Sie die erforderliche Leistung des Netzteils und geben Sie die mindestens erforderliche Leistung in einer marktüblichen Größe an. Verfügbar sind Netzteile mit 250 W, 300 W, … , 550 W, 600 W in 50-W-Abstufungen. Der Rechenweg ist anzugeben.",
-        minRequirements:"Summe der Komponenten, Puffer, Wirkungsgrad, marktübliche Größe mit Einheit",
-        fallbackValue:"400 W",
-        solution:"Leistungsaufnahme der Komponenten:\nMainboard 1 × 50 W = 50 W\nCPU 2 × 95 W = 190 W\nRAM 6 × 4 W = 24 W\nSSD 3 × 9 W = 27 W\nNetzwerkkarten 2 × 7 W = 14 W\nSumme: 305 W\n\nLeistungspuffer 20 %: 305 W × 1,20 = 366 W\n\nWirkungsgrad 92 %: 366 W ÷ 0,92 = 397,83 W\n\nDas Netzteil muss mindestens 397,83 W aufnehmen können. Die nächstgrößere marktübliche Größe ist 400 W.",
-        rubric:[
-          {id:"s6-1a-r1", criterion:"Einzelleistungen korrekt multipliziert", points:1},
-          {id:"s6-1a-r2", criterion:"Summe 305 W korrekt", points:1},
-          {id:"s6-1a-r3", criterion:"Puffer von 20 % korrekt aufgeschlagen (366 W)", points:1},
-          {id:"s6-1a-r4", criterion:"Division durch den Wirkungsgrad 0,92 angesetzt", points:1},
-          {id:"s6-1a-r5", criterion:"Zwischenergebnis rund 397,8 W", points:1},
-          {id:"s6-1a-r6", criterion:"Marktübliche Größe 400 W mit Einheit angegeben", points:1}
-        ]},
-      { id:"1b", operator:"Erläutern Sie", points:6, answerType:"text", required:true,
-        prompt:"Der Server soll gehärtet werden. Erläutern Sie zwei Einstellungen, mit denen Sie den Server bereits im UEFI beziehungsweise BIOS härten, und begründen Sie jeweils deren Wirkung.",
-        minRequirements:"Zwei Einstellungen mit jeweiliger Erläuterung",
-        fallbackValue:null,
-        solution:"Mögliche Einstellungen:\n— Passwortschutz für das UEFI/BIOS setzen: Verhindert, dass Unbefugte Firmware-Einstellungen ändern, etwa die Bootreihenfolge oder Sicherheitsfunktionen.\n— Secure Boot aktivieren: Es werden nur signierte Bootloader und Kernel gestartet; manipulierte oder untergeschobene Startumgebungen werden abgewiesen.\n— Bootreihenfolge festlegen und Start von USB oder Netzwerk deaktivieren: Verhindert das Starten eines fremden Systems vom Wechseldatenträger, mit dem Datenträger ausgelesen werden könnten.\n— Nicht benötigte Schnittstellen und Geräte deaktivieren (z. B. unbenutzte USB-Ports, serielle Schnittstellen): Verkleinert die Angriffsfläche.\n— TPM aktivieren: Ermöglicht die sichere Ablage von Schlüsseln, etwa für die Datenträgerverschlüsselung.",
-        rubric:[
-          {id:"s6-1b-r1", criterion:"Erste Einstellung fachlich korrekt und im UEFI/BIOS verortet", points:1},
-          {id:"s6-1b-r2", criterion:"Wirkung der ersten Einstellung erläutert", points:1},
-          {id:"s6-1b-r3", criterion:"Sicherheitsgewinn der ersten Einstellung nachvollziehbar", points:1},
-          {id:"s6-1b-r4", criterion:"Zweite Einstellung fachlich korrekt und im UEFI/BIOS verortet", points:1},
-          {id:"s6-1b-r5", criterion:"Wirkung der zweiten Einstellung erläutert", points:1},
-          {id:"s6-1b-r6", criterion:"Sicherheitsgewinn der zweiten Einstellung nachvollziehbar", points:1}
-        ]},
-      { id:"1c", operator:"Nennen Sie", points:6, answerType:"table", required:true,
-        prompt:"Neben der Härtung einzelner Systeme sollen auch übergreifende Sicherheitsmaßnahmen angewendet werden.\n\nBeispiel: Zutrittskontrolle per Chipkarte für den Serverraum — verhindert unbefugten körperlichen Zugriff auf Systeme mit sensiblen Daten und schützt vor Diebstahl oder Manipulation.\n\nNennen Sie zwei weitere technische oder organisatorische Maßnahmen (TOM), mit denen Server und Daten geschützt werden, und erläutern Sie deren Nutzen.",
-        minRequirements:"Zwei Maßnahmen mit jeweiliger Erläuterung des Nutzens",
-        fallbackValue:null,
-        solution:"Mögliche Maßnahmen:\n— Verschlüsselung der Datenträger: Bei Diebstahl oder unsachgemäßer Entsorgung bleiben die Daten unlesbar.\n— Protokollierung sicherheitsrelevanter Ereignisse und regelmäßige Auswertung: Zugriffe werden nachvollziehbar, Auffälligkeiten fallen früher auf.\n— Rollen- und Berechtigungskonzept nach dem Prinzip der geringsten Rechte: Begrenzt den Schaden, wenn ein Konto kompromittiert wird.\n— Unterbrechungsfreie Stromversorgung und Klimatisierung des Serverraums: Schützt vor Datenverlust durch Stromausfall und vor Ausfällen durch Überhitzung.\n— Regelmäßige Datensicherung mit getrennter Aufbewahrung und getesteter Wiederherstellung.\n— Verbindliche Verpflichtung der Beschäftigten auf Vertraulichkeit sowie Schulungen.",
-        rubric:[
-          {id:"s6-1c-r1", criterion:"Erste Maßnahme fachlich korrekt und vom Beispiel verschieden", points:1},
-          {id:"s6-1c-r2", criterion:"Nutzen der ersten Maßnahme erläutert", points:1},
-          {id:"s6-1c-r3", criterion:"Bezug der ersten Maßnahme zum Schutz von Server oder Daten", points:1},
-          {id:"s6-1c-r4", criterion:"Zweite Maßnahme fachlich korrekt und vom Beispiel verschieden", points:1},
-          {id:"s6-1c-r5", criterion:"Nutzen der zweiten Maßnahme erläutert", points:1},
-          {id:"s6-1c-r6", criterion:"Bezug der zweiten Maßnahme zum Schutz von Server oder Daten", points:1}
-        ]},
-      { id:"1d", operator:"Erläutern Sie", points:4, answerType:"text", required:true,
-        prompt:"Auf dem Server wird ein Linux-Betriebssystem installiert. In der Dokumentation heißt es:\n\n\"A boot manager is the first program that runs after the firmware hands over control. It locates the kernel of the operating system on the storage device, loads it into memory and starts it. If more than one operating system is installed, the boot manager shows a menu so that the user can select which system to start.\"\n\nErläutern Sie Funktion und Zweck eines Bootmanagers anhand dieses Textes. Eine wörtliche Übersetzung ist nicht gefordert.",
-        minRequirements:"Funktion und Zweck sinngemäß erläutert",
-        fallbackValue:null,
-        solution:"Der Bootmanager ist das erste Programm, das nach der Firmware (UEFI/BIOS) die Kontrolle über den Rechner übernimmt.\nFunktion: Er sucht den Kern des Betriebssystems auf dem Datenträger, lädt ihn in den Arbeitsspeicher und übergibt ihm die Ausführung. Er bildet damit das Bindeglied zwischen Firmware und Betriebssystem.\nZweck: Sind mehrere Betriebssysteme installiert, zeigt er ein Auswahlmenü an, sodass entschieden werden kann, welches System gestartet wird. Ohne Bootmanager könnte das Betriebssystem nicht gestartet werden.",
-        rubric:[
-          {id:"s6-1d-r1", criterion:"Erstes Programm nach der Firmware erkannt", points:1},
-          {id:"s6-1d-r2", criterion:"Laden des Betriebssystemkerns in den Arbeitsspeicher beschrieben", points:1},
-          {id:"s6-1d-r3", criterion:"Starten beziehungsweise Übergabe an das Betriebssystem genannt", points:1},
-          {id:"s6-1d-r4", criterion:"Auswahlmenü bei mehreren Systemen als Zweck genannt", points:1}
-        ]},
-      { id:"1e", operator:"Erläutern Sie", points:6, answerType:"text", required:true,
-        prompt:"Nach der Installation des Betriebssystems bricht der Neustart des Servers mit folgender Meldung des Bootmanagers ab:\n\nBootmanager wird geladen ...\nerror: no such partition\nrecovery>\n\nErläutern Sie eine mögliche Ursache und eine dazu passende Fehlerbehebung.",
-        minRequirements:"Ursache und passende Behebung, fachlich begründet",
-        fallbackValue:null,
-        solution:"Mögliche Ursache: Der Bootmanager findet die Partition nicht mehr, auf der seine Konfiguration beziehungsweise der Kern liegt. Das tritt zum Beispiel auf, wenn sich die Partitionierung oder die Laufwerksreihenfolge nach der Installation geändert hat, eine Partition verschoben, verkleinert oder gelöscht wurde, oder wenn der Eintrag im Bootmanager auf eine veraltete Kennung (UUID) verweist. Auch ein defekter oder unvollständig geschriebener Bootsektor kommt in Betracht.\n\nMögliche Behebung: Von einem Installations- oder Rettungsmedium starten, die vorhandene Systempartition ermitteln und einbinden, anschließend den Bootmanager mit korrekter Zuordnung neu installieren und seine Konfigurationsdatei neu erzeugen. Alternativ lässt sich im Notfallmodus des Bootmanagers die richtige Partition vorübergehend von Hand setzen und das System einmalig starten, um die Konfiguration danach dauerhaft zu korrigieren. Ergänzend die Bootreihenfolge im UEFI prüfen.",
-        rubric:[
-          {id:"s6-1e-r1", criterion:"Ursache benannt: Partition wird nicht gefunden", points:1},
-          {id:"s6-1e-r2", criterion:"Konkreter Auslöser genannt (geänderte Partitionierung, UUID, Laufwerksreihenfolge)", points:1},
-          {id:"s6-1e-r3", criterion:"Ursache fachlich nachvollziehbar erläutert", points:1},
-          {id:"s6-1e-r4", criterion:"Start über Rettungs- oder Installationsmedium als Weg genannt", points:1},
-          {id:"s6-1e-r5", criterion:"Neuinstallation oder Neukonfiguration des Bootmanagers beschrieben", points:1},
-          {id:"s6-1e-r6", criterion:"Behebung passt schlüssig zur genannten Ursache", points:1}
-        ]}
-    ]
-  },
-  {
-    id: "2", title: "Sicherer Betrieb des Webservers", points: 21,
-    context: "Der Webserver erlaubt ausschließlich verschlüsselte Verbindungen. Wegen steigender Zugriffszahlen sollen weitere Webserver bereitgestellt werden.",
-    subtasks: [
-      { id:"2a", operator:"Erläutern Sie", points:4, answerType:"text", required:true,
-        prompt:"Erläutern Sie zwei Aufgaben einer Zertifizierungsstelle (Certificate Authority).",
-        minRequirements:"Zwei Aufgaben mit Erläuterung",
-        fallbackValue:null,
-        solution:"Mögliche Aufgaben:\n— Prüfung der Identität des Antragstellers: Vor der Ausstellung wird festgestellt, ob der Antragsteller tatsächlich über die betreffende Domain beziehungsweise Organisation verfügt.\n— Ausstellen und Signieren von Zertifikaten: Die CA bindet den öffentlichen Schlüssel an die geprüfte Identität und signiert das Zertifikat mit ihrem eigenen Schlüssel. Dadurch wird es für Dritte überprüfbar.\n— Verwalten der Gültigkeit und Sperren von Zertifikaten: Kompromittierte oder ungültige Zertifikate werden über Sperrlisten (CRL) oder Statusabfragen (OCSP) widerrufen.\n— Bereitstellen des eigenen Wurzelzertifikats als Vertrauensanker.",
-        rubric:[
-          {id:"s6-2a-r1", criterion:"Erste Aufgabe fachlich korrekt", points:1},
-          {id:"s6-2a-r2", criterion:"Erste Aufgabe erläutert", points:1},
-          {id:"s6-2a-r3", criterion:"Zweite Aufgabe fachlich korrekt", points:1},
-          {id:"s6-2a-r4", criterion:"Zweite Aufgabe erläutert", points:1}
-        ]},
-      { id:"2b", operator:"Erläutern Sie", points:5, answerType:"text", required:true,
-        prompt:"Erläutern Sie den schrittweisen Ablauf der Zertifikatsprüfung beim Verbindungsaufbau eines Clients zu Ihrem Webserver.",
-        minRequirements:"Ablauf in nachvollziehbaren Schritten",
-        fallbackValue:null,
-        solution:"Ablauf:\n1. Der Client baut die Verbindung auf und teilt seine unterstützten Verfahren mit.\n2. Der Server sendet sein Zertifikat, in der Regel zusammen mit den Zwischenzertifikaten der ausstellenden Stellen.\n3. Der Client prüft die Zertifikatskette bis zu einem Wurzelzertifikat, dem er vertraut, und kontrolliert dabei die Signaturen.\n4. Zusätzlich prüft er Gültigkeitszeitraum, den im Zertifikat eingetragenen Namen gegen die aufgerufene Adresse sowie den Sperrstatus (CRL oder OCSP).\n5. Ist die Prüfung erfolgreich, wird über ein asymmetrisches Verfahren ein gemeinsamer Sitzungsschlüssel ausgehandelt.\n6. Die weitere Übertragung erfolgt symmetrisch verschlüsselt mit diesem Sitzungsschlüssel.",
-        rubric:[
-          {id:"s6-2b-r1", criterion:"Server sendet Zertifikat beziehungsweise Zertifikatskette", points:1},
-          {id:"s6-2b-r2", criterion:"Prüfung der Kette bis zu einem vertrauten Wurzelzertifikat", points:1},
-          {id:"s6-2b-r3", criterion:"Prüfung von Gültigkeitszeitraum oder Namensübereinstimmung", points:1},
-          {id:"s6-2b-r4", criterion:"Aushandlung eines Sitzungsschlüssels beschrieben", points:1},
-          {id:"s6-2b-r5", criterion:"Anschließende symmetrische Verschlüsselung der Nutzdaten", points:1}
-        ]},
-      { id:"2c", operator:"Erläutern Sie", points:3, answerType:"text", required:true,
-        prompt:"Erläutern Sie die Funktionsweise eines Load Balancers.",
-        minRequirements:"Funktionsweise und Zweck",
-        fallbackValue:null,
-        solution:"Ein Load Balancer nimmt die Anfragen der Clients zentral entgegen und verteilt sie nach einem festgelegten Verfahren auf mehrere dahinterliegende Server. Nach außen tritt er als einziger Ansprechpunkt auf; die Clients wissen nicht, welcher Server ihre Anfrage tatsächlich bearbeitet.\nDadurch wird die Last gleichmäßiger verteilt, die Kapazität lässt sich durch weitere Server erhöhen (Skalierung), und der Ausfall eines einzelnen Servers führt nicht zum Ausfall des Dienstes, weil der Load Balancer die betroffenen Server über Zustandsprüfungen erkennt und aus der Verteilung nimmt.",
-        rubric:[
-          {id:"s6-2c-r1", criterion:"Zentrale Annahme und Verteilung der Anfragen beschrieben", points:1},
-          {id:"s6-2c-r2", criterion:"Verteilung auf mehrere Server nach einem Verfahren genannt", points:1},
-          {id:"s6-2c-r3", criterion:"Nutzen benannt (Lastverteilung, Skalierung oder Ausfallsicherheit)", points:1}
-        ]},
-      { id:"2d", operator:"Erläutern Sie", points:6, answerType:"text", required:true,
-        prompt:"Im Gespräch über Load Balancer fallen die Begriffe Round Robin, Least Connections und IP-Hashing. Erläutern Sie das Prinzip dieser drei Verfahren.",
-        minRequirements:"Drei Verfahren einzeln erläutert",
-        fallbackValue:null,
-        solution:"Round Robin: Die Anfragen werden reihum der Reihe nach auf die verfügbaren Server verteilt. Nach dem letzten Server beginnt die Verteilung wieder beim ersten. Das Verfahren ist einfach, berücksichtigt aber weder die aktuelle Auslastung noch unterschiedliche Leistungsfähigkeit der Server.\n\nLeast Connections: Eine neue Anfrage geht an den Server mit der geringsten Zahl aktiver Verbindungen. Das berücksichtigt die tatsächliche Auslastung und eignet sich besonders, wenn die Anfragen unterschiedlich lange dauern.\n\nIP-Hashing: Aus der IP-Adresse des Clients wird ein Hashwert berechnet, der einen bestimmten Server bestimmt. Derselbe Client landet dadurch möglichst immer auf demselben Server, was für sitzungsbezogene Anwendungen ohne gemeinsamen Sitzungsspeicher von Vorteil ist.",
-        rubric:[
-          {id:"s6-2d-r1", criterion:"Round Robin als reihum verteilendes Verfahren erklärt", points:1},
-          {id:"s6-2d-r2", criterion:"Merkmal oder Grenze von Round Robin genannt", points:1},
-          {id:"s6-2d-r3", criterion:"Least Connections über Anzahl aktiver Verbindungen erklärt", points:1},
-          {id:"s6-2d-r4", criterion:"Bezug von Least Connections zur tatsächlichen Auslastung", points:1},
-          {id:"s6-2d-r5", criterion:"IP-Hashing über Hashwert der Client-Adresse erklärt", points:1},
-          {id:"s6-2d-r6", criterion:"Gleichbleibende Serverzuordnung als Zweck des IP-Hashings", points:1}
-        ]},
-      { id:"2e", operator:"Erläutern Sie", points:3, answerType:"text", required:true,
-        prompt:"Die Webserver sollen gegen typische Angriffsszenarien abgesichert werden. Erläutern Sie in diesem Zusammenhang das Angriffsszenario eines DDoS-Angriffs.",
-        minRequirements:"Ablauf und Wirkung des Angriffs",
-        fallbackValue:null,
-        solution:"Bei einem DDoS-Angriff (Distributed Denial of Service) wird ein Dienst gezielt mit einer sehr großen Zahl von Anfragen überflutet, bis seine Kapazitätsgrenzen erreicht sind. Die Anfragen stammen dabei nicht von einem einzelnen System, sondern verteilt von vielen Rechnern gleichzeitig, häufig von einem Botnetz aus zuvor gekaperten Geräten.\nWirkung: Rechenleistung, Arbeitsspeicher oder Bandbreite des Ziels sind ausgelastet, sodass legitime Anfragen nicht mehr oder nur stark verzögert beantwortet werden. Der Dienst ist praktisch nicht mehr erreichbar. Da die Anfragen aus vielen Quellen kommen, lässt sich der Angriff nicht durch einfaches Sperren einer einzelnen Adresse abwehren.",
-        rubric:[
-          {id:"s6-2e-r1", criterion:"Überflutung mit Anfragen als Prinzip beschrieben", points:1},
-          {id:"s6-2e-r2", criterion:"Verteilte Quellen beziehungsweise Botnetz erwähnt", points:1},
-          {id:"s6-2e-r3", criterion:"Nichterreichbarkeit des Dienstes als Wirkung benannt", points:1}
-        ]}
-    ]
-  },
-  {
-    id: "3", title: "Verfügbarkeit und Cloud-Betrieb", points: 26,
-    context: "Die Nordmark Systemtechnik GmbH plant, ihren IT-Betrieb einschließlich des Kundenportals und der internen Warenwirtschaft in die Cloud zu verlagern. Bisher laufen die Daten auf eigenen Servern in Deutschland.",
-    subtasks: [
-      { id:"3a", operator:"Erläutern Sie", points:9, answerType:"table", required:true,
-        prompt:"Erläutern Sie die drei grundlegenden Cloud-Servicemodelle IaaS, PaaS und SaaS und nennen Sie je ein Beispiel. Gehen Sie dabei auch darauf ein, welcher Anteil der Verantwortung jeweils beim Anbieter und welcher beim Kunden liegt.",
-        minRequirements:"Drei Modelle je mit Erläuterung, Verantwortungsabgrenzung und Beispiel",
-        fallbackValue:null,
-        solution:"IaaS (Infrastructure as a Service): Der Anbieter stellt die grundlegende Infrastruktur bereit, also Rechenleistung, Speicher und Netz, meist als virtuelle Maschinen. Der Kunde verantwortet Betriebssystem, Middleware und Anwendungen einschließlich deren Aktualisierung. Beispiel: angemietete virtuelle Server bei einem Rechenzentrumsbetreiber.\n\nPaaS (Platform as a Service): Der Anbieter stellt zusätzlich eine fertige Laufzeit- und Entwicklungsumgebung samt Betriebssystem und Datenbank bereit und pflegt diese. Der Kunde verantwortet nur noch die eigene Anwendung und deren Daten. Beispiel: eine verwaltete Umgebung zum Bereitstellen eigener Webanwendungen.\n\nSaaS (Software as a Service): Der Anbieter stellt eine fertige Anwendung bereit und betreibt sie vollständig. Der Kunde nutzt sie nur noch, verwaltet Benutzer und Daten und konfiguriert Einstellungen. Beispiel: ein web-basiertes Kundenverwaltungs- oder Office-Paket.\n\nDie Verantwortung des Anbieters nimmt von IaaS über PaaS zu SaaS zu, die des Kunden entsprechend ab.",
-        rubric:[
-          {id:"s6-3a-r1", criterion:"IaaS fachlich korrekt erläutert", points:1},
-          {id:"s6-3a-r2", criterion:"Verantwortungsabgrenzung bei IaaS benannt", points:1},
-          {id:"s6-3a-r3", criterion:"Passendes Beispiel für IaaS", points:1},
-          {id:"s6-3a-r4", criterion:"PaaS fachlich korrekt erläutert", points:1},
-          {id:"s6-3a-r5", criterion:"Verantwortungsabgrenzung bei PaaS benannt", points:1},
-          {id:"s6-3a-r6", criterion:"Passendes Beispiel für PaaS", points:1},
-          {id:"s6-3a-r7", criterion:"SaaS fachlich korrekt erläutert", points:1},
-          {id:"s6-3a-r8", criterion:"Verantwortungsabgrenzung bei SaaS benannt", points:1},
-          {id:"s6-3a-r9", criterion:"Passendes Beispiel für SaaS", points:1}
-        ]},
-      { id:"3b", operator:"Begründen Sie", points:2, answerType:"text", required:true,
-        prompt:"Welches Bereitstellungsmodell (Private Cloud, Public Cloud oder Hybrid Cloud) würden Sie dem Unternehmen unter Berücksichtigung strenger Sicherheits- und Compliance-Anforderungen vorrangig empfehlen? Nennen Sie einen Vorteil und einen Nachteil dieses Modells.",
-        minRequirements:"Empfehlung mit je einem Vorteil und Nachteil",
-        fallbackValue:null,
-        solution:"Empfehlung: Private Cloud oder Hybrid Cloud.\nBei einer Private Cloud werden die Ressourcen ausschließlich für das eigene Unternehmen betrieben.\nVorteil: Höchste Kontrolle über Standort, Zugriff und Konfiguration der Daten; Compliance-Vorgaben lassen sich unmittelbar durchsetzen.\nNachteil: Deutlich höhere Kosten und eigener Betriebsaufwand, geringere Elastizität bei Lastspitzen.\n\nAlternativ Hybrid Cloud: schutzbedürftige Daten bleiben in der Private Cloud, weniger kritische Dienste laufen in der Public Cloud.\nVorteil: Verbindet Schutz sensibler Daten mit der Skalierbarkeit der Public Cloud.\nNachteil: Höhere Komplexität, zwei Umgebungen samt Schnittstellen müssen sicher betrieben werden.",
-        rubric:[
-          {id:"s6-3b-r1", criterion:"Nachvollziehbare Empfehlung mit Vorteil", points:1},
-          {id:"s6-3b-r2", criterion:"Passender Nachteil des gewählten Modells", points:1}
-        ]},
-      { id:"3c", operator:"Erläutern Sie", points:4, answerType:"text", required:true,
-        prompt:"Die hohe Verfügbarkeit des Kundenportals ist geschäftsentscheidend. Erläutern Sie die beiden Schlüsselkennzahlen RTO (Recovery Time Objective) und RPO (Recovery Point Objective) für die Ausfallsicherheit.",
-        minRequirements:"Beide Kennzahlen erläutert und voneinander abgegrenzt",
-        fallbackValue:null,
-        solution:"RTO (Recovery Time Objective): Die maximal zulässige Zeitspanne, die von einem Ausfall bis zur Wiederherstellung des Betriebs vergehen darf. Sie beantwortet die Frage, wie lange der Dienst höchstens stillstehen darf, und bestimmt damit die nötige Wiederherstellungstechnik, etwa Ersatzsysteme oder Redundanz.\n\nRPO (Recovery Point Objective): Der maximal zulässige Datenverlust, gemessen als Zeitspanne vor dem Ausfall. Sie beantwortet die Frage, wie viel Arbeit im Ernstfall verloren gehen darf, und bestimmt damit die notwendige Häufigkeit der Datensicherung beziehungsweise Replikation.\n\nMerkhilfe: RTO betrifft die Zeit bis zum Wiederanlauf, RPO die Menge der verlorenen Daten.",
-        rubric:[
-          {id:"s6-3c-r1", criterion:"RTO als maximale Wiederherstellungszeit erklärt", points:1},
-          {id:"s6-3c-r2", criterion:"Folge des RTO für die Wiederherstellungstechnik benannt", points:1},
-          {id:"s6-3c-r3", criterion:"RPO als maximal tolerierbarer Datenverlust erklärt", points:1},
-          {id:"s6-3c-r4", criterion:"Folge des RPO für die Sicherungsfrequenz benannt", points:1}
-        ]},
-      { id:"3d", operator:"Berechnen Sie", points:5, answerType:"number_with_working", required:true,
-        prompt:"Ein Ausfall des Kundenportals kostet das Unternehmen durchschnittlich 800,00 EUR pro Stunde. Berechnen Sie den maximal tolerierbaren Umsatzverlust pro Jahr, wenn das Service Level Agreement des Cloud-Anbieters eine Verfügbarkeit von 99,8 % garantiert.\n\nHinweis: Ein Jahr hat 365 Tage. Geben Sie den Rechenweg und die Einheit an.",
-        minRequirements:"Jahresstunden, Ausfallzeit, Umsatzverlust mit Einheit",
-        fallbackValue:"14.016,00 EUR",
-        solution:"Jahresstunden: 365 Tage × 24 h = 8.760 h\n\nAusfallanteil: 100 % − 99,8 % = 0,2 % = 0,002\nMaximale Ausfallzeit: 8.760 h × 0,002 = 17,52 h\n\nUmsatzverlust: 17,52 h × 800,00 EUR/h = 14.016,00 EUR\n\nDer maximal tolerierbare Umsatzverlust beträgt 14.016,00 EUR pro Jahr.",
-        rubric:[
-          {id:"s6-3d-r1", criterion:"Jahresstunden 8.760 h korrekt ermittelt", points:1},
-          {id:"s6-3d-r2", criterion:"Ausfallanteil 0,2 % erkannt", points:1},
-          {id:"s6-3d-r3", criterion:"Maximale Ausfallzeit 17,52 h", points:1},
-          {id:"s6-3d-r4", criterion:"Multiplikation mit dem Stundensatz angesetzt", points:1},
-          {id:"s6-3d-r5", criterion:"Ergebnis 14.016,00 EUR mit Einheit", points:1}
-        ]},
-      { id:"3e", operator:"Erläutern Sie", points:6, answerType:"text", required:true,
-        prompt:"Erläutern Sie, unter welchen Voraussetzungen die Daten des Kundenportals unter Berücksichtigung des Datenschutzes in der Cloud gespeichert werden dürfen.",
-        minRequirements:"Mehrere Voraussetzungen fachlich erläutert",
-        fallbackValue:null,
-        solution:"Voraussetzungen, zum Beispiel:\n— Rechtsgrundlage für die Verarbeitung muss vorliegen, etwa Vertragserfüllung, berechtigtes Interesse oder Einwilligung.\n— Mit dem Cloud-Anbieter ist ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO zu schließen, der Weisungsbindung, Schutzmaßnahmen, Unterauftragnehmer und Löschung regelt.\n— Der Anbieter muss geeignete technische und organisatorische Maßnahmen nachweisen, etwa Verschlüsselung bei Übertragung und Speicherung, Zugriffskontrolle und Protokollierung.\n— Bei Verarbeitung außerhalb der EU ist eine zusätzliche Grundlage erforderlich, etwa ein Angemessenheitsbeschluss oder Standardvertragsklauseln nebst Prüfung des Drittlandsrechts.\n— Zweckbindung, Datenminimierung und festgelegte Löschfristen sind einzuhalten.\n— Betroffenenrechte wie Auskunft, Berichtigung und Löschung müssen auch beim Anbieter durchsetzbar sein.\n— Die Verarbeitung ist im Verzeichnis von Verarbeitungstätigkeiten zu dokumentieren; bei hohem Risiko ist eine Datenschutz-Folgenabschätzung nötig.",
-        rubric:[
-          {id:"s6-3e-r1", criterion:"Rechtsgrundlage der Verarbeitung genannt", points:1},
-          {id:"s6-3e-r2", criterion:"Auftragsverarbeitungsvertrag nach Art. 28 DSGVO genannt", points:1},
-          {id:"s6-3e-r3", criterion:"Technische und organisatorische Maßnahmen gefordert", points:1},
-          {id:"s6-3e-r4", criterion:"Regelung für Drittlandtransfer benannt", points:1},
-          {id:"s6-3e-r5", criterion:"Zweckbindung, Datenminimierung oder Löschfristen genannt", points:1},
-          {id:"s6-3e-r6", criterion:"Betroffenenrechte oder Dokumentationspflicht benannt", points:1}
-        ]}
-    ]
-  },
-  {
-    id: "4", title: "Software zur Auftragsverwaltung", points: 25,
-    context: "Sie sind an der Entwicklung eines Programms zur Auftragssteuerung beteiligt. Die nächsten sechs Aufträge (Auftrag-Nr. 1 bis Auftrag-Nr. 6) sollen nach ihrer Bearbeitungsdauer sortiert abgearbeitet werden: Der Auftrag mit der kürzesten Dauer wird zuerst bearbeitet.\n\nDas Array dauer[] enthält die Bearbeitungsdauern in Stunden:\n\nInhalt des Arrays: 6 | 3 | 8 | 3 | 9 | 5\nArray-Index:      0 | 1 | 2 | 3 | 4 | 5\nAuftrag-Nr.:      1 | 2 | 3 | 4 | 5 | 6",
-    subtasks: [
-      { id:"4a", operator:"Führen Sie einen Schreibtischtest durch", points:12, answerType:"table", required:true,
-        prompt:"Der folgende Algorithmus soll den Array-Index ermitteln, der auf das Array-Feld mit der kürzesten Bearbeitungsdauer verweist. Kommt diese Dauer mehrfach vor, soll der kleinere Array-Index gelten.\n\nZeile 1  int[] dauer = new int[] {6,3,8,3,9,5};   // Array mit den Bearbeitungsdauern\nZeile 2  int indexMin = 0;        // verweist auf die kürzeste Dauer\nZeile 3  int minDauer = 999;      // speichert die kürzeste Dauer\nZeile 4  for (int i = 0; i < 6; i++)\nZeile 5  {\nZeile 6      if (dauer[i] < minDauer)\nZeile 7      {\nZeile 8          minDauer = dauer[i];\nZeile 9          indexMin = i;\nZeile 10     }\nZeile 11 }\nZeile 12 int auftragsNummer = indexMin + 1;\nZeile 13 return(auftragsNummer);\n\nPrüfen Sie den Algorithmus, indem Sie für die Zeilen 4 bis 11 einen Schreibtischtest durchführen. Geben Sie für jeden Schleifenschritt die Werte von indexMin und minDauer an.\n\nBei Schleifenstart gilt: indexMin = 0, minDauer = 999.",
-        minRequirements:"Für alle sechs Schleifenschritte je beide Werte",
-        fallbackValue:"indexMin = 1, minDauer = 3",
-        solution:"Bei Schleifenstart: indexMin = 0 | minDauer = 999\n\nEnde Schleifenschritt 1 (i = 0, Wert 6): 6 < 999 trifft zu → indexMin = 0 | minDauer = 6\nEnde Schleifenschritt 2 (i = 1, Wert 3): 3 < 6 trifft zu → indexMin = 1 | minDauer = 3\nEnde Schleifenschritt 3 (i = 2, Wert 8): 8 < 3 trifft nicht zu → indexMin = 1 | minDauer = 3\nEnde Schleifenschritt 4 (i = 3, Wert 3): 3 < 3 trifft nicht zu → indexMin = 1 | minDauer = 3\nEnde Schleifenschritt 5 (i = 4, Wert 9): 9 < 3 trifft nicht zu → indexMin = 1 | minDauer = 3\nEnde Schleifenschritt 6 (i = 5, Wert 5): 5 < 3 trifft nicht zu → indexMin = 1 | minDauer = 3\n\nErgebnis: indexMin = 1, minDauer = 3.\nDurch den Vergleich mit < statt <= bleibt beim erneuten Auftreten der Dauer 3 (Index 3) der kleinere Index 1 erhalten. Die Vorgabe ist damit erfüllt.",
-        rubric:[
-          {id:"s6-4a-r1", criterion:"Schritt 1: indexMin = 0", points:1},
-          {id:"s6-4a-r2", criterion:"Schritt 1: minDauer = 6", points:1},
-          {id:"s6-4a-r3", criterion:"Schritt 2: indexMin = 1", points:1},
-          {id:"s6-4a-r4", criterion:"Schritt 2: minDauer = 3", points:1},
-          {id:"s6-4a-r5", criterion:"Schritt 3: indexMin = 1", points:1},
-          {id:"s6-4a-r6", criterion:"Schritt 3: minDauer = 3", points:1},
-          {id:"s6-4a-r7", criterion:"Schritt 4: indexMin = 1 (Gleichstand ändert nichts)", points:1},
-          {id:"s6-4a-r8", criterion:"Schritt 4: minDauer = 3", points:1},
-          {id:"s6-4a-r9", criterion:"Schritt 5: indexMin = 1", points:1},
-          {id:"s6-4a-r10", criterion:"Schritt 5: minDauer = 3", points:1},
-          {id:"s6-4a-r11", criterion:"Schritt 6: indexMin = 1", points:1},
-          {id:"s6-4a-r12", criterion:"Schritt 6: minDauer = 3", points:1}
-        ]},
-      { id:"4b", operator:"Erläutern Sie", points:3, answerType:"text", required:true,
-        prompt:"Erläutern Sie den Zweck der Anweisung in Zeile 12 des obigen Programms.",
-        minRequirements:"Zweck der Umrechnung erläutert",
-        fallbackValue:null,
-        solution:"Zeile 12 rechnet den Array-Index in die Auftragsnummer um.\nDie Array-Indizes beginnen bei 0, die Auftragsnummern jedoch bei 1. Der Index 1 entspricht daher der Auftrag-Nr. 2. Durch die Addition von 1 wird aus der internen Position im Array die fachliche Auftragsnummer, die anschließend zurückgegeben und weiterverwendet werden kann.",
-        rubric:[
-          {id:"s6-4b-r1", criterion:"Umrechnung von Index in Auftragsnummer erkannt", points:1},
-          {id:"s6-4b-r2", criterion:"Begründung über die bei 0 beginnende Indizierung", points:1},
-          {id:"s6-4b-r3", criterion:"Bezug zum konkreten Ergebnis oder zur Weiterverwendung", points:1}
-        ]},
-      { id:"4c", operator:"Erläutern Sie", points:6, answerType:"text", required:true,
-        prompt:"In vielen Fällen ist die Speicherung von Daten in Arrays sinnvoll und wird von den gängigen Programmiersprachen unterstützt. Erläutern Sie zwei Merkmale beziehungsweise Eigenschaften von Arrays, die für oder gegen ihre Verwendung sprechen.",
-        minRequirements:"Zwei Merkmale mit Erläuterung und Bewertung",
-        fallbackValue:null,
-        solution:"Mögliche Merkmale:\nFür die Verwendung:\n— Direkter Zugriff über den Index: Jedes Element ist in konstanter Zeit erreichbar, ohne die Struktur durchlaufen zu müssen.\n— Zusammenhängende Speicherung: geringer Verwaltungsaufwand je Element und gute Ausnutzung des Zwischenspeichers, dadurch schnelles Durchlaufen.\n— Einfache Handhabung mit Schleifen, da die Elemente fortlaufend nummeriert sind.\n\nGegen die Verwendung:\n— Feste Größe: Die Länge wird bei der Erzeugung festgelegt. Für zusätzliche Elemente muss ein größeres Array angelegt und umkopiert werden.\n— Einheitlicher Datentyp: Es lassen sich nur Elemente desselben Typs speichern.\n— Aufwendiges Einfügen und Löschen in der Mitte, da nachfolgende Elemente verschoben werden müssen.\n— Ungenutzte Felder belegen dennoch Speicher.",
-        rubric:[
-          {id:"s6-4c-r1", criterion:"Erstes Merkmal fachlich korrekt benannt", points:1},
-          {id:"s6-4c-r2", criterion:"Erstes Merkmal erläutert", points:1},
-          {id:"s6-4c-r3", criterion:"Erkennbar, ob es für oder gegen die Verwendung spricht", points:1},
-          {id:"s6-4c-r4", criterion:"Zweites Merkmal fachlich korrekt benannt", points:1},
-          {id:"s6-4c-r5", criterion:"Zweites Merkmal erläutert", points:1},
-          {id:"s6-4c-r6", criterion:"Erkennbar, ob es für oder gegen die Verwendung spricht", points:1}
-        ]},
-      { id:"4d", operator:"Erläutern Sie", points:4, answerType:"text", required:true,
-        prompt:"Bei einem Testlauf stellt sich heraus, dass sich das Programm nicht wie vorgesehen beenden lässt und die zugewiesenen Systemressourcen blockiert. Erläutern Sie eine Möglichkeit, das Programm im laufenden Betrieb zu beenden.",
-        minRequirements:"Vorgehen mit Werkzeug und Ablauf",
-        fallbackValue:null,
-        solution:"Der laufende Prozess wird über die Prozessverwaltung des Betriebssystems beendet.\nVorgehen: Zunächst wird der Prozess identifiziert, etwa im Task-Manager unter Windows oder mit Befehlen wie ps beziehungsweise top unter Linux. Dabei wird die Prozesskennung (PID) ermittelt.\nAnschließend wird der Prozess beendet: unter Windows über den Task-Manager oder taskkill, unter Linux mit kill gefolgt von der PID. Damit wird zunächst eine reguläre Beendigung angefordert, sodass das Programm noch aufräumen kann.\nReagiert der Prozess darauf nicht, kann er erzwungen beendet werden (unter Linux kill -9, unter Windows taskkill /F). Dabei werden die belegten Ressourcen vom Betriebssystem freigegeben, allerdings ohne geordnetes Speichern; nicht gesicherte Daten gehen verloren.",
-        rubric:[
-          {id:"s6-4d-r1", criterion:"Prozessverwaltung des Betriebssystems als Weg genannt", points:1},
-          {id:"s6-4d-r2", criterion:"Identifikation des Prozesses beziehungsweise der PID beschrieben", points:1},
-          {id:"s6-4d-r3", criterion:"Konkretes Werkzeug oder Befehl genannt", points:1},
-          {id:"s6-4d-r4", criterion:"Erzwungenes Beenden oder Folge für nicht gesicherte Daten erwähnt", points:1}
         ]}
     ]
   }
@@ -1630,20 +1361,20 @@ const EXAMS = [
       { id:"2a", operator:"Berechnen Sie", points:5, answerType:"number_with_working", required:true,
         prompt:"Berechnen Sie den Speicherbedarf je Werkstattauftrag in MiB. Runden Sie auf zwei Nachkommastellen.",
         minRequirements:"Umrechnung aller drei Posten in MiB, Summe",
-        fallbackValue:"242,72 MiB",
-        solution:"Fotos: 18 × 4,2 MB = 75,6 MB = 75.600.000 Byte\n75.600.000 ÷ 1.024 ÷ 1.024 = 72,10 MiB\nProtokoll: 640 KiB ÷ 1.024 = 0,625 MiB\nVideos: 2 × 85 MiB = 170 MiB\nSumme: 72,10 + 0,63 + 170 = 242,72 MiB",
+        fallbackValue:"242,72 MiB (mit gerundeten Teilwerten 242,73 MiB)",
+        solution:"Fotos: 18 × 4,2 MB = 75,6 MB = 75.600.000 Byte\n75.600.000 ÷ 1.024 ÷ 1.024 = 72,10 MiB\nProtokoll: 640 KiB ÷ 1.024 = 0,625 MiB\nVideos: 2 × 85 MiB = 170 MiB\nSumme ohne Zwischenrundung: 72,0978 + 0,625 + 170 = 242,7228 ≈ 242,72 MiB\nWer mit den gerundeten 72,10 MiB weiterrechnet, erhält 242,725 ≈ 242,73 MiB; auch das ist richtig.",
         rubric:[
           {id:"s7-2a-r1", criterion:"Fotos in Byte umgerechnet (Faktor 1.000 für MB)", points:1},
           {id:"s7-2a-r2", criterion:"Fotos korrekt in MiB (72,10 MiB)", points:1},
           {id:"s7-2a-r3", criterion:"Protokoll korrekt in MiB (0,625 MiB)", points:1},
           {id:"s7-2a-r4", criterion:"Videos 170 MiB", points:1},
-          {id:"s7-2a-r5", criterion:"Summe 242,72 MiB (kleine Rundungsabweichungen zulässig)", points:1}
+          {id:"s7-2a-r5", criterion:"Summe 242,72 MiB oder 242,73 MiB (kleine Rundungsabweichungen zulässig)", points:1}
         ]},
       { id:"2b", operator:"Berechnen Sie", points:4, answerType:"number_with_working", required:true,
         prompt:"Berechnen Sie den Speicherbedarf für ein Jahr in GiB und in TiB. Runden Sie auf zwei Nachkommastellen.",
         minRequirements:"Anzahl Aufträge pro Jahr, Jahresbedarf in GiB und TiB",
         fallbackValue:"1,81 TiB",
-        solution:"Aufträge pro Jahr: 34 × 230 = 7.820\n7.820 × 242,72 MiB = 1.898.070 MiB\n1.898.070 ÷ 1.024 = 1.853,58 GiB\n1.853,58 ÷ 1.024 = 1,81 TiB",
+        solution:"Aufträge pro Jahr: 34 × 230 = 7.820\n7.820 × 242,72 MiB = 1.898.070 MiB\n1.898.070 ÷ 1.024 = 1.853,58 GiB\n1.853,58 ÷ 1.024 = 1,81 TiB\nMit 242,73 MiB ergeben sich 1.853,66 GiB und ebenfalls 1,81 TiB.",
         rubric:[
           {id:"s7-2b-r1", criterion:"7.820 Aufträge pro Jahr", points:1},
           {id:"s7-2b-r2", criterion:"Jahresbedarf in MiB korrekt", points:1},
@@ -1653,19 +1384,19 @@ const EXAMS = [
       { id:"2c", operator:"Berechnen Sie", points:4, answerType:"number_with_working", required:true,
         prompt:"Berechnen Sie den Gesamtbedarf für drei Jahre einschließlich 25 % Reserve in TiB. Rechnen Sie das Ergebnis anschließend in TB um, weil Festplattenhersteller Kapazitäten in TB angeben.",
         minRequirements:"Dreijahresbedarf, Reserve, Umrechnung TiB in TB",
-        fallbackValue:"6,79 TiB bzw. 7,46 TB",
-        solution:"Drei Jahre: 3 × 1,81 TiB = 5,43 TiB\nMit Reserve: 5,43 × 1,25 = 6,79 TiB\nIn TB: 6,79 × 1.024⁴ Byte = 6,79 × 1,0995 TB = 7,46 TB",
+        fallbackValue:"6,79 TiB bzw. 7,47 TB",
+        solution:"Drei Jahre: 3 × 1,81 TiB = 5,43 TiB\nMit Reserve: 5,43 × 1,25 = 6,79 TiB\nIn TB: 6,79 × 1.024⁴ Byte = 6,79 × 1,0995 TB = 7,47 TB\nOhne Zwischenrundung (6,7875 TiB × 1,0995) ergeben sich 7,46 TB; beide Ergebnisse sind richtig.",
         rubric:[
           {id:"s7-2c-r1", criterion:"Dreijahresbedarf 5,43 TiB", points:1},
           {id:"s7-2c-r2", criterion:"Reserve als Faktor 1,25 angewendet (6,79 TiB)", points:1},
           {id:"s7-2c-r3", criterion:"Umrechnungsfaktor TiB in TB richtig (1,0995 oder über Byte)", points:1},
-          {id:"s7-2c-r4", criterion:"Ergebnis rund 7,46 TB", points:1}
+          {id:"s7-2c-r4", criterion:"Ergebnis rund 7,46 bis 7,47 TB", points:1}
         ]},
       { id:"2d", operator:"Ermitteln Sie", points:3, answerType:"number_with_working", required:true,
         prompt:"Die Daten sollen auf einem RAID 6 mit Festplatten zu je 2 TB liegen. Ermitteln Sie die Mindestanzahl der Festplatten und die daraus entstehende Nettokapazität.",
         minRequirements:"Nettoformel RAID 6, Anzahl Platten, Nettokapazität",
         fallbackValue:"6 Festplatten, 8 TB netto",
-        solution:"RAID 6 nutzt die Kapazität von zwei Platten für doppelte Parität. Netto = (n − 2) × 2 TB.\nBenötigt: 7,46 TB ÷ 2 TB = 3,73, also mindestens 4 Datenplatten.\nn = 4 + 2 = 6 Festplatten, Nettokapazität 4 × 2 TB = 8 TB.",
+        solution:"RAID 6 nutzt die Kapazität von zwei Platten für doppelte Parität. Netto = (n − 2) × 2 TB.\nBenötigt: 7,47 TB ÷ 2 TB = 3,74 (mit 7,46 TB: 3,73), also mindestens 4 Datenplatten.\nn = 4 + 2 = 6 Festplatten, Nettokapazität 4 × 2 TB = 8 TB.",
         rubric:[
           {id:"s7-2d-r1", criterion:"Nettokapazität RAID 6 als (n − 2) × Plattengröße erkannt", points:1},
           {id:"s7-2d-r2", criterion:"6 Festplatten", points:1},
@@ -1715,7 +1446,7 @@ const EXAMS = [
         prompt:"Begründen Sie, welches Übertragungsmedium Sie für die 160 m lange Verbindung zwischen den Gebäuden wählen, und ordnen Sie die Strecke einer Ebene der strukturierten Verkabelung zu.",
         minRequirements:"Medium, zwei Gründe, Verkabelungsebene",
         fallbackValue:null,
-        solution:"Medium: Lichtwellenleiter (Glasfaser).\nGründe: Twisted-Pair-Kupfer ist auf 100 m Kanallänge begrenzt, 160 m sind damit nicht zulässig. Glasfaser ist unempfindlich gegen elektromagnetische Störungen, etwa durch Werkstattmaschinen, und trennt die Gebäude galvanisch, sodass keine Potenzialunterschiede übertragen werden. Zudem bietet sie hohe Bandbreite mit Reserve.\nEbene: Primärverkabelung (Gelände- oder Campusverkabelung zwischen Gebäuden).",
+        solution:"Medium: Lichtwellenleiter (Glasfaser).\nGründe: Twisted-Pair-Kupfer ist auf 100 m Kanallänge begrenzt, 160 m sind damit nicht zulässig. Glasfaser ist unempfindlich gegen elektromagnetische Störungen, etwa durch Werkstattmaschinen, und trennt die Gebäude galvanisch, sodass keine Potenzialunterschiede übertragen werden. Zudem bietet sie hohe Bandbreite mit Reserve.\nEbene: Primärverkabelung (Gelände- oder Campusverkabelung zwischen Gebäuden).\nGeeignet sind Multimode (z. B. OM3 oder OM4) oder Singlemode (OS2); für 160 m reicht Multimode aus.",
         rubric:[
           {id:"s7-3b-r1", criterion:"Glasfaser gewählt", points:1},
           {id:"s7-3b-r2", criterion:"Zwei tragfähige Gründe, darunter Längengrenze oder Störfestigkeit", points:1},
@@ -1777,7 +1508,7 @@ const EXAMS = [
         prompt:"Beschreiben Sie ein UML-Aktivitätsdiagramm für folgenden Ablauf. Eine textliche Darstellung mit den Elementen des Diagramms ist zulässig.\n\n1. Der Serviceberater erfasst das Kennzeichen.\n2. Das System sucht das Fahrzeug. Ist es nicht vorhanden, wird es neu angelegt.\n3. Anschließend wird der Werkstattauftrag angelegt.\n4. Danach laufen zwei Tätigkeiten gleichzeitig: Das System prüft die Teileverfügbarkeit, und der Serviceberater reserviert einen Termin im Werkstattkalender.\n5. Sind beide abgeschlossen, werden fehlende Teile bestellt, falls nicht alle vorrätig sind.\n6. Zum Schluss erhält der Kunde eine Auftragsbestätigung per E-Mail.",
         minRequirements:"Start, Aktionen, zwei Entscheidungen mit Zusammenführung, Gabelung und Vereinigung, Ende",
         fallbackValue:null,
-        solution:"Startknoten (gefüllter Kreis)\n→ Aktion: Kennzeichen erfassen\n→ Aktion: Fahrzeug suchen\n→ Verzweigung [Fahrzeug vorhanden?]\n   [nein] → Aktion: Fahrzeug anlegen → Zusammenführung\n   [ja] → Zusammenführung\n→ Aktion: Werkstattauftrag anlegen\n→ Gabelung (Balken)\n   ‖ Aktion: Teileverfügbarkeit prüfen\n   ‖ Aktion: Termin reservieren\n→ Vereinigung (Balken)\n→ Verzweigung [alle Teile vorrätig?]\n   [nein] → Aktion: Teile bestellen → Zusammenführung\n   [ja] → Zusammenführung\n→ Aktion: Auftragsbestätigung senden\n→ Endknoten (Kreis mit gefülltem Kreis)\nBedingungen stehen in eckigen Klammern an den ausgehenden Kanten.",
+        solution:"Startknoten (gefüllter Kreis)\n→ Aktion: Kennzeichen erfassen\n→ Aktion: Fahrzeug suchen\n→ Verzweigung [Fahrzeug vorhanden?]\n   [nein] → Aktion: Fahrzeug anlegen → Zusammenführung\n   [ja] → Zusammenführung\n→ Aktion: Werkstattauftrag anlegen\n→ Gabelung (Balken)\n   ‖ Aktion: Teileverfügbarkeit prüfen\n   ‖ Aktion: Termin reservieren\n→ Vereinigung (Balken)\n→ Verzweigung [alle Teile vorrätig?]\n   [nein] → Aktion: Teile bestellen → Zusammenführung\n   [ja] → Zusammenführung\n→ Aktion: Auftragsbestätigung senden\n→ Endknoten (Kreis mit gefülltem Kreis)\nBedingungen stehen in eckigen Klammern an den ausgehenden Kanten. Gleichwertig: Aktivitätsbereiche (Swimlanes) für Serviceberater und System.",
         rubric:[
           {id:"s7-4a-r1", criterion:"Start- und Endknoten korrekt", points:1},
           {id:"s7-4a-r2", criterion:"Aktionen vollständig und in richtiger Reihenfolge", points:1},
@@ -1791,7 +1522,7 @@ const EXAMS = [
         prompt:"Ein Programm wertet die Arbeitsdauer von Aufträgen in Minuten aus.\n\n 1  laufzeiten = [45, 120, 30, 90, 75]\n 2  grenze = 60\n 3  lang = 0\n 4  gesamt = 0\n 5  maximum = 0\n 6  FÜR i VON 0 BIS 4\n 7      gesamt = gesamt + laufzeiten[i]\n 8      WENN laufzeiten[i] > grenze DANN\n 9          lang = lang + 1\n10      ENDE WENN\n11      WENN laufzeiten[i] > maximum DANN\n12          maximum = laufzeiten[i]\n13      ENDE WENN\n14  ENDE FÜR\n15  anteil = lang / 5 * 100\n16  AUSGABE lang, maximum, anteil\n\nFüllen Sie für jeden Schleifendurchlauf eine Zeile mit den Spalten i | laufzeiten[i] | gesamt | lang | maximum aus und geben Sie die Ausgabe an.\nWie müsste Zeile 8 lauten, damit auch Aufträge mit genau 60 Minuten als lang gelten?",
         minRequirements:"Fünf Tabellenzeilen, Ausgabewerte, geänderte Bedingung",
         fallbackValue:"lang = 3, maximum = 120, anteil = 60",
-        solution:"i | laufzeiten[i] | gesamt | lang | maximum\n0 | 45  | 45  | 0 | 45\n1 | 120 | 165 | 1 | 120\n2 | 30  | 195 | 1 | 120\n3 | 90  | 285 | 2 | 120\n4 | 75  | 360 | 3 | 120\n\nAusgabe: lang = 3, maximum = 120, anteil = 3 / 5 × 100 = 60\nZeile 8: WENN laufzeiten[i] >= grenze DANN",
+        solution:"i | laufzeiten[i] | gesamt | lang | maximum\n0 | 45  | 45  | 0 | 45\n1 | 120 | 165 | 1 | 120\n2 | 30  | 195 | 1 | 120\n3 | 90  | 285 | 2 | 120\n4 | 75  | 360 | 3 | 120\n\nAusgabe: lang = 3, maximum = 120, anteil = 3 / 5 × 100 = 60\nZeile 8: WENN laufzeiten[i] >= grenze DANN\nHinweis: In Sprachen mit Ganzzahldivision (z. B. Java mit int) ergäbe 3 / 5 * 100 den Wert 0. Im Pseudocode ist die normale Division gemeint; eine Antwort, die diesen Unterschied erkennt, ist ebenfalls richtig.",
         rubric:[
           {id:"s7-4b-r1", criterion:"Zeilen i = 0 und i = 1 korrekt", points:1},
           {id:"s7-4b-r2", criterion:"Zeilen i = 2 und i = 3 korrekt", points:1},
@@ -1819,7 +1550,7 @@ const EXAMS = [
         prompt:"In der Datenbank soll ein Kunde gelöscht werden, dessen Fahrzeuge noch Werkstattaufträge besitzen. Erläutern Sie den Begriff referenzielle Integrität, beschreiben Sie zwei mögliche Reaktionen des Datenbanksystems und begründen Sie, welche Sie hier einstellen würden.",
         minRequirements:"Begriff, zwei Löschregeln, begründete Wahl",
         fallbackValue:null,
-        solution:"Referenzielle Integrität bedeutet, dass jeder Fremdschlüsselwert auf einen tatsächlich vorhandenen Primärschlüssel verweisen muss. Es darf keine Aufträge zu einem Fahrzeug geben, das nicht existiert.\nMögliche Reaktionen:\nRESTRICT beziehungsweise NO ACTION: Das Löschen wird verweigert, solange abhängige Datensätze existieren.\nCASCADE: Die abhängigen Fahrzeuge und Aufträge werden mitgelöscht.\nSET NULL: Der Fremdschlüssel wird geleert, sofern die Spalte das zulässt.\nWahl: RESTRICT. Aufträge sind Grundlage für Rechnungen, Gewährleistung und gesetzliche Aufbewahrungsfristen und dürfen nicht unbemerkt verschwinden. CASCADE würde diese Historie zerstören.",
+        solution:"Referenzielle Integrität bedeutet, dass jeder Fremdschlüsselwert auf einen tatsächlich vorhandenen Primärschlüssel verweisen muss. Es darf keine Aufträge zu einem Fahrzeug geben, das nicht existiert.\nMögliche Reaktionen:\nRESTRICT beziehungsweise NO ACTION: Das Löschen wird verweigert, solange abhängige Datensätze existieren.\nCASCADE: Die abhängigen Fahrzeuge und Aufträge werden mitgelöscht.\nSET NULL: Der Fremdschlüssel wird geleert, sofern die Spalte das zulässt.\nWahl: RESTRICT. Aufträge sind Grundlage für Rechnungen, Gewährleistung und gesetzliche Aufbewahrungsfristen und dürfen nicht unbemerkt verschwinden. CASCADE würde diese Historie zerstören.\nVertretbar ist auch, den Kunden nicht zu löschen, sondern zu sperren bzw. als inaktiv zu markieren. Nach Ablauf der Aufbewahrungsfristen müssen seine personenbezogenen Daten dann gelöscht oder anonymisiert werden.",
         rubric:[
           {id:"s7-4d-r1", criterion:"Referenzielle Integrität korrekt erklärt", points:1},
           {id:"s7-4d-r2", criterion:"Erste Löschregel korrekt beschrieben", points:1},
@@ -1937,7 +1668,7 @@ const EXAMS = [
         prompt:"Erläutern Sie, auf welche Rechtsgrundlage der DSGVO sich die Hotelgruppe bei der Videoüberwachung stützen kann, und nennen Sie drei Anforderungen, die sie dabei beachten muss.",
         minRequirements:"Rechtsgrundlage, drei Anforderungen",
         fallbackValue:null,
-        solution:"Rechtsgrundlage: berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO, zum Beispiel Schutz vor Diebstahl und Vandalismus. Die Interessen der Gefilmten dürfen dabei nicht überwiegen.\nAnforderungen:\nTransparenz: gut sichtbare Hinweisschilder mit Verantwortlichem, Zweck und Hinweis auf weitere Informationen.\nSpeicherbegrenzung: nur so lange speichern wie nötig, die 72 Stunden sind ein üblicher Richtwert.\nDatenminimierung: Kameras nur auf die nötigen Bereiche ausrichten, keine Erfassung öffentlicher Wege, Sanitär- oder Pausenbereiche.\nZugriffsschutz: Einsicht nur für wenige berechtigte Personen, protokolliert.\nBeschäftigte: Werden Mitarbeitende erfasst, hat ein vorhandener Betriebsrat nach § 87 Abs. 1 Nr. 6 BetrVG ein Mitbestimmungsrecht.",
+        solution:"Rechtsgrundlage: berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO, zum Beispiel Schutz vor Diebstahl und Vandalismus. Die Interessen der Gefilmten dürfen dabei nicht überwiegen. Häufig wird auch § 4 BDSG genannt; für private Betreiber gilt nach heutiger Rechtsprechung aber Art. 6 Abs. 1 lit. f DSGVO.\nAnforderungen:\nTransparenz: gut sichtbare Hinweisschilder mit Verantwortlichem, Zweck und Hinweis auf weitere Informationen.\nSpeicherbegrenzung: nur so lange speichern wie nötig, die 72 Stunden sind ein üblicher Richtwert.\nDatenminimierung: Kameras nur auf die nötigen Bereiche ausrichten, keine Erfassung öffentlicher Wege, Sanitär- oder Pausenbereiche.\nZugriffsschutz: Einsicht nur für wenige berechtigte Personen, protokolliert.\nBeschäftigte: Werden Mitarbeitende erfasst, hat ein vorhandener Betriebsrat nach § 87 Abs. 1 Nr. 6 BetrVG ein Mitbestimmungsrecht.",
         rubric:[
           {id:"s8-2c-r1", criterion:"Berechtigtes Interesse nach Art. 6 Abs. 1 lit. f genannt", points:1},
           {id:"s8-2c-r2", criterion:"Interessenabwägung oder konkreter Zweck erkennbar", points:1},
@@ -1991,7 +1722,7 @@ const EXAMS = [
         prompt:"Ein Switch hat 24 PoE-Ports und ein PoE-Budget von 370 W. Angeschlossen werden:\n\n10 Access Points zu je 21 W\n6 VoIP-Telefone zu je 5,2 W\n2 Türsprechstellen zu je 11,5 W\n\n1. Berechnen Sie die Summe der PoE-Leistung und das verbleibende Budget.\n2. Wie viele zusätzliche Access Points zu je 21 W lassen sich maximal anschließen? Prüfen Sie dabei auch die freien Ports.\n3. Begründen Sie, welcher PoE-Standard für die Access Points mindestens nötig ist.",
         minRequirements:"Summe, Restbudget, maximale Anzahl mit Portprüfung, Standard mit Begründung",
         fallbackValue:"264,2 W, Rest 105,8 W, 5 weitere Access Points",
-        solution:"Summe: 10 × 21 + 6 × 5,2 + 2 × 11,5 = 210 + 31,2 + 23 = 264,2 W\nRestbudget: 370 − 264,2 = 105,8 W\nZusätzliche Access Points: 105,8 ÷ 21 = 5,04, also 5 Stück (105 W, Rest 0,8 W).\nFreie Ports: 24 − 18 = 6, die Ports begrenzen also nicht, das Budget ist der Engpass. Ohne jede Reserve ist diese Auslastung in der Praxis allerdings knapp.\nStandard: IEEE 802.3at (PoE+), da 802.3af am Endgerät nur 12,95 W (15,4 W am Port) liefert und für 21 W nicht reicht. PoE+ liefert bis 25,5 W am Endgerät (30 W am Port).",
+        solution:"Summe: 10 × 21 + 6 × 5,2 + 2 × 11,5 = 210 + 31,2 + 23 = 264,2 W\nRestbudget: 370 − 264,2 = 105,8 W\nZusätzliche Access Points: 105,8 ÷ 21 = 5,04, also 5 Stück (105 W, Rest 0,8 W).\nFreie Ports: 24 − 18 = 6, die Ports begrenzen also nicht, das Budget ist der Engpass. Ohne jede Reserve ist diese Auslastung in der Praxis allerdings knapp.\nStandard: IEEE 802.3at (PoE+), da 802.3af am Endgerät nur 12,95 W (15,4 W am Port) liefert und für 21 W nicht reicht. PoE+ liefert bis 25,5 W am Endgerät (30 W am Port). Ein höherer Standard wie IEEE 802.3bt ist ebenfalls geeignet, aber nicht mindestens nötig.",
         rubric:[
           {id:"s8-3b-r1", criterion:"Summe 264,2 W", points:1},
           {id:"s8-3b-r2", criterion:"Restbudget 105,8 W", points:1},
@@ -2150,11 +1881,11 @@ const EXAMS = [
         prompt:"Alternativ bietet eine Leasinggesellschaft dieselben Geräte für 69,00 EUR netto je Gerät und Monat bei 36 Monaten Laufzeit an.\n\nVergleichen Sie die Kosten von Kauf und Leasing je Gerät und für alle zwölf Geräte über die Laufzeit. Nennen Sie zwei Gründe, aus denen sich das Büro trotz des Ergebnisses für Leasing entscheiden könnte.",
         minRequirements:"Leasingkosten je Gerät, Differenz je Gerät und gesamt, zwei Gründe",
         fallbackValue:"Leasing 2.484,00 EUR je Gerät, Mehrkosten 309,18 EUR je Gerät bzw. 3.710,11 EUR gesamt",
-        solution:"Leasing je Gerät: 36 × 69,00 = 2.484,00 EUR\nMehrkosten je Gerät: 2.484,00 − 2.174,82 = 309,18 EUR\nGesamt: 12 × 2.484,00 = 29.808,00 EUR, Mehrkosten 29.808,00 − 26.097,89 = 3.710,11 EUR\nGründe für Leasing: Die Liquidität bleibt erhalten, weil keine Investition von rund 26.000 EUR auf einmal anfällt. Die Raten sind fest planbar. Nach drei Jahren werden die Geräte gegen aktuelle getauscht, was bei CAD mit steigenden Anforderungen an die Grafikleistung sinnvoll ist. Entsorgung und Rücknahme übernimmt der Leasinggeber.",
+        solution:"Leasing je Gerät: 36 × 69,00 = 2.484,00 EUR\nMehrkosten je Gerät: 2.484,00 − 2.174,82 = 309,18 EUR\nGesamt: 12 × 2.484,00 = 29.808,00 EUR, Mehrkosten 29.808,00 − 26.097,89 = 3.710,11 EUR (über 12 × 309,18 EUR ergeben sich durch Rundung 3.710,16 EUR, ebenfalls richtig)\nGründe für Leasing: Die Liquidität bleibt erhalten, weil keine Investition von rund 26.000 EUR auf einmal anfällt. Die Raten sind fest planbar. Nach drei Jahren werden die Geräte gegen aktuelle getauscht, was bei CAD mit steigenden Anforderungen an die Grafikleistung sinnvoll ist. Entsorgung und Rücknahme übernimmt der Leasinggeber.",
         rubric:[
           {id:"s9-1c-r1", criterion:"Leasingkosten 2.484,00 EUR je Gerät", points:1},
           {id:"s9-1c-r2", criterion:"Mehrkosten 309,18 EUR je Gerät", points:1},
-          {id:"s9-1c-r3", criterion:"Mehrkosten gesamt 3.710,11 EUR", points:1},
+          {id:"s9-1c-r3", criterion:"Mehrkosten gesamt 3.710,11 EUR (oder 3.710,16 EUR)", points:1},
           {id:"s9-1c-r4", criterion:"Erster Grund fachlich passend", points:1},
           {id:"s9-1c-r5", criterion:"Zweiter Grund fachlich passend", points:1}
         ]},
@@ -2162,7 +1893,7 @@ const EXAMS = [
         prompt:"Das Büro kauft die Geräte. Bei der Lieferung fällt auf, dass zwei der zwölf Workstations wegen eines defekten Netzteils nicht starten.\n\nBenennen Sie die Art der Kaufvertragsstörung. Erläutern Sie, was das Büro als Kaufmann jetzt beachten muss, und nennen Sie das Recht, das es vorrangig geltend machen kann.",
         minRequirements:"Art der Störung, Rügepflicht beim Handelskauf, vorrangiges Recht",
         fallbackValue:null,
-        solution:"Art: mangelhafte Lieferung (Schlechtleistung), es liegt ein Sachmangel vor.\nBeide Vertragspartner sind Kaufleute, es handelt sich um einen zweiseitigen Handelskauf. Das Büro muss die Ware unverzüglich nach der Lieferung prüfen und den Mangel unverzüglich beim Händler anzeigen (Mängelrüge). Versäumt es das, gilt die Ware als genehmigt und die Rechte gehen verloren.\nVorrangig: Nacherfüllung, wahlweise durch Nachbesserung (Reparatur) oder Ersatzlieferung. Erst wenn diese fehlschlägt, kommen Rücktritt, Minderung oder Schadensersatz in Betracht.",
+        solution:"Art: mangelhafte Lieferung (Schlechtleistung), es liegt ein Sachmangel vor.\nBeide Vertragspartner sind Kaufleute, es handelt sich um einen zweiseitigen Handelskauf. Das Büro muss die Ware unverzüglich nach der Lieferung prüfen und den Mangel unverzüglich beim Händler anzeigen (Mängelrüge). Versäumt es das, gilt die Ware als genehmigt und die Rechte gehen verloren.\nVorrangig: Nacherfüllung, wahlweise durch Nachbesserung (Reparatur) oder Ersatzlieferung. Erst wenn diese fehlschlägt, kommen Rücktritt, Minderung oder Schadensersatz in Betracht. Die Rügepflicht folgt aus § 377 HGB; bei verdeckten Mängeln gilt sie ab Entdeckung.",
         rubric:[
           {id:"s9-1d-r1", criterion:"Mangelhafte Lieferung bzw. Sachmangel benannt", points:1},
           {id:"s9-1d-r2", criterion:"Unverzügliche Prüfung und Rüge beim Handelskauf", points:1},
@@ -2288,7 +2019,7 @@ const EXAMS = [
         prompt:"Pläne, die an Behörden gehen, sollen künftig digital signiert werden.\n\nBeschreiben Sie, wie eine digitale Signatur erstellt und vom Empfänger geprüft wird. Gehen Sie dabei auf Hashwert sowie privaten und öffentlichen Schlüssel ein. Nennen Sie die beiden Schutzziele, die die Signatur sicherstellt, und erläutern Sie, warum sie die Vertraulichkeit nicht schützt.",
         minRequirements:"Hash bilden, mit privatem Schlüssel signieren, Prüfung mit öffentlichem Schlüssel und Hashvergleich, zwei Schutzziele, Abgrenzung Vertraulichkeit",
         fallbackValue:null,
-        solution:"Erstellen: Aus dem Plan wird ein Hashwert berechnet. Dieser Hashwert wird mit dem privaten Schlüssel des Absenders verschlüsselt, das Ergebnis ist die Signatur. Sie wird zusammen mit dem Dokument verschickt.\nPrüfen: Der Empfänger entschlüsselt die Signatur mit dem öffentlichen Schlüssel des Absenders und erhält den ursprünglichen Hashwert. Gleichzeitig berechnet er selbst den Hashwert des empfangenen Dokuments. Stimmen beide überein, ist das Dokument unverändert und stammt vom Inhaber des privaten Schlüssels. Die Zuordnung des öffentlichen Schlüssels zur Person bestätigt ein Zertifikat.\nSchutzziele: Integrität und Authentizität, zusätzlich Nichtabstreitbarkeit.\nVertraulichkeit: Das Dokument selbst bleibt im Klartext lesbar, signiert wird nur der Hashwert. Wer mitliest, kann den Inhalt sehen. Dafür müsste zusätzlich verschlüsselt werden.",
+        solution:"Erstellen: Aus dem Plan wird ein Hashwert berechnet. Dieser Hashwert wird mit dem privaten Schlüssel des Absenders verschlüsselt, das Ergebnis ist die Signatur. Sie wird zusammen mit dem Dokument verschickt.\nPrüfen: Der Empfänger entschlüsselt die Signatur mit dem öffentlichen Schlüssel des Absenders und erhält den ursprünglichen Hashwert. Gleichzeitig berechnet er selbst den Hashwert des empfangenen Dokuments. Stimmen beide überein, ist das Dokument unverändert und stammt vom Inhaber des privaten Schlüssels. Die Zuordnung des öffentlichen Schlüssels zur Person bestätigt ein Zertifikat. Die Beschreibung als Ver- und Entschlüsseln des Hashwerts trifft auf RSA zu; bei anderen Verfahren (z. B. ECDSA) wird die Signatur direkt mit dem öffentlichen Schlüssel geprüft.\nSchutzziele: Integrität und Authentizität, zusätzlich Nichtabstreitbarkeit.\nVertraulichkeit: Das Dokument selbst bleibt im Klartext lesbar, signiert wird nur der Hashwert. Wer mitliest, kann den Inhalt sehen. Dafür müsste zusätzlich verschlüsselt werden.",
         rubric:[
           {id:"s9-3d-r1", criterion:"Hashwert des Dokuments wird gebildet", points:1},
           {id:"s9-3d-r2", criterion:"Signieren mit dem privaten Schlüssel des Absenders", points:1},
@@ -2377,7 +2108,7 @@ const EXAMS = [
         prompt:"Ein Programm im DMS wertet die gebuchten Arbeitsstunden einer Woche gegen die Sollzeit von 8 Stunden aus.\n\n 1  stunden = [7.5, 9, 8, 10.5, 6]\n 2  soll = 8\n 3  plus = 0\n 4  minus = 0\n 5  FÜR i VON 0 BIS 4\n 6      diff = stunden[i] - soll\n 7      WENN diff > 0 DANN\n 8          plus = plus + diff\n 9      SONST\n10          minus = minus - diff\n11      ENDE WENN\n12  ENDE FÜR\n13  AUSGABE plus, minus, plus - minus\n\nFüllen Sie für jeden Durchlauf eine Zeile mit den Spalten i | stunden[i] | diff | plus | minus aus und geben Sie die Ausgabe an.\nBeim Wert 8 läuft das Programm in den SONST-Zweig. Beurteilen Sie, ob dadurch ein falsches Ergebnis entsteht.\nÄndern Sie Zeile 5 so, dass das Programm für Listen beliebiger Länge funktioniert.",
         minRequirements:"Fünf Tabellenzeilen, Ausgabe, Beurteilung diff = 0, geänderte Zeile 5",
         fallbackValue:"plus = 3.5, minus = 2.5, Saldo = 1",
-        solution:"i | stunden[i] | diff | plus | minus\n0 | 7.5  | -0.5 | 0   | 0.5\n1 | 9    | 1    | 1   | 0.5\n2 | 8    | 0    | 1   | 0.5\n3 | 10.5 | 2.5  | 3.5 | 0.5\n4 | 6    | -2   | 3.5 | 2.5\n\nAusgabe: 3.5, 2.5, 1\nBei diff = 0 wird minus = minus − 0 gerechnet, der Wert bleibt gleich. Das Ergebnis ist also richtig, es wird nur eine überflüssige Zuweisung ausgeführt.\nZeile 5: FÜR i VON 0 BIS LÄNGE(stunden) - 1",
+        solution:"i | stunden[i] | diff | plus | minus\n0 | 7.5  | -0.5 | 0   | 0.5\n1 | 9    | 1    | 1   | 0.5\n2 | 8    | 0    | 1   | 0.5\n3 | 10.5 | 2.5  | 3.5 | 0.5\n4 | 6    | -2   | 3.5 | 2.5\n\nAusgabe: 3.5, 2.5, 1\nBei diff = 0 wird minus = minus − 0 gerechnet, der Wert bleibt gleich. Das Ergebnis ist also richtig, es wird nur eine überflüssige Zuweisung ausgeführt.\nZeile 5: FÜR i VON 0 BIS LÄNGE(stunden) - 1\nGleichwertig: FÜR JEDEN wert IN stunden (dann in Zeile 6 wert statt stunden[i]).",
         rubric:[
           {id:"s9-4e-r1", criterion:"Zeilen i = 0 bis 2 korrekt", points:1},
           {id:"s9-4e-r2", criterion:"Zeilen i = 3 und 4 korrekt", points:1},

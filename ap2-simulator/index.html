@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP2-Prüfungssimulation FIAE und FISI — Layer 8 Academy</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Übungssimulation für Teil 2 der IHK-Abschlussprüfung, Fachinformatik Anwendungsentwicklung und Systemintegration. Je 90 Minuten, 100 Punkte, offene Aufgaben mit Lösungsbogen zur Selbsteinschätzung.">
+<link rel="stylesheet" href="/ap1-simulator/styles.css?v=13">
+<link rel="stylesheet" href="/fonts/fonts.css">
+</head>
+<body data-sim-title="AP2-Prüfungssimulation" data-sim-prefix="ap2sim">
+
+<!-- ===== KOPFLEISTE (nur während der Prüfung) ===== -->
+<!-- KOPFLEISTE: gilt für alle Ansichten -->
+<div class="topbar" id="topBar">
+  <div class="wrap topbar-inner">
+    <div class="a11y-wrap">
+      <button class="a11y-toggle" id="a11yToggle" aria-haspopup="true" aria-expanded="false" aria-label="Kontrasteinstellungen" title="Kontrasteinstellungen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      </button>
+      <div class="a11y-menu" id="a11yMenu" role="menu" aria-label="Kontrastmodus wählen">
+        <button class="a11y-opt" data-theme="default" role="menuitemradio"><span class="a11y-dot" style="background:#22d3ee"></span><span>Original</span><span class="a11y-check">&#10003;</span></button>
+        <button class="a11y-opt" data-theme="hc" role="menuitemradio"><span class="a11y-dot" style="background:#ffffff"></span><span>Hoher Kontrast</span><span class="a11y-check">&#10003;</span></button>
+        <button class="a11y-opt" data-theme="cvd" role="menuitemradio"><span class="a11y-dot" style="background:#56b4e9"></span><span>Blau/Orange</span><span class="a11y-check">&#10003;</span></button>
+      </div>
+    </div>
+    <span class="tb-title" id="ehId">AP2-Prüfungssimulation</span>
+    <button class="tb-btn" id="btnBackToPick" type="button" hidden>Zurück zur Auswahl</button>
+    <button class="tb-btn zen-toggle" id="zenToggle" type="button" hidden title="Zen: Vollbild und Fokus" aria-label="Zen-Modus umschalten"><span class="zen-icon">&#9673;</span><span class="zen-label">Zen</span></button>
+    <span class="eh-progress" id="ehProgress" hidden>0 / 0 Felder</span>
+    <span class="eh-timer" id="ehTimer" hidden>90:00</span>
+  </div>
+</div>
+<main class="wrap">
+
+<!-- ===== SETUP ===== -->
+<section class="view active" id="viewSetup">
+  <header class="hero">
+    <h1>AP2&#8209;Prüfungssimulation</h1>
+    <p class="sub">Teil 2 der Abschlussprüfung &middot; Anwendungsentwicklung und Systemintegration &middot; je 4 Aufgaben &middot; 100 Punkte &middot; 90 Minuten</p>
+    <a class="backlink" href="../">&#8592; Zurück zu Layer 8 Academy</a>
+  </header>
+
+  <div class="card">
+    <h2>Angaben zum Prüfling</h2>
+    <div class="frow2">
+      <label class="field"><span>Vorname <i>*</i></span><input type="text" id="fVorname" autocomplete="given-name"></label>
+      <label class="field"><span>Nachname <i>*</i></span><input type="text" id="fNachname" autocomplete="family-name"></label>
+    </div>
+    <label class="field"><span>Prüflingskennung oder frei gewählter Prüfcode <i>*</i></span><input type="text" id="fCode" placeholder="z. B. FISI-2027-01"></label>
+  </div>
+
+  <div class="card">
+    <h2>Prüfung wählen <i>*</i></h2>
+    <p class="hint" style="margin-top:0;margin-bottom:12px">Je Fachrichtung beide Prüfungsbereiche von Teil 2: FIAE &bdquo;Planen eines Softwareproduktes&ldquo; und &bdquo;Entwicklung und Umsetzung von Algorithmen&ldquo;, FISI &bdquo;Konzeption und Administration von IT-Systemen&ldquo; und &bdquo;Analyse und Entwicklung von Netzwerken&ldquo;. Jeder Bereich umfasst 4 Aufgaben, 100 Punkte und 90 Minuten. Diagramme werden in Textform beschrieben, Code und SQL frei geschrieben. Der Teil Wirtschafts- und Sozialkunde ist nicht enthalten.</p>
+    <div id="examChoices" class="choices"></div>
+    <button class="btn" id="btnRandom" style="margin-top:12px">Zufällig auswählen</button>
+  </div>
+
+  <div class="card">
+    <label class="check"><input type="checkbox" id="fAck"><span>Ich weiß, dass dies keine offizielle IHK&#8209;Prüfung ist.</span></label>
+    <p class="hint" id="setupHint"></p>
+    <button class="btn primary" id="btnStart" disabled>Prüfung starten</button>
+  </div>
+</section>
+
+<!-- ===== PRÜFUNG ===== -->
+<section class="view" id="viewRun">
+  <div class="card scenario">
+    <h2 id="runTitle"></h2>
+    <p class="eyebrow">Ausgangssituation</p>
+    <p id="runScenario"></p>
+  </div>
+  <div id="taskArea"></div>
+  <div class="card submitbar">
+    <div class="infobox" role="note"><strong>Hinweis zur Auswertung:</strong> Die Musterlösung im Lösungsbogen zeigt einen möglichen Weg, keinen Pflichtwortlaut. Andere fachlich richtige Lösungen, Rechenwege, Programmiersprachen und Schreibweisen zählen genauso. Entscheidend ist, ob Ihre Antwort die Anforderung erfüllt.</div>
+    <p class="hint" id="submitHint"></p>
+    <button class="btn primary" id="btnSubmit">Prüfung abgeben</button>
+  </div>
+</section>
+
+<!-- ===== LÖSUNGSBOGEN ===== -->
+<section class="view" id="viewReview">
+  <div class="card">
+    <h2>Lösungsbogen</h2>
+    <p class="warn">Unverbindliche Selbsteinschätzung, keine IHK&#8209;Bewertung.</p>
+    <p id="reviewMeta" class="meta"></p>
+    <div class="infobox" role="note"><strong>Andere Lösungen sind möglich.</strong> Setzen Sie je Kriterium selbst das Häkchen. Die Musterlösung ist ein Beispiel, kein Wortlaut: Fachlich richtige Alternativen, andere Rechenwege, Sprachen oder Schreibweisen gelten als erfüllt. Naheliegende Alternativen sind in der Musterlösung genannt.</div>
+  </div>
+  <div id="reviewArea"></div>
+  <div class="card submitbar">
+    <p class="hint" id="reviewHint"></p>
+    <button class="btn primary" id="btnFinish">Auswertung anzeigen</button>
+  </div>
+</section>
+
+<!-- ===== AUSWERTUNG ===== -->
+<section class="view" id="viewResult">
+  <div class="card result-head">
+    <h2>Auswertung</h2>
+    <div class="score" id="scoreBig">0</div>
+    <p class="score-sub" id="scoreSub"></p>
+    <p class="warn">Unverbindliche Selbsteinschätzung, keine IHK&#8209;Bewertung. Fachlich vertretbare Alternativen sind möglich.</p>
+  </div>
+  <div class="card"><h2>Punkte je Aufgabe</h2><div id="perTask"></div></div>
+  <div class="card"><h2>Nicht erfüllte Kriterien</h2><div id="missedList"></div></div>
+  <div class="card"><h2>Wiederholungsbedarf</h2><div id="weakList"></div></div>
+  <div class="card submitbar">
+    <button class="btn" id="btnReopen">Lösungsbogen erneut ansehen</button>
+    <button class="btn primary" id="btnReset">Neue Prüfung beginnen</button>
+    <a class="btn" href="../">Zurück zu Layer 8 Academy</a>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">AP2&#8209;Prüfungssimulation &middot; Übungsangebot ohne amtlichen Charakter &middot; eigenständig erstellte Aufgaben &middot; <a href="/#impressum">Impressum &amp; Datenschutz</a></div></footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <div class="modal-btns">
+      <button class="btn" id="modalCancel">Abbrechen</button>
+      <button class="btn primary" id="modalOk">Bestätigen</button>
+    </div>
+  </div>
+</div>
+
+<button id="scrollTopBtn" aria-label="Nach oben scrollen" title="Nach oben">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script src="exams.js?v=1"></script>
+<script src="/ap1-simulator/app.js?v=11"></script>
+</body>
+</html>
