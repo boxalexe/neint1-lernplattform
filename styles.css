@@ -554,21 +554,16 @@ table.sn-cheat td:nth-child(4),table.sn-cheat td:nth-child(5){color:var(--green)
 .topic{position:relative;background:var(--panel-2);border:1px solid var(--border);
   color:var(--text);font-family:'DM Mono',monospace;font-size:0.92rem;letter-spacing:0.4px;
   padding:12px 20px;border-radius:4px;cursor:pointer;
-  transition:color .18s,border-color .18s,background .18s,transform .18s;
-  animation:topicPulse 2.8s ease-in-out infinite}
-.topic:nth-child(2){animation-delay:.25s}
-.topic:nth-child(3){animation-delay:.5s}
-.topic:nth-child(4){animation-delay:.75s}
-.topic:nth-child(5){animation-delay:1s}
-.topic:nth-child(6){animation-delay:1.25s}
-.topic:nth-child(7){animation-delay:1.5s}
-@keyframes topicPulse{
-  0%,100%{box-shadow:0 0 0 0 rgba(34,211,238,0.30)}
-  55%{box-shadow:0 0 0 7px rgba(34,211,238,0)}
-}
+  transition:color .18s,border-color .18s,background .18s,transform .18s;isolation:isolate}
+/* Leichter Nebel innen: zeigt nur, dass man klicken kann. Kein Ring, keine Reihenfolge. */
+.topic::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 70% 90% at 50% 50%,rgba(34,211,238,0.13),rgba(34,211,238,0) 75%);
+  opacity:0;animation:topicGlow 4.5s ease-in-out infinite}
+@keyframes topicGlow{0%,100%{opacity:0}50%{opacity:1}}
 .topic:hover{color:var(--cyan);border-color:var(--cyan);transform:translateY(-1px)}
 .topic.active{color:var(--bg);background:var(--cyan);border-color:var(--cyan);
-  animation:none;box-shadow:0 4px 18px rgba(34,211,238,0.28)}
+  box-shadow:0 4px 18px rgba(34,211,238,0.28)}
+.topic.active::before{display:none}
 .topic:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 
 /* Unterthemen: streuen gestaffelt auf und sammeln sich wieder ein */
@@ -584,7 +579,7 @@ table.sn-cheat td:nth-child(4),table.sn-cheat td:nth-child(5){color:var(--green)
 .topic-sub:hover{color:var(--cyan);border-color:var(--cyan)}
 
 @media(prefers-reduced-motion:reduce){
-  .topic{animation:none}
+  .topic::before{animation:none;opacity:.6}
   .topic-sub{transition:opacity .01s;transform:none}
 }
 @media(max-width:640px){

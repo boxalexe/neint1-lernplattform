@@ -81,6 +81,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--cyan)}
 .btn.danger{border-color:var(--red);color:var(--red)}
 .btn:disabled{opacity:0.4;cursor:not-allowed}
 .submitbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#viewResult .submitbar{justify-content:center}
 a.btn{text-decoration:none;display:inline-block;text-align:center}
 
 /* ---- Aufgaben ---- */
