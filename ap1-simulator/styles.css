@@ -20,6 +20,12 @@ body{background:var(--bg);color:var(--text);line-height:1.6;padding:0 0 60px;
 .hero{text-align:center;padding:44px 0 26px}
 .hero h1{font-family:'DM Mono',monospace;font-size:2rem;font-weight:500;letter-spacing:1px;
   color:#eaf2f8;margin-bottom:8px}
+.sim-switch{display:inline-flex;border:1px solid var(--border);border-radius:6px;padding:3px;gap:3px;margin:0 0 20px;background:var(--panel)}
+.sim-switch a{display:flex;flex-direction:column;align-items:center;min-width:120px;padding:7px 16px;border-radius:4px;color:var(--muted);text-decoration:none;font-family:'DM Mono',monospace;font-size:0.95rem;letter-spacing:1px;transition:color .15s,background .15s}
+.sim-switch a small{font-family:inherit;font-size:0.7rem;letter-spacing:0.5px;opacity:0.8;margin-top:1px}
+.sim-switch a:hover{color:var(--cyan)}
+.sim-switch a.on{color:var(--cyan);background:rgba(34,211,238,0.10);box-shadow:inset 0 0 0 1px var(--cyan)}
+.sim-switch a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .hero .sub{color:var(--muted);font-size:0.92rem}
 .backlink{display:inline-block;margin-top:14px;color:var(--muted);text-decoration:none;
   font-family:'DM Mono',monospace;font-size:0.8rem;padding:6px 14px;border-radius:4px;
