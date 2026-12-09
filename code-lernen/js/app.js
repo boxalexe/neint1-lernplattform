@@ -479,7 +479,7 @@
   /* ---------- Teile einer Lektion ---------- */
   function renderPart(p) {
     let s = '';
-    if (p.kind) return '<div class="note note-' + p.kind + '"><b>' + ({ tip: 'Tipp', warn: 'Achtung', info: 'Gut zu wissen' }[p.kind]) + '</b>' + md(p.p) + '</div>';
+    if (p.kind) return '<div class="note note-' + p.kind + '"><b>' + ({ tip: 'Tipp', warn: 'Achtung', info: 'Gut zu wissen', bild: 'Merkbild' }[p.kind]) + '</b>' + md(p.p) + '</div>';
     if (p.pseudo) return mount('trace', { src: p.pseudo, h: p.h, p: p.p });
     if (p.h) s += '<h3>' + esc(p.h) + '</h3>';
     if (p.p) s += md(p.p);

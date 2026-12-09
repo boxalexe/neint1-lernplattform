@@ -19,12 +19,14 @@
   /* ---------- Baukästen ---------- */
   // Zeilen: 'code§Erklärung'  (§ trennt Code und Erklärung; ohne § keine Erklärung)
   const split = (s) => { const i = s.indexOf('§'); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)]; };
-  A.code = (lang, lines, h, o) => Object.assign({ h, code: { lang, lines: lines.map(split) } }, o || {});
+  // o: Optionen wie { p, praxis, noRun } oder direkt der Erklärtext als String (wie bei A.pseudo und A.table)
+  A.code = (lang, lines, h, o) => Object.assign({ h, code: { lang, lines: lines.map(split) } }, typeof o === 'string' ? { p: o } : o || {});
   A.pseudo = (src, h, p) => ({ h, pseudo: src, p });
   A.text = (h, p) => ({ h, p });
   A.tip = (p) => ({ kind: 'tip', p });
   A.warn = (p) => ({ kind: 'warn', p });
   A.info = (p) => ({ kind: 'info', p });
+  A.bild = (p) => ({ kind: 'bild', p }); // Merkbild: die Metapher zu einem Fachbegriff
   A.table = (head, rows, h, p) => ({ h, p, table: { head, rows } });
   A.uml = (dsl, h, p) => ({ h, p, uml: dsl });
   A.nsd = (blocks, h, p) => ({ h, p, nsd: blocks });

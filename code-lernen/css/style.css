@@ -125,6 +125,7 @@ html[data-theme="hc"] #nav summary { color: #fff; }
 .note p { margin: .25em 0; } .note-tip { border-left: 3px solid var(--green); } .note-tip > b { color: var(--green); }
 .note-warn { border-left: 3px solid var(--amber); } .note-warn > b { color: var(--amber); }
 .note-info { border-left: 3px solid var(--cyan); } .note-info > b { color: var(--cyan); }
+.note-bild { border-left: 3px solid var(--magenta, #ff3df0); } .note-bild > b { color: var(--magenta, #ff3df0); }
 .tbl-wrap { overflow-x: auto; margin: 10px 0; -webkit-overflow-scrolling: touch; }
 table.res { border-collapse: collapse; min-width: 50%; } table.res th, table.res td { border: 1px solid var(--border); padding: 6px 12px; text-align: left; vertical-align: top; }
 table.res th { background: var(--panel); font: 500 .8rem var(--mono); color: var(--cyan); } table.res i { color: var(--muted); }
@@ -384,7 +385,7 @@ html[data-theme="hc"] .bp { --grid: rgba(255, 255, 255, .1); --grid-f: rgba(255,
 /* Lernweg als Leiterbahn: Knoten mit Nummer, senkrechte Bahn dazwischen */
 .bp-path { list-style: none; counter-reset: bp; margin: 0; padding: 0; max-width: 78ch; }
 .bp-path li { counter-increment: bp; position: relative; padding: 2px 0 18px 50px; }
-.bp-path li::before { content: counter(bp, decimal-leading-zero); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--cyan); background: var(--bg); color: var(--cyan); font: .74rem/28px var(--mono); text-align: center; text-indent: -1.5px; z-index: 1; } /* Consolas-Ziffern sitzen sonst knapp 1 px rechts der Mitte */
+.bp-path li::before { content: counter(bp, decimal-leading-zero); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--cyan); background: var(--bg); color: var(--cyan); font: .74rem/28px var(--mono); text-align: center; text-indent: -1px; z-index: 1; } /* Consolas-Ziffern sitzen sonst knapp 1 px rechts der Mitte; -1px ist über 100 bis 200 % Skalierung gemessen der beste Mittelwert */
 .bp-path li::after { content: ""; position: absolute; left: 15px; top: 30px; bottom: -2px; border-left: 1px solid rgba(34, 211, 238, .45); }
 .bp-go { position: relative; padding: 4px 0 0 50px; }
 .bp-go::before { content: ""; position: absolute; left: 15px; top: -4px; width: 35px; height: 26px; border-left: 1px solid rgba(34, 211, 238, .45); border-bottom: 1px solid rgba(34, 211, 238, .45); }

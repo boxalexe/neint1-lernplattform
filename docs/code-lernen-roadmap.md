@@ -11,7 +11,7 @@ Nach dem Muster umgebaut (Praxis-Szenario, geprüfte Aufgaben, Brücke zu den an
 | Pseudocode | 12 | Schreibtischtest und Bug-Arena live über den Interpreter, Brücke zu Java und Python |
 | Modellieren (OOP & UML) | 7 | Diagramm & Code (Java/Python) nebeneinander, Shop/Login/Tickets, Aufgaben in beide Richtungen bis zum 4-Klassen-Shop-Entwurf |
 | Software planen (PSS) | 7 | Durchgehendes Shop-Projekt von Rechnergrundlagen, SDLC & Anforderungen über Use-Case/Aktivität bis PAP/Struktogramm & Pseudocode |
-| Prüfungswissen AP1/2 | 18 | Abschnitte AP1 (3) und AP2 (15), je Lektion `ap` (1 oder 2) und `berufe: [FIAE, FISI]` als rote Hochzahl, Themen für beide Berufe zuerst. Dopplung mit PSS bereinigt: `struktogramm` und `uml2` als Prüfungsvertiefung mit Verweisen auf PSS |
+| Prüfungswissen AP1/2 | 20 | Abschnitte AP1 (5) und AP2 (15), je Lektion `ap` (1 oder 2) und `berufe: [FIAE, FISI]` als rote Hochzahl, Themen für beide Berufe zuerst. Dopplung mit PSS bereinigt: `struktogramm` und `uml2` als Prüfungsvertiefung mit Verweisen auf PSS |
 | JavaScript | 16 | Alle 16 Module nach dem Java-/Python-Muster (Shop/Login/Tickets, `#`-Kapselung, 4-Klassen-Architektur, Clean Code, Bug-Arena, JSON/async/DOM); alle Aufgaben per Node-VM geprüft |
 | C# | 16 | Alle 16 Module nach dem Java-/Python-Muster (Shop/Login/Tickets, `TryParse`, `switch`-Ausdruck, Properties, `virtual`/`override`, `IZahlungsmethode`, 4-Klassen-Architektur, Clean Code, Bug-Arena, LINQ) |
 | C | 13 | Durchgehendes Shop-/Ticket-Szenario (`printf`, `char[]`/`strcmp`, `struct` + Zeiger, Fehlercodes, Clean Code, Bug-Arena, `malloc`/`free`) |

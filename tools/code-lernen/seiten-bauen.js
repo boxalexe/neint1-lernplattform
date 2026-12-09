@@ -42,7 +42,7 @@ function codeHtml(lang, lines, h) {
 function diagramm(fn, ...args) { try { return '<div class="uml-wrap">' + fn(...args) + '</div>'; } catch (e) { return ''; } }
 function partHtml(p) {
   if (typeof p === 'string') p = A.warn(p);
-  if (p.kind) return '<div class="note note-' + p.kind + '"><b>' + ({ tip: 'Tipp', warn: 'Achtung', info: 'Gut zu wissen' }[p.kind]) + '</b>' + md(p.p) + '</div>';
+  if (p.kind) return '<div class="note note-' + p.kind + '"><b>' + ({ tip: 'Tipp', warn: 'Achtung', info: 'Gut zu wissen', bild: 'Merkbild' }[p.kind]) + '</b>' + md(p.p) + '</div>';
   if (p.pseudo) return '<div class="tracebox">' + (p.h ? '<h3>' + esc(p.h) + '</h3>' : '') + md(p.p) + codeHtml('pseudo', p.pseudo.split('\n').map((l) => [l, ''])) + '</div>';
   let s = '';
   if (p.h && !p.code) s += '<h3>' + esc(p.h) + '</h3>';
