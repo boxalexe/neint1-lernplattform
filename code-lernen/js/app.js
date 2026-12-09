@@ -631,7 +631,7 @@
     let h = '<div class="crumb"><a href="' + BASE + '">Start</a> › Sprachvergleich</div><h1>Sprachvergleich</h1><p class="lead">Dasselbe Konzept, verschiedene Schreibweisen. Wähle ein Thema:</p><div class="chips">' + cs.map((c) => '<a class="chip big' + (c.id === cid ? ' on' : '') + '" href="' + BASE + '#/compare/' + c.id + '">' + esc(c.title) + '</a>').join('') + '</div>';
     const c = A.concepts[cid]; if (!c) return h;
     MOUNTS = [];
-    h += '<h2>' + esc(c.title) + '</h2><div class="cmp">';
+    h += '<h2>' + esc(c.title) + '</h2>' + (c.idea || []).map(renderPart).join('') + '<div class="cmp">';
     for (const t of A.tracks) {
       if (['pseudo', 'oop', 'sql'].includes(t.id)) continue;
       // Ohne eigene Lektion zum Thema: gemeinsames Vergleichsbeispiel des Konzepts, verlinkt auf die Lektion, die es behandelt (compareFrom)
