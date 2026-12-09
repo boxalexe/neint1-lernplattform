@@ -53,6 +53,7 @@
         terms: ['Variable', 'Datentyp', 'Konstante', 'Modulo', ['Parsen', 'parsen'], ['Cast (Typumwandlung)', 'Cast']],
         parts: [
           A.text('Echte Strings und feste Typen', 'Anders als C bringt C++ mit `std::string` einen komfortablen Text-**Datentyp** mit, der sogar direkt mit `==` den **Inhalt** vergleicht. Wie in C gilt: Jede lokale **Variable** sofort initialisieren! Mit `const` schützt du **Konstanten**, `stoi("3")` übernimmt das **Parsen** von Text in Zahlen, und für eine Komma-Division aus zwei `int` brauchst du einen **Cast** wie `(double)summe / anzahl`.'),
+          A.bild('Eine Variable ist ein **beschriftetes Fach**: Das Etikett ist der Name, der Inhalt der Wert, und ein neuer Wert verdrängt den alten. In C++ hat das Fach wie in C ein festes Format und eine Adresse. Neu ist die **Referenz** `int& r = menge;`: ein zweites Etikett am selben Fach. Wer über `r` etwas hineinlegt, ändert `menge`. Mit `auto` liest der Compiler das Format am Startwert ab, fest ist es trotzdem.'),
           C([
             'string artikel = "Funkmaus";§Echter String – wächst automatisch, kein \\0-Stress.',
             'long preisInCent = 1999;§Preise in Cent als ganze Zahl.',
@@ -93,6 +94,7 @@
         terms: ['Verzweigung', 'Bedingung', 'Grenzwert', 'Bedingungsoperator', 'Wahrheitstabelle'],
         parts: [
           A.text('Entscheidungen im Shop', 'Verzweigungen funktionieren in C++ wie in C und Java. Prüfe jeden **Grenzwert** (wie `5000` Cent) genau und achte auf `==` statt `=` im `if` sowie auf `break;` im `switch`.'),
+          A.bild('Eine Verzweigung ist eine **Weiche im Paketzentrum**: Jedes Paket wird geprüft und fährt auf genau einem Band weiter. Bei mehreren Bedingungen biegt es an der ersten passenden Weiche ab, die Weichen dahinter sieht es nicht mehr. C++ hat `bool`, nimmt aber wie C auch Zahlen als Bedingung: 0 ist falsch, alles andere wahr. `if (menge = 0)` übersetzt also und ist immer falsch. Vergleiche mit `==` und übersetze mit Warnungen (`-Wall`).'),
           C([
             'long warenwert = 4790;',
             'bool istPrime = false;',
@@ -126,6 +128,7 @@
         terms: ['Schleife', 'Endlosschleife', 'Off-by-one-Fehler', ['Kopfgesteuerte Schleife', 'kopfgesteuert'], ['Fußgesteuerte Schleife', 'fußgesteuert']],
         parts: [
           A.text('Moderne for-Schleife über Vektoren', 'Anders als C kennt C++ die **bereichsbasierte `for`-Schleife** `for (int p : preise)` – genau wie `for (int p : preise)` in Java. So vermeidest du Indexfehler beim Summieren und Filtern; bei `while` musst du den Zustand im Rumpf ändern, sonst droht eine **Endlosschleife**.'),
+          A.bild('Eine Schleife ist der **Kommissionierer mit Pickliste**: Er geht Zeile für Zeile ab und macht bei jeder dasselbe. Was vor der Schleife steht, passiert einmal, was darin steht, in jeder Runde. `for (int preis : preise)` geht einen `vector` als Pickliste ab, und der `vector` kennt seine Länge selbst (`size()`). Willst du die Artikel in der Schleife ändern, brauchst du eine Referenz, `for (int& preis : preise)`, sonst bearbeitest du nur Kopien.'),
           C([
             'vector<int> preise = {1999, 999, 3490};',
             'int summe = 0;',
@@ -154,6 +157,7 @@
         terms: ['Funktion', 'Parameter', 'Rückgabewert', 'Referenz'],
         parts: [
           A.text('Referenzen statt roher Zeiger', 'Standardmäßig kopiert C++ Parameter wie C. Mit **`&`** am Parameter entsteht eine **Referenz** – ein zweiter Name für das Original, ganz ohne Zeiger-Syntax (`*` und `->`). Für große Objekte, die nur gelesen werden, ist **`const string &`** der C++-Standard: keine Kopie, und garantiert unveränderlich.'),
+          A.bild('Eine Funktion ist ein **Getränkeautomat**: Parameter hinein, Rückgabewert heraus, das Innere bleibt verborgen. Weiterverwenden kannst du nur, was zurückgegeben wird. Standardmäßig bekommt der Automat eine **Kopie** jeder Zutat. Bei großen Zutaten wie einem `vector` mit tausend Artikeln ist das teuer. `const vector<int>& preise` reicht ihm stattdessen das Original hinter einer Glasscheibe: Er kann alles sehen, aber nichts verändern.'),
           C([
             'long rabattInCent(long summe) {',
             '    return summe >= 10000 ? summe * 10 / 100 : 0;',
@@ -186,6 +190,7 @@
         terms: ['Liste', 'Lineare Suche'],
         parts: [
           A.text('Sichere Container aus der Standardbibliothek', '`std::vector<T>` ist die dynamische **Liste** in C++ (wie `ArrayList` in Java): `.push_back()` hängt an, `.size()` liefert die Länge, und **`.at(i)`** prüft anders als `[i]` die Array-Grenzen! Über `vector` setzt du Summieren, Minimum und **lineare Suche** direkt mit einer Schleife um; `std::map<string, int>` speichert Schlüssel-Wert-Paare.'),
+          A.bild('Eine Liste ist eine **Reihe Schließfächer**: Die Nummer am Fach ist der Index, und gezählt wird wie bei Stockwerken ab dem Erdgeschoss 0. Bei 5 Fächern ist das letzte Fach 4. `std::vector` ist eine Reihe, die selbst weiß, wie viele Fächer sie hat (`size()`), und mit `push_back` wächst. `v[7]` prüft nicht, ob es Fach 7 gibt, `v.at(7)` schon: Es wirft eine Exception, statt ins Nachbarregal zu greifen. Eine `map` ist ein **Schlüsselbrett** mit Namen statt Nummern.'),
           C([
             'vector<int> preise = {1999, 4950, 999, 3490};',
             'preise.push_back(22900);§Hängt den Monitor hinten an.',
@@ -555,6 +560,7 @@
         terms: ['Klasse', 'Objekt', 'Instanz', 'Attribut', 'Konstruktor'],
         parts: [
           A.text('Objekte ohne new – direkt auf dem Stack', 'Eine C++-**Klasse** teilt sich in `private:`- und `public:`-Abschnitte für **Attribute** und Methoden und endet zwingend mit einem **Semikolon (`};`)**. Anders als in Java brauchst du kein `new`: `Artikel maus("Funkmaus", 1999, 35);` legt die **Instanz** (das **Objekt**) direkt und blitzschnell auf dem Stack an.'),
+          A.bild('Die Klasse ist der **Bauplan**, jedes Objekt ein nach diesem Plan gebautes Haus mit eigenen Bewohnern (eigenen Attributwerten), und der Konstruktor ist das Bauen selbst. In C++ kann ein Objekt ohne `new` entstehen: `Artikel maus("Funkmaus", 1999);` baut das Haus an Ort und Stelle auf dem Stack und reißt es am Ende des Blocks automatisch wieder ab. Das Abreißen erledigt der **Destruktor** `~Artikel()`.'),
           C([
             'class Artikel {',
             'private:§Standard in class: von außen nicht sichtbar.',
@@ -587,6 +593,7 @@
         terms: ['Kapselung', ['Getter und Setter', 'Getter', 'Setter'], 'Sichtbarkeit'],
         parts: [
           A.text('private: als Standard', 'In einer C++-`class` ist alles vor dem ersten Label automatisch `private:`. Durch **Kapselung** über `private:` und fachliche Methoden wie `verkaufen()` stellst du sicher, dass kein Bestand negativ wird.'),
+          A.bild('Kapselung ist ein **Geldautomat**: Der Tresor ist verschlossen, von außen gibt es nur Kartenschlitz und Tastatur. Weil niemand direkt ins Geldfach greift, kann der Automat jede Anfrage prüfen. In einer C++-`class` ist ohne Angabe alles hinter Schloss und Riegel (`private`), in einem `struct` steht alles offen. Getter, die nichts verändern, markiert man mit `const`: ein Sichtfenster, durch das man nur hineinschauen kann.'),
           C([
             'class Artikel {',
             'private:',
@@ -640,6 +647,7 @@
         terms: ['Vererbung', ['Oberklasse und Unterklasse', 'Oberklasse', 'Unterklasse'], ['Überschreiben (Override)', 'Überschreiben'], 'Polymorphie', ['Schnittstelle (Interface)', 'Interface']],
         parts: [
           A.text('virtual ist Pflicht für Polymorphie', 'Bei **Vererbung** (`: public Oberklasse`) braucht **Polymorphie** in C++ drei Dinge: **`virtual`** in der Oberklasse, **`override`** beim **Überschreiben** in der Unterklasse und den Aufruf über eine **Referenz oder einen Zeiger** (`Artikel &` oder `Artikel *`). Ein **Interface** gibt es als abstrakte Klasse mit rein virtuellen Methoden (`= 0`) und virtuellem Destruktor.'),
+          A.bild('Vererbung beantwortet die Frage **„ist ein?“**: Ein Elektroauto ist ein Auto, hat alles, was ein Auto hat, und macht manches anders, es lädt statt zu tanken. Ein Auto **hat** einen Motor, ist aber keiner: Das ist keine Vererbung, sondern eine Beziehung. `class Lizenz : public Artikel`: Eine Lizenz ist ein Artikel. Damit beim Aufruf über einen Zeiger oder eine Referenz auf `Artikel` die Version der Unterklasse läuft, muss die Methode in der Oberklasse `virtual` sein. Ohne `virtual` entscheidet der Typ des Zeigers, nicht das echte Objekt.'),
           C([
             'class Zahlungsmethode {§Abstrakte Klasse als Interface in C++.',
             'public:',
@@ -677,6 +685,7 @@
         terms: [['Ausnahme (Exception)', 'Exception'], 'Laufzeitfehler'],
         parts: [
           A.text('Immer per const-Referenz fangen', 'Anders als C kennt C++ `try`, `catch` und `throw` (aus `<stdexcept>`), um einen **Laufzeitfehler** wie ungültige Texteingaben bei `stoi` sauber abzufangen. Fange Exceptions immer als **`const`-Referenz** (`catch (const exception &e)`), um unnötiges Kopieren zu vermeiden. Die Beschreibung liefert `e.what()`.'),
+          A.bild('Eine Exception ist ein **Feuermelder**: Wo etwas schiefgeht, wird Alarm ausgelöst, und der Alarm wandert die Aufrufkette hinauf, bis jemand zuständig ist. Findet sich niemand, stürzt das Programm ab. C++ hat den Feuermelder wieder: `throw`, `try` und `catch`. Gefangen wird mit `const std::exception& e`, also per Referenz, damit die genaue Meldung der Unterklasse erhalten bleibt. Wer per Wert fängt, kopiert nur den allgemeinen Teil.'),
           C([
             '#include <stdexcept>',
             'try {',
@@ -705,6 +714,7 @@
         terms: ['Klassendiagramm', 'Komposition', 'Assoziation', 'Single Responsibility'],
         parts: [
           A.text('Vier Klassen, eine Bestellung', 'Exakt dasselbe 4-Klassen-Shop-Modell wie in Java, Python, JavaScript und C# – hier in modernem C++ mit `vector<Position>` (**Komposition**) und `const Artikel *` (**Assoziation**).'),
+          A.bild('Mehrere Klassen arbeiten zusammen wie eine **Kfz-Werkstatt**: Der Serviceberater nimmt den Auftrag an, der Mechaniker repariert, das Lager liefert Teile. Jeder hat genau eine Aufgabe und spricht die anderen nur über klare Übergaben an. Im Shop sind das Warenkorb, Position, Artikel und RabattRechner. In C++ trennt man Aushang und Werkstatt: Die Header-Datei (`.h`) zeigt, was eine Klasse anbietet, die `.cpp`-Datei enthält, wie sie es macht. Wer die Klasse nutzt, braucht nur den Aushang.'),
           A.uml('klasse Warenkorb\n  - positionen: vector<Position>\n  + hinzufuegen(a: Artikel, menge: int): void\n  + summeInCent(): long\nklasse Position\n  - menge: int\n  + betragInCent(): long\nklasse Artikel\n  - name: string\n  - preisInCent: long\n  + getPreisInCent(): long\nklasse RabattRechner\n  + rabattInCent(summeInCent: long): long\nWarenkorb "1" *-- "*" Position : enthält\nPosition "*" --> "1" Artikel', 'Das Shop-Klassendiagramm'),
           C([
             'class Artikel {',
@@ -805,6 +815,7 @@
         terms: ['Lambda'],
         parts: [
           A.text('unique_ptr statt new und delete', 'Rohes `new` und `delete` sind in modernem C++ veraltet, weil vergessene `delete`s Speicherlecks erzeugen. **`std::unique_ptr`** gibt das Objekt am Blockende **automatisch** frei (RAII).'),
+          A.bild('`unique_ptr` ist ein **Mietvertrag mit automatischer Kündigung**: Genau einer hält den Schlüssel, und verlässt er den Block, wird die Wohnung von selbst zurückgegeben. Kopieren lässt sich der Schlüssel nicht, weitergeben nur mit `std::move`: Dann wechselt er den Besitzer.'),
           C([
             '#include <memory>',
             '{',

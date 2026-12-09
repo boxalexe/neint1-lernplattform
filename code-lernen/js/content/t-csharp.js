@@ -72,6 +72,7 @@
         terms: ['Variable', 'Datentyp', 'Konstante', 'Modulo', ['Parsen', 'parsen'], ['Cast (Typumwandlung)', 'Cast']],
         parts: [
           A.text('Feste Datentypen und exaktes Geld', 'Jede **Variable** hat in C# einen festen **Datentyp**. Geldbeträge speicherst du entweder als ganze Zahl in Cent (`long` oder `int`) – oder mit C#s eigenem Dezimaltyp `decimal` (`19.99m`), der im Gegensatz zu `double` exakt im Zehnersystem rechnet. Mit `const` legst du eine unveränderliche **Konstante** fest.'),
+          A.bild('Eine Variable ist ein **beschriftetes Fach**: Das Etikett ist der Name, der Inhalt der Wert, und ein neuer Wert verdrängt den alten. In C# trägt jedes Fach ein **festes Format** (`int`, `decimal`, `string`). `var` heißt nur, dass der Compiler das Format am ersten Inhalt abliest. Danach steht es genauso fest: Aus `var menge = 2` wird nie ein Text.'),
           C([
             'string artikel = "Funkmaus";§Text (string klein geschrieben).',
             'long preisInCent = 1999;§Ganze Zahl in Cent – exakt wie in Java und Python.',
@@ -145,6 +146,7 @@
         terms: ['Verzweigung', 'Bedingung', 'Grenzwert', 'Bedingungsoperator', 'Wahrheitstabelle'],
         parts: [
           A.text('Entscheidungen im Shop und Service-Desk', 'Wie in Java prüft jede **Verzweigung** mit `if` eine **Bedingung** in runden Klammern. C# verlangt dabei zwingend einen echten `bool` – ein versehentliches `if (x = 5)` fängt der Compiler sofort ab. Besonders elegant ist der moderne **`switch`-Ausdruck**, der direkt einen Wert zurückliefert.'),
+          A.bild('Eine Verzweigung ist eine **Weiche im Paketzentrum**: Jedes Paket wird geprüft und fährt auf genau einem Band weiter. Bei mehreren Bedingungen biegt es an der ersten passenden Weiche ab, die Weichen dahinter sieht es nicht mehr. Wie in Java muss die Prüfung an der Weiche ein `bool` liefern. Für viele feste Ziele gibt es `switch`: ein Verteilerkreuz statt vieler Weichen hintereinander.'),
           C([
             'const long VersandfreiAb = 5000;',
             'long warenwert = 4790;',
@@ -214,6 +216,7 @@
         terms: ['Schleife', 'Endlosschleife', 'Off-by-one-Fehler', ['Kopfgesteuerte Schleife', 'kopfgesteuert'], ['Fußgesteuerte Schleife', 'fußgesteuert']],
         parts: [
           A.text('Vier Schleifen für echte Aufgaben', 'In C# heißt die komfortable Schleife über Arrays und Listen **`foreach (var item in sammlung)`**. Brauchst du den Index, nimmst du `for`; hängt das Ende von einem Ereignis ab (z. B. Login-Versuche), nimmst du `while`.'),
+          A.bild('Eine Schleife ist der **Kommissionierer mit Pickliste**: Er geht Zeile für Zeile ab und macht bei jeder dasselbe. Was vor der Schleife steht, passiert einmal, was darin steht, in jeder Runde. `foreach (var preis in preise)` ist die Pickliste ohne Nummern. Brauchst du die Position, etwa für ein zweites Array, nimm `for (int i = 0; i < preise.Length; i++)`. Während `foreach` eine Liste abgeht, darf sie nicht wachsen oder schrumpfen, sonst gibt es eine Exception.'),
           C([
             'long[] preise = { 1999, 999, 3490 };',
             'long summe = 0;',
@@ -285,6 +288,7 @@
         terms: ['Methode', 'Parameter', 'Rückgabewert', 'Lokale Variable'],
         parts: [
           A.text('Bausteine mit Rückgabewert statt Ausgabe', 'Eine **Methode** in C# legt ihren **Rückgabewert** (z. B. `long` oder `bool`, oder `void` für nichts) und die Typen aller **Parameter** fest. Kurze Einzeiler lassen sich mit `=>` (Expression-Bodied Member) besonders sauber schreiben.'),
+          A.bild('Eine Funktion ist ein **Getränkeautomat**: Parameter hinein, Rückgabewert heraus, das Innere bleibt verborgen. Weiterverwenden kannst du nur, was zurückgegeben wird. Auch in C# steht auf dem Automaten, was hinein- und was herauskommt: `static decimal Versand(decimal warenwert)`. `void` ist ein Automat ohne Ausgabeschacht. Optionale Parameter mit Standardwert (`int rabatt = 0`) sind Tasten, die man nicht drücken muss.'),
           C([
             'static long RabattInCent(long summeInCent, int prozent = 10) {§Standardparameter: ohne 2. Argument gelten 10 %.',
             '    if (summeInCent < 10000) return 0;',
@@ -326,6 +330,7 @@
         terms: ['Liste', 'Lineare Suche', 'Generics'],
         parts: [
           A.text('Feste Arrays, dynamische Listen und Dictionaries', 'Ein **Array** (`int[]`) hat eine feste Größe (`.Length`). Eine **`List<T>`** nutzt **Generics** (`<T>`), wächst dynamisch mit `.Add()` und meldet ihre Größe über `.Count`. Ein **`Dictionary<TKey, TValue>`** speichert Schlüssel-Wert-Paare (wie Artikelnummer → Preis) für blitzschnelles Nachschlagen.'),
+          A.bild('Eine Liste ist eine **Reihe Schließfächer**: Die Nummer am Fach ist der Index, und gezählt wird wie bei Stockwerken ab dem Erdgeschoss 0. Bei 5 Fächern ist das letzte Fach 4. Ein C#-Array ist eine fest eingebaute Reihe (`new int[5]`, Länge über `Length`), eine `List<T>` lässt sich mit `Add` verlängern (Länge über `Count`). Ein `Dictionary` ist ein **Schlüsselbrett**: Statt Nummern hängen Namen an den Haken, `bestand["Maus"]`.'),
           C([
             'int[] preise = { 1999, 4950, 999, 3490 };§Vier Artikelpreise in Cent.',
             '// 1. Summieren & 2. Zählen (ab 20 Euro)',
@@ -699,6 +704,7 @@
         terms: ['Klasse', 'Objekt', 'Instanz', 'Attribut', 'Konstruktor', 'Referenz'],
         parts: [
           A.text('Bauplan mit Properties', 'Statt getrennter Arrays bündelt eine **Klasse** wie `Artikel` alle Daten (**Attribute** / Properties) und Methoden eines Objekts. Mit `new` entsteht eine **Instanz** (ein **Objekt**), initialisiert durch den **Konstruktor**.'),
+          A.bild('Die Klasse ist der **Bauplan**, jedes Objekt ein nach diesem Plan gebautes Haus mit eigenen Bewohnern (eigenen Attributwerten), und der Konstruktor ist das Bauen selbst. Wie in Java baut `new Artikel("Funkmaus", 1999)` das Haus, und die Variable hält seine Adresse. Properties wie `public string Name { get; }` sind die Türen, über die man von außen fragt, statt durchs Fenster ins Wohnzimmer zu greifen.'),
           C([
             'var maus = new Artikel("Funkmaus", 1999, 35);§new erzeugt ein Objekt und ruft den Konstruktor auf.',
             'var tastatur = new Artikel("Tastatur", 4950, 0);',
@@ -752,6 +758,7 @@
         terms: ['Kapselung', ['Getter und Setter', 'Getter', 'Setter'], 'Sichtbarkeit'],
         parts: [
           A.text('Kapselung in einer Zeile: { get; private set; }', 'In C# brauchst du für einfache **Kapselung** keine separaten **Getter und Setter**-Methoden: `public int Lager { get; private set; }` macht das Lesen öffentlich (`+`) und das Schreiben privat (`-`). Geschäftsregeln wie „Bestand nie negativ“ sitzen in fachlichen Methoden wie `Verkaufen(int menge)`.'),
+          A.bild('Kapselung ist ein **Geldautomat**: Der Tresor ist verschlossen, von außen gibt es nur Kartenschlitz und Tastatur. Weil niemand direkt ins Geldfach greift, kann der Automat jede Anfrage prüfen. `{ get; private set; }` ist der Tresor in einer Zeile: Von außen darf jeder den Kontostand ablesen, ändern kann ihn nur die Klasse selbst. Soll von außen etwas geändert werden, bekommt der Setter eine Prüfung.'),
           C([
             'var maus = new Artikel("Funkmaus", 35);',
             'Console.WriteLine($"{maus.Verkaufen(50)} {maus.Verkaufen(5)} {maus.Lager}");',
@@ -819,6 +826,7 @@
         terms: ['Vererbung', ['Oberklasse und Unterklasse', 'Oberklasse', 'Unterklasse'], ['Überschreiben (Override)', 'Überschreiben', 'überschreibt'], 'Polymorphie', ['Schnittstelle (Interface)', 'Interface']],
         parts: [
           A.text('Doppelpunkt, virtual und override', 'In C# steht für **Vererbung** und **Interface**-Realisierung derselbe Doppelpunkt (`:`). Anders als in Java darf eine Methode nur dann überschrieben werden, wenn die Oberklasse sie ausdrücklich als **`virtual`** freigibt – und die Unterklasse muss **`override`** schreiben. Den Oberklassen-Konstruktor rufst du mit **`base(...)`** auf.'),
+          A.bild('Vererbung beantwortet die Frage **„ist ein?“**: Ein Elektroauto ist ein Auto, hat alles, was ein Auto hat, und macht manches anders, es lädt statt zu tanken. Ein Auto **hat** einen Motor, ist aber keiner: Das ist keine Vererbung, sondern eine Beziehung. `class Lizenz : Artikel`: Eine Lizenz ist ein Artikel. Anders als in Java darf die Unterklasse nur überschreiben, was die Oberklasse mit `virtual` ausdrücklich freigibt, und sie kennzeichnet es mit `override`.'),
           C([
             'Artikel a = new Artikel("Headset", 3490);',
             'Artikel d = new DigitalArtikel("Lizenz", 9900);',
@@ -880,6 +888,7 @@
         terms: [['Ausnahme (Exception)', 'Exception'], 'Laufzeitfehler', 'Stacktrace'],
         parts: [
           A.text('Gezielt abfangen statt Absturz', 'Eine **Exception** meldet in C# einen **Laufzeitfehler** (z. B. `FormatException` beim Parsen oder `InvalidOperationException` bei leerem Lager). Anders als Java kennt C# keine „Checked Exceptions“ – du entscheidest selbst, wo `try`/`catch` sinnvoll ist.'),
+          A.bild('Eine Exception ist ein **Feuermelder**: Wo etwas schiefgeht, wird Alarm ausgelöst, und der Alarm wandert die Aufrufkette hinauf, bis jemand zuständig ist. Findet sich niemand, stürzt das Programm ab. In C# muss niemand einen Alarm deklarieren, alle Exceptions sind „unchecked“. Umso wichtiger ist es, gezielt `FormatException` zu fangen statt pauschal `Exception`. Für Eingaben gibt es oft einen Weg ganz ohne Alarm: `int.TryParse` meldet mit `true` oder `false`, ob es geklappt hat.'),
           C([
             'string[] eingaben = { "2", "zwei", "5" };',
             'int gesamt = 0;',
@@ -937,6 +946,7 @@
         terms: ['Klassendiagramm', 'Sequenzdiagramm', 'Komposition', 'Assoziation', 'Single Responsibility'],
         parts: [
           A.text('Vier Klassen, eine Bestellung', 'Hier fügen sich alle Bausteine zum kompletten 4-Klassen-Shop zusammen – identisch zu Java, Python, JavaScript und dem Modellieren-Kurs (**Single Responsibility**: jede Klasse hat genau eine Aufgabe).'),
+          A.bild('Mehrere Klassen arbeiten zusammen wie eine **Kfz-Werkstatt**: Der Serviceberater nimmt den Auftrag an, der Mechaniker repariert, das Lager liefert Teile. Jeder hat genau eine Aufgabe und spricht die anderen nur über klare Übergaben an. Im Shop sind das Warenkorb, Position, Artikel und RabattRechner. In C# gruppieren **Namespaces** die Abteilungen, und `using` öffnet die Tür zu einer anderen. Eine Datei darf mehrere Klassen enthalten, üblich ist aber eine Klasse pro Datei.'),
           A.uml('klasse Warenkorb\n  - positionen: List<Position>\n  + Hinzufuegen(a: Artikel, menge: int): void\n  + SummeInCent(): long\nklasse Position\n  - menge: int\n  + BetragInCent(): long\nklasse Artikel\n  - Name: string\n  - PreisInCent: long\nklasse RabattRechner\n  + RabattInCent(summeInCent: long): long\nWarenkorb "1" *-- "*" Position : enthält\nPosition "*" --> "1" Artikel', 'Das Shop-Klassendiagramm'),
           C([
             'var korb = new Warenkorb();',
@@ -1077,6 +1087,7 @@
         terms: ['Lambda'],
         parts: [
           A.text('LINQ: Abfragen wie SQL direkt im C#-Code', '**LINQ** (Language Integrated Query) verbindet C#-Listen mit einer Abfragesprache ähnlich SQL – nur typsicher vom Compiler geprüft. Jede Station bekommt ein kurzes **Lambda** (`t => …`).'),
+          A.bild('LINQ ist ein **Förderband mit Stationen**: `Where` lässt nur passende Tickets durch, `OrderBy` sortiert, `Select` formt jedes um. Das Band läuft erst los, wenn am Ende jemand das Ergebnis abholt, etwa mit `ToList()` oder `Count()`.'),
           C([
             'using System.Linq;',
             'var tickets = new List<Ticket> {',

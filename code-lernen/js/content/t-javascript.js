@@ -66,6 +66,7 @@
         terms: ['Variable', 'Datentyp', ['Dynamische Typisierung', 'dynamisch typisiert'], 'Konstante', 'Modulo', ['Parsen', 'parsen'], ['String-Verkettung (Konkatenation)', 'Verkettung']],
         parts: [
           A.text('const als Standard, let für veränderliche Werte', 'JavaScript ist **dynamisch typisiert**: Der **Datentyp** gehört zum Wert, nicht zur **Variable**. Du legst Variablen mit `const` (**Konstante**, darf nicht neu zugewiesen werden) oder `let` (darf sich ändern) an. Das alte `var` hat verwirrende Gültigkeitsregeln und wird in modernem Code nicht mehr benutzt.'),
+          A.bild('Eine Variable ist ein **beschriftetes Fach**: Das Etikett ist der Name, der Inhalt der Wert, und ein neuer Wert verdrängt den alten. In JavaScript beschriftest du das Fach mit `let` oder `const`. `const` ist ein Fach mit **Siegel**: Eine neue Zuweisung wirft einen Fehler. Liegt im Fach aber ein Array oder Objekt, darfst du daran weiter etwas ändern, nur austauschen darfst du es nicht. Der Typ hängt wie in Python am Wert, nicht am Fach.'),
           C([
             'const artikel = "Funkmaus";§Text (string). const, weil der Name fest bleibt.',
             'const preisInCent = 1999;§Zahl (number). Preise immer in Cent, damit kein Rundungsfehler entsteht.',
@@ -135,6 +136,7 @@
         terms: ['Verzweigung', 'Bedingung', 'Grenzwert', 'Bedingungsoperator', 'Wahrheitstabelle'],
         parts: [
           A.text('Entscheidungen im Shop und beim Login', 'Eine **Verzweigung** entscheidet anhand einer **Bedingung** (`true` oder `false`), welcher Codeblock läuft. Die Reihenfolge bei `else if` ist entscheidend: Der erste wahre Zweig gewinnt, alle folgenden werden übersprungen. Prüfe **Grenzwerte** immer genau („ab 50 Euro“ heißt `>= 5000`).'),
+          A.bild('Eine Verzweigung ist eine **Weiche im Paketzentrum**: Jedes Paket wird geprüft und fährt auf genau einem Band weiter. Bei mehreren Bedingungen biegt es an der ersten passenden Weiche ab, die Weichen dahinter sieht es nicht mehr. Prüfe an der Weiche mit `===`. Das doppelte `==` wandelt vorher um und lässt so auch das Paket `"5"` durch, wenn die Zahl `5` gemeint war.'),
           C([
             'const VERSANDFREI_AB = 5000;',
             'const warenwert = 4790;',
@@ -223,6 +225,7 @@
         terms: ['Schleife', 'Endlosschleife', 'Off-by-one-Fehler', ['Kopfgesteuerte Schleife', 'kopfgesteuert'], ['Fußgesteuerte Schleife', 'fußgesteuert']],
         parts: [
           A.text('Vier Schleifen, vier Einsatzfälle', 'Eine **Schleife** wiederholt einen Block, bis eine Bedingung nicht mehr stimmt. In JavaScript nutzt du im Alltag vor allem `for…of` (für alle Elemente eines Arrays), `for` (wenn du den Index brauchst) und `while` (wenn erst zur Laufzeit klar ist, wann Schluss ist).'),
+          A.bild('Eine Schleife ist der **Kommissionierer mit Pickliste**: Er geht Zeile für Zeile ab und macht bei jeder dasselbe. Was vor der Schleife steht, passiert einmal, was darin steht, in jeder Runde. `for (const preis of preise)` geht die Pickliste Artikel für Artikel ab. Verwechsle es nicht mit `for … in`: Das liefert die **Zeilennummern** der Liste als Texte, nicht die Artikel.'),
           C([
             'const preise = [1999, 999, 3490];',
             'let summe = 0;',
@@ -299,6 +302,7 @@
         terms: ['Funktion', 'Parameter', 'Rückgabewert', 'Lokale Variable', 'Lambda'],
         parts: [
           A.text('Rechnen statt ausgeben: return vs. console.log', 'Eine gute **Funktion** nimmt **Parameter** entgegen, rechnet ein Ergebnis aus und liefert es mit `return` als **Rückgabewert** zurück – statt direkt auf der Konsole zu drucken. Nur so kannst du das Ergebnis weiterverarbeiten, im Checkout anzeigen und automatisch testen.'),
+          A.bild('Eine Funktion ist ein **Getränkeautomat**: Parameter hinein, Rückgabewert heraus, das Innere bleibt verborgen. Weiterverwenden kannst du nur, was zurückgegeben wird. Fehlt das `return`, liefert der Automat `undefined`, einen leeren Becher, und wer damit weiterrechnet, bekommt schnell `NaN`. Parameter, die beim Aufruf fehlen, sind ebenfalls `undefined`, außer du gibst ihnen einen Standardwert wie `rabatt = 0`.'),
           C([
             'function rabattInCent(summeInCent, prozent = 10) {§Standardparameter: ohne 2. Argument gelten 10 %.',
             '  if (summeInCent < 10000) return 0;§Unter 100 Euro kein Rabatt.',
@@ -358,6 +362,7 @@
         terms: ['Liste', 'Lineare Suche'],
         parts: [
           A.text('Die vier IHK-Kernmuster an echten Daten', 'Ob Warenkorb, Lagerliste oder Service-Desk: Fast jede Prüfungsaufgabe zu Listen baut auf denselben vier Mustern auf – **Summieren**, **Filtern/Zählen**, **Minimum/Maximum finden** und **Suchen** (**lineare Suche**). In JavaScript kombinierst du dazu **Arrays** (`[...]`) mit **Objekten** (`{ name: "Funkmaus", preis: 1999 }`).'),
+          A.bild('Eine Liste ist eine **Reihe Schließfächer**: Die Nummer am Fach ist der Index, und gezählt wird wie bei Stockwerken ab dem Erdgeschoss 0. Bei 5 Fächern ist das letzte Fach 4. Ein JavaScript-Array ist eine Reihe, an die man mit `push` anbaut. Fragst du nach einem Fach, das es nicht gibt, kommt kein Fehler, sondern `undefined`: ein leeres Fach. Ein Objekt wie `{ Maus: 35 }` ist dagegen ein **Schlüsselbrett** mit Namen statt Nummern.'),
           C([
             'const artikel = [§Ein Array (Liste) aus Artikel-Objekten.',
             '  { nr: 1001, name: "USB-C-Kabel", preis: 999, lager: 120 },',
@@ -775,6 +780,7 @@
         terms: ['Klasse', 'Objekt', 'Instanz', 'Attribut', 'Konstruktor', 'Referenz'],
         parts: [
           A.text('Vom einfachen Objekt-Literal zur Klasse', 'Objekt-Literale wie `{ name: "Funkmaus", preis: 1999 }` sind praktisch, aber sie enthalten keine gemeinsamen Methoden und prüfen keine Startwerte. Eine **Klasse** bündelt **Attribute** und **Methoden** als Bauplan. Mit `new` entsteht daraus ein **Objekt** (eine **Instanz**), und der **Konstruktor** (`constructor`) setzt die Anfangswerte.'),
+          A.bild('Die Klasse ist der **Bauplan**, jedes Objekt ein nach diesem Plan gebautes Haus mit eigenen Bewohnern (eigenen Attributwerten), und der Konstruktor ist das Bauen selbst. `new Artikel("Funkmaus", 1999)` baut ein Haus, `constructor` richtet es ein, und `this` ist das Haus, an dem gerade gearbeitet wird. Die Variable hält nur die **Adresse**: Zwei Variablen können zum selben Haus führen.'),
           C([
             'class Artikel {§Bauplan für alle Artikel im Shop.',
             '  constructor(name, preisInCent, lager) {§Läuft automatisch bei new Artikel(...).',
@@ -847,6 +853,7 @@
         terms: ['Kapselung', ['Getter und Setter', 'Getter', 'Setter'], 'Sichtbarkeit'],
         parts: [
           A.text('Echte private Felder mit #', 'In modernem JavaScript macht ein vorangestelltes `#` ein Attribut **wirklich privat** (`#lager`): Von außerhalb der Klasse meldet JavaScript bei `maus.#lager = -10` sofort einen Fehler. So stellst du durch **Kapselung** sicher, dass niemand den Lagerbestand ins Minus drücken oder die Login-Sperre zurücksetzen kann.'),
+          A.bild('Kapselung ist ein **Geldautomat**: Der Tresor ist verschlossen, von außen gibt es nur Kartenschlitz und Tastatur. Weil niemand direkt ins Geldfach greift, kann der Automat jede Anfrage prüfen. Ein Feld mit `#` wie `#lager` ist in JavaScript ein **echtes Schloss**: Von außen gibt es nicht einmal eine Klinke, schon der Versuch ist ein Syntaxfehler. Getter und Setter (`get lager()`) sind der Kartenschlitz.'),
           C([
             'class Artikel {',
             '  #name;§Echtes privates Feld (- im UML): von außen unzugänglich.',
@@ -927,6 +934,7 @@
         terms: ['Vererbung', ['Oberklasse und Unterklasse', 'Oberklasse', 'Unterklasse'], ['Überschreiben (Override)', 'Überschreiben', 'überschreibt'], 'Polymorphie'],
         parts: [
           A.text('extends, super() und Überschreiben', 'Wie in Java leitet `extends` eine **Unterklasse** von einer **Oberklasse** ab (**Vererbung**). Im Konstruktor der Unterklasse muss `super(...)` aufgerufen werden, bevor du `this` benutzt. Eine geerbte Methode mit demselben Namen in der Unterklasse **überschreibt** das Verhalten.'),
+          A.bild('Vererbung beantwortet die Frage **„ist ein?“**: Ein Elektroauto ist ein Auto, hat alles, was ein Auto hat, und macht manches anders, es lädt statt zu tanken. Ein Auto **hat** einen Motor, ist aber keiner: Das ist keine Vererbung, sondern eine Beziehung. `class Lizenz extends Artikel` sagt: Eine Lizenz ist ein Artikel. Im `constructor` muss `super(…)` laufen, bevor `this` benutzt wird: erst das Auto bauen, dann die Ladebuchse einsetzen.'),
           C([
             'class Artikel {',
             '  constructor(name, preisInCent) {',
@@ -1005,6 +1013,7 @@
         terms: [['Ausnahme (Exception)', 'Exception'], 'Laufzeitfehler', 'Stacktrace'],
         parts: [
           A.text('Fehler gehören zum Web-Alltag', 'In Web-Apps kommen ständig kaputte Daten an: beschädigtes JSON aus einer Schnittstelle, ein ausverkaufter Artikel oder eine ungültige Bestellmenge. Eine **Exception** meldet diesen **Laufzeitfehler**. Mit `try` und `catch` fängst du sie ab, statt die ganze Seite abstürzen zu lassen.'),
+          A.bild('Eine Exception ist ein **Feuermelder**: Wo etwas schiefgeht, wird Alarm ausgelöst, und der Alarm wandert die Aufrufkette hinauf, bis jemand zuständig ist. Findet sich niemand, stürzt das Programm ab. `throw new Error("…")` löst den Alarm aus, `catch (e)` übernimmt ihn. Bei asynchronem Code mit `await` gilt dasselbe, solange der Aufruf im `try` steht. Ein leerer `catch`-Block ist ein abgeklemmter Rauchmelder.'),
           C([
             'const rohdaten = ["{\\"menge\\": 2}", "{kaputt", "{\\"menge\\": 5}"];',
             'let gesamt = 0;',
@@ -1088,6 +1097,7 @@
         terms: ['Klassendiagramm', 'Sequenzdiagramm', 'Komposition', 'Assoziation', 'Single Responsibility'],
         parts: [
           A.text('Vier Klassen, eine Bestellung', 'Hier kommt alles aus den Modulen 5 bis 11 zusammen – exakt dasselbe 4-Klassen-Modell wie in Java, Python und im Modellieren-Kurs. Jede Klasse hat **eine klare Aufgabe** (**Single Responsibility**): `Artikel` hält Name und Preis, `Position` rechnet Preis × Menge, `Warenkorb` sammelt Positionen (**Komposition**) und `RabattRechner` kennt die Rabattregel.'),
+          A.bild('Mehrere Klassen arbeiten zusammen wie eine **Kfz-Werkstatt**: Der Serviceberater nimmt den Auftrag an, der Mechaniker repariert, das Lager liefert Teile. Jeder hat genau eine Aufgabe und spricht die anderen nur über klare Übergaben an. Im Shop sind das Warenkorb, Position, Artikel und RabattRechner. In JavaScript verteilst du die Klassen meist auf eigene Dateien und verbindest sie mit `export` und `import`: Jede Abteilung hat ihren eigenen Raum und gibt nur heraus, was die anderen brauchen.'),
           A.uml('klasse Warenkorb\n  - positionen: Array<Position>\n  + hinzufuegen(a: Artikel, menge: number): void\n  + summeInCent(): number\nklasse Position\n  - menge: number\n  + betragInCent(): number\nklasse Artikel\n  - name: String\n  - preisInCent: number\n  + getPreisInCent(): number\nklasse RabattRechner\n  + rabattInCent(summeInCent: number): number\nWarenkorb "1" *-- "*" Position : enthält\nPosition "*" --> "1" Artikel', 'Das Klassendiagramm', 'Komposition (`*--`) zwischen Warenkorb und Position, gerichtete Assoziation (`-->`) von Position zu Artikel.'),
           C([
             'class Artikel {',
@@ -1314,6 +1324,7 @@
         terms: ['Lambda'],
         parts: [
           A.text('JSON: die Sprache zwischen Frontend und Backend', 'Wenn ein Webshop Artikel vom Server lädt, reisen sie fast immer als **JSON** (JavaScript Object Notation): reiner Text mit geschweiften Klammern und doppelten Anführungszeichen. `JSON.stringify()` macht aus einem Objekt Text, `JSON.parse()` macht aus Text wieder ein Objekt.'),
+          A.bild('`await` funktioniert wie der **Abholpiepser** im Schnellrestaurant: Du bestellst (`fetch`), bekommst einen Piepser (ein Promise) und wartest an dieser Stelle, bis er summt. Die Seite bleibt dabei bedienbar, nur deine Funktion pausiert.'),
           C([
             'const bestellung = { nr: 10427, artikel: "Funkmaus", summeInCent: 3998 };',
             'const text = JSON.stringify(bestellung);§Wandelt das Objekt in einen JSON-Text um.',

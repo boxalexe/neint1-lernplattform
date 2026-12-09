@@ -64,6 +64,7 @@
         terms: ['Variable', 'Datentyp', 'Konstante', 'Modulo', ['Cast (Typumwandlung)', 'Cast']],
         parts: [
           A.text('Immer initialisieren – sonst Zufallsmüll', 'In C hat eine nicht initialisierte **Variable** (`int menge;`) **keinen** Standardwert 0 – sie enthält beliebigen Datenmüll aus dem Arbeitsspeicher! Gib jeder Variable sofort einen Startwert. Geldbeträge rechnest du auch in C als ganze Zahl in Cent (`int` oder `long`).'),
+          A.bild('Eine Variable ist ein **beschriftetes Fach**: Das Etikett ist der Name, der Inhalt der Wert, und ein neuer Wert verdrängt den alten. In C ist das Fach eine feste Stelle im Arbeitsspeicher mit einer eigenen **Hausnummer** (Adresse). Ein frisch angelegtes Fach wird nicht ausgefegt: Ohne Startwert liegt darin, was vorher an dieser Stelle stand. Darum heißt die Regel in C: immer initialisieren.'),
           C([
             'int preisInCent = 1999;§Ganze Zahl in Cent.',
             'int menge = 2;',
@@ -117,6 +118,7 @@
         terms: ['Verzweigung', 'Bedingung', 'Grenzwert', 'Bedingungsoperator', 'Wahrheitstabelle'],
         parts: [
           A.text('Vorsicht bei = statt == in C', 'Verzweigungen funktionieren in C wie in Java – mit einer berühmten Falle: **`if (fehlversuche = 3)` ist in C gültiger Code!** Es weist 3 zu, 3 ist ungleich 0 (also wahr), und der Zweig läuft immer. Vergleichen heißt **`==`**.'),
+          A.bild('Eine Verzweigung ist eine **Weiche im Paketzentrum**: Jedes Paket wird geprüft und fährt auf genau einem Band weiter. Bei mehreren Bedingungen biegt es an der ersten passenden Weiche ab, die Weichen dahinter sieht es nicht mehr. In C gilt jede Zahl außer 0 als wahr. Darum lässt die Weiche bei `if (menge = 0)` nie etwas durch: `=` legt 0 ins Fach, und 0 heißt falsch. Der Compiler warnt höchstens, verhindern tut er es nicht.'),
           C([
             'int warenwert = 4790;',
             'int istPrime = 0;§0 = falsch, 1 = wahr.',
@@ -165,6 +167,7 @@
         terms: ['Schleife', 'Endlosschleife', 'Off-by-one-Fehler', ['Kopfgesteuerte Schleife', 'kopfgesteuert'], ['Fußgesteuerte Schleife', 'fußgesteuert']],
         parts: [
           A.text('Keine foreach-Schleife in C', 'C kennt kein `foreach` – über Arrays läufst du immer mit einer **`for`-Schleife** und einem Index `i` von `0` bis `anzahl - 1`. Da C **keine Array-Grenzen prüft**, ist ein **Off-by-one-Fehler** (`<= anzahl`) hier besonders gefährlich: Er liest fremden Speicher! Und in einer `while`-Schleife droht eine **Endlosschleife**, wenn sich die Abbruchbedingung nie ändert.'),
+          A.bild('Eine Schleife ist der **Kommissionierer mit Pickliste**: Er geht Zeile für Zeile ab und macht bei jeder dasselbe. Was vor der Schleife steht, passiert einmal, was darin steht, in jeder Runde. C kennt nur die nummerierte Runde: `for (int i = 0; i < anzahl; i++)`. Wie lang die Pickliste ist, muss der Kommissionierer selbst wissen, denn ein C-Array verrät seine Länge nicht. Geht er eine Zeile zu weit, greift er ins Nachbarregal, und niemand hält ihn auf.'),
           C([
             'int preise[3] = {1999, 999, 3490};',
             'int summe = 0;',
@@ -193,6 +196,7 @@
         terms: ['Funktion', 'Parameter', 'Rückgabewert', 'Lokale Variable'],
         parts: [
           A.text('Kopien vs. Adressen', 'Eine **Funktion** in C muss **vor** ihrem Aufruf bekannt sein (entweder direkt dort definiert oder per Prototyp angekündigt). Parameter werden immer als **Kopie** übergeben (**Call by Value**): Änderst du den Parameter oder eine **lokale Variable** in der Funktion, bleibt das Original in `main` unverändert.'),
+          A.bild('Eine Funktion ist ein **Getränkeautomat**: Parameter hinein, Rückgabewert heraus, das Innere bleibt verborgen. Weiterverwenden kannst du nur, was zurückgegeben wird. In C bekommt der Automat immer eine **Kopie** deiner Münze (Call by Value). Was er drinnen mit ihr macht, ändert dein Geld nicht. Soll er wirklich etwas bei dir verändern, gibst du ihm die Hausnummer deines Fachs, einen Zeiger: `void erhoehe(int *menge)`.'),
           C([
             'int rabattInCent(int summe) {§Funktion vor main definieren.',
             '    if (summe < 10000) return 0;',
@@ -226,6 +230,7 @@
         terms: ['Lineare Suche'],
         parts: [
           A.text('Arrays ohne .length und Texte mit \\0', 'Ein C-Array kennt seine eigene Länge nicht – im selben Block rechnest du sie mit `sizeof(arr) / sizeof(arr[0])` aus. Und C hat keinen `String`-Typ: Ein Text ist ein **`char`-Array**, abgeschlossen mit dem Nullbyte **`\'\\0\'`**. Vergleichen musst du Texte mit **`strcmp(a, b) == 0`**, niemals mit `==`!'),
+          A.bild('Eine Liste ist eine **Reihe Schließfächer**: Die Nummer am Fach ist der Index, und gezählt wird wie bei Stockwerken ab dem Erdgeschoss 0. Bei 5 Fächern ist das letzte Fach 4. Ein C-Array ist eine fest eingebaute Reihe ohne Schild, auf dem die Länge steht: Die Anzahl musst du selbst mitführen. Ein Text ist eine Reihe Zeichen, deren letztes Fach ein unsichtbares Endzeichen `\\0` enthält. Wer dafür kein Fach einplant, schreibt ins Nachbarregal.'),
           C([
             'int preise[4] = {1999, 4950, 999, 3490};',
             'int n = sizeof(preise) / sizeof(preise[0]);§4 Elemente.',
@@ -610,6 +615,7 @@
         terms: ['Attribut'],
         parts: [
           A.text('Der Vorläufer von Klassen', 'C ist keine objektorientierte Sprache und kennt keine Klassen oder Methoden in Objekten. Stattdessen gruppierst du zusammengehörige Felder (**Attribute**) in einem **`struct`** und übergibst dessen Adresse (`&a`) an Funktionen, die es bearbeiten.'),
+          A.bild('Die Klasse ist der **Bauplan**, jedes Objekt ein nach diesem Plan gebautes Haus mit eigenen Bewohnern (eigenen Attributwerten), und der Konstruktor ist das Bauen selbst. C hat keine Baupläne mit Verhalten, nur `struct`: einen **Karteikarten-Vordruck**, in den man Werte einträgt. Die Funktionen, die mit der Karte arbeiten, stehen getrennt daneben, und niemand verhindert, dass jemand ein Feld falsch ausfüllt.'),
           C([
             'struct Artikel {§Bündelt Name, Preis und Lagerbestand.',
             '    char name[32];',
@@ -643,6 +649,7 @@
         terms: ['Laufzeitfehler'],
         parts: [
           A.text('Rückgabewerte statt try/catch', 'C kennt kein `try`/`catch`. Funktionen signalisieren Fehler über ihren **Rückgabewert** (`0` für fehlgeschlagen, `-1` für nicht gefunden, `NULL` für fehlenden Speicher). Wer den Rückgabewert ignoriert, riskiert einen **Laufzeitfehler** – in C oft den berüchtigten `Segmentation fault`.'),
+          A.bild('Eine Exception ist ein **Feuermelder**: Wo etwas schiefgeht, wird Alarm ausgelöst, und der Alarm wandert die Aufrufkette hinauf, bis jemand zuständig ist. Findet sich niemand, stürzt das Programm ab. C hat keinen Feuermelder. Jede Funktion meldet ihr Ergebnis über den Rückgabewert, etwa `NULL` bei `fopen` oder `-1`. Das ist der **Kontrollblick nach jedem Arbeitsschritt**: Wer nicht nachsieht, arbeitet mit einer Datei weiter, die nie geöffnet wurde.'),
           C([
             'int bestand = 3;',
             'int entnehmen(int *lager, int menge) {',
@@ -729,6 +736,7 @@
         terms: [['Stack und Heap', 'Heap']],
         parts: [
           A.text('Adressen direkt in der Hand', 'Jede Variable liegt an einer Adresse im Speicher. Ein **Zeiger** (`int *p`) speichert so eine Adresse: **`&x`** holt die Adresse, **`*p`** liest oder schreibt den Wert an dieser Adresse. Und wenn du erst zur Laufzeit weißt, wie viele Artikel im Warenkorb liegen, holst du Speicher auf dem **Heap** mit `malloc` – und gibst ihn mit `free` zwingend wieder zurück.'),
+          A.bild('Ein Zeiger ist ein **Zettel mit einer Hausnummer**: nicht das Haus selbst, sondern die Adresse, unter der es steht. `*zeiger` heißt: hingehen und nachsehen. `malloc` mietet eine Wohnung auf Zeit, `free` gibt den Schlüssel zurück. Wer den Schlüssel nie zurückgibt, hat ein Speicherleck, wer nach der Rückgabe noch hineingeht, riskiert einen Absturz.'),
           C([
             'int lager = 35;',
             'int *p = &lager;§p speichert die Speicheradresse von lager.',
