@@ -126,6 +126,7 @@
       id: track.id + '-' + (spec.concept || spec.id), track: track.id,
       title: spec.title || (c && c.title), goal: spec.goal || (c && c.goal), stage: spec.stage || (c && c.stage) || 1, concept: spec.concept || null,
       standalone: own, domain: spec.domain || null, terms: spec.terms || [],
+      ap: spec.ap || null, berufe: spec.berufe || [],
       idea: cc && !spec.noIdea ? cc.idea : [],
       parts: spec.parts || [],
       pseudo: cc && track.id !== 'pseudo' ? cc.pseudo || [] : [],
@@ -136,6 +137,10 @@
     return L;
   };
   A.lessons = (track) => track.lessons.map((s) => A.build(track, s));
+  // Prüfungskurs: ap (1 oder 2) gliedert die Lektionen in Abschnitte, berufe (FIAE, FISI) steht als Hochzahl hinter dem Titel
+  A.apTitel = { 1: 'AP1', 2: 'AP2' };
+  A.apLang = { 1: 'AP1: Abschlussprüfung Teil 1, für alle IT-Berufe gleich', 2: 'AP2: Abschlussprüfung Teil 2' };
+  A.berufTag = (L) => (L.berufe && L.berufe.length ? '<sup class="beruf">' + L.berufe.join(' ') + '</sup>' : '');
   A.findLesson = (id) => { for (const t of A.tracks) for (const s of t.lessons) { const l = A.build(t, s); if (l.id === id) return { track: t, lesson: l }; } return null; };
 
   /* ---------- Text: **fett**, `code`, Absätze, Listen ---------- */

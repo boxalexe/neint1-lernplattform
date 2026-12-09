@@ -176,7 +176,7 @@
     ['Berechnetes Attribut', 'Ein Wert, der nicht als eigenes Feld gespeichert, sondern im Getter jedes Mal frisch berechnet wird – etwa das Alter aus dem Geburtsdatum oder `03:45` aus Sekunden.'],
     ['Garbage Collector', 'Automatische Speicherbereinigung (u. a. in Java, Python, C#): räumt Objekte im Heap ab, sobald keine Referenz mehr auf sie zeigt. Einen manuellen Destruktor gibt es in Java nicht.'],
     ['Unveränderlich (immutable)', 'Ein Objekt, dessen Inhalt sich nach dem Erzeugen nicht mehr ändern lässt – etwa `String` in Java und Python. Methoden wie `trim()` oder `replace()` verändern den alten Text nicht, sondern geben einen neuen zurück.'],
-    // Prüfungswissen AP2: Planen, Sicherheit, Austauschformate
+    // Prüfungswissen AP1/2: Planen, Sicherheit, Austauschformate
     ['Hybride Verschlüsselung', 'Kombination aus asymmetrischer und symmetrischer Verschlüsselung, wie bei TLS: Mit dem öffentlichen Schlüssel des Servers wird ein gemeinsamer Sitzungsschlüssel sicher ausgetauscht, die eigentlichen Daten werden danach schnell symmetrisch (z. B. mit AES) verschlüsselt.'],
     ['Digitales Zertifikat', 'Elektronischer Ausweis, der einen öffentlichen Schlüssel an einen Namen (z. B. eine Domain) bindet. Eine Zertifizierungsstelle (CA) bestätigt das mit ihrer digitalen Signatur. So lässt sich die Echtheit eines Servers prüfen, ohne seinen Schlüssel vorher zu kennen.'],
     ['Digitale Signatur', 'Der Hashwert eines Dokuments, verschlüsselt mit dem privaten Schlüssel des Absenders. Jeder kann sie mit dem öffentlichen Schlüssel prüfen und erkennt so, wer unterschrieben hat (Authentizität) und ob das Dokument verändert wurde (Integrität).'],

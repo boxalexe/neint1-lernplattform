@@ -859,6 +859,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/ap1-pseudocode/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/ap1-uml/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/ap1-sql/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/lesen/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
@@ -866,6 +884,24 @@
   </url>
   <url>
     <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/pruefung/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/sortieren/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/testen/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/sicher/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -883,12 +919,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/sortieren/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/stapel/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
@@ -896,12 +926,6 @@
   </url>
   <url>
     <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/struktogramm/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/testen/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -920,12 +944,6 @@
   </url>
   <url>
     <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/erm/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://layer8academy.boxberger.app/code-lernen/kurs/ap2/sicher/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

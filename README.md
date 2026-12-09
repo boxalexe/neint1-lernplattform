@@ -16,7 +16,7 @@ Kostenlos, ohne Anmeldung, ohne Tracking.
 | Glossar | 758 Begriffe, Erklärung beim Darüberfahren im Text |
 | Prüfungssimulation | Übungsprüfungen mit Zeitlimit und Lösungsbogen, oben umschaltbar zwischen AP1 und AP2 (FIAE und FISI, jeweils Teil 1 und Teil 2) |
 | Subnetting-Trainer | IPv4 und IPv6 |
-| Code lesen | 11 Kurse, 146 Lektionen: Pseudocode, Softwareplanung, OOP/UML, SQL, Python, JavaScript, Java, C#, C, C++, Prüfungswissen AP2 |
+| Code lesen | 11 Kurse, 149 Lektionen: Pseudocode, Softwareplanung, OOP/UML, SQL, Python, JavaScript, Java, C#, C, C++, Prüfungswissen AP1/2 |
 
 Code lesen: Erklärung zu jeder Codezeile, Quiz, Übungen, Schritt-für-Schritt-Ausführung von Pseudocode und Java (mit dem JDK aufgezeichnet), interaktive Schreibtischtests, Bug-Arena (Fehlerzeile, Fehlerart und Korrektur finden; jede Korrektur ist mit dem JDK geprüft), JavaScript und SQL laufen im Browser, Autovervollständigung in den Codefeldern, Erklärung von Schlüsselwörtern beim Darüberfahren.
 

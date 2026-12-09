@@ -277,6 +277,10 @@ svg.uml { width: 100%; height: auto; display: block; margin: 0 auto; font-family
 #nav .nav-sep { background: var(--th-line); margin: 6px 4px; flex-shrink: 0; }
 #nav .nav-grp { display: flex; align-items: center; gap: 8px; margin: 6px 4px 1px; font: 600 .66rem var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--th-ln); }
 #nav .nav-grp::after { content: ""; flex: 1; height: 1px; background: var(--th-line); }
+/* Prüfungskurs: Abschnitt AP1 / AP2 im aufgeklappten Kurs, Beruf als rote Hochzahl hinter dem Titel */
+#nav .nav-sub { margin: 8px 8px 2px 18px; font: 600 .68rem var(--mono); letter-spacing: .12em; color: var(--th-ln); }
+#nav details > .nav-sub:first-of-type { margin-top: 4px; }
+sup.beruf { margin-left: 3px; font: 700 .58em var(--mono); letter-spacing: .04em; color: #ff2d4b; vertical-align: super; line-height: 0; white-space: nowrap; }
 
 /* ---------- Autovervollständigung in den Codefeldern (editor.js), Farben aus Tokyo Hack ---------- */
 .ac-box { position: fixed; z-index: 70; min-width: 220px; max-width: min(460px, calc(100vw - 16px)); background: var(--th-bg2); border: 1px solid var(--th-line);
@@ -380,7 +384,7 @@ html[data-theme="hc"] .bp { --grid: rgba(255, 255, 255, .1); --grid-f: rgba(255,
 /* Lernweg als Leiterbahn: Knoten mit Nummer, senkrechte Bahn dazwischen */
 .bp-path { list-style: none; counter-reset: bp; margin: 0; padding: 0; max-width: 78ch; }
 .bp-path li { counter-increment: bp; position: relative; padding: 2px 0 18px 50px; }
-.bp-path li::before { content: counter(bp, decimal-leading-zero); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--cyan); background: var(--bg); color: var(--cyan); font: .74rem/28px var(--mono); text-align: center; z-index: 1; }
+.bp-path li::before { content: counter(bp, decimal-leading-zero); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--cyan); background: var(--bg); color: var(--cyan); font: .74rem/28px var(--mono); text-align: center; text-indent: -1.5px; z-index: 1; } /* Consolas-Ziffern sitzen sonst knapp 1 px rechts der Mitte */
 .bp-path li::after { content: ""; position: absolute; left: 15px; top: 30px; bottom: -2px; border-left: 1px solid rgba(34, 211, 238, .45); }
 .bp-go { position: relative; padding: 4px 0 0 50px; }
 .bp-go::before { content: ""; position: absolute; left: 15px; top: -4px; width: 35px; height: 26px; border-left: 1px solid rgba(34, 211, 238, .45); border-bottom: 1px solid rgba(34, 211, 238, .45); }

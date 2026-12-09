@@ -499,7 +499,7 @@
     MOUNTS = [];
     const idx = track.lessons.findIndex((s) => track.id + '-' + (s.concept || s.id) === L.id);
     const prev = idx > 0 ? A.build(track, track.lessons[idx - 1]) : null, next = idx < track.lessons.length - 1 ? A.build(track, track.lessons[idx + 1]) : null;
-    let h = '<div class="crumb"><a href="' + kursUrl(track.id) + '">' + esc(track.title) + '</a> › ' + esc(A.stages[L.stage] || '') + '</div><h1>' + esc(L.title) + '</h1>';
+    let h = '<div class="crumb"><a href="' + kursUrl(track.id) + '">' + esc(track.title) + '</a> › ' + esc(L.ap ? A.apLang[L.ap] : A.stages[L.stage] || '') + '</div><h1>' + esc(L.title) + '</h1>';
     if (L.goal) h += '<div class="goal"><b>Ziel dieser Lektion</b>' + md(L.goal) + '</div>';
     const dom = L.domain && A.domains[L.domain];
     if (dom) h += '<div class="szenario"><b>Szenario: ' + esc(dom.title) + '</b>' + md(dom.text) + '</div>';
@@ -553,7 +553,7 @@
       + '<li><b>Objektorientierung und UML</b>, damit dir Klassendiagramme und Begriffe wie Vererbung nicht fremd sind.</li>'
       + '<li><b>Eine Sprache deiner Wahl</b>. Alle Sprachen folgen demselben Lernweg: Ausgabe, Variablen, Rechnen, Entscheidungen, Schleifen, Funktionen, Sammlungen, Objekte. Wer eine kann, versteht die nächste viel schneller. Im <a href="' + BASE + '#/compare/vars">Sprachvergleich</a> siehst du sie nebeneinander.</li>'
       + '<li><b>SQL und Datenbanken</b>, denn Abfragen kommen in jeder Prüfung vor.</li>'
-      + '<li><b>Prüfungswissen AP2</b> zum Schluss: binäre Suche, Sortierverfahren, Stapel und Warteschlange, Struktogramm, Testen, Entwurfsmuster, weitere UML-Diagramme, Datenbankentwurf und sicherer Code.</li></ol>';
+      + '<li><b>Prüfungswissen AP1/2</b> zum Schluss: erst die Aufgabentypen der AP1 (Pseudocode, Struktogramm, Skripte, UML, SQL), dann die AP2 mit binärer Suche, Sortierverfahren, Stapel und Warteschlange, Testen, Entwurfsmustern, weiteren UML-Diagrammen, Datenbankentwurf und sicherem Code. Jedes Thema ist für FIAE, FISI oder beide gekennzeichnet.</li></ol>';
     const go = f ? [lessonUrl(f.lesson.id), 'Weiterlernen: ' + f.lesson.title] : o ? [lessonUrl(o.l.id), 'Jetzt anfangen: ' + o.l.title] : null;
     if (go) h += '<div class="bp-go"><a class="btn primary" href="' + go[0] + '">' + esc(go[1]) + '</a></div>';
     h += saeule('kurse', 'Kurse', 'B', A.tracks.map((t) => {
@@ -618,9 +618,11 @@
     let h = '<div class="crumb"><a href="' + BASE + '">Start</a> › Kurs</div><h1>' + esc(t.title) + '</h1><p class="lead">' + esc(t.desc || '') + '</p>' + (t.intro ? md(t.intro) : '') + '<div class="bar wide"><i style="width:' + (p.n ? Math.round(100 * p.d / p.n) : 0) + '%"></i></div><p class="small muted">' + p.d + ' von ' + p.n + ' Lektionen abgeschlossen</p>';
     let stage = 0;
     for (const l of ls) {
-      if (l.stage !== stage) { stage = l.stage; h += '<h2 class="stage">' + esc(A.stages[stage]) + '</h2>'; }
+      // Prüfungskurs: Abschnitte nach AP1 und AP2 statt nach Stufe
+      const key = l.ap ? 'ap' + l.ap : l.stage;
+      if (key !== stage) { stage = key; h += '<h2 class="stage">' + esc(l.ap ? A.apLang[l.ap] : A.stages[key]) + '</h2>'; }
       const s = lessonStats(l);
-      h += '<a class="lrow' + (P.done[l.id] ? ' done' : '') + '" href="' + lessonUrl(l.id) + '"><span class="dot"></span><span class="lt"><b>' + esc(l.title) + '</b><span class="muted">' + esc((l.goal || '').split('\n')[0]) + '</span></span><span class="small muted">' + (s.t + s.q ? s.q + '/' + s.qn + ' Quiz, ' + s.t + '/' + s.tn + ' Übungen' : '') + '</span></a>';
+      h += '<a class="lrow' + (P.done[l.id] ? ' done' : '') + '" href="' + lessonUrl(l.id) + '"><span class="dot"></span><span class="lt"><b>' + esc(l.title) + A.berufTag(l) + '</b><span class="muted">' + esc((l.goal || '').split('\n')[0]) + '</span></span><span class="small muted">' + (s.t + s.q ? s.q + '/' + s.qn + ' Quiz, ' + s.t + '/' + s.tn + ' Übungen' : '') + '</span></a>';
     }
     return h;
   }
@@ -815,7 +817,7 @@
     $('#nav').innerHTML = '<a class="nav-top nav-home' + (home ? ' on' : '') + '" href="' + BASE + '">Start</a>' + A.tracks.map((t, i) => {
       const ls = A.lessons(t);
       const grp = NAV_GRP[t.id] ? '<div class="nav-grp">' + NAV_GRP[t.id] + '</div>' : '';
-      return grp + '<details name="kurs" style="--ac: var(' + NAV_AC[i % NAV_AC.length] + ')"' + (cur === t.id ? ' open' : '') + '><summary><span>' + esc(t.title) + '</span><span class="small muted">' + ls.filter((l) => P.done[l.id]).length + '/' + ls.length + '</span></summary>' + ls.map((l) => '<a class="nl' + (P.done[l.id] ? ' done' : '') + (CUR && CUR.lesson.id === l.id ? ' on' : '') + '" href="' + lessonUrl(l.id) + '"><span class="dot"></span>' + esc(l.title) + '</a>').join('') + '</details>';
+      return grp + '<details name="kurs" style="--ac: var(' + NAV_AC[i % NAV_AC.length] + ')"' + (cur === t.id ? ' open' : '') + '><summary><span>' + esc(t.title) + '</span><span class="small muted">' + ls.filter((l) => P.done[l.id]).length + '/' + ls.length + '</span></summary>' + ls.map((l, k) => (l.ap && (!k || ls[k - 1].ap !== l.ap) ? '<div class="nav-sub">' + A.apTitel[l.ap] + '</div>' : '') + '<a class="nl' + (P.done[l.id] ? ' done' : '') + (CUR && CUR.lesson.id === l.id ? ' on' : '') + '" href="' + lessonUrl(l.id) + '"><span class="dot"></span>' + (l.berufe.length ? '<span>' + esc(l.title) + A.berufTag(l) + '</span>' : esc(l.title)) + '</a>').join('') + '</details>';
     }).join('') + '<div class="nav-grp">Werkzeuge</div><a class="nav-top" href="' + BASE + '#/play/pseudo">Spielwiese</a><a class="nav-top" href="' + BASE + '#/compare/vars">Sprachvergleich</a><a class="nav-top" href="' + BASE + '#/glossar">Begriffe von A bis Z</a><a class="nav-top" href="' + BASE + '#/glossar/kuerzel">Kürzel der Sprachen</a><button class="nav-reset" type="button">Lernfortschritt löschen</button>';
     // Höchstens ein Kurs aufgeklappt: name="kurs" erledigt das in neuen Browsern, das hier in älteren
     $$('#nav details').forEach((d) => d.addEventListener('toggle', () => { if (d.open) $$('#nav details[open]').forEach((o) => { if (o !== d) o.open = false; }); }));

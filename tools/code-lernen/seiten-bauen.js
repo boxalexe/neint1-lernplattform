@@ -78,7 +78,7 @@ function aufgabeHtml(k) {
 }
 function lektionHtml(t, i) {
   const s = t.lessons[i], L = A.build(t, s), prev = i > 0 ? t.lessons[i - 1] : null, next = i < t.lessons.length - 1 ? t.lessons[i + 1] : null;
-  let h = '<div class="crumb"><a href="' + BASE + '">Start</a> › <a href="' + kursUrl(t) + '">' + esc(t.title) + '</a> › ' + esc(A.stages[L.stage] || '') + '</div><h1>' + esc(L.title) + '</h1>';
+  let h = '<div class="crumb"><a href="' + BASE + '">Start</a> › <a href="' + kursUrl(t) + '">' + esc(t.title) + '</a> › ' + esc(L.ap ? A.apLang[L.ap] : A.stages[L.stage] || '') + '</div><h1>' + esc(L.title) + '</h1>';
   if (L.goal) h += '<div class="goal"><b>Ziel dieser Lektion</b>' + md(L.goal) + '</div>';
   const dom = L.domain && A.domains[L.domain];
   if (dom) h += '<div class="szenario"><b>Szenario: ' + esc(dom.title) + '</b>' + md(dom.text) + '</div>';
@@ -94,7 +94,13 @@ function lektionHtml(t, i) {
 }
 function kursHtml(t) {
   return '<div class="crumb"><a href="' + BASE + '">Start</a> › Kurs</div><h1>' + esc(t.title) + '</h1><p class="lead">' + esc(t.desc || '') + '</p>' + (t.intro ? md(t.intro) : '')
-    + '<ol class="lessons">' + t.lessons.map((s) => { const L = A.build(t, s); return '<li><a class="lrow" href="' + lekUrl(t, s) + '"><span class="lt"><b>' + esc(L.title) + '</b><span class="small muted">' + esc(plain(L.goal)) + '</span></span></a></li>'; }).join('') + '</ol>';
+    + t.lessons.map((s, k) => {
+      const L = A.build(t, s), vor = k ? A.build(t, t.lessons[k - 1]) : null;
+      // Prüfungskurs: Jeder Abschnitt AP1 / AP2 bekommt eine Überschrift und eine eigene Liste
+      const neu = !vor || (L.ap || null) !== (vor.ap || null);
+      return (neu ? (k ? '</ol>' : '') + (L.ap ? '<h2 class="stage">' + esc(A.apLang[L.ap]) + '</h2>' : '') + '<ol class="lessons">' : '')
+        + '<li><a class="lrow" href="' + lekUrl(t, s) + '"><span class="lt"><b>' + esc(L.title) + A.berufTag(L) + '</b><span class="small muted">' + esc(plain(L.goal)) + '</span></span></a></li>';
+    }).join('') + '</ol>';
 }
 function startHtml() {
   return '<h1>Grundkenntnisse aneignen</h1><p class="lead">Von den allerersten Begriffen bis zu sicherem Lesen und Schreiben von Code, mit Erklärung zu jeder Zeile, Quiz und Übungen bis zum Stoff der AP2.</p>'
@@ -103,7 +109,7 @@ function startHtml() {
 function navHtml(curT, curS) {
   const NAV_GRP = { pseudo: 'Fundament', python: 'Sprachen', ap2: 'Prüfung' };
   return '<a class="nav-top nav-home' + (!curT ? ' on' : '') + '" href="' + BASE + '">Start</a>' + A.tracks.map((t, i) => (NAV_GRP[t.id] ? '<div class="nav-grp">' + NAV_GRP[t.id] + '</div>' : '') + '<details name="kurs" style="--ac: var(' + NAV_AC[i % NAV_AC.length] + ')"' + (curT === t ? ' open' : '') + '><summary><span>' + esc(t.title) + '</span></summary>'
-    + t.lessons.map((s) => '<a class="nl' + (curS === s ? ' on' : '') + '" href="' + lekUrl(t, s) + '"><span class="dot"></span>' + esc(A.build(t, s).title) + '</a>').join('') + '</details>').join('')
+    + t.lessons.map((s, k) => { const L = A.build(t, s); return (L.ap && (!k || A.build(t, t.lessons[k - 1]).ap !== L.ap) ? '<div class="nav-sub">' + A.apTitel[L.ap] + '</div>' : '') + '<a class="nl' + (curS === s ? ' on' : '') + '" href="' + lekUrl(t, s) + '"><span class="dot"></span>' + (L.berufe.length ? '<span>' + esc(L.title) + A.berufTag(L) + '</span>' : esc(L.title)) + '</a>'; }).join('') + '</details>').join('')
     + '<div class="nav-grp">Werkzeuge</div><a class="nav-top" href="' + BASE + '#/play/pseudo">Spielwiese</a><a class="nav-top" href="' + BASE + '#/compare/vars">Sprachvergleich</a><a class="nav-top" href="' + BASE + '#/glossar">Begriffe von A bis Z</a><a class="nav-top" href="' + BASE + '#/glossar/kuerzel">Kürzel der Sprachen</a>';
 }
 
