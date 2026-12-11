@@ -330,7 +330,9 @@
           A.table(['Weiterlesen', 'Passender Kurs'], [
             ['Aufrufe zwischen konkreten Objekten', '[Modellieren: Sequenzdiagramme](/code-lernen/kurs/oop/sequenz/)'],
             ['Zustände einer Bestellung (neu → bezahlt → versendet)', '[AP2: Zustandsdiagramm & Diagrammvergleich](/code-lernen/kurs/ap2/uml2/)']
-          ], 'Verbindung zu den anderen Kursen')
+          ], 'Verbindung zu den anderen Kursen'),
+          A.activity({ flow: ['menge = 2', 'ziel = 5', 'gepackt = 0', { solange: '[menge > ziel]', tue: ['gepackt = gepackt + 1', 'menge = menge - 1'], raus: '[menge <= ziel]' }, 'Ausgabe: gepackt'] }, 'Übungsdiagramm A: Packzähler', 'Ein kleiner Ablauf mit Schleife. Die Übung unten fragt, was er ausgibt.'),
+          A.activity({ flow: ['Eingabe: menge', { wenn: 'menge prüfen', jl: '[menge > 10]', nl: '[menge <= 10]', ja: ['Ausgabe: menge'], nein: ['Ausgabe: "Mindestmenge 11"'] }, 'Ausgabe: "Danke"'] }, 'Übungsdiagramm B: Mindestbestellmenge', 'Eine Verzweigung, danach laufen beide Wege wieder zusammen. Die Übungen unten spielen beide Fälle durch.')
         ],
         tips: [
           A.warn('**Häufiger Prüfungsfehler an Entscheidungsrauten:** Die Bedingungen an den Ausgängen müssen sich gegenseitig ausschließen und alle Fälle abdecken! Zu `[summe >= 5000]` gehört `[summe < 5000]`, nicht `[summe <= 5000]` (sonst wäre 5000 doppelt belegt).'),
@@ -352,7 +354,10 @@
             '  AUSGABE "Versuch", versuche, "fehlgeschlagen"',
             'ENDE SOLANGE',
             'AUSGABE "Konto gesperrt"'
-          ], 'Versuch 1 fehlgeschlagen\nVersuch 2 fehlgeschlagen\nVersuch 3 fehlgeschlagen\nKonto gesperrt', 'Zähle jeden Durchlauf, solange versuche < 3 wahr ist.', 'Die Schleife läuft für versuche = 0, 1, 2 (also 3-mal) und gibt danach „Konto gesperrt“ aus.')
+          ], 'Versuch 1 fehlgeschlagen\nVersuch 2 fehlgeschlagen\nVersuch 3 fehlgeschlagen\nKonto gesperrt', 'Zähle jeden Durchlauf, solange versuche < 3 wahr ist.', 'Die Schleife läuft für versuche = 0, 1, 2 (also 3-mal) und gibt danach „Konto gesperrt“ aus.'),
+          A.fill('Übungsdiagramm A (Packzähler): Welcher Wert wird ausgegeben?', 'Ausgabe: {{0}}', 'Prüfe die Bedingung an der Raute mit den Startwerten. Läuft die Schleife überhaupt?'),
+          A.fill('Übungsdiagramm B: Der Benutzer gibt 12 ein. Was wird ausgegeben? Schreibe die Ausgaben mit einem Leerzeichen getrennt.', '{{12 Danke|12 "Danke"}}', '12 ist größer als 10. Welcher Weg folgt, und was kommt nach der Zusammenführung?'),
+          A.fill('Übungsdiagramm B: Der Benutzer gibt 10 ein. Was wird ausgegeben? Schreibe die Ausgaben mit einem Leerzeichen getrennt.', '{{Mindestmenge 11 Danke|"Mindestmenge 11" "Danke"}}', 'Ist 10 größer als 10? Die Ausgabe nach der Zusammenführung kommt auf beiden Wegen.')
         ]
       },
 
