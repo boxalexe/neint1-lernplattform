@@ -760,6 +760,9 @@ table.sn-cheat td:nth-child(4),table.sn-cheat td:nth-child(5){color:var(--green)
 .intro-box p{margin:0 0 9px;line-height:1.65}
 .intro-box p:last-child{margin-bottom:0}
 .intro-note{font-size:0.85rem;color:var(--muted);border-top:1px solid var(--border);padding-top:9px;margin-top:11px}
+.intro-ap2 a{color:var(--cyan);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* Fließtext-Links in Kapiteln und Hinweiskästen (sonst Browser-Blau auf dunklem Grund) */
+section[id^="r-"] p > a:not([class]),section[id^="r-"] .callout:not(.xref) > a{color:var(--cyan);text-decoration:underline;text-underline-offset:2px}
 @media(max-width:560px){.intro-box{padding:13px 14px}}
 
 /* Themenblasen mittig ausrichten, auch wenn sich die Anzahl ändert */

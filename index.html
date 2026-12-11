@@ -82,7 +82,7 @@
     if (t && t !== 'default') document.documentElement.setAttribute('data-theme', t);
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="styles.css?v=20261208">
+<link rel="stylesheet" href="styles.css?v=20261211">
 </head>
 <body>
 <header>
@@ -199,6 +199,7 @@
 <p>Nachschlagewerk, Glossar und der Fragenbereich laden sich beim Wechsel gegenseitig nicht neu. Ein begonnener Durchlauf bleibt bestehen, während man etwas nachliest, und man kehrt anschließend an dieselbe Stelle zurück. Das ist bewusst so gebaut: Wer bei einer Frage nicht weiterkommt, soll nachschlagen statt raten.</p>
 <p>Die <strong>Prüfungssimulation</strong> lässt sich oben zwischen AP1 und AP2 umschalten: zur AP1 gibt es acht eigenständig erstellte Prüfungen nach ungefährem IHK-Standard, zur AP2 je eine Prüfung für Teil 1 und Teil 2 der Fachrichtungen Anwendungsentwicklung und Systemintegration. Die Antworten werden selbst formuliert, die Auswertung erfolgt anschließend über einen Lösungsbogen zur Selbsteinschätzung.</p>
 <p>Unter <strong>Code lesen</strong> geht es ums Programmieren, Schritt für Schritt bis zum Stoff der AP2: Pseudocode, OOP und UML, SQL und acht Programmiersprachen, mit einer Erklärung zu jeder Codezeile, Quiz und Übungen. Code wird dort nur im eigenen Browser zum Üben ausgeführt und nirgendwohin geschickt.</p>
+<p class="intro-ap2"><a href="/nachschlagen/wissenswertes-zur-ap2/">Und was ist mit der AP2?</a> Aufbau, Gewichtung im Gesamtergebnis und die Themen der letzten Prüfungen, getrennt nach FIAE und FISI.</p>
 <p class="intro-note">Alle Eingaben werden ausschließlich lokal im Browser gespeichert. Die Seite wird laufend weiterentwickelt.</p>
 </div>
 <h2>AP1</h2>
@@ -207,31 +208,32 @@
 <div class="haeufig">
 <p class="haeufig-titel">Fast in jeder Prüfung</p>
 <div class="haeufig-liste">
-<a href="#r-subnetting">IPv4 &amp; Subnetting</a><a href="#r-security">IT-Sicherheit</a><a href="#r-kalkulation">Kaufmännisches Rechnen</a><a href="#r-sql">ERM &amp; Datenbank</a><a href="#r-oop">Pseudocode &amp; Schreibtischtest</a>
+<a href="#r-security">IT-Sicherheit</a><a href="#r-kalkulation">Kaufmännisches Rechnen</a><a href="#r-hardware">Hardware &amp; Arbeitsplatz</a><a href="#r-subnetting">IPv4 &amp; Subnetting</a><a href="#r-projekt">Projektmanagement &amp; Lastenheft</a><a href="#r-sql">ERM &amp; Datenbank</a><a href="#r-oop">Pseudocode &amp; Schreibtischtest</a>
 </div>
 <p class="haeufig-titel haeufig-stufe">Häufig</p>
 <div class="haeufig-liste">
-<a href="#r-projekt">Projektmanagement &amp; Netzplan</a><a href="#r-hardware">Hardware</a><a href="#r-datenschutz">Datenschutz</a><a href="#r-ki">KI im Betrieb</a><a href="#r-vertraege">Verträge &amp; Leasing</a><a href="#r-speicher">Speicher- &amp; Übertragungsrechnung</a><a href="#r-kommunikation">Kundenberatung &amp; Einweisung</a><a href="#r-projekt">Lasten- &amp; Pflichtenheft</a><a href="#r-oop">UML</a><a href="#r-osi">OSI, DHCP/DNS &amp; Fehlersuche</a>
+<a href="#r-datenschutz">Datenschutz</a><a href="#r-vertraege">Verträge &amp; Leasing</a><a href="#r-kalkulation">Nutzwertanalyse</a><a href="#r-projekt">Netzplan</a><a href="#r-speicher">Speicher- &amp; Übertragungsrechnung</a><a href="#r-kommunikation">Kundenberatung &amp; Einweisung</a><a href="#r-oop">UML</a><a href="#r-osi">OSI, DHCP/DNS &amp; Fehlersuche</a><a href="#r-ip">IPv6</a>
 </div>
 <p class="haeufig-titel haeufig-stufe">Gelegentlich</p>
 <div class="haeufig-liste">
-<a href="#r-kalkulation">Nutzwertanalyse</a><a href="#r-hardware">Netzteil, USV &amp; PoE</a><a href="#r-raid">RAID &amp; Backup</a><a href="#r-krypto">Verschlüsselung &amp; Signatur</a><a href="#r-ip">IPv6</a><a href="#r-kommunikation">Ergonomie &amp; Telearbeit</a><a href="#r-vertraege">Lizenzen</a><a href="#r-virt">Cloud &amp; Virtualisierung</a>
+<a href="#r-ki">KI im Betrieb</a><a href="#r-hardware">Netzteil, USV &amp; PoE</a><a href="#r-raid">RAID &amp; Backup</a><a href="#r-krypto">Verschlüsselung &amp; Signatur</a><a href="#r-kommunikation">Ergonomie &amp; Telearbeit</a><a href="#r-vertraege">Lizenzen</a><a href="#r-virt">Cloud &amp; Virtualisierung</a>
 </div>
-<p class="haeufig-note">Die Stufen beruhen auf der Punktverteilung der bisherigen Prüfungen im aktuellen Format. „Fast in jeder Prüfung“ heißt: in mindestens drei von vier Prüfungen vertreten. Abweichungen gibt es immer: Jeder Prüfungstermin setzt eigene Schwerpunkte, und einzelne Themen können ausfallen oder unerwartet auftauchen. Die Liste ersetzt kein vollständiges Lernen, sie zeigt nur, wo sich der Einstieg besonders lohnt.</p>
+<p class="haeufig-note">Die Stufen beruhen auf den elf Prüfungen von Herbst 2021 bis Herbst 2026. „Fast in jeder Prüfung“ heißt: in mindestens sieben der elf vertreten. Pseudocode und Schreibtischtest stehen dort, weil sie seit Herbst 2024 in jeder Prüfung vorkamen, vorher nur selten. „Häufig“ heißt vier bis sechs Prüfungen, „Gelegentlich“ höchstens drei. Abweichungen gibt es immer: Jeder Prüfungstermin setzt eigene Schwerpunkte, und einzelne Themen können ausfallen oder unerwartet auftauchen. Die Liste ersetzt kein vollständiges Lernen, sie zeigt nur, wo sich der Einstieg besonders lohnt.</p>
 </div>
 <h3>Aufbau und Punktgewicht</h3>
-<p>Die Prüfung dauert 90 Minuten und besteht aus vier Aufgaben zu je rund 25 Punkten, zusammen 100 Punkte. Alle Aufgaben spielen im selben Unternehmen, das am Anfang kurz vorgestellt wird. Jede Aufgabe mischt meist zwei oder drei Themen. So kann eine Aufgabe zur Beschaffung erst einen Angebotsvergleich verlangen, dann eine Leistungsberechnung für das Netzteil und zum Schluss eine Frage zum Kaufvertrag.</p>
+<p>Die Prüfung dauert 90 Minuten und besteht aus vier Aufgaben mit zusammen 100 Punkten, meist 25 je Aufgabe, gelegentlich zwischen 20 und 30. Sie zählt 20 Prozent zum Gesamtergebnis der Abschlussprüfung und hat keine eigene Bestehensgrenze; wie der Rest gewichtet ist, steht unter <a href="/nachschlagen/wissenswertes-zur-ap2/">Wissenswertes zur AP2</a>. Alle Aufgaben spielen im selben Unternehmen, das am Anfang kurz vorgestellt wird. Jede Aufgabe mischt meist zwei oder drei Themen. So kann eine Aufgabe zur Beschaffung erst einen Angebotsvergleich verlangen, dann eine Leistungsberechnung für das Netzteil und zum Schluss eine Frage zum Kaufvertrag.</p>
 <table>
 <tr><th>Themenblock</th><th>Anteil an den Punkten</th><th>Was dazugehört</th></tr>
-<tr><td><strong>Kaufmännisches &amp; Projekt</strong></td><td>rund ein Drittel</td><td>Kalkulation, Nutzwertanalyse, Verträge und Leasing, Projektmanagement mit Netzplan, Lasten- und Pflichtenheft, Kundenberatung und Schulung</td></tr>
-<tr><td><strong>Software &amp; Daten</strong></td><td>rund ein Fünftel</td><td>ERM und SQL, Pseudocode und Schreibtischtest, UML, Softwaregrundlagen</td></tr>
+<tr><td><strong>Kaufmännisches &amp; Projekt</strong></td><td>rund ein Drittel, sinkend</td><td>Kalkulation, Nutzwertanalyse, Verträge und Leasing, Projektmanagement mit Netzplan, Lasten- und Pflichtenheft, Kundenberatung und Schulung</td></tr>
+<tr><td><strong>Software &amp; Daten</strong></td><td>rund ein Fünftel, steigend</td><td>ERM und Datenmodell, Pseudocode und Schreibtischtest, UML, Softwaregrundlagen</td></tr>
 <tr><td><strong>Arbeitsplatztechnik</strong></td><td>rund ein Sechstel</td><td>Hardware und Schnittstellen, Speicher- und Übertragungsrechnung, Netzteil und Energie, RAID und Backup, Ergonomie</td></tr>
-<tr><td><strong>Sicherheit &amp; Datenschutz</strong></td><td>rund 15 %</td><td>Schutzziele und Schutzbedarf, Angriffe und Gegenmaßnahmen, Verschlüsselung und Signatur, DSGVO</td></tr>
-<tr><td><strong>Netzwerk</strong></td><td>rund 12 %</td><td>IPv4-Konfiguration und Subnetting, IPv6, DHCP und DNS, Fehlersuche mit ping und ipconfig</td></tr>
-<tr><td><strong>KI &amp; Digitalisierung</strong></td><td>rund 5 %, steigend</td><td>KI-Einsatz im Betrieb, Chancen und Risiken, Cloud-Dienste</td></tr>
+<tr><td><strong>Sicherheit &amp; Datenschutz</strong></td><td>rund 15&nbsp;%</td><td>Schutzziele und Schutzbedarf, Angriffe und Gegenmaßnahmen, Verschlüsselung und Signatur, DSGVO</td></tr>
+<tr><td><strong>Netzwerk</strong></td><td>rund 13&nbsp;%, steigend</td><td>IPv4-Konfiguration und Subnetting, IPv6, DHCP und DNS, Fehlersuche mit ping und ipconfig</td></tr>
+<tr><td><strong>KI &amp; Digitalisierung</strong></td><td>unter 5&nbsp;%</td><td>KI-Einsatz im Betrieb, Chancen und Risiken, Cloud-Dienste</td></tr>
 </table>
+<p>Grundlage sind die elf Prüfungen von Herbst 2021 bis Herbst 2026. Jede Teilaufgabe ist nach ihrem Schwerpunkt einem Block zugeordnet, die Anteile sind gerundet. Seit 2024 verschiebt sich das Gewicht: Der kaufmännische Block ist von gut 40 auf knapp 30 Prozent gefallen, Netzwerk von unter 10 auf gut 15 Prozent gestiegen, Software und Daten von etwa 14 auf gut 20 Prozent.</p>
 <div class="callout"><span class="tag">Was daraus folgt</span>Die beiden größten Einzelthemen sind Netzwerk und IT-Sicherheit. Der größte Block insgesamt ist aber der kaufmännische, und genau der wird beim Lernen gern unterschätzt. Dabei bringen Kalkulation, Nutzwertanalyse und Netzplan verlässlich Punkte, weil die Rechenwege immer gleich sind. Wer die Formelsammlung unten sicher beherrscht, hat bereits einen großen Teil der Rechenpunkte.</div>
-<div class="callout"><span class="tag">Entwicklung der Schwerpunkte</span>KI-Fragen sind inzwischen in den meisten Prüfungen vertreten. Code wird eher gelesen als geschrieben: Schreibtischtest, Fehler finden, Lücken ergänzen; ein Struktogramm frei zu zeichnen kommt selten vor. Bei Datenbanken dominiert das ERM, typischerweise mit einer n:m-Beziehung, an der ein eigenes Attribut hängt; SQL-Abfragen kommen deutlich seltener. In mehr als der Hälfte der Prüfungen steht ein englischer Text.</div>
+<div class="callout"><span class="tag">Entwicklung der Schwerpunkte</span>Code steht seit Herbst 2024 in jeder Prüfung, und er wird eher gelesen als geschrieben: Rückgabewerte ermitteln, Schreibtischtest, Fehler finden und korrigieren; ein Struktogramm frei zu zeichnen kommt selten vor. Bei Datenbanken dominiert das ERM, typischerweise mit einer n:m-Beziehung, an der ein eigenes Attribut hängt. SQL-Abfragen gab es zuletzt im Herbst 2023, seitdem nur noch Datenmodelle. KI kam bisher in drei der elf Prüfungen vor (Frühjahr 2023, Frühjahr und Herbst 2025), im Frühjahr 2025 dafür als eigene Aufgabe; 2026 gar nicht. In mehr als der Hälfte der Prüfungen steht ein englischer Text.</div>
 <div class="callout"><span class="tag">Aufbauendes Denken</span>Typische Kette: erst die Ausgangslage analysieren, dann Alternativen bewerten, dann rechnen, dann eine begründete Entscheidung treffen. Beispiel: Nutzwertanalyse aufstellen &rarr; Angebote punkten &rarr; günstigsten Anbieter ermitteln &rarr; passende Vertragsart wählen &rarr; Beschaffung dokumentieren.</div>
 <div class="callout"><span class="tag">Prüfungssprache</span>Die eigentliche Hürde ist oft nicht der Inhalt, sondern die Formulierung. IHK-Aufgabentexte sind bewusst verklausuliert, selbst Muttersprachler müssen manche Sätze dreimal lesen und verstehen den Kern trotzdem nicht, obwohl die Lösung einfach wäre. Lies gezielt alte Prüfungen, um diese Sprachmuster zu erkennen. Ein Trick: Wörter, die die Aufgabe nur künstlich aufblähen, statt etwas zu definieren, gedanklich streichen, dann bleibt der eigentliche Kern der Frage übrig.</div>
 
@@ -402,6 +404,89 @@
 
 <div class="callout xref"><span class="tag">Verwandte Themen</span><a href="#r-kalkulation">Kaufmännisches Rechnen</a> · <a href="#r-vertraege">Verträge &amp; Rechtsgeschäfte</a> · <a href="#r-projekt">Projektmanagement</a></div>
 </section>
+<!-- AP2 ist eine eigene Seite (/nachschlagen/wissenswertes-zur-ap2/), kein Kapitel im Nachschlagewerk.
+     Das template hält den Inhalt aus der App heraus; tools/seiten-bauen.mjs baut daraus die Seite. -->
+<template id="seite-ap2">
+<section id="r-ap2">
+<h2>AP2</h2>
+<p>Die AP2, Teil 2 der Abschlussprüfung, ist anders als die AP1 nach Fachrichtung getrennt: FIAE und FISI schreiben unterschiedliche Fachprüfungen. Sie besteht aus der betrieblichen Projektarbeit und drei schriftlichen Prüfungen: zwei Fachprüfungen je Fachrichtung und Wirtschafts- und Sozialkunde, die für alle IT-Berufe gleich ist. Die Anteile der Themen stammen aus den elf Prüfungen von Winter 2021/22 bis Winter 2026/27: Jede Teilaufgabe ist nach ihrem Schwerpunkt einem Themenblock zugeordnet, die Werte sind auf fünf Prozent gerundet.</p>
+
+<h3>Aufbau und Gewichtung im Gesamtergebnis</h3>
+<table>
+<tr><th>Prüfungsbereich</th><th>Form</th><th>Anteil</th></tr>
+<tr><td><strong>AP1</strong>: Einrichten eines IT-gestützten Arbeitsplatzes</td><td>schriftlich, 90 Minuten, 4 Aufgaben</td><td>20 %</td></tr>
+<tr><td><strong>Betriebliche Projektarbeit</strong></td><td>Projekt im Ausbildungsbetrieb (FIAE bis 80 Stunden, FISI bis 40 Stunden) mit Dokumentation, danach Präsentation und Fachgespräch, zusammen höchstens 30 Minuten</td><td>50 %</td></tr>
+<tr><td><strong>Fachprüfung 1</strong>: FIAE Planen eines Softwareproduktes, FISI Konzeption und Administration von IT-Systemen</td><td>schriftlich, 90 Minuten, 4 Aufgaben</td><td>10 %</td></tr>
+<tr><td><strong>Fachprüfung 2</strong>: FIAE Entwicklung und Umsetzung von Algorithmen, FISI Analyse und Entwicklung von Netzwerken</td><td>schriftlich, 90 Minuten, 4 Aufgaben</td><td>10 %</td></tr>
+<tr><td><strong>Wirtschafts- und Sozialkunde</strong></td><td>schriftlich, 60 Minuten, 30 meist gebundene Aufgaben</td><td>10 %</td></tr>
+</table>
+<div class="callout"><span class="tag">Bestehen</span>Bestanden ist, wer im Gesamtergebnis aus AP1 und AP2, im Ergebnis der AP2 allein und in der Projektarbeit jeweils mindestens „ausreichend“ erreicht, also 50 Punkte. Von den drei schriftlichen Bereichen der AP2 müssen mindestens zwei ausreichend sein, und keiner darf „ungenügend“ sein, also unter 30 Punkten liegen. Für die AP1 gibt es keine eigene Grenze, sie zählt nur über ihre 20 Prozent. Liegt ein schriftlicher Bereich der AP2 unter 50 Punkten, kann eine mündliche Ergänzungsprüfung beantragt werden, wenn sie für das Bestehen den Ausschlag geben kann.</div>
+
+<h3>FIAE: Planen eines Softwareproduktes</h3>
+<p>Hier wird modelliert und konzipiert, kaum programmiert. Fast jede Aufgabe verlangt ein Diagramm oder eine begründete Entscheidung im Projekt.</p>
+<table>
+<tr><th>Themenblock</th><th>Anteil</th><th>Was dazugehört</th></tr>
+<tr><td><strong>UML-Modellierung</strong></td><td>rund 25&nbsp;%</td><td>Aktivitäts-, Klassen-, Anwendungsfall-, Zustands- und Sequenzdiagramme, meist aus einer Textbeschreibung zu erstellen oder zu ergänzen. Aktivitäts- und Klassendiagramme kommen am häufigsten.</td></tr>
+<tr><td><strong>Projektmanagement &amp; Vorgehensmodelle</strong></td><td>rund 20&nbsp;%</td><td>Stakeholder und ihre Interessen, Projektrisiken mit Gegenmaßnahmen, Machbarkeits- und Umfeldanalyse, Netzplan mit kritischem Pfad. Dazu klassische und agile Vorgehensmodelle, Scrum und User Stories.</td></tr>
+<tr><td><strong>Datenmodellierung</strong></td><td>rund 15&nbsp;%</td><td>ER-Modell mit Kardinalitäten und Schlüsseln, Normalisierung mit Redundanz und Anomalien. Gelegentlich relationale gegen dokumentenorientierte Datenbanken und ACID.</td></tr>
+<tr><td><strong>Schnittstellen &amp; Architektur</strong></td><td>rund 10&nbsp;%</td><td>REST-API mit HTTP-Methoden und Statuscodes, XML und Schema-Validierung, Drei-Schichten-Architektur. Dazu Entwurfsmuster wie Observer und Factory Method sowie automatisierte Bereitstellung.</td></tr>
+<tr><td><strong>Anforderungen &amp; Qualität</strong></td><td>rund 10&nbsp;%</td><td>Funktionale und nichtfunktionale Anforderungen, Qualitätsmerkmale nach ISO/IEC 25010, Testkonzept und qualitätssichernde Maßnahmen. Dazu Usability, Barrierefreiheit und Mockups.</td></tr>
+<tr><td><strong>IT-Sicherheit</strong></td><td>rund 10&nbsp;%</td><td>Transport- und hybride Verschlüsselung, Zertifikate, sichere Passwortspeicherung mit Hash und Salt. Dazu OAuth2, Single Sign-On und Datenschutz bei der Einwilligung.</td></tr>
+<tr><td><strong>Querschnitt</strong></td><td>rund 10&nbsp;%</td><td>Pseudocode für einzelne Methoden, Tabellenkalkulation, Netzwerkgrundlagen, Funkstandards für Sensoren. Einzeln selten, im Winter 2024/25 war aber eine ganze Aufgabe Netzwerktechnik.</td></tr>
+</table>
+
+<h3>FIAE: Entwicklung und Umsetzung von Algorithmen</h3>
+<p>Der Aufbau ist von Termin zu Termin ähnlich: ein oder zwei Algorithmen, eine SQL-Aufgabe und meist ein Datenmodell.</p>
+<table>
+<tr><th>Themenblock</th><th>Anteil</th><th>Was dazugehört</th></tr>
+<tr><td><strong>Algorithmen in Pseudocode</strong></td><td>rund 30&nbsp;%</td><td>Eigene Funktionen und Methoden: Arrays und Listen durchlaufen, zählen, Minimum und Maximum suchen, sortieren, Duplikate finden, mit Datumswerten rechnen. Die Form ist meist frei wählbar: Pseudocode, Struktogramm oder Programmablaufplan.</td></tr>
+<tr><td><strong>SQL</strong></td><td>rund 25&nbsp;%</td><td>In jeder Prüfung eine eigene Aufgabe: SELECT mit JOIN, GROUP BY und HAVING, Unterabfragen, Datumsfunktionen, dazu INSERT, UPDATE, DELETE und ALTER TABLE. Gelegentlich Begriffe wie Trigger, Stored Procedure, Index und Rechtevergabe.</td></tr>
+<tr><td><strong>Relationales Datenmodell</strong></td><td>rund 15&nbsp;%</td><td>Tabellenmodell in dritter Normalform mit Primär- und Fremdschlüsseln und Kardinalitäten zeichnen oder ergänzen. Manchmal ergänzt um eine Speicherbedarfsrechnung oder die Datenqualität beim Import.</td></tr>
+<tr><td><strong>UML</strong></td><td>rund 15&nbsp;%</td><td>Aktivitäts-, Sequenz-, Zustands- und Klassendiagramme. Nach einem Klassendiagramm folgen oft einzelne Methoden in Pseudocode.</td></tr>
+<tr><td><strong>Testen</strong></td><td>rund 15&nbsp;%</td><td>Unit-Tests, Äquivalenzklassen, Black- und Whitebox, Anweisungs- und Pfadüberdeckung, Regressionstests. Typisch ist auch ein Schreibtischtest mit anschließender Fehlerkorrektur im gegebenen Code.</td></tr>
+</table>
+
+<h3>FISI: Konzeption und Administration von IT-Systemen</h3>
+<p>Rechenaufgaben zu Speicher und Verfügbarkeit gehören fest dazu, ebenso eine Programmieraufgabe, obwohl es eine Systemprüfung ist.</p>
+<table>
+<tr><th>Themenblock</th><th>Anteil</th><th>Was dazugehört</th></tr>
+<tr><td><strong>Speicher, RAID &amp; Backup</strong></td><td>rund 25&nbsp;%</td><td>RAID-Level vergleichen und Nettokapazität berechnen, Hot-Spare, MTBF und MTTF. Backup-Arten, Generationenprinzip mit Bandrotation, 3-2-1-Regel und die Abgrenzung von Backup und revisionssicherer Archivierung.</td></tr>
+<tr><td><strong>IT-Sicherheit &amp; Datenschutz</strong></td><td>rund 20&nbsp;%</td><td>Schutzziele, Verschlüsselung und Hashverfahren, Phishing und Mailabsicherung mit SPF und DKIM, Systemhärtung, Passwortmanagement. Dazu technisch-organisatorische Maßnahmen, Löschfristen, Anonymisierung und das Vorgehen nach einem Datenleck.</td></tr>
+<tr><td><strong>Programmieren &amp; Skripte</strong></td><td>rund 20&nbsp;%</td><td>In jeder Prüfung eine Aufgabe „zur Systemverwaltung“: gegebenen Code im Schreibtischtest nachvollziehen, Fehler finden und korrigieren, Anweisungen ergänzen. Dazu Datentypen und Testverfahren.</td></tr>
+<tr><td><strong>Serverbetrieb &amp; Verfügbarkeit</strong></td><td>rund 20&nbsp;%</td><td>Server und Netzteil dimensionieren, BIOS/UEFI und Bootloader, Patch- und Lizenzmanagement, Mobile Device Management. Dazu Hochverfügbarkeit, Load Balancer, Monitoring sowie RTO und RPO.</td></tr>
+<tr><td><strong>Virtualisierung &amp; Cloud</strong></td><td>rund 10&nbsp;%</td><td>Hypervisor Typ 1 und 2 mit Einsatzbeispielen, Container, die Servicemodelle IaaS, PaaS und SaaS. Dazu Public gegen Private Cloud und On-Premises gegen Hosting.</td></tr>
+<tr><td><strong>Datenbanken</strong></td><td>rund 5&nbsp;%</td><td>SQL-Datentypen, CREATE TABLE und einfache Abfragen, ER-Modell, nichtrelationale Datenbanktypen. Kommt nicht jedes Mal, dann aber als ganze Aufgabe.</td></tr>
+</table>
+
+<h3>FISI: Analyse und Entwicklung von Netzwerken</h3>
+<p>Viele Aufgaben arbeiten mit echten Ausgaben: Routingtabellen, Paketmitschnitte, ipconfig und ping. Gefragt sind konkrete Adressen und Regeln, nicht nur Begriffe.</p>
+<table>
+<tr><th>Themenblock</th><th>Anteil</th><th>Was dazugehört</th></tr>
+<tr><td><strong>Netzwerksicherheit</strong></td><td>rund 30&nbsp;%</td><td>Firewall-Regeln mit Stateful Packet Inspection, Next Generation Firewall, DMZ, VPN und IPsec, TLS mit Zertifikaten und Diffie-Hellman, Authentifizierung über RADIUS oder mehrere Faktoren. Dazu Angriffe wie Man-in-the-Middle und ARP-Poisoning und wie man sie erkennt.</td></tr>
+<tr><td><strong>IP-Adressierung &amp; Routing</strong></td><td>rund 25&nbsp;%</td><td>Subnetting mit IPv4 und IPv6, Routingtabellen ergänzen, statisches gegen dynamisches Routing. Dazu NAT und PAT mit Portweiterleitung.</td></tr>
+<tr><td><strong>Dienste &amp; Fehleranalyse</strong></td><td>rund 20&nbsp;%</td><td>DHCP, DNS, ARP und Mailprotokolle anhand von Mitschnitten und Befehlsausgaben verstehen. Typisch: Fehlerursache benennen und eine Lösung beschreiben.</td></tr>
+<tr><td><strong>LAN, VLAN &amp; WLAN</strong></td><td>rund 20&nbsp;%</td><td>VLANs mit Trunk, Native VLAN und Router-on-a-Stick, Link Aggregation, strukturierte Verkabelung und Lichtwellenleiter. WLAN-Planung mit WPA2/3-Enterprise, Kanälen und Signalstärken.</td></tr>
+<tr><td><strong>WAN &amp; Bandbreite</strong></td><td>unter 10&nbsp;%</td><td>Internetanbindung und Anbieterauswahl, Verfügbarkeit in Stunden pro Jahr, Bandbreite für VoIP mit QoS.</td></tr>
+</table>
+
+<h3>Wirtschafts- und Sozialkunde (FIAE und FISI)</h3>
+<p>WiSo ist für alle IT-Berufe derselbe Aufgabensatz: 30 Aufgaben in 60 Minuten, fast alle zum Ankreuzen, Zuordnen oder Reihen, dazu einzelne Rechenaufgaben. Die Aufgaben hängen an einem Modellunternehmen und führen grob von der Ausbildung über das Arbeitsverhältnis bis zu Unternehmen und Volkswirtschaft. Weil viele Aufgaben zwei Themen berühren, sind die Anteile hier gröber geschätzt.</p>
+<table>
+<tr><th>Themenblock</th><th>Anteil</th><th>Was dazugehört</th></tr>
+<tr><td><strong>Arbeitsrecht &amp; Schutzgesetze</strong></td><td>rund 20&nbsp;%</td><td>Arbeitsvertrag, Kündigung und Kündigungsschutz, Arbeitszeugnis, Arbeitszeit und Urlaub. Dazu Jugendarbeitsschutz, Mutterschutz, Elternzeit und das Allgemeine Gleichbehandlungsgesetz.</td></tr>
+<tr><td><strong>Unternehmen &amp; Rechtsformen</strong></td><td>rund 20&nbsp;%</td><td>Rechtsformen mit Haftung und Gründung, Vollmachten, Organisation und Arbeitsteilung, Unternehmensverbindungen. Dazu Kennzahlen wie Eigenkapitalrentabilität und Wirtschaftlichkeit.</td></tr>
+<tr><td><strong>Ausbildung &amp; Weiterbildung</strong></td><td>rund 15&nbsp;%</td><td>Berufsausbildungsvertrag, Probezeit und Ende der Ausbildung, Pflichten beider Seiten, Eignung der Ausbilder. Dazu Fort- und Weiterbildung.</td></tr>
+<tr><td><strong>Arbeitsschutz, Gesundheit &amp; Umwelt</strong></td><td>rund 15&nbsp;%</td><td>Arbeits- und Brandschutz, Verhalten nach einem Unfall, betriebliche Gesundheitsförderung. Dazu Emissionen, Umweltzeichen und ökologische Unternehmensziele.</td></tr>
+<tr><td><strong>Mitbestimmung &amp; Tarifrecht</strong></td><td>rund 10&nbsp;%</td><td>Betriebsrat mit Wahl und Mitbestimmungsrechten, Jugend- und Auszubildendenvertretung. Dazu Tarifvertrag, Gewerkschaften und Arbeitskampf.</td></tr>
+<tr><td><strong>Sozialversicherung &amp; Entgelt</strong></td><td>rund 10&nbsp;%</td><td>Die fünf Zweige der Sozialversicherung mit Trägern und Leistungen, Entgeltabrechnung von brutto nach netto. Dazu die Zuständigkeit von Arbeits- und Sozialgericht.</td></tr>
+<tr><td><strong>Wirtschaftsordnung &amp; Markt</strong></td><td>rund 10&nbsp;%</td><td>Soziale Marktwirtschaft, Konjunkturphasen, Globalisierung, Wirtschaftssektoren und Wettbewerb.</td></tr>
+</table>
+
+<div class="callout"><span class="tag">Was daraus folgt</span>FIAE: Die beiden Fachprüfungen überschneiden sich stärker, als es die Namen vermuten lassen. UML und Datenmodellierung stecken in beiden und bringen zusammen rund ein Drittel ihrer Punkte. In der Algorithmen-Prüfung liefern Pseudocode und SQL allein über die Hälfte, beides lässt sich unter <a href="/code-lernen/">Code lesen</a> gezielt üben. FISI: RAID- und Backup-Rechnung und eine Programmieraufgabe sind in der Systemprüfung praktisch gesetzt, in der Netzwerkprüfung entscheiden Subnetting, Routing und Firewall-Regeln.</div>
+<div class="callout"><span class="tag">Zum Üben</span>Die <a href="/ap2-simulator/">AP2-Prüfungssimulation</a> enthält je eine Prüfung zu beiden Fachprüfungen für FIAE und FISI, ausgewertet über einen Lösungsbogen zur Selbsteinschätzung. Grundlagen aus der AP1 wie Subnetting, Datenschutz oder Netzplan stehen im <a href="/">Nachschlagewerk</a>.</div>
+<div class="callout"><span class="tag">Verbindliche Auskunft</span>Die Angaben zu Aufbau und Gewichtung folgen der Ausbildungsordnung, die Themenanteile sind eine eigene Auszählung und keine offizielle Vorgabe. Verbindlich Auskunft gibt die zuständige <a href="https://www.dihk.de/ihk-finder" target="_blank" rel="noopener">IHK</a>.</div>
+</section>
+</template>
 
 <section id="r-api">
 <h2>API, REST, SOAP & Webhook</h2>
@@ -3607,7 +3692,7 @@ Merksatz: Mehr Geräte als Menschen, dann User CAL. Mehr Menschen als Geräte, d
 <footer><div class="wrap">
 <p class="footer-lead">Layer 8 Academy ist eine kostenlose Lernplattform zur Vorbereitung auf die IHK-Abschlussprüfung Teil 1 der IT-Berufe. Sie umfasst ein Nachschlagewerk, ein Glossar, Übungsfragen im Multiple-Choice- und Karteikartenmodus, einen Subnetting-Trainer und Prüfungssimulationen.</p>
 <nav class="footer-nav" aria-label="Themen">
-  <a href="/nachschlagen/osi-modell/" data-r="r-osi">OSI-Modell</a> · <a href="/nachschlagen/subnetting/" data-r="r-subnetting">Subnetting</a> · <a href="/nachschlagen/ipv4-ipv6/" data-r="r-ip">IPv4 &amp; IPv6</a> · <a href="/nachschlagen/it-sicherheit/" data-r="r-security">IT-Sicherheit</a> · <a href="/nachschlagen/verschluesselung-pki/" data-r="r-krypto">Verschlüsselung</a> · <a href="/nachschlagen/datenschutz-informationssicherheit/" data-r="r-datenschutz">Datenschutz</a> · <a href="/nachschlagen/projektmanagement/" data-r="r-projekt">Projektmanagement</a> · <a href="/nachschlagen/it-hardware-energie/" data-r="r-hardware">IT-Hardware</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/" data-r="r-ap1">Wissenswertes zur AP1</a> ·
+  <a href="/nachschlagen/osi-modell/" data-r="r-osi">OSI-Modell</a> · <a href="/nachschlagen/subnetting/" data-r="r-subnetting">Subnetting</a> · <a href="/nachschlagen/ipv4-ipv6/" data-r="r-ip">IPv4 &amp; IPv6</a> · <a href="/nachschlagen/it-sicherheit/" data-r="r-security">IT-Sicherheit</a> · <a href="/nachschlagen/verschluesselung-pki/" data-r="r-krypto">Verschlüsselung</a> · <a href="/nachschlagen/datenschutz-informationssicherheit/" data-r="r-datenschutz">Datenschutz</a> · <a href="/nachschlagen/projektmanagement/" data-r="r-projekt">Projektmanagement</a> · <a href="/nachschlagen/it-hardware-energie/" data-r="r-hardware">IT-Hardware</a> · <a href="/nachschlagen/wissenswertes-zur-ap1/" data-r="r-ap1">Wissenswertes zur AP1</a> · <a href="/nachschlagen/wissenswertes-zur-ap2/" data-r="r-ap2">Wissenswertes zur AP2</a> ·
   <a href="/nachschlagen/">Alle Kapitel einzeln</a> · <a href="/#glossar" data-ansicht="lib">Glossar</a>
 </nav>
 <p class="footer-meta">Für Fachinformatiker Systemintegration und Anwendungsentwicklung sowie IT-Systemelektroniker · <span id="footCats">53</span> Kategorien · <span id="footQs">1583</span> Fragen · zufällige Reihenfolge, Rotation ohne Wiederholung</p>

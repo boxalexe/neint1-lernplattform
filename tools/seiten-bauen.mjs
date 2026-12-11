@@ -22,7 +22,7 @@ const NUR_PRUEFEN = process.argv.includes("--pruefen");
 
 /** Adressen der Kapitel (sprechend, ohne Umlaute). Neue Kapitel hier eintragen, sonst bricht das Skript ab. */
 const KAPITEL_SLUG = {
-  "r-ap1": "wissenswertes-zur-ap1", "r-api": "api-rest-soap", "r-raid": "backup-raid", "r-os": "betriebssysteme-benutzerverwaltung", "r-grundschutz": "bsi-grundschutz",
+  "r-ap1": "wissenswertes-zur-ap1", "r-ap2": "wissenswertes-zur-ap2", "r-api": "api-rest-soap", "r-raid": "backup-raid", "r-os": "betriebssysteme-benutzerverwaltung", "r-grundschutz": "bsi-grundschutz",
   "r-datenschutz": "datenschutz-informationssicherheit", "r-diagnose": "diagnose-fehlersuche", "r-dnsdhcp": "dns-dhcp",
   "r-mailsec": "e-mail-sicherheit", "r-epk": "epk-geschaeftsprozesse", "r-ethernet": "ethernet", "r-fddi": "fddi",
   "r-header": "header-ttl-traceroute", "r-hyperv": "hypervisor", "r-ip": "ipv4-ipv6", "r-doku": "it-dokumentation",
@@ -38,7 +38,10 @@ const KAPITEL_SLUG = {
   "r-wlan": "wlan", "r-zahlen": "zahlensysteme"
 };
 /** Eigene Überschriften, wo die Kapitelüberschrift allein zu knapp ist */
-const TITEL = { "r-ap1": "Wissenswertes zur AP1" };
+const TITEL = { "r-ap1": "Wissenswertes zur AP1", "r-ap2": "Wissenswertes zur AP2" };
+/** Seiten, die nicht zur AP1 gehören: eigener Seitentitel und Prüfungsbezug (r-ap2 steht in index.html in einem <template>,
+ *  damit es nicht im Nachschlagewerk der App erscheint) */
+const NICHT_AP1 = { "r-ap2": { titel: "Wissenswertes zur AP2: FIAE und FISI | Layer 8 Academy", pruefung: "AP2" } };
 /** Themenfelder: Adresse und Einleitung (die Zuordnung der Kapitel kommt aus READER_TOPICS in app.js) */
 const FELD_INFO = {
   netz: { slug: "netzwerke", text: "Alles rund um Netzwerke für die AP1: OSI-Modell, TCP/IP, IPv4 und IPv6, Subnetting, Routing und Switching, VLAN, WLAN, VPN, DNS und DHCP, Ports, Verkabelung und Topologien." },
@@ -49,7 +52,7 @@ const FELD_INFO = {
 };
 /** Kapitel in der Fußzeile (Startseite und Einzelseiten) */
 const FUSS_KAPITEL = [["r-osi", "OSI-Modell"], ["r-subnetting", "Subnetting"], ["r-ip", "IPv4 & IPv6"], ["r-security", "IT-Sicherheit"], ["r-krypto", "Verschlüsselung"],
-  ["r-datenschutz", "Datenschutz"], ["r-projekt", "Projektmanagement"], ["r-hardware", "IT-Hardware"], ["r-ap1", "Wissenswertes zur AP1"]];
+  ["r-datenschutz", "Datenschutz"], ["r-projekt", "Projektmanagement"], ["r-hardware", "IT-Hardware"], ["r-ap1", "Wissenswertes zur AP1"], ["r-ap2", "Wissenswertes zur AP2"]];
 /** Früher erzeugte Ordner, die es nicht mehr gibt (werden entfernt) */
 const ENTFALLEN = ["glossar", "impressum"];
 
@@ -214,13 +217,14 @@ const ausgabe = new Map();
 // Kapitel: wie im Nachschlagewerk, darunter die Karten der anderen Kapitel des Themenfelds
 for (const k of kapitel) {
   const f = feldVon.get(k.id);
+  const sonder = NICHT_AP1[k.id];
   const beschreibung = kuerze(k.absatz || `${k.titel}: Erklärungen für die IHK-Abschlussprüfung Teil 1 (AP1).`);
   // Die Kapitelüberschrift ist die Hauptüberschrift der Seite, sieht aber aus wie im Nachschlagewerk
   const inhalt = linksFuerSeite(k.inhalt).replace(/<h2[^>]*>[\s\S]*?<\/h2>/, `<h1 class="wie-h2">${esc(k.titel)}</h1>`);
   const andere = f ? f.kapitel.filter((x) => x !== k) : [];
   ausgabe.set(`nachschlagen/${k.slug}/index.html`, seite({
-    url: kapUrl(k), titel: seitenTitel(k.titel), beschreibung,
-    daten: lernRessource(k.titel, beschreibung, kapUrl(k), f ? f.titel : "AP1"),
+    url: kapUrl(k), titel: sonder ? sonder.titel : seitenTitel(k.titel), beschreibung,
+    daten: lernRessource(k.titel, beschreibung, kapUrl(k), f ? f.titel : sonder ? sonder.pruefung : "AP1"),
     inhalt: `${blasen(f)}
 <section id="${k.id}">
 ${inhalt.trim()}
@@ -247,15 +251,16 @@ ${karten(f.kapitel)}`
 
 // Übersicht: „Wissenswertes zur AP1“ und „Gesamtes Nachschlagewerk“, darunter alle Themenfelder
 const ap1 = KAP.get("r-ap1");
+const ap2 = KAP.get("r-ap2");
 const gesamt = { titel: "Gesamtes Nachschlagewerk", url: "/", absatz: "Alle Kapitel auf einer Seite. Mit der Lupe oben nach Themen und Wörtern suchen, Fachbegriffe erklären die Glossar-Bubbles." };
-const ohneFeld = kapitel.filter((k) => !feldVon.has(k.id) && k !== ap1);
+const ohneFeld = kapitel.filter((k) => !feldVon.has(k.id) && k !== ap1 && k !== ap2);
 ausgabe.set("nachschlagen/index.html", seite({
   url: "/nachschlagen/", titel: "AP1 Nachschlagewerk: alle Themen und Kapitel | Layer 8 Academy",
-  beschreibung: `Nachschlagewerk für die IHK-Abschlussprüfung Teil 1 (AP1) der IT-Berufe: ${kapitel.length} Kapitel in ${felder.length} Themenfeldern, von Netzwerken und IT-Sicherheit bis BWL und Projektmanagement.`,
+  beschreibung: `Nachschlagewerk für die IHK-Abschlussprüfung Teil 1 (AP1) der IT-Berufe: ${kapitel.length - (ap2 ? 1 : 0)} Kapitel in ${felder.length} Themenfeldern, von Netzwerken und IT-Sicherheit bis BWL und Projektmanagement.`,
   daten: lernRessource("AP1 Nachschlagewerk", "Alle Kapitel des Nachschlagewerks für die AP1, nach Themenfeldern.", "/nachschlagen/", "AP1"),
   inhalt: `${blasen(null)}
 <h1 class="wie-h2">Alle Kapitel einzeln</h1>
-${karten([...(ap1 ? [ap1] : []), gesamt, ...ohneFeld])}
+${karten([...(ap1 ? [ap1] : []), ...(ap2 ? [ap2] : []), gesamt, ...ohneFeld])}
 ${felder.map((f) => `<section class="seite-feldblock">
 <h2><a href="${feldUrl(f)}">${esc(f.titel)}</a></h2>
 ${karten(f.kapitel)}
