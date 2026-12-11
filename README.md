@@ -12,7 +12,7 @@ Kostenlos, ohne Anmeldung, ohne Tracking.
 | Bereich | Inhalt |
 |---|---|
 | Nachschlagewerk | 52 Kapitel (Netzwerke, IT-Sicherheit, Systeme, Software, Wirtschaft), Volltextsuche |
-| Fragen | 1583 Multiple-Choice-Fragen in 53 Kategorien, Karteikartenmodus, Wiederholung falscher Antworten, Karten zum Ausdrucken |
+| Fragen | 1671 Multiple-Choice-Fragen in 54 Kategorien, Karteikartenmodus, Wiederholung falscher Antworten, Karten zum Ausdrucken |
 | Glossar | 758 Begriffe, Erklärung beim Darüberfahren im Text |
 | Prüfungssimulation | Übungsprüfungen mit Zeitlimit und Lösungsbogen, oben umschaltbar zwischen AP1 und AP2 (FIAE und FISI, jeweils Teil 1 und Teil 2) |
 | Subnetting-Trainer | IPv4 und IPv6 |

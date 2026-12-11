@@ -2239,6 +2239,898 @@ const POOLS = {
    }
   ]
  },
+ "wiso": {
+  "name": "AP2 WiSo",
+  "gold": true,
+  "ap2": true,
+  "q": [
+   {
+    "q": "Bis wann muss der Ausbildende den wesentlichen Inhalt des Berufsausbildungsvertrags niederlegen?",
+    "o": [
+     { "t": "Unverzüglich, spätestens vor Beginn der Ausbildung", "ok": true },
+     { "t": "Spätestens bis zum Ende der viermonatigen Probezeit", "ok": false },
+     { "t": "Erst nachdem die IHK den Vertrag eingetragen hat", "ok": false },
+     { "t": "Innerhalb von drei Monaten nach Ausbildungsbeginn", "ok": false }
+    ],
+    "e": "Nach § 11 BBiG ist der wesentliche Inhalt unverzüglich nach Abschluss des Vertrags, spätestens vor Beginn der Ausbildung niederzulegen und dem Auszubildenden auszuhändigen. Die Eintragung bei der IHK folgt erst danach."
+   },
+   {
+    "q": "Welche Bedeutung hat die Eintragung des Ausbildungsvertrags in das Verzeichnis der Berufsausbildungsverhältnisse bei der IHK?",
+    "o": [
+     { "t": "Sie ist Voraussetzung für die Zulassung zur Abschlussprüfung", "ok": true },
+     { "t": "Erst durch die Eintragung wird der Vertrag rechtlich wirksam", "ok": false },
+     { "t": "Sie legt die Höhe der Ausbildungsvergütung verbindlich fest", "ok": false },
+     { "t": "Sie ersetzt die Niederlegung des Vertragsinhalts", "ok": false }
+    ],
+    "e": "Der Vertrag ist schon mit der Einigung wirksam. Die Eintragung ins Verzeichnis (§ 34 ff. BBiG) ist aber Voraussetzung, um zur Abschlussprüfung zugelassen zu werden (§ 43 BBiG)."
+   },
+   {
+    "q": "Was schreibt das BBiG für die Ausbildungsvergütung vor?",
+    "o": [
+     { "t": "Sie muss angemessen sein und mit fortschreitender Ausbildung steigen", "ok": true },
+     { "t": "Sie darf frei vereinbart werden, wenn der Auszubildende zustimmt", "ok": false },
+     { "t": "Sie wird von der IHK direkt an den Auszubildenden gezahlt", "ok": false },
+     { "t": "Sie bleibt während der gesamten Ausbildung gleich hoch", "ok": false }
+    ],
+    "e": "§ 17 BBiG: Die Vergütung muss angemessen sein, eine Mindestvergütung darf nicht unterschritten werden, und sie steigt mindestens jährlich an. Gezahlt wird sie vom Ausbildungsbetrieb."
+   },
+   {
+    "q": "Welche Rolle spielt der Ausbildungsnachweis für die Abschlussprüfung?",
+    "o": [
+     { "t": "Er muss ordnungsgemäß geführt sein, damit man zugelassen wird", "ok": true },
+     { "t": "Er wird in der Abschlussprüfung benotet und zählt zur Gesamtnote", "ok": false },
+     { "t": "Er ist nur für minderjährige Auszubildende vorgeschrieben", "ok": false },
+     { "t": "Er ersetzt die Dokumentation der betrieblichen Projektarbeit", "ok": false }
+    ],
+    "e": "Das Führen des schriftlichen oder elektronischen Ausbildungsnachweises ist Zulassungsvoraussetzung (§ 43 BBiG). Der Betrieb muss das Führen während der Ausbildungszeit ermöglichen und den Nachweis durchsehen. Benotet wird er nicht."
+   },
+   {
+    "q": "Eine 22-jährige Auszubildende hat an einem Tag sechs Unterrichtsstunden zu je 45 Minuten in der Berufsschule. Wie wird dieser Tag angerechnet?",
+    "o": [
+     { "t": "Mit der durchschnittlichen täglichen Ausbildungszeit, einmal pro Woche", "ok": true },
+     { "t": "Nur mit den tatsächlichen 4,5 Stunden Unterricht", "ok": false },
+     { "t": "Gar nicht, Volljährige müssen nach dem Unterricht noch in den Betrieb", "ok": false },
+     { "t": "Mit der doppelten Unterrichtszeit als Ausgleich für Hausaufgaben und Lernen", "ok": false }
+    ],
+    "e": "Seit der BBiG-Novelle 2020 gilt § 15 BBiG für alle Altersgruppen: Ein Berufsschultag mit mehr als fünf Unterrichtsstunden zu 45 Minuten wird einmal pro Woche mit der durchschnittlichen täglichen Ausbildungszeit angerechnet."
+   },
+   {
+    "q": "Was muss ein Ausbilder neben der persönlichen Eignung nachweisen?",
+    "o": [
+     { "t": "Die fachliche Eignung mit berufs- und arbeitspädagogischen Kenntnissen", "ok": true },
+     { "t": "Ein abgeschlossenes Hochschulstudium in einem zum Beruf passenden IT-Fach", "ok": false },
+     { "t": "Mindestens zehn Jahre Berufserfahrung im selben Betrieb", "ok": false },
+     { "t": "Die Mitgliedschaft in einem IHK-Prüfungsausschuss", "ok": false }
+    ],
+    "e": "§§ 28 bis 30 BBiG: Ausbilder müssen persönlich und fachlich geeignet sein. Zur fachlichen Eignung gehören berufliche Fertigkeiten und berufs- und arbeitspädagogische Kenntnisse, meist nachgewiesen über die Ausbilder-Eignungsprüfung (AEVO)."
+   },
+   {
+    "q": "Unter welcher Voraussetzung kann die Ausbildungszeit verkürzt werden?",
+    "o": [
+     { "t": "Auf gemeinsamen Antrag, wenn das Ziel in kürzerer Zeit erreichbar ist", "ok": true },
+     { "t": "Automatisch um ein Jahr für alle mit allgemeiner Hochschulreife", "ok": false },
+     { "t": "Durch eine Entscheidung der Berufsschule am Ende des ersten Jahres", "ok": false },
+     { "t": "Auf Antrag des Betriebs allein, wenn dort Fachkräfte fehlen", "ok": false }
+    ],
+    "e": "Nach § 8 BBiG kürzt die zuständige Stelle die Ausbildungszeit auf gemeinsamen Antrag von Auszubildendem und Ausbildendem, wenn zu erwarten ist, dass das Ausbildungsziel in der kürzeren Zeit erreicht wird. Vorbildung wie Abitur ist ein typischer Grund, wirkt aber nicht automatisch."
+   },
+   {
+    "q": "Wodurch unterscheidet sich eine Umschulung von einer beruflichen Fortbildung?",
+    "o": [
+     { "t": "Die Umschulung befähigt zu einer anderen beruflichen Tätigkeit", "ok": true },
+     { "t": "Die Umschulung dient nur dem Aufstieg im erlernten Beruf", "ok": false },
+     { "t": "Eine Fortbildung ist nur vor der ersten Abschlussprüfung möglich", "ok": false },
+     { "t": "Eine Umschulung dauert grundsätzlich höchstens drei Monate", "ok": false }
+    ],
+    "e": "§ 1 BBiG: Die Fortbildung soll die berufliche Handlungsfähigkeit erhalten, anpassen, erweitern oder einen Aufstieg ermöglichen. Die Umschulung soll zu einer anderen beruflichen Tätigkeit befähigen, oft mit einem neuen Berufsabschluss."
+   },
+   {
+    "q": "Was ist das Ziel einer Anpassungsfortbildung?",
+    "o": [
+     { "t": "Kenntnisse an neue Anforderungen im ausgeübten Beruf anpassen", "ok": true },
+     { "t": "Einen ersten Berufsabschluss direkt nach der Schulzeit erwerben", "ok": false },
+     { "t": "In einen völlig anderen Beruf wechseln", "ok": false },
+     { "t": "Die Berufswahl in der Schulzeit vorbereiten", "ok": false }
+    ],
+    "e": "Die Anpassungsfortbildung hält die Qualifikation im ausgeübten Beruf aktuell, etwa ein Kurs zu einer neuen Softwaregeneration. Die Aufstiegsfortbildung führt zu einer höheren Qualifikation, die Umschulung in einen anderen Beruf."
+   },
+   {
+    "q": "Welche beiden Lernorte arbeiten im dualen System der Berufsausbildung zusammen?",
+    "o": [
+     { "t": "Ausbildungsbetrieb und Berufsschule", "ok": true },
+     { "t": "IHK und Agentur für Arbeit", "ok": false },
+     { "t": "Berufsschule und Hochschule", "ok": false },
+     { "t": "Ausbildungsbetrieb und Prüfungsausschuss", "ok": false }
+    ],
+    "e": "Dual heißt: Die praktische Ausbildung findet im Betrieb statt, der theoretische und allgemeinbildende Teil in der Berufsschule. Die IHK überwacht die Ausbildung und nimmt die Prüfungen ab."
+   },
+   {
+    "q": "Wie lang darf die werktägliche Arbeitszeit eines Erwachsenen nach dem Arbeitszeitgesetz sein?",
+    "o": [
+     { "t": "Acht Stunden, verlängerbar auf zehn bei Ausgleich im Durchschnitt", "ok": true },
+     { "t": "Zehn Stunden an jedem Werktag ohne weiteren Ausgleich", "ok": false },
+     { "t": "Zwölf Stunden, wenn der Betriebsrat zugestimmt hat", "ok": false },
+     { "t": "Sechs Stunden, darüber hinaus nur als bezahlte Überstunden", "ok": false }
+    ],
+    "e": "§ 3 ArbZG: Werktäglich acht Stunden. Bis zu zehn Stunden sind zulässig, wenn innerhalb von sechs Kalendermonaten oder 24 Wochen im Durchschnitt acht Stunden werktäglich nicht überschritten werden."
+   },
+   {
+    "q": "Ein volljähriger Mitarbeiter arbeitet an einem Tag neuneinhalb Stunden. Wie lang müssen seine Ruhepausen insgesamt mindestens sein?",
+    "o": [
+     { "t": "45 Minuten", "ok": true },
+     { "t": "30 Minuten", "ok": false },
+     { "t": "60 Minuten", "ok": false },
+     { "t": "15 Minuten", "ok": false }
+    ],
+    "e": "§ 4 ArbZG: Bei mehr als sechs bis neun Stunden Arbeit mindestens 30 Minuten Pause, bei mehr als neun Stunden mindestens 45 Minuten. Pausen dürfen in Abschnitte von mindestens 15 Minuten aufgeteilt werden."
+   },
+   {
+    "q": "Wie lang muss die ununterbrochene Ruhezeit nach Ende der täglichen Arbeitszeit eines Erwachsenen mindestens sein?",
+    "o": [
+     { "t": "Elf Stunden", "ok": true },
+     { "t": "Acht Stunden", "ok": false },
+     { "t": "Zehn Stunden", "ok": false },
+     { "t": "Zwölf Stunden", "ok": false }
+    ],
+    "e": "§ 5 ArbZG: Nach Beendigung der täglichen Arbeitszeit ist eine ununterbrochene Ruhezeit von mindestens elf Stunden einzuhalten. Für Jugendliche gelten nach dem JArbSchG zwölf Stunden."
+   },
+   {
+    "q": "Wie hoch ist der gesetzliche Mindesturlaub nach dem Bundesurlaubsgesetz?",
+    "o": [
+     { "t": "24 Werktage, bei einer Fünftagewoche also 20 Arbeitstage", "ok": true },
+     { "t": "30 Arbeitstage, unabhängig von der Zahl der Arbeitstage", "ok": false },
+     { "t": "20 Werktage, bei einer Sechstagewoche also 24 Arbeitstage", "ok": false },
+     { "t": "18 Werktage im ersten Jahr, danach jährlich steigend", "ok": false }
+    ],
+    "e": "§ 3 BUrlG: mindestens 24 Werktage. Werktage sind Montag bis Samstag, bei fünf Arbeitstagen pro Woche entspricht das 20 Arbeitstagen. Mehr Urlaub ergibt sich oft aus Tarif- oder Arbeitsvertrag."
+   },
+   {
+    "q": "Ab wann hat ein neu eingestellter Mitarbeiter erstmals Anspruch auf den vollen Jahresurlaub?",
+    "o": [
+     { "t": "Nach sechs Monaten Bestehen des Arbeitsverhältnisses", "ok": true },
+     { "t": "Sofort am ersten Arbeitstag", "ok": false },
+     { "t": "Nach Ablauf des ersten Kalenderjahres", "ok": false },
+     { "t": "Erst nach bestandener Probezeit von zwölf Monaten", "ok": false }
+    ],
+    "e": "§ 4 BUrlG: Der volle Urlaubsanspruch entsteht erstmals nach sechsmonatigem Bestehen des Arbeitsverhältnisses (Wartezeit). Davor gibt es Teilurlaub von einem Zwölftel je vollem Monat."
+   },
+   {
+    "q": "Wie lange zahlt der Arbeitgeber das Entgelt weiter, wenn ein Mitarbeiter wegen Krankheit arbeitsunfähig ist?",
+    "o": [
+     { "t": "Bis zu sechs Wochen je Krankheit", "ok": true },
+     { "t": "Bis zu drei Tagen ohne ärztliches Attest", "ok": false },
+     { "t": "Bis zu zwölf Wochen im Kalenderjahr", "ok": false },
+     { "t": "Ohne zeitliche Grenze bis zur Genesung", "ok": false }
+    ],
+    "e": "Nach dem Entgeltfortzahlungsgesetz zahlt der Arbeitgeber bis zu sechs Wochen, sofern das Arbeitsverhältnis seit vier Wochen ununterbrochen besteht. Danach zahlt die gesetzliche Krankenkasse Krankengeld."
+   },
+   {
+    "q": "Wie erhält der Arbeitgeber heute die Arbeitsunfähigkeitsbescheinigung eines gesetzlich versicherten Mitarbeiters?",
+    "o": [
+     { "t": "Er ruft sie elektronisch bei der Krankenkasse ab", "ok": true },
+     { "t": "Der Mitarbeiter muss den gelben Schein per Post schicken", "ok": false },
+     { "t": "Die Arztpraxis sendet sie per E-Mail an die Personalabteilung", "ok": false },
+     { "t": "Er erhält sie erst mit der nächsten Lohnabrechnung", "ok": false }
+    ],
+    "e": "Seit 2023 gibt es die elektronische Arbeitsunfähigkeitsbescheinigung (eAU): Die Praxis meldet an die Krankenkasse, der Arbeitgeber ruft die Daten dort ab. Der Mitarbeiter muss die Arbeitsunfähigkeit aber weiterhin unverzüglich melden und ärztlich feststellen lassen."
+   },
+   {
+    "q": "Wie lange darf eine Arbeitnehmerin nach der Entbindung grundsätzlich nicht beschäftigt werden?",
+    "o": [
+     { "t": "Acht Wochen, bei Früh- oder Mehrlingsgeburten zwölf Wochen", "ok": true },
+     { "t": "Sechs Wochen, danach darf sie auf eigenen Wunsch wieder arbeiten", "ok": false },
+     { "t": "Vier Wochen, wenn sie ausdrücklich zustimmt", "ok": false },
+     { "t": "Drei Monate ohne jede Ausnahme", "ok": false }
+    ],
+    "e": "Nach dem Mutterschutzgesetz beginnt die Schutzfrist sechs Wochen vor dem errechneten Termin, in dieser Zeit darf die Frau auf eigenen Wunsch arbeiten. Nach der Geburt gilt ein Beschäftigungsverbot von acht Wochen, bei Früh- und Mehrlingsgeburten zwölf Wochen."
+   },
+   {
+    "q": "Was gilt für die Kündigung einer schwangeren Mitarbeiterin durch den Arbeitgeber?",
+    "o": [
+     { "t": "Sie ist bis vier Monate nach der Entbindung grundsätzlich unzulässig", "ok": true },
+     { "t": "Sie ist nur während der Probezeit uneingeschränkt möglich", "ok": false },
+     { "t": "Sie ist zulässig, wenn der Betriebsrat vorher angehört wurde", "ok": false },
+     { "t": "Sie ist erlaubt, solange die Schwangerschaft nicht gemeldet wurde", "ok": false }
+    ],
+    "e": "§ 17 MuSchG: Kündigungsverbot während der Schwangerschaft und bis vier Monate nach der Entbindung, auch in der Probezeit. Ausnahmen gibt es nur in besonderen Fällen mit Zustimmung der zuständigen Behörde. Kennt der Arbeitgeber die Schwangerschaft nicht, kann sie innerhalb von zwei Wochen nach der Kündigung mitgeteilt werden."
+   },
+   {
+    "q": "Bis zu welchem Alter des Kindes kann Elternzeit genommen werden?",
+    "o": [
+     { "t": "Bis zum dritten Geburtstag, ein Teil auch bis zum achten", "ok": true },
+     { "t": "Nur im ersten Lebensjahr des Kindes", "ok": false },
+     { "t": "Bis zur Einschulung, ohne Übertragung", "ok": false },
+     { "t": "Bis zum zwölften Geburtstag in beliebig vielen kleinen Abschnitten", "ok": false }
+    ],
+    "e": "Nach dem BEEG besteht Anspruch auf Elternzeit bis zur Vollendung des dritten Lebensjahres. Bis zu 24 Monate davon können zwischen dem dritten und achten Geburtstag genommen werden."
+   },
+   {
+    "q": "Worin unterscheiden sich Elternzeit und Elterngeld?",
+    "o": [
+     { "t": "Elternzeit ist eine Freistellung, Elterngeld eine staatliche Geldleistung", "ok": true },
+     { "t": "Elterngeld zahlt der Arbeitgeber, Elternzeit gewährt der Staat", "ok": false },
+     { "t": "Beides bezeichnet dieselbe Leistung unter verschiedenen Namen", "ok": false },
+     { "t": "Elternzeit gibt es nur für Mütter, Elterngeld nur für Väter", "ok": false }
+    ],
+    "e": "Elternzeit ist der Anspruch gegenüber dem Arbeitgeber auf unbezahlte Freistellung mit Kündigungsschutz. Elterngeld ist eine staatliche Leistung, die den Einkommensausfall teilweise ersetzt. Beide Elternteile können beides nutzen."
+   },
+   {
+    "q": "Vor welchen Benachteiligungen schützt das Allgemeine Gleichbehandlungsgesetz (AGG)?",
+    "o": [
+     { "t": "Wegen Herkunft, Geschlecht, Religion, Behinderung, Alter oder sexueller Identität", "ok": true },
+     { "t": "Wegen schlechter Schulnoten, fehlender Berufserfahrung oder eines weit entfernten Wohnorts", "ok": false },
+     { "t": "Wegen Gewerkschaftsmitgliedschaft, Familienstand oder Einkommen", "ok": false },
+     { "t": "Wegen Staatsangehörigkeit, Führerscheinklasse oder Raucherstatus", "ok": false }
+    ],
+    "e": "§ 1 AGG nennt sechs Merkmale: ethnische Herkunft, Geschlecht, Religion oder Weltanschauung, Behinderung, Alter und sexuelle Identität. Das Gesetz gilt bereits im Bewerbungsverfahren, etwa für Stellenanzeigen und Vorstellungsgespräche."
+   },
+   {
+    "q": "Welche Frage ist in einem Vorstellungsgespräch unzulässig?",
+    "card": false,
+    "o": [
+     { "t": "Planen Sie in den nächsten Jahren Kinder?", "ok": true },
+     { "t": "Welche Programmiersprachen beherrschen Sie?", "ok": false },
+     { "t": "Ab wann könnten Sie bei uns anfangen?", "ok": false },
+     { "t": "Haben Sie Erfahrung mit Kundensupport?", "ok": false }
+    ],
+    "e": "Fragen nach Schwangerschaft oder Familienplanung sind unzulässig, weil sie an das Geschlecht anknüpfen (AGG). Auf eine unzulässige Frage darf die Bewerberin sogar wahrheitswidrig antworten, ohne dass der Arbeitgeber den Vertrag später anfechten kann."
+   },
+   {
+    "q": "Wie lange darf ein Arbeitsvertrag ohne sachlichen Grund höchstens befristet werden?",
+    "o": [
+     { "t": "Bis zu zwei Jahre mit höchstens drei Verlängerungen", "ok": true },
+     { "t": "Bis zu fünf Jahre mit beliebig vielen Verlängerungen", "ok": false },
+     { "t": "Bis zu sechs Monate, danach nur noch unbefristet", "ok": false },
+     { "t": "Unbegrenzt, solange der Arbeitnehmer jeweils zustimmt", "ok": false }
+    ],
+    "e": "§ 14 Abs. 2 TzBfG: Die sachgrundlose Befristung ist bis zu zwei Jahre zulässig, innerhalb dieser Gesamtdauer sind höchstens drei Verlängerungen erlaubt. Sie ist nicht möglich, wenn mit demselben Arbeitgeber schon zuvor ein Arbeitsverhältnis bestand."
+   },
+   {
+    "q": "Unter welchen Voraussetzungen kann ein Arbeitnehmer verlangen, seine Arbeitszeit dauerhaft zu verringern?",
+    "o": [
+     { "t": "Nach sechs Monaten im Betrieb, bei mehr als 15 Beschäftigten", "ok": true },
+     { "t": "Jederzeit und ohne dass der Arbeitgeber dem widersprechen kann", "ok": false },
+     { "t": "Nur mit Zustimmung des Betriebsrats und der Krankenkasse", "ok": false },
+     { "t": "Erst nach zehn Jahren Betriebszugehörigkeit", "ok": false }
+    ],
+    "e": "§ 8 TzBfG: Anspruch auf Verringerung der Arbeitszeit, wenn das Arbeitsverhältnis länger als sechs Monate besteht und der Arbeitgeber in der Regel mehr als 15 Arbeitnehmer beschäftigt. Ablehnen darf er nur aus betrieblichen Gründen."
+   },
+   {
+    "q": "Welche Funktion hat eine Abmahnung?",
+    "o": [
+     { "t": "Sie rügt ein Fehlverhalten und warnt vor Folgen bei Wiederholung", "ok": true },
+     { "t": "Sie beendet das Arbeitsverhältnis mit verkürzter Frist", "ok": false },
+     { "t": "Sie kürzt automatisch das Gehalt des folgenden Monats", "ok": false },
+     { "t": "Sie ist eine Beschwerde des Arbeitnehmers beim Betriebsrat", "ok": false }
+    ],
+    "e": "Die Abmahnung beanstandet ein konkretes Fehlverhalten und kündigt für den Wiederholungsfall arbeitsrechtliche Konsequenzen bis zur Kündigung an. Vor einer verhaltensbedingten Kündigung ist sie in der Regel erforderlich."
+   },
+   {
+    "q": "Innerhalb welcher Frist muss eine fristlose Kündigung ausgesprochen werden, nachdem der Kündigende den Grund kennt?",
+    "o": [
+     { "t": "Innerhalb von zwei Wochen", "ok": true },
+     { "t": "Innerhalb von drei Tagen", "ok": false },
+     { "t": "Innerhalb von vier Wochen", "ok": false },
+     { "t": "Innerhalb von drei Monaten", "ok": false }
+    ],
+    "e": "§ 626 BGB: Eine außerordentliche Kündigung setzt einen wichtigen Grund voraus und kann nur innerhalb von zwei Wochen ab Kenntnis der maßgeblichen Tatsachen erklärt werden. Danach ist nur noch eine ordentliche Kündigung möglich."
+   },
+   {
+    "q": "Ein Mitarbeiter streitet mit seinem Arbeitgeber über nicht gezahltes Gehalt. Welches Gericht ist zuständig?",
+    "o": [
+     { "t": "Das Arbeitsgericht", "ok": true },
+     { "t": "Das Sozialgericht", "ok": false },
+     { "t": "Das Amtsgericht", "ok": false },
+     { "t": "Das Verwaltungsgericht", "ok": false }
+    ],
+    "e": "Streitigkeiten aus dem Arbeitsverhältnis, etwa um Lohn, Kündigung oder Zeugnis, gehören vor das Arbeitsgericht. In der ersten Instanz kann man sich dort selbst vertreten. Für Streit mit Sozialversicherungsträgern ist das Sozialgericht zuständig."
+   },
+   {
+    "q": "Für wie viele Jahre wird ein Betriebsrat regulär gewählt?",
+    "o": [
+     { "t": "Vier Jahre", "ok": true },
+     { "t": "Zwei Jahre", "ok": false },
+     { "t": "Drei Jahre", "ok": false },
+     { "t": "Fünf Jahre", "ok": false }
+    ],
+    "e": "Die regelmäßige Amtszeit des Betriebsrats beträgt vier Jahre (§ 21 BetrVG). Die regulären Wahlen finden bundesweit in einem festen Zeitraum von März bis Mai statt."
+   },
+   {
+    "q": "Ab welchem Alter dürfen Arbeitnehmer den Betriebsrat mitwählen?",
+    "o": [
+     { "t": "Ab 16 Jahren", "ok": true },
+     { "t": "Ab 18 Jahren", "ok": false },
+     { "t": "Ab 14 Jahren", "ok": false },
+     { "t": "Ab 21 Jahren", "ok": false }
+    ],
+    "e": "Seit 2021 sind alle Arbeitnehmer ab 16 Jahren wahlberechtigt, Auszubildende eingeschlossen (§ 7 BetrVG). Gewählt werden kann man ab 18 Jahren nach sechs Monaten Betriebszugehörigkeit."
+   },
+   {
+    "q": "Wer kann in den Betriebsrat gewählt werden?",
+    "o": [
+     { "t": "Volljährige Wahlberechtigte, die seit sechs Monaten dem Betrieb angehören", "ok": true },
+     { "t": "Alle Beschäftigten ab 16 Jahren ab dem ersten Arbeitstag", "ok": false },
+     { "t": "Nur Mitglieder einer im Betrieb vertretenen Gewerkschaft", "ok": false },
+     { "t": "Leitende Angestellte mit mindestens fünf Jahren Erfahrung", "ok": false }
+    ],
+    "e": "§ 8 BetrVG: Wählbar sind Wahlberechtigte, die 18 Jahre alt sind und dem Betrieb seit sechs Monaten angehören. Eine Gewerkschaftsmitgliedschaft ist nicht nötig. Leitende Angestellte werden vom Betriebsrat nicht vertreten."
+   },
+   {
+    "q": "In welcher Angelegenheit hat der Betriebsrat ein echtes Mitbestimmungsrecht?",
+    "card": false,
+    "o": [
+     { "t": "Beginn und Ende der täglichen Arbeitszeit", "ok": true },
+     { "t": "Auswahl eines neuen Softwareprodukts für Kunden", "ok": false },
+     { "t": "Höhe der Vergütung der Geschäftsführung", "ok": false },
+     { "t": "Kauf eines neuen Firmengebäudes", "ok": false }
+    ],
+    "e": "In sozialen Angelegenheiten nach § 87 BetrVG, etwa Arbeitszeitregelungen, Urlaubsgrundsätze oder technische Überwachung, kann der Arbeitgeber nur mit Zustimmung des Betriebsrats handeln. Wirtschaftliche Entscheidungen wie Investitionen trifft die Unternehmensleitung."
+   },
+   {
+    "q": "Was ist eine Betriebsvereinbarung?",
+    "o": [
+     { "t": "Ein Vertrag zwischen Arbeitgeber und Betriebsrat für alle Beschäftigten", "ok": true },
+     { "t": "Ein Vertrag zwischen Gewerkschaft und Arbeitgeberverband für eine Branche", "ok": false },
+     { "t": "Die individuelle Abmachung zwischen Arbeitgeber und einem Mitarbeiter", "ok": false },
+     { "t": "Eine Anordnung der IHK für alle Ausbildungsbetriebe der Region", "ok": false }
+    ],
+    "e": "Die Betriebsvereinbarung wird schriftlich zwischen Arbeitgeber und Betriebsrat geschlossen und gilt unmittelbar für die Beschäftigten des Betriebs, etwa zu Gleitzeit oder Homeoffice. Tarifverträge schließen dagegen Gewerkschaften und Arbeitgeber oder ihre Verbände."
+   },
+   {
+    "q": "Wer entscheidet, wenn sich Arbeitgeber und Betriebsrat in einer mitbestimmungspflichtigen sozialen Angelegenheit nicht einigen?",
+    "o": [
+     { "t": "Die Einigungsstelle", "ok": true },
+     { "t": "Die Gewerkschaft", "ok": false },
+     { "t": "Die Industrie- und Handelskammer", "ok": false },
+     { "t": "Die Agentur für Arbeit", "ok": false }
+    ],
+    "e": "Kommt keine Einigung zustande, entscheidet die Einigungsstelle (§ 87 Abs. 2, § 76 BetrVG). Sie besteht aus gleich vielen Beisitzern beider Seiten und einem unparteiischen Vorsitzenden, ihr Spruch ersetzt die Einigung."
+   },
+   {
+    "q": "Was regelt ein Manteltarifvertrag?",
+    "o": [
+     { "t": "Allgemeine Arbeitsbedingungen wie Arbeitszeit, Urlaub und Kündigungsfristen", "ok": true },
+     { "t": "Die konkrete Höhe der Löhne und Gehälter für die nächsten zwölf Monate", "ok": false },
+     { "t": "Die Zuordnung der Tätigkeiten zu einzelnen Lohn- und Gehaltsgruppen", "ok": false },
+     { "t": "Die Zusammenarbeit von Betriebsrat und Geschäftsleitung im Betrieb", "ok": false }
+    ],
+    "e": "Der Manteltarifvertrag legt langfristig allgemeine Arbeitsbedingungen fest. Die Entgelthöhe steht im Entgelttarifvertrag, der meist kürzer läuft, die Eingruppierung der Tätigkeiten im Rahmentarifvertrag."
+   },
+   {
+    "q": "Wer schließt einen Flächentarifvertrag ab?",
+    "o": [
+     { "t": "Eine Gewerkschaft und ein Arbeitgeberverband", "ok": true },
+     { "t": "Der Betriebsrat und die Geschäftsleitung", "ok": false },
+     { "t": "Die IHK und die Handwerkskammer", "ok": false },
+     { "t": "Das Arbeitsministerium und die Gewerkschaften", "ok": false }
+    ],
+    "e": "Tarifvertragsparteien sind Gewerkschaften auf der einen und Arbeitgeberverbände oder einzelne Arbeitgeber auf der anderen Seite. Schließt eine Gewerkschaft mit einem einzelnen Unternehmen ab, spricht man von Haus- oder Firmentarifvertrag."
+   },
+   {
+    "q": "Für wen gilt ein Tarifvertrag unmittelbar und zwingend?",
+    "o": [
+     { "t": "Für Arbeitsverhältnisse, bei denen beide Seiten tarifgebunden sind", "ok": true },
+     { "t": "Für alle Arbeitnehmer in Deutschland, unabhängig von der Branche", "ok": false },
+     { "t": "Nur für Beschäftigte, die im Betriebsrat sitzen", "ok": false },
+     { "t": "Für alle Mitarbeiter, sobald einer von ihnen Gewerkschaftsmitglied ist", "ok": false }
+    ],
+    "e": "Tarifgebunden sind die Mitglieder der Tarifvertragsparteien, also Gewerkschaftsmitglieder bei einem verbandsangehörigen Arbeitgeber. Darüber hinaus gilt ein Tarifvertrag, wenn er für allgemeinverbindlich erklärt oder im Arbeitsvertrag in Bezug genommen wird."
+   },
+   {
+    "q": "Was bedeutet Tarifautonomie?",
+    "o": [
+     { "t": "Gewerkschaften und Arbeitgeber handeln Tarife ohne staatliche Vorgaben aus", "ok": true },
+     { "t": "Jeder Arbeitnehmer verhandelt sein Gehalt ohne Tarifvertrag selbst", "ok": false },
+     { "t": "Der Staat legt die Löhne für alle Branchen einheitlich fest", "ok": false },
+     { "t": "Der Betriebsrat bestimmt die Gehälter im eigenen Betrieb", "ok": false }
+    ],
+    "e": "Die Tarifautonomie folgt aus der Koalitionsfreiheit (Art. 9 Abs. 3 GG): Die Tarifparteien regeln Löhne und Arbeitsbedingungen eigenverantwortlich. Der Staat setzt nur Mindeststandards wie den gesetzlichen Mindestlohn."
+   },
+   {
+    "q": "Wann ist ein Streik in Deutschland rechtmäßig?",
+    "o": [
+     { "t": "Wenn eine Gewerkschaft nach Ende der Friedenspflicht für tarifliche Ziele streikt", "ok": true },
+     { "t": "Wenn die Mehrheit der Belegschaft eines Betriebs spontan die Arbeit niederlegt", "ok": false },
+     { "t": "Wenn der Betriebsrat damit eine Betriebsvereinbarung durchsetzen will", "ok": false },
+     { "t": "Wenn sich Beschäftigte gegen eine politische Entscheidung wehren wollen", "ok": false }
+    ],
+    "e": "Zulässig ist ein Streik nur, wenn eine Gewerkschaft ihn führt, er ein tariflich regelbares Ziel verfolgt, die Friedenspflicht abgelaufen ist und er verhältnismäßig ist. Spontane wilde Streiks, politische Streiks und Arbeitskampf durch den Betriebsrat sind unzulässig."
+   },
+   {
+    "q": "Welche Versicherung gehört nicht zur gesetzlichen Sozialversicherung?",
+    "card": false,
+    "o": [
+     { "t": "Die Haftpflichtversicherung", "ok": true },
+     { "t": "Die Pflegeversicherung", "ok": false },
+     { "t": "Die gesetzliche Unfallversicherung", "ok": false },
+     { "t": "Die Arbeitslosenversicherung", "ok": false }
+    ],
+    "e": "Die fünf Zweige der Sozialversicherung sind Kranken-, Pflege-, Renten-, Arbeitslosen- und Unfallversicherung. Die Haftpflichtversicherung ist eine freiwillige Individualversicherung."
+   },
+   {
+    "q": "Wer zahlt die Beiträge zur gesetzlichen Unfallversicherung?",
+    "o": [
+     { "t": "Allein der Arbeitgeber", "ok": true },
+     { "t": "Arbeitgeber und Arbeitnehmer je zur Hälfte", "ok": false },
+     { "t": "Allein der Arbeitnehmer", "ok": false },
+     { "t": "Die Krankenkasse aus ihren Mitteln", "ok": false }
+    ],
+    "e": "Die Beiträge zur gesetzlichen Unfallversicherung trägt allein der Arbeitgeber. Träger sind die Berufsgenossenschaften und die Unfallkassen, die Beitragshöhe hängt auch vom Unfallrisiko der Branche ab."
+   },
+   {
+    "q": "Ein Mitarbeiter verunglückt auf dem direkten Weg von zu Hause zur Arbeit. Wer ist für die Kosten der Behandlung zuständig?",
+    "o": [
+     { "t": "Die Berufsgenossenschaft als Träger der Unfallversicherung", "ok": true },
+     { "t": "Die Krankenkasse des Mitarbeiters, wie bei jedem anderen Unfall auch", "ok": false },
+     { "t": "Der Arbeitgeber aus eigenen Mitteln", "ok": false },
+     { "t": "Die Rentenversicherung als Kostenträger", "ok": false }
+    ],
+    "e": "Ein Unfall auf dem direkten Weg zwischen Wohnung und Arbeitsstätte ist ein Wegeunfall und gilt als Arbeitsunfall. Zuständig ist die gesetzliche Unfallversicherung, also die Berufsgenossenschaft."
+   },
+   {
+    "q": "Ein Mitarbeiter fährt nach Feierabend einen Umweg zum Fitnessstudio und stürzt dort auf dem Parkplatz. Ist der Sturz über die gesetzliche Unfallversicherung abgesichert?",
+    "o": [
+     { "t": "Nein, ein Umweg aus privaten Gründen unterbricht den Versicherungsschutz", "ok": true },
+     { "t": "Ja, der gesamte Heimweg ist immer versichert", "ok": false },
+     { "t": "Ja, wenn er den Umweg vorher beim Arbeitgeber anmeldet", "ok": false },
+     { "t": "Nur wenn der Unfall weniger als drei Kilometer vom Betrieb entfernt passiert ist", "ok": false }
+    ],
+    "e": "Versichert ist der unmittelbare Weg. Ein Umweg aus eigenwirtschaftlichen Gründen wie Sport oder Einkauf unterbricht den Schutz. Ausnahmen gelten etwa für Umwege, um Kinder zur Betreuung zu bringen, oder für Fahrgemeinschaften."
+   },
+   {
+    "q": "Ein Mitarbeiter ist acht Wochen am Stück krank. Wer zahlt ab der siebten Woche?",
+    "o": [
+     { "t": "Die Krankenkasse zahlt Krankengeld", "ok": true },
+     { "t": "Der Arbeitgeber zahlt das volle Gehalt weiter", "ok": false },
+     { "t": "Die Agentur für Arbeit zahlt Arbeitslosengeld", "ok": false },
+     { "t": "Die Rentenversicherung zahlt eine Erwerbsminderungsrente", "ok": false }
+    ],
+    "e": "Nach sechs Wochen Entgeltfortzahlung durch den Arbeitgeber zahlt die gesetzliche Krankenkasse Krankengeld. Es liegt unter dem bisherigen Nettoverdienst und wird für dieselbe Krankheit begrenzt gezahlt."
+   },
+   {
+    "q": "Wie werden die Beiträge zur Renten-, Kranken- und Arbeitslosenversicherung grundsätzlich getragen?",
+    "o": [
+     { "t": "Je zur Hälfte von Arbeitgeber und Arbeitnehmer", "ok": true },
+     { "t": "Vollständig vom Arbeitgeber", "ok": false },
+     { "t": "Vollständig vom Arbeitnehmer", "ok": false },
+     { "t": "Zu zwei Dritteln vom Staat, den Rest vom Arbeitnehmer", "ok": false }
+    ],
+    "e": "Diese Beiträge teilen sich Arbeitgeber und Arbeitnehmer grundsätzlich paritätisch, auch der Zusatzbeitrag der Krankenkasse. Ausnahmen sind etwa der Kinderlosenzuschlag in der Pflegeversicherung, den der Arbeitnehmer allein trägt, und die Unfallversicherung, die allein der Arbeitgeber zahlt."
+   },
+   {
+    "q": "Welche Abzüge führen vom Bruttogehalt zum Nettogehalt?",
+    "o": [
+     { "t": "Lohnsteuer, gegebenenfalls Soli und Kirchensteuer sowie die Sozialbeiträge", "ok": true },
+     { "t": "Nur die Lohnsteuer, die Sozialbeiträge zahlt allein der Arbeitgeber", "ok": false },
+     { "t": "Umsatzsteuer und Gewerbesteuer auf das Monatsgehalt", "ok": false },
+     { "t": "Lohnsteuer und der Beitrag zur gesetzlichen Unfallversicherung", "ok": false }
+    ],
+    "e": "Vom Brutto werden die Lohnsteuer, gegebenenfalls Solidaritätszuschlag und Kirchensteuer, sowie die Arbeitnehmeranteile zur Kranken-, Pflege-, Renten- und Arbeitslosenversicherung abgezogen. Der Arbeitgeber führt alles ab."
+   },
+   {
+    "q": "Die Krankenkasse lehnt eine beantragte Reha ab, auch der Widerspruch bleibt erfolglos. Wo kann die Versicherte klagen?",
+    "o": [
+     { "t": "Beim Sozialgericht", "ok": true },
+     { "t": "Beim Arbeitsgericht", "ok": false },
+     { "t": "Beim Amtsgericht", "ok": false },
+     { "t": "Beim Landgericht", "ok": false }
+    ],
+    "e": "Für Streitigkeiten mit Sozialversicherungsträgern, also Krankenkassen, Rentenversicherung, Berufsgenossenschaft oder Agentur für Arbeit, sind die Sozialgerichte zuständig. Vorher muss in der Regel ein Widerspruchsverfahren durchlaufen werden."
+   },
+   {
+    "q": "Welche Voraussetzung gehört zum Anspruch auf Arbeitslosengeld?",
+    "o": [
+     { "t": "In den letzten 30 Monaten mindestens 12 Monate versicherungspflichtig gearbeitet", "ok": true },
+     { "t": "Mindestens fünf Jahre ununterbrochen beim selben Arbeitgeber beschäftigt", "ok": false },
+     { "t": "Eine eigene Kündigung des Arbeitsverhältnisses ohne wichtigen Grund", "ok": false },
+     { "t": "Ein Antrag frühestens sechs Monate nach Ende der Beschäftigung", "ok": false }
+    ],
+    "e": "Anspruch hat, wer arbeitslos ist, sich arbeitslos gemeldet und die Anwartschaftszeit erfüllt hat: mindestens zwölf Monate Versicherungspflicht innerhalb der Rahmenfrist von 30 Monaten. Bei eigener Kündigung ohne wichtigen Grund droht eine Sperrzeit."
+   },
+   {
+    "q": "Nach welchem Prinzip wird die gesetzliche Rentenversicherung finanziert?",
+    "o": [
+     { "t": "Umlageverfahren: Die heutigen Beiträge zahlen die heutigen Renten", "ok": true },
+     { "t": "Kapitaldeckung: Jeder spart seine eigene Rente auf einem Konto an", "ok": false },
+     { "t": "Steuerfinanzierung: Die Renten kommen allein aus dem Bundeshaushalt", "ok": false },
+     { "t": "Arbeitgeberfinanzierung: Jeder Betrieb zahlt die Renten seiner Ehemaligen", "ok": false }
+    ],
+    "e": "Die gesetzliche Rente arbeitet im Umlageverfahren, auch Generationenvertrag genannt: Die Beiträge der Beschäftigten finanzieren direkt die laufenden Renten. Ergänzt wird das durch einen Bundeszuschuss."
+   },
+   {
+    "q": "Was kennzeichnet eine Unternehmergesellschaft (haftungsbeschränkt)?",
+    "o": [
+     { "t": "Eine GmbH-Variante ab einem Euro Stammkapital mit Pflicht zur Rücklage", "ok": true },
+     { "t": "Ein Einzelunternehmen, dessen Inhaber nur mit dem Privatvermögen haftet", "ok": false },
+     { "t": "Eine Personengesellschaft ohne Eintragung im Handelsregister", "ok": false },
+     { "t": "Eine Aktiengesellschaft für Gründer mit geringem Startkapital", "ok": false }
+    ],
+    "e": "Die UG (haftungsbeschränkt) ist eine Form der GmbH, die schon mit einem Euro Stammkapital gegründet werden kann. Ein Viertel des Jahresüberschusses muss in eine Rücklage fließen, bis 25.000 Euro erreicht sind und eine Umwandlung in eine GmbH möglich ist."
+   },
+   {
+    "q": "Welche Organe hat jede GmbH?",
+    "o": [
+     { "t": "Geschäftsführung und Gesellschafterversammlung", "ok": true },
+     { "t": "Vorstand, Aufsichtsrat und Hauptversammlung", "ok": false },
+     { "t": "Betriebsrat, Wirtschaftsausschuss und Einigungsstelle", "ok": false },
+     { "t": "Prokurist und Beirat", "ok": false }
+    ],
+    "e": "Pflichtorgane der GmbH sind die Geschäftsführer und die Gesellschafterversammlung. Ein Aufsichtsrat ist erst ab mehr als 500 Arbeitnehmern vorgeschrieben oder freiwillig. Vorstand, Aufsichtsrat und Hauptversammlung sind die Organe der AG."
+   },
+   {
+    "q": "Wer bestellt den Vorstand einer Aktiengesellschaft?",
+    "o": [
+     { "t": "Der Aufsichtsrat", "ok": true },
+     { "t": "Die Hauptversammlung", "ok": false },
+     { "t": "Der größte Einzelaktionär", "ok": false },
+     { "t": "Das Registergericht", "ok": false }
+    ],
+    "e": "Die Hauptversammlung wählt den Aufsichtsrat (soweit nicht Arbeitnehmervertreter). Der Aufsichtsrat bestellt und überwacht den Vorstand, der die Gesellschaft leitet."
+   },
+   {
+    "q": "Wie haftet der Inhaber eines Einzelunternehmens für die Schulden seines Betriebs?",
+    "o": [
+     { "t": "Unbeschränkt, auch mit seinem Privatvermögen", "ok": true },
+     { "t": "Nur mit dem Betriebsvermögen", "ok": false },
+     { "t": "Nur bis zur Höhe seiner ursprünglichen Einlage", "ok": false },
+     { "t": "Gar nicht, die Haftung trägt die Bank", "ok": false }
+    ],
+    "e": "Beim Einzelunternehmen gibt es keine Trennung zwischen Betrieb und Person: Der Inhaber haftet unbeschränkt und mit seinem gesamten Vermögen. Dafür entscheidet er allein und erhält den gesamten Gewinn."
+   },
+   {
+    "q": "Welche Wirkung hat die Eintragung einer neu gegründeten GmbH in das Handelsregister?",
+    "o": [
+     { "t": "Erst mit der Eintragung entsteht die GmbH als juristische Person", "ok": true },
+     { "t": "Sie bestätigt nur nachträglich, was bereits vorher galt", "ok": false },
+     { "t": "Sie macht die Gesellschafter persönlich haftbar", "ok": false },
+     { "t": "Sie ist freiwillig und dient nur der Werbung", "ok": false }
+    ],
+    "e": "Die Eintragung der GmbH wirkt konstitutiv: Vorher besteht nur eine Vor-GmbH, für deren Geschäfte die Handelnden persönlich haften können. Mit der Eintragung entsteht die GmbH mit beschränkter Haftung."
+   },
+   {
+    "q": "Welches Geschäft darf ein Prokurist ohne besondere Befugnis nicht vornehmen?",
+    "card": false,
+    "o": [
+     { "t": "Ein Grundstück des Unternehmens verkaufen", "ok": true },
+     { "t": "Einen neuen Mitarbeiter einstellen", "ok": false },
+     { "t": "Einen Kredit für das Unternehmen aufnehmen", "ok": false },
+     { "t": "Einen großen Kundenauftrag unterschreiben", "ok": false }
+    ],
+    "e": "Die Prokura deckt fast alle Geschäfte, die ein Handelsgewerbe mit sich bringt, auch ungewöhnliche. Grundstücke veräußern oder belasten darf der Prokurist nur mit besonderer Befugnis (§ 49 HGB). Ganz ausgeschlossen sind etwa die Bilanzunterschrift oder die Erteilung weiterer Prokura."
+   },
+   {
+    "q": "Was unterscheidet die Prokura von der allgemeinen Handlungsvollmacht?",
+    "o": [
+     { "t": "Prokura deckt auch ungewöhnliche Geschäfte und steht im Handelsregister", "ok": true },
+     { "t": "Prokura gilt nur für gewöhnliche Geschäfte des täglichen Betriebs", "ok": false },
+     { "t": "Handlungsvollmacht muss immer ins Handelsregister eingetragen werden", "ok": false },
+     { "t": "Prokura darf auch von einem Angestellten erteilt werden", "ok": false }
+    ],
+    "e": "Prokura erteilt nur der Kaufmann ausdrücklich, sie wird im Handelsregister eingetragen und umfasst alle Geschäfte irgendeines Handelsgewerbes. Die allgemeine Handlungsvollmacht beschränkt sich auf gewöhnliche Geschäfte der Branche und wird nicht eingetragen."
+   },
+   {
+    "q": "Warum ist eine GmbH immer Kaufmann im Sinne des Handelsgesetzbuchs?",
+    "o": [
+     { "t": "Sie ist Formkaufmann allein aufgrund ihrer Rechtsform", "ok": true },
+     { "t": "Weil sie mindestens zehn Mitarbeiter beschäftigen muss", "ok": false },
+     { "t": "Weil ihr Umsatz über einer gesetzlichen Grenze liegt", "ok": false },
+     { "t": "Weil ihre Geschäftsführer eine kaufmännische Ausbildung haben", "ok": false }
+    ],
+    "e": "Kapitalgesellschaften wie GmbH und AG sind Formkaufleute (§ 6 HGB): Die Kaufmannseigenschaft ergibt sich aus der Rechtsform, unabhängig von Art und Umfang des Geschäfts."
+   },
+   {
+    "q": "Was kennzeichnet ein Einliniensystem in der Aufbauorganisation?",
+    "o": [
+     { "t": "Jede Stelle erhält Anweisungen von genau einem Vorgesetzten", "ok": true },
+     { "t": "Jede Stelle hat mehrere fachlich weisungsbefugte Vorgesetzte", "ok": false },
+     { "t": "Beratende Stellen ohne Weisungsrecht unterstützen die Leitung", "ok": false },
+     { "t": "Mitarbeiter unterstehen zugleich Funktions- und Projektleitung", "ok": false }
+    ],
+    "e": "Im Einliniensystem verläuft der Dienstweg eindeutig, jede Stelle hat nur eine vorgesetzte Instanz. Das schafft klare Zuständigkeiten, macht lange Dienstwege aber schwerfällig. Mehrere Vorgesetzte kennzeichnen das Mehrliniensystem."
+   },
+   {
+    "q": "Welche Aufgabe hat eine Stabsstelle, etwa der Datenschutzbeauftragte?",
+    "o": [
+     { "t": "Sie berät die Leitung fachlich, hat aber kein Weisungsrecht", "ok": true },
+     { "t": "Sie führt eine eigene Abteilung mit Weisungsbefugnis", "ok": false },
+     { "t": "Sie ersetzt die Geschäftsführung bei deren Abwesenheit", "ok": false },
+     { "t": "Sie entscheidet über Einstellungen und Kündigungen", "ok": false }
+    ],
+    "e": "Stabsstellen sind Spezialisten, die eine Leitungsstelle beraten und Entscheidungen vorbereiten. Sie haben keine Weisungsbefugnis gegenüber der Linie. So entsteht das Stabliniensystem."
+   },
+   {
+    "q": "Was ist typisch für eine Matrixorganisation?",
+    "o": [
+     { "t": "Mitarbeiter unterstehen zugleich einer Fach- und einer Projekt- oder Produktleitung", "ok": true },
+     { "t": "Jede Stelle hat genau einen Vorgesetzten auf einem eindeutigen Dienstweg", "ok": false },
+     { "t": "Die Geschäftsführung trifft alle Entscheidungen ohne mittlere Ebene", "ok": false },
+     { "t": "Abteilungen arbeiten unabhängig und ohne gemeinsame Leitung", "ok": false }
+    ],
+    "e": "In der Matrixorganisation überlagern sich zwei Dimensionen, etwa Funktionen wie Entwicklung oder Vertrieb und Projekte oder Produkte. Das fördert Abstimmung, erzeugt aber Konflikte, weil zwei Instanzen Anweisungen geben."
+   },
+   {
+    "q": "Was regelt die Ablauforganisation eines Unternehmens?",
+    "o": [
+     { "t": "Die zeitliche und räumliche Abfolge der Arbeitsprozesse", "ok": true },
+     { "t": "Die Gliederung des Unternehmens in Abteilungen und Stellen", "ok": false },
+     { "t": "Die Rechtsform und die Haftung der Eigentümer", "ok": false },
+     { "t": "Die Verteilung des Gewinns auf die Gesellschafter", "ok": false }
+    ],
+    "e": "Die Aufbauorganisation legt fest, wer wofür zuständig ist: Stellen, Abteilungen, Weisungswege. Die Ablauforganisation beschreibt, wie, wann und wo Arbeitsschritte ablaufen, etwa als Prozess- oder Ablaufdiagramm."
+   },
+   {
+    "q": "Was kennzeichnet einen Konzern?",
+    "o": [
+     { "t": "Rechtlich selbstständige Unternehmen stehen unter einheitlicher Leitung", "ok": true },
+     { "t": "Mehrere Unternehmen verschmelzen zu einem einzigen Unternehmen", "ok": false },
+     { "t": "Konkurrenten sprechen Preise ab und bleiben sonst unabhängig", "ok": false },
+     { "t": "Unternehmen arbeiten nur für ein gemeinsames Projekt zusammen", "ok": false }
+    ],
+    "e": "Im Konzern bleiben die Unternehmen rechtlich selbstständig, verlieren aber ihre wirtschaftliche Selbstständigkeit an die einheitliche Leitung, meist durch eine Muttergesellschaft. Bei der Fusion entsteht ein einziges Unternehmen."
+   },
+   {
+    "q": "Was geschieht bei einer Fusion?",
+    "o": [
+     { "t": "Unternehmen verschmelzen, mindestens eines geht rechtlich unter", "ok": true },
+     { "t": "Unternehmen bleiben rechtlich selbstständig und werden nur einheitlich geleitet", "ok": false },
+     { "t": "Konkurrenten vereinbaren gemeinsame Preise und Absatzgebiete", "ok": false },
+     { "t": "Zwei Unternehmen gründen eine gemeinsame Tochter für ein Projekt", "ok": false }
+    ],
+    "e": "Bei der Fusion (Verschmelzung) gehen Unternehmen in einem auf oder bilden ein neues. Größere Fusionen prüft das Bundeskartellamt im Rahmen der Fusionskontrolle."
+   },
+   {
+    "q": "Warum sind Kartelle in Deutschland grundsätzlich verboten?",
+    "o": [
+     { "t": "Absprachen über Preise oder Märkte schränken den Wettbewerb ein", "ok": true },
+     { "t": "Sie führen zwangsläufig zum Verlust der rechtlichen Selbstständigkeit", "ok": false },
+     { "t": "Sie erhöhen die Steuereinnahmen des Staates zu stark", "ok": false },
+     { "t": "Sie verpflichten alle Beteiligten zur Gründung einer AG", "ok": false }
+    ],
+    "e": "Ein Kartell ist eine Absprache rechtlich und weitgehend wirtschaftlich selbstständiger Unternehmen, etwa über Preise, Mengen oder Gebiete. Das Gesetz gegen Wettbewerbsbeschränkungen verbietet das grundsätzlich, weil Kunden höhere Preise zahlen und der Wettbewerb ausfällt."
+   },
+   {
+    "q": "Ein Auftrag bringt 150.000 Euro Ertrag bei 120.000 Euro Aufwand. Wie hoch ist die Wirtschaftlichkeit?",
+    "o": [
+     { "t": "1,25", "ok": true },
+     { "t": "0,8", "ok": false },
+     { "t": "30.000 Euro", "ok": false },
+     { "t": "25 Prozent", "ok": false }
+    ],
+    "e": "Wirtschaftlichkeit = Ertrag / Aufwand = 150.000 / 120.000 = 1,25. Ein Wert über 1 heißt, dass der Auftrag wirtschaftlich war. 30.000 Euro sind der Gewinn, 0,8 der umgekehrte Quotient."
+   },
+   {
+    "q": "Was misst die Produktivität?",
+    "o": [
+     { "t": "Das Verhältnis der Ausbringungsmenge zur Einsatzmenge", "ok": true },
+     { "t": "Das Verhältnis von Gewinn zu eingesetztem Kapital", "ok": false },
+     { "t": "Das Verhältnis von Ertrag zu Aufwand in Euro", "ok": false },
+     { "t": "Den Anteil des Eigenkapitals am Gesamtkapital", "ok": false }
+    ],
+    "e": "Die Produktivität ist eine Mengenkennzahl, etwa erledigte Tickets je Arbeitsstunde. Die Wirtschaftlichkeit vergleicht Werte (Ertrag zu Aufwand), die Rentabilität setzt den Gewinn ins Verhältnis zum Kapital."
+   },
+   {
+    "q": "Ein Betrieb will genau 40 Notebooks einer festen Ausstattung so günstig wie möglich beschaffen. Nach welchem Prinzip handelt er?",
+    "o": [
+     { "t": "Nach dem Minimalprinzip", "ok": true },
+     { "t": "Nach dem Maximalprinzip", "ok": false },
+     { "t": "Nach dem Optimumprinzip", "ok": false },
+     { "t": "Nach dem Solidaritätsprinzip", "ok": false }
+    ],
+    "e": "Beim Minimalprinzip ist das Ziel vorgegeben und der Mitteleinsatz soll möglichst klein sein. Beim Maximalprinzip ist der Mitteleinsatz fest, etwa ein Budget, und das Ergebnis soll möglichst groß werden."
+   },
+   {
+    "q": "Welches Ziel ist ein soziales Unternehmensziel?",
+    "card": false,
+    "o": [
+     { "t": "Eine betriebliche Altersvorsorge für die Belegschaft einführen", "ok": true },
+     { "t": "Den Gewinn im nächsten Geschäftsjahr um mindestens fünf Prozent steigern", "ok": false },
+     { "t": "Den CO2-Ausstoß der Firmenflotte halbieren", "ok": false },
+     { "t": "Den Marktanteil gegenüber Mitbewerbern ausbauen", "ok": false }
+    ],
+    "e": "Soziale Ziele betreffen die Beschäftigten, etwa sichere Arbeitsplätze, Weiterbildung oder Altersvorsorge. Gewinn und Marktanteil sind ökonomische Ziele, weniger Emissionen ein ökologisches Ziel. Zwischen den Zielarten entstehen oft Zielkonflikte."
+   },
+   {
+    "q": "Wer trägt nach dem Arbeitsschutzgesetz die Verantwortung für Sicherheit und Gesundheitsschutz im Betrieb?",
+    "o": [
+     { "t": "Der Arbeitgeber", "ok": true },
+     { "t": "Der Betriebsrat", "ok": false },
+     { "t": "Die Berufsgenossenschaft", "ok": false },
+     { "t": "Jeder Beschäftigte für sich allein", "ok": false }
+    ],
+    "e": "Das Arbeitsschutzgesetz verpflichtet den Arbeitgeber, die erforderlichen Maßnahmen zu treffen und ihre Wirksamkeit zu prüfen. Die Beschäftigten müssen Weisungen befolgen und Gefahren melden, Betriebsrat und Berufsgenossenschaft unterstützen und überwachen."
+   },
+   {
+    "q": "Was ist eine Gefährdungsbeurteilung?",
+    "o": [
+     { "t": "Die Ermittlung der Gefahren an Arbeitsplätzen samt nötiger Schutzmaßnahmen", "ok": true },
+     { "t": "Die jährliche Leistungsbeurteilung der Beschäftigten durch Vorgesetzte", "ok": false },
+     { "t": "Ein Gutachten der Krankenkasse nach einem Arbeitsunfall", "ok": false },
+     { "t": "Die Risikoanalyse einer Bank vor der Vergabe eines Kredits", "ok": false }
+    ],
+    "e": "Nach § 5 ArbSchG muss der Arbeitgeber für jeden Arbeitsplatz die Gefährdungen ermitteln, bewerten, Schutzmaßnahmen festlegen und das dokumentieren. Dazu gehören auch psychische Belastungen und Bildschirmarbeit."
+   },
+   {
+    "q": "Welche Rolle hat ein Sicherheitsbeauftragter im Betrieb?",
+    "o": [
+     { "t": "Er unterstützt bei der Unfallverhütung, trägt aber keine Verantwortung", "ok": true },
+     { "t": "Er ist allein für alle Arbeitsunfälle im Betrieb haftbar", "ok": false },
+     { "t": "Er darf Beschäftigten Weisungen erteilen und sie abmahnen", "ok": false },
+     { "t": "Er ersetzt die Pflicht des Arbeitgebers zum Arbeitsschutz", "ok": false }
+    ],
+    "e": "Sicherheitsbeauftragte sind Beschäftigte, die ehrenamtlich auf Gefahren und Schutzeinrichtungen achten und Kollegen darauf hinweisen. Sie haben weder Weisungsbefugnis noch Verantwortung, diese bleibt beim Arbeitgeber. Ab mehr als 20 Beschäftigten sind sie in der Regel zu bestellen."
+   },
+   {
+    "q": "Was zeigt ein rechteckiges grünes Sicherheitszeichen an?",
+    "o": [
+     { "t": "Rettungswege, Notausgänge oder Erste Hilfe", "ok": true },
+     { "t": "Ein Gebot, etwa Schutzbrille tragen", "ok": false },
+     { "t": "Ein Verbot, etwa Rauchen verboten", "ok": false },
+     { "t": "Eine Warnung, etwa vor elektrischer Spannung", "ok": false }
+    ],
+    "e": "Grün steht für Rettung und Erste Hilfe. Blau und rund bedeutet Gebot, rot umrandet mit Balken Verbot, gelbes Dreieck Warnung. Rot und rechteckig kennzeichnet Brandschutzeinrichtungen wie Feuerlöscher."
+   },
+   {
+    "q": "Was bedeutet ein rundes Sicherheitszeichen mit rotem Rand und rotem Querbalken?",
+    "o": [
+     { "t": "Ein Verbot", "ok": true },
+     { "t": "Ein Gebot", "ok": false },
+     { "t": "Eine Warnung", "ok": false },
+     { "t": "Einen Rettungsweg", "ok": false }
+    ],
+    "e": "Runde Zeichen mit rotem Rand und Querbalken sind Verbotszeichen, etwa Zutritt für Unbefugte verboten. Runde blaue Zeichen sind Gebote, gelbe Dreiecke Warnungen, grüne Rechtecke Rettungszeichen."
+   },
+   {
+    "q": "In welcher Reihenfolge sieht die übliche Brandschutzordnung das Handeln im Brandfall vor?",
+    "o": [
+     { "t": "Brand melden, in Sicherheit bringen, Löschversuch unternehmen", "ok": true },
+     { "t": "Löschversuch unternehmen, Brand melden, in Sicherheit bringen", "ok": false },
+     { "t": "In Sicherheit bringen, Löschversuch unternehmen, Brand melden", "ok": false },
+     { "t": "Brand melden, Löschversuch unternehmen, Fenster öffnen", "ok": false }
+    ],
+    "e": "Der Aushang nach DIN 14096 nennt: Ruhe bewahren, Brand melden, in Sicherheit bringen, Löschversuch unternehmen. Menschenrettung und Alarmierung gehen vor dem Löschen. Fenster und Türen werden geschlossen, nicht geöffnet."
+   },
+   {
+    "q": "Was muss der Arbeitgeber Beschäftigten mit regelmäßiger Bildschirmarbeit anbieten?",
+    "o": [
+     { "t": "Eine Untersuchung der Augen und bei Bedarf eine Bildschirmbrille", "ok": true },
+     { "t": "Eine zusätzliche Urlaubswoche pro Jahr", "ok": false },
+     { "t": "Einen Arbeitsplatz ausschließlich mit Notebook", "ok": false },
+     { "t": "Eine tägliche Arbeitszeit von höchstens vier Stunden am Bildschirm", "ok": false }
+    ],
+    "e": "Nach der Verordnung zur arbeitsmedizinischen Vorsorge ist Bildschirmarbeit ein Anlass für Angebotsvorsorge, dazu gehört eine Untersuchung der Augen. Ist eine spezielle Sehhilfe nötig, die normale Brille nicht genügt, trägt der Arbeitgeber die Kosten."
+   },
+   {
+    "q": "Wann muss der Arbeitgeber einen Arbeitsunfall der Berufsgenossenschaft melden?",
+    "o": [
+     { "t": "Wenn der Verletzte mehr als drei Kalendertage arbeitsunfähig ist", "ok": true },
+     { "t": "Bei jedem Unfall, auch ohne Verletzung", "ok": false },
+     { "t": "Erst wenn der Verletzte länger als sechs Wochen am Stück ausfällt", "ok": false },
+     { "t": "Nur wenn der Verletzte ins Krankenhaus muss", "ok": false }
+    ],
+    "e": "§ 193 SGB VII: Meldepflichtig ist ein Arbeitsunfall, wenn er zum Tod oder zu mehr als drei Tagen Arbeitsunfähigkeit führt. Die Unfallanzeige ist innerhalb von drei Tagen zu erstatten. Kleinere Verletzungen werden im Verbandbuch dokumentiert."
+   },
+   {
+    "q": "Wie viele Ersthelfer muss ein Bürobetrieb mit 100 anwesenden Beschäftigten mindestens haben?",
+    "o": [
+     { "t": "Fünf", "ok": true },
+     { "t": "Einen", "ok": false },
+     { "t": "Zehn", "ok": false },
+     { "t": "Zwanzig", "ok": false }
+    ],
+    "e": "Nach der DGUV Vorschrift 1 braucht ein Betrieb bei 2 bis 20 Anwesenden einen Ersthelfer. Darüber sind es in Verwaltungs- und Handelsbetrieben fünf Prozent, in sonstigen Betrieben zehn Prozent der Anwesenden."
+   },
+   {
+    "q": "Wann muss der Arbeitgeber ein betriebliches Eingliederungsmanagement (BEM) anbieten?",
+    "o": [
+     { "t": "Wenn jemand in zwölf Monaten länger als sechs Wochen arbeitsunfähig war", "ok": true },
+     { "t": "Wenn jemand nach dem Jahresurlaub mehrfach später als vereinbart zurückkehrt", "ok": false },
+     { "t": "Wenn ein neuer Mitarbeiter seine Probezeit beginnt", "ok": false },
+     { "t": "Wenn jemand mehr als drei Tage am Stück krank ist", "ok": false }
+    ],
+    "e": "§ 167 Abs. 2 SGB IX: Bei mehr als sechs Wochen Arbeitsunfähigkeit innerhalb eines Jahres, am Stück oder wiederholt, muss der Arbeitgeber ein BEM anbieten. Ziel ist, die Arbeitsunfähigkeit zu überwinden und neuer vorzubeugen. Die Teilnahme ist freiwillig."
+   },
+   {
+    "q": "Welche Stufe hat nach dem Kreislaufwirtschaftsgesetz Vorrang vor allen anderen?",
+    "o": [
+     { "t": "Die Vermeidung von Abfall", "ok": true },
+     { "t": "Das Recycling", "ok": false },
+     { "t": "Die Verbrennung zur Energiegewinnung", "ok": false },
+     { "t": "Die Beseitigung auf einer Deponie", "ok": false }
+    ],
+    "e": "Die Abfallhierarchie lautet: Vermeidung, Vorbereitung zur Wiederverwendung, Recycling, sonstige Verwertung etwa energetisch, Beseitigung. Für die IT heißt das: Geräte länger nutzen und reparieren, bevor sie recycelt werden."
+   },
+   {
+    "q": "Wie entsorgt ein Betrieb ausgemusterte Notebooks richtig?",
+    "o": [
+     { "t": "Über die Rücknahme nach dem Elektrogesetz, Datenträger vorher sicher löschen", "ok": true },
+     { "t": "Im Restmüll, sobald der Akku entfernt wurde", "ok": false },
+     { "t": "Im Altpapier, weil das Gehäuse überwiegend recycelbar ist", "ok": false },
+     { "t": "Samt aller gespeicherten Daten an einen beliebigen Schrotthändler weiterverkaufen", "ok": false }
+    ],
+    "e": "Elektroaltgeräte gehören nicht in den Hausmüll, sondern zu Rücknahmesystemen oder zertifizierten Entsorgern nach dem ElektroG. Vorher müssen Datenträger nach Datenschutzvorgaben sicher gelöscht oder zerstört werden."
+   },
+   {
+    "q": "Welche drei Dimensionen umfasst Nachhaltigkeit nach dem Drei-Säulen-Modell?",
+    "o": [
+     { "t": "Ökologie, Ökonomie und Soziales", "ok": true },
+     { "t": "Technik, Recht und Politik", "ok": false },
+     { "t": "Produktion, Absatz und Finanzierung", "ok": false },
+     { "t": "Planung, Durchführung und Kontrolle", "ok": false }
+    ],
+    "e": "Nachhaltig wirtschaftet ein Unternehmen, wenn es ökologische, ökonomische und soziale Ziele gleichrangig berücksichtigt, also Umwelt schont, wirtschaftlich bleibt und fair mit Menschen umgeht."
+   },
+   {
+    "q": "Was kennzeichnet die soziale Marktwirtschaft?",
+    "o": [
+     { "t": "Freier Wettbewerb, den der Staat für sozialen Ausgleich ergänzt und lenkt", "ok": true },
+     { "t": "Der Staat plant Produktion und Preise zentral für alle Betriebe", "ok": false },
+     { "t": "Der Markt regelt alles, der Staat greift überhaupt nicht ein", "ok": false },
+     { "t": "Alle Unternehmen gehören dem Staat und den Beschäftigten", "ok": false }
+    ],
+    "e": "In der sozialen Marktwirtschaft steuern Angebot und Nachfrage die Wirtschaft. Der Staat sichert den Wettbewerb und sorgt für sozialen Ausgleich, etwa durch Sozialversicherung, Kündigungsschutz oder progressive Steuern."
+   },
+   {
+    "q": "Wodurch unterscheidet sich die Zentralverwaltungswirtschaft von der freien Marktwirtschaft?",
+    "o": [
+     { "t": "Eine staatliche Behörde plant Produktion, Mengen und Preise", "ok": true },
+     { "t": "Unternehmen dürfen ihre Preise frei festsetzen", "ok": false },
+     { "t": "Der Wettbewerb zwischen Anbietern ist besonders stark", "ok": false },
+     { "t": "Private Haushalte entscheiden allein und direkt über die gesamte Produktion", "ok": false }
+    ],
+    "e": "In der Zentralverwaltungswirtschaft legt ein staatlicher Plan fest, was, wie viel und zu welchem Preis produziert wird, die Produktionsmittel sind meist in Staatsbesitz. In der Marktwirtschaft entscheiden Unternehmen und Haushalte über den Markt."
+   },
+   {
+    "q": "Welche Aufgabe hat das Bundeskartellamt?",
+    "o": [
+     { "t": "Es schützt den Wettbewerb, verfolgt Kartelle und prüft Fusionen", "ok": true },
+     { "t": "Es legt die Leitzinsen für den Euroraum fest", "ok": false },
+     { "t": "Es zieht die Beiträge zur Sozialversicherung ein", "ok": false },
+     { "t": "Es trägt alle neu gegründeten Unternehmen in das Handelsregister ein", "ok": false }
+    ],
+    "e": "Das Bundeskartellamt setzt das Gesetz gegen Wettbewerbsbeschränkungen durch: Es verfolgt verbotene Absprachen, kontrolliert größere Zusammenschlüsse und den Missbrauch von Marktmacht. Die Leitzinsen setzt die Europäische Zentralbank."
+   },
+   {
+    "q": "Was ist eine typische Folge der Globalisierung für Unternehmen?",
+    "o": [
+     { "t": "Mehr internationaler Wettbewerb und weltweit verteilte Lieferketten", "ok": true },
+     { "t": "Weniger Konkurrenz, weil sich die nationalen Märkte zunehmend abschotten", "ok": false },
+     { "t": "Ein Ende des Handels zwischen den Kontinenten", "ok": false },
+     { "t": "Einheitliche Löhne in allen Ländern der Welt", "ok": false }
+    ],
+    "e": "Globalisierung bedeutet zunehmende weltweite Verflechtung von Märkten. Unternehmen gewinnen neue Absatzmärkte und günstigere Bezugsquellen, stehen aber in härterem Wettbewerb und hängen von weltweiten Lieferketten ab."
+   },
+   {
+    "q": "Welche vier Grundfreiheiten gelten im europäischen Binnenmarkt?",
+    "o": [
+     { "t": "Freier Waren-, Personen-, Dienstleistungs- und Kapitalverkehr", "ok": true },
+     { "t": "Freie Wahl der Währung, des Steuerrechts, der Sprache und der Schule", "ok": false },
+     { "t": "Freier Zugang zu Sozialleistungen, Renten, Krediten und Wohnungen", "ok": false },
+     { "t": "Freie Preisbildung, Lohnfindung, Zinsfestsetzung und Gewerbewahl", "ok": false }
+    ],
+    "e": "Im EU-Binnenmarkt dürfen Waren, Personen, Dienstleistungen und Kapital grundsätzlich ohne Grenzkontrollen und Zölle zirkulieren. Für Beschäftigte heißt das etwa: Sie können in jedem EU-Land arbeiten."
+   },
+   {
+    "q": "Was verlangt das Sozialstaatsprinzip des Grundgesetzes vom Staat?",
+    "o": [
+     { "t": "Für soziale Sicherheit und sozialen Ausgleich zu sorgen", "ok": true },
+     { "t": "Alle Unternehmen zu verstaatlichen und Löhne festzulegen", "ok": false },
+     { "t": "Jedem Bürger ein gleich hohes Einkommen zu zahlen", "ok": false },
+     { "t": "Sich aus der Wirtschaft vollständig herauszuhalten", "ok": false }
+    ],
+    "e": "Art. 20 GG beschreibt die Bundesrepublik als demokratischen und sozialen Bundesstaat. Der Staat muss für soziale Gerechtigkeit und Sicherheit sorgen, etwa durch Sozialversicherung, Grundsicherung und Arbeitsschutz."
+   },
+   {
+    "q": "Was bedeutet das Bundesstaatsprinzip?",
+    "o": [
+     { "t": "Staatliche Aufgaben sind zwischen Bund und Ländern aufgeteilt", "ok": true },
+     { "t": "Alle Gesetze werden ausschließlich vom Bundestag in Berlin beschlossen", "ok": false },
+     { "t": "Die Länder dürfen eigene Währungen ausgeben", "ok": false },
+     { "t": "Der Bundespräsident regiert die Länder direkt", "ok": false }
+    ],
+    "e": "Deutschland ist föderal aufgebaut: Bund und Länder haben eigene Staatsgewalt und eigene Zuständigkeiten. Bildung und Schulen sind etwa Ländersache, Außenpolitik und Verteidigung Sache des Bundes."
+   }
+  ]
+ },
  "ports": {
   "name": "Ports & Sockets",
   "q": [
@@ -22418,12 +23310,15 @@ function orderedCatKeys(){
     return collator.compare(POOLS[a].name, POOLS[b].name);
   });
 }
+// Zufällig mischt nur den AP1-Stoff; Pools mit ap2:true bleiben außen vor.
+const ZUFALL_KEYS = Object.keys(POOLS).filter(k => !POOLS[k].ap2);
+
 // ---- Hauptthemen: fasst die Kategorien zu aufklappbaren Gruppen zusammen ----
 // Die Zuordnung ist fachlich gedacht, nicht alphabetisch: verwandte Kategorien
 // stehen beieinander, damit die Auswahl auf einen Blick überschaubar bleibt.
 const CAT_GROUPS = [
-  { id:'pruefung', titel:'AP1 | Alles', offen:true,
-    keys:['ap1','__random__'] },
+  { id:'pruefung', titel:'AP1 | AP2 WiSo | Alles', offen:true,
+    keys:['ap1','wiso','__random__'] },
   { id:'netz', titel:'Netzwerktechnik & Protokolle',
     keys:['osi','tcpip','ip','routing','vlan','wlan','vpn','dnsdhcp','ethernet',
           'ports','protokolle','drill','header','mux','ausdehnung','topo','fddi',
@@ -22441,7 +23336,7 @@ const CAT_GROUPS = [
 function makeChip(key){
   const chip = document.createElement('div');
   if(key === '__random__'){
-    const totalAll = Object.keys(POOLS).reduce((s,k)=>s+POOLS[k].q.length,0);
+    const totalAll = ZUFALL_KEYS.reduce((s,k)=>s+POOLS[k].q.length,0);
     chip.className = 'cat-chip cat-random';
     chip.dataset.key = '__random__';
     chip.innerHTML = '<div class="cat-box">&#10003;</div><span class="cat-name">Zufällig</span><span class="cat-count">quer über alle '+totalAll+'</span>';
@@ -22601,7 +23496,7 @@ function refreshSelState(){
   if(n === 0){ selHint.textContent = 'Keine Kategorie gewählt'; selHint.classList.remove('warn'); }
   else if(randomActive){
     // Im Karteikartenmodus zählen nur die dort nutzbaren Fragen
-    const totalAll = Object.keys(POOLS).reduce((s,k)=>s+fragenImModus(k),0);
+    const totalAll = ZUFALL_KEYS.reduce((s,k)=>s+fragenImModus(k),0);
     const qc = quizScope === 'all' ? totalAll : Math.min(quizScope, totalAll);
     const lang = qc > LANG_AB;
     selHint.textContent = 'Zufällig · ' + qc + ' Fragen quer über alle Kategorien' + (lang ? ' · langer Durchlauf' : '');
@@ -22678,7 +23573,7 @@ function updateChipCounts(){
     if(!feld) return;
     if(key === '__random__'){
       let summe = 0;
-      Object.keys(POOLS).forEach(k => { summe += fragenImModus(k); });
+      ZUFALL_KEYS.forEach(k => { summe += fragenImModus(k); });
       feld.textContent = 'quer über alle ' + summe;
       return;
     }
@@ -22729,7 +23624,7 @@ function buildRun(){
   activeCats = Array.from(selected);
   if(selected.has('__random__')){
     let pool = [];
-    Object.keys(POOLS).forEach(key => {
+    ZUFALL_KEYS.forEach(key => {
       POOLS[key].q.forEach(qObj => pool.push({ catName: POOLS[key].name, obj: qObj }));
     });
     pool = shuffle(pool);
