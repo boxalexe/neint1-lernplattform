@@ -197,7 +197,11 @@
         zeilen.forEach((z, n) => tText(ctx, z, cx, y + 68 + n * (gr + 3), ink, gr, '700', true));
         break;
       }
-      case 'system': ctx.beginPath(); ctx.rect(x, y, w, h); ctx.fillStyle = s.fuell; ctx.globalAlpha = a * 0.5; ctx.fill(); ctx.globalAlpha = a; ctx.stroke(); tText(ctx, zeilen[0], x + 10, y + gr + 6, ink, gr, '700'); break;
+      case 'system':
+        // Rahmen oder Schwimmbahn: hl tönt die Fläche (aktive Bahn), Schrift und Linie bleiben ruhig
+        ctx.beginPath(); ctx.rect(x, y, w, h); ctx.fillStyle = s.fuell; ctx.globalAlpha = a * 0.5; ctx.fill(); ctx.globalAlpha = a;
+        if (hl > 0.01) { ctx.fillStyle = s.hlBg; ctx.globalAlpha = a * Math.min(1, hl); ctx.fill(); ctx.globalAlpha = a; }
+        ctx.strokeStyle = s.ink; ctx.lineWidth = 1.6; ctx.stroke(); tText(ctx, zeilen[0], x + 10, y + gr + 6, s.ink, gr, '700'); break;
       case 'notiz': {
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w - 12, y); ctx.lineTo(x + w, y + 12); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath(); fuell();
         ctx.beginPath(); ctx.moveTo(x + w - 12, y); ctx.lineTo(x + w - 12, y + 12); ctx.lineTo(x + w, y + 12); ctx.stroke();

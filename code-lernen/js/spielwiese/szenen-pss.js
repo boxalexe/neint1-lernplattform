@@ -20,12 +20,14 @@
     const seq = [];
     for (let k = 0; k <= i && k < (all || []).length; k++) {
       const e = all[k]; if (e.end) continue;
-      const id = zuK[e.line + 1]; if (id && seq[seq.length - 1] !== id) seq.push(id);
+      const id = (o.knotenVon && o.knotenVon(e)) || zuK[e.line + 1]; if (id && seq[seq.length - 1] !== id) seq.push(id);
     }
-    if (ev && ev.end && o.ende && seq[seq.length - 1] !== o.ende) seq.push(o.ende);
+    // ende: Knoten-ID oder { letzterKnoten: endknoten, '*': sonst } (Pfadende hinter einem Zweig, Aktivitätsende sonst)
+    const endId = o.ende && typeof o.ende === 'object' ? o.ende[seq[seq.length - 1]] || o.ende['*'] : o.ende;
+    if (ev && ev.end && endId && !(ev.error) && seq[seq.length - 1] !== endId) seq.push(endId);
     // vor: { knoten: vorgänger } für Sprünge, die im Code früher kommen als im Bild (Aufruf eines Unterprogramms)
     const cur = seq[seq.length - 1] || null, prev = (o.vor && o.vor[cur]) || (seq.length > 1 ? seq[seq.length - 2] : o.start || null);
-    const ohne = new Set(basis.knoten.filter((k) => !(k.zeilen || []).length && k.id !== o.ende && k.id !== o.start).map((k) => k.id));
+    const ohne = new Set(basis.knoten.filter((k) => !(k.zeilen || []).length && !k.endknoten && k.id !== o.start).map((k) => k.id));
     const knoten = basis.knoten.map((k) => Object.assign({}, k, { hl: k.id === cur ? 1 : 0 }));
     const kanten = (basis.kanten || []).map((e) => Object.assign({}, e, { hl: 0 }));
     if (prev && cur && prev !== cur) {
@@ -414,6 +416,244 @@
         { t: '`SOLANGE hoehe > 0 … ENDE SOLANGE`', warum: 'Das ist kopfgesteuert: Geprüft würde vor der ersten Eingabe, die es noch gar nicht gibt. Im PAP kommt die Eingabe zuerst.' }
       ],
       erklaerung: 'Durchführungsbedingung (Raute: „ja, nochmal“) und Abbruchbedingung (`BIS`: „fertig, wenn …“) sind Gegenteile. Aus `<=` wird `>`, aus `<` wird `>=`.'
+    }
+  });
+
+  /* =====================================================================================================
+   * IT-Fabrik · Aktivitätsdiagramm: Checkout mit Schwimmbahnen (Kunde, Onlineshop, Lager), Entscheidung,
+   * Gabelung und Synchronisation. Jede Bahn ist eine Funktion: Welche Bahn leuchtet, entscheidet die Funktion, die läuft.
+   * ===================================================================================================== */
+  const AKT_PSEUDO = [
+    'FUNKTION shop(aktion)',
+    '  AUSGABE "Shop:", aktion',
+    'ENDE FUNKTION',
+    'FUNKTION lager(aktion)',
+    '  AUSGABE "Lager:", aktion',
+    'ENDE FUNKTION',
+    'menge <- [2, 1]',
+    'bestand <- [5, 3]',
+    'fehlt <- 0',
+    'i <- 0',
+    'SOLANGE i < LÄNGE(menge)',
+    '  WENN bestand[i] < menge[i] DANN',
+    '    fehlt <- fehlt + 1',
+    '  ENDE WENN',
+    '  i <- i + 1',
+    'ENDE SOLANGE',
+    'WENN fehlt > 0 DANN',
+    '  lager("Fehlbestand " + fehlt)',
+    'SONST',
+    '  shop("Zahlung gebucht")',
+    '  lager("Paket gepackt")',
+    '  shop("Rechnung gemailt")',
+    '  shop("Bestellung abgeschlossen")',
+    'ENDE WENN'
+  ];
+  const AKT_JAVA = (name) => [
+    'public class ' + name + ' {',
+    '    static void shop(String aktion) {  @1',
+    '        System.out.println("Shop: " + aktion);  @2',
+    '    }  @3',
+    '',
+    '    static void lager(String aktion) {  @4',
+    '        System.out.println("Lager: " + aktion);  @5',
+    '    }  @6',
+    '',
+    '    public static void main(String[] args) {',
+    '        int[] menge = {2, 1};  @7',
+    '        int[] bestand = {5, 3};  @8',
+    '        int fehlt = 0;  @9',
+    '        int i = 0;  @10',
+    '        while (i < menge.length) {  @11',
+    '            if (bestand[i] < menge[i]) {  @12',
+    '                fehlt = fehlt + 1;  @13',
+    '            }  @14',
+    '            i = i + 1;  @15',
+    '        }  @16',
+    '        if (fehlt > 0) {  @17',
+    '            lager("Fehlbestand " + fehlt);  @18',
+    '        } else {  @19',
+    '            shop("Zahlung gebucht");  @20',
+    '            lager("Paket gepackt");  @21',
+    '            shop("Rechnung gemailt");  @22',
+    '            shop("Bestellung abgeschlossen");  @23',
+    '        }  @24',
+    '    }',
+    '}'
+  ];
+  const AKT_PY = [
+    'def shop(aktion):  @1',
+    '    print("Shop:", aktion)  @2',
+    '',
+    '',
+    'def lager(aktion):  @4',
+    '    print("Lager:", aktion)  @5',
+    '',
+    '',
+    'menge = [2, 1]  @7',
+    'bestand = [5, 3]  @8',
+    'fehlt = 0  @9',
+    'i = 0  @10',
+    'while i < len(menge):  @11',
+    '    if bestand[i] < menge[i]:  @12',
+    '        fehlt = fehlt + 1  @13',
+    '    i = i + 1  @15',
+    'if fehlt > 0:  @17',
+    '    lager("Fehlbestand " + str(fehlt))  @18',
+    'else:  @19',
+    '    shop("Zahlung gebucht")  @20',
+    '    lager("Paket gepackt")  @21',
+    '    shop("Rechnung gemailt")  @22',
+    '    shop("Bestellung abgeschlossen")  @23'
+  ];
+  const AKT_BAHN = { kunde: 'l1', shop: 'l2', lager: 'l3' };
+  function aktBasis() {
+    const knoten = [
+      { id: 'l1', art: 'system', x: 0, y: 0, w: 928, h: 88, gr: 12, text: 'Kunde' },
+      { id: 'l2', art: 'system', x: 0, y: 88, w: 928, h: 94, gr: 12, text: 'Onlineshop' },
+      { id: 'l3', art: 'system', x: 0, y: 182, w: 928, h: 94, gr: 12, text: 'Lager' },
+      { id: 'start', art: 'start', x: 30, y: 48, w: 20, h: 20 },
+      { id: 'absenden', art: 'aktion', x: 70, y: 40, w: 170, h: 36, gr: 12, text: 'Bestellung absenden', zeilen: [7, 8], bahn: 'l1' },
+      { id: 'pruefen', art: 'aktion', x: 100, y: 114, w: 160, h: 42, gr: 12, text: 'Bestand je Position\nprüfen', zeilen: [9, 10, 11, 12, 13, 15], bahn: 'l2' },
+      { id: 'raute', art: 'raute', x: 290, y: 110, w: 90, h: 50, gr: 11, text: 'alles\nda?', zeilen: [17], bahn: 'l2' },
+      { id: 'zahlung', art: 'aktion', x: 418, y: 115, w: 118, h: 40, gr: 12, text: 'Zahlung\nbuchen', zeilen: [20], arg: 'Zahlung gebucht', bahn: 'l2' },
+      { id: 'fork', art: 'balken', x: 556, y: 100, w: 6, h: 166 },
+      { id: 'rechnung', art: 'aktion', x: 584, y: 115, w: 136, h: 40, gr: 12, text: 'Rechnung\nmailen', zeilen: [22], arg: 'Rechnung gemailt', bahn: 'l2' },
+      { id: 'packen', art: 'aktion', x: 584, y: 208, w: 136, h: 40, gr: 12, text: 'Paket\npacken', zeilen: [21], arg: 'Paket gepackt', bahn: 'l3' },
+      { id: 'join', art: 'balken', x: 742, y: 100, w: 6, h: 166 },
+      { id: 'abschl', art: 'aktion', x: 770, y: 115, w: 148, h: 40, gr: 12, text: 'Bestellung\nabschließen', zeilen: [23], arg: 'Bestellung abgeschlossen', bahn: 'l2' },
+      { id: 'ende', art: 'ende', x: 833, y: 217, w: 24, h: 24, endknoten: true },
+      { id: 'fehl', art: 'aktion', x: 270, y: 208, w: 130, h: 40, gr: 12, text: 'Fehlbestand\nmelden', zeilen: [18], arg: 'Fehlbestand', bahn: 'l3' },
+      { id: 'pende', art: 'pende', x: 428, y: 218, w: 22, h: 22, endknoten: true }
+    ];
+    const kanten = [
+      { id: 'k1', von: 'start', nach: 'absenden', art: 'pfeil' },
+      { id: 'k2', von: 'absenden', nach: 'pruefen', art: 'pfeil' },
+      { id: 'k3', von: 'pruefen', nach: 'raute', art: 'pfeil' },
+      { id: 'k4', von: 'raute', nach: 'zahlung', art: 'pfeil', text: '[ja]', dy: -14, gr: 11 },
+      { id: 'k5', von: 'raute', nach: 'fehl', art: 'pfeil', text: '[nein]', dx: 30, gr: 11 },
+      { id: 'k6', von: 'fehl', nach: 'pende', art: 'pfeil' },
+      { id: 'k7', von: 'zahlung', nach: 'fork', art: 'pfeil', punkte: [[556, 135]] },
+      { id: 'k8', von: 'fork', nach: 'rechnung', art: 'pfeil', punkte: [[562, 135]] },
+      { id: 'k9', von: 'fork', nach: 'packen', art: 'pfeil', punkte: [[562, 228]] },
+      { id: 'k10', von: 'rechnung', nach: 'join', art: 'pfeil', punkte: [[742, 135]] },
+      { id: 'k11', von: 'packen', nach: 'join', art: 'pfeil', punkte: [[742, 228]] },
+      { id: 'k12', von: 'join', nach: 'abschl', art: 'pfeil', punkte: [[748, 135]] },
+      { id: 'k13', von: 'abschl', nach: 'ende', art: 'pfeil' }
+    ];
+    return { id: 'tafel', x: 16, y: 34, w: 928, h: 302, titel: 'LEITSTAND · AKTIVITÄTSDIAGRAMM CHECKOUT', knoten, kanten };
+  }
+  const aktFunktion = (e) => { const sc = e && e.scopes[e.scopes.length - 1]; const m = sc && sc.name && /^(\w+)\("(.*)"\)$/.exec(sc.name); return m ? { fn: m[1], arg: m[2] } : null; };
+  function aktBild(v, ev, i, all, x, gut) {
+    const basis = aktBasis();
+    const knotenVon = (e) => { const f = aktFunktion(e); if (!f) return null; const k = basis.knoten.find((n) => n.arg && f.arg.indexOf(n.arg) === 0); return k ? k.id : null; };
+    const t = fluss(basis, ev, i, all, { start: 'start', ende: { fehl: 'pende', '*': 'ende' }, knotenVon });
+    // Bahn: die Funktion, die gerade läuft; im Hauptprogramm die Bahn des aktiven Knotens
+    const f = aktFunktion(ev), akt = t.knoten.find((k) => k.id === t.aktiv);
+    const bahn = f && AKT_BAHN[f.fn] ? AKT_BAHN[f.fn] : akt && akt.bahn;
+    t.knoten.forEach((k) => { if (k.art === 'system') k.hl = k.id === bahn ? 0.35 : 0; });
+    t.knoten.push(varNotiz(v, ['menge', 'bestand', 'i', 'fehlt'], { x: 262, y: 6, w: 196, h: 76 }));
+    t.knoten.push(Object.assign(ausNotiz(ev, { x: 470, y: 4, w: 250, h: 80 }, 4), { gr: 11 }));
+    const z = { teile: [], stationen: [], ablagen: [], laeuft: 0, bannerY: 346, warn: '', ok: '', tafel: t };
+    if (x && x.versuch) ende(z, ev, x, gut);
+    return z;
+  }
+  // Challenge: was die Antwort über den Synchronisationsbalken behauptet, auf der Tafel nachgestellt
+  function aktVorschau(w) {
+    const t = aktBasis(), an = (ids, wert) => t.knoten.forEach((k) => { if (ids.includes(k.id)) k.hl = wert; });
+    const hl = [['packen', 'rechnung', 'abschl'], ['packen', 'abschl'], ['fork', 'packen'], ['zahlung', 'abschl']][w];
+    an(hl, 1);
+    if (w === 1 || w === 2) t.knoten.find((k) => k.id === 'rechnung').aus = 1;
+    if (w === 3) ['packen', 'rechnung'].forEach((id) => { t.knoten.find((k) => k.id === id).aus = 1; });
+    t.knoten.push({ id: 'claim', art: 'notiz', x: 262, y: 6, w: 458, h: 46, gr: 12, text: 'Laut Antwort:\n' + [
+      'Abschließen erst, wenn Paket UND Rechnung fertig sind',
+      'Abschließen, sobald der schnellere Strang fertig ist',
+      'Am Balken entscheidet sich, welcher Strang läuft',
+      'Abschließen gleich nach der Zahlung, die Stränge danach'][w] });
+    return { teile: [], stationen: [], ablagen: [], laeuft: 0, bannerY: 346, warn: '', ok: '', tafel: t };
+  }
+  SW.szene({
+    welt: 'factory', thema: 'pss-aktivitaet',
+    titel: 'Checkout im Aktivitätsdiagramm',
+    kurz: 'Am Leitstand hängt der Ablauf einer Bestellung als **Aktivitätsdiagramm**. Die **Schwimmbahnen** zeigen, wer handelt: Kunde, Onlineshop oder Lager. Die **Raute** entscheidet (entweder oder), der **Balken** teilt den Ablauf in Stränge, die gleichzeitig laufen dürfen (sowohl als auch), und der zweite Balken wartet, bis beide fertig sind. Im Code ist jede Bahn eine Funktion, die Tafel zeigt, welche gerade läuft.',
+    pseudo: AKT_PSEUDO.join('\n'),
+    faelle: [
+      { name: 'Alles auf Lager' },
+      { name: 'Fehlbestand', ersetze: [['5, 3', '1, 0']] }
+    ],
+    languages: { java: AKT_JAVA('Checkout'), python: AKT_PY },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return aktVorschau(x.wahl);
+      return aktBild(v, ev, i, all, x);
+    },
+    hud(v, ev) { const f = aktFunktion(ev); return [['Bahn', f ? (f.fn === 'shop' ? 'Onlineshop' : 'Lager') : '–'], ['fehlt', fmt(v && v.fehlt)]]; },
+    metapher: 'Das Aktivitätsdiagramm ist der **Laufzettel** einer Bestellung durch die Halle. Jede Bahn ist eine Abteilung. Die Raute ist eine Weiche: Das Teil fährt genau einen Weg. Der Balken ist ein Verteiler: Ab hier arbeiten Versand und Buchhaltung gleichzeitig, und am zweiten Balken wartet der Packtisch, bis beide Papiere da sind.',
+    beruf: 'Merksatz für die Prüfung: **Raute = entweder oder** (genau ein Ausgang, Bedingungen in eckigen Klammern, sie schließen sich aus und decken alle Fälle ab). **Balken = sowohl als auch** (alle Ausgänge laufen). **Kreis mit Punkt** beendet die ganze Aktivität, **Kreis mit X** nur einen Pfad.',
+    notizen: {
+      1: { bild: 'Die Bahn „Onlineshop“ als Funktion.' },
+      4: { bild: 'Die Bahn „Lager“ als Funktion.' },
+      7: { bild: 'Der Kunde schickt die Bestellung: Mengen je Position.' },
+      8: { bild: 'Der Bestand im Lager je Position.' },
+      11: { bild: 'Die Aktion „Bestand je Position prüfen“ geht alle Positionen durch.' },
+      17: { bild: 'Raute: [ja] alles da, [nein] Fehlbestand. Genau ein Weg.', beruf: 'Die Bedingungen an den Ausgängen schließen sich aus und decken alle Fälle ab: `fehlt > 0` gegen `fehlt = 0`.' },
+      18: { bild: 'Fehlbestand: Dieser Pfad endet am Kreis mit X.' },
+      20: { bild: 'Zahlung buchen, dann der Gabelungsbalken.' },
+      21: { bild: 'Strang 1 nach der Gabelung: Das Lager packt.', beruf: 'Im Programm laufen die beiden Stränge nacheinander. Das Diagramm sagt: Die Reihenfolge ist egal, sie dürfen auch gleichzeitig laufen.' },
+      22: { bild: 'Strang 2 nach der Gabelung: Der Shop mailt die Rechnung.' },
+      23: { bild: 'Erst nach dem Synchronisationsbalken: Beide Stränge sind fertig.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Entweder oder, aber vollständig',
+        text: 'Ergänze die beiden Entscheidungen: Eine Position fehlt, wenn der Bestand kleiner ist als die bestellte Menge. Und der Fehlbestand-Pfad soll genommen werden, sobald mindestens eine Position fehlt.',
+        geruest: AKT_PSEUDO.slice(0, 11).concat(['  WENN ... DANN'], AKT_PSEUDO.slice(12, 16), ['WENN ... DANN'], AKT_PSEUDO.slice(17)).join('\n'),
+        vorschlaege: [
+          ['bestand[i] < menge[i]', 'bestand[i] <= menge[i]', 'bestand[i] > menge[i]'],
+          ['fehlt > 0', 'fehlt >= 0', 'fehlt = 1']
+        ],
+        faelle: [
+          { name: 'Alles da', aus: 'Shop: Zahlung gebucht\nLager: Paket gepackt\nShop: Rechnung gemailt\nShop: Bestellung abgeschlossen' },
+          { name: 'Bestand genau gleich', ersetze: [['5, 3', '2, 1']], aus: 'Shop: Zahlung gebucht\nLager: Paket gepackt\nShop: Rechnung gemailt\nShop: Bestellung abgeschlossen' },
+          { name: 'Zwei fehlen', ersetze: [['5, 3', '1, 0']], aus: 'Lager: Fehlbestand 2' }
+        ],
+        loesung: AKT_PSEUDO.join('\n'),
+        java: ohneMarken(AKT_JAVA('Entscheidung')), python: ohneMarken(AKT_PY),
+        bild(v, ev, i, all, x) { return aktBild(v, ev, i, all, x, 'GENAU EIN WEG, FÜR JEDEN FALL'); },
+        hud(v) { return [['i', fmt(v && v.i)], ['fehlt', fmt(v && v.fehlt)]]; },
+        tipp: 'Liegen genau so viele Teile im Lager, wie bestellt sind, fehlt nichts. Und der Fehlbestand-Pfad gilt für eine fehlende Position genauso wie für zwei.',
+        erklaerung: '`bestand[i] < menge[i]` meldet nur echte Lücken; `<=` hält schon einen genau passenden Bestand für zu klein, `>` dreht die Frage um. `fehlt > 0` nimmt den Fehlbestand-Pfad ab der ersten Lücke. `fehlt >= 0` ist immer wahr, dann würde nie verschickt. `fehlt = 1` übersieht zwei Lücken. An einer Raute müssen die Bedingungen alle Fälle abdecken und sich ausschließen.'
+      },
+      {
+        titel: 'Jede Aktion in ihrer Bahn',
+        text: 'Die Schwimmbahnen legen fest, wer handelt: Den Fehlbestand meldet das Lager, und das Paket packt auch das Lager. Ergänze die beiden Aufrufe so, dass jede Aktion in der richtigen Bahn landet.',
+        geruest: AKT_PSEUDO.slice(0, 17).concat(['  ...'], AKT_PSEUDO.slice(18, 20), ['  ...'], AKT_PSEUDO.slice(21)).join('\n'),
+        vorschlaege: [
+          ['lager("Fehlbestand " + fehlt)', 'shop("Fehlbestand " + fehlt)', 'lager("Fehlbestand")'],
+          ['lager("Paket gepackt")', 'shop("Paket gepackt")', 'lager("Rechnung gemailt")']
+        ],
+        faelle: [
+          { name: 'Alles da', aus: 'Shop: Zahlung gebucht\nLager: Paket gepackt\nShop: Rechnung gemailt\nShop: Bestellung abgeschlossen' },
+          { name: 'Zwei fehlen', ersetze: [['5, 3', '1, 0']], aus: 'Lager: Fehlbestand 2' }
+        ],
+        loesung: AKT_PSEUDO.join('\n'),
+        java: ohneMarken(AKT_JAVA('Bahnen')), python: ohneMarken(AKT_PY),
+        bild(v, ev, i, all, x) { return aktBild(v, ev, i, all, x, 'JEDE AKTION IN IHRER BAHN'); },
+        hud(v, ev) { const f = aktFunktion(ev); return [['Bahn', f ? (f.fn === 'shop' ? 'Onlineshop' : 'Lager') : '–']]; },
+        tipp: 'Die Funktion bestimmt die Bahn, der Text die Aktion. Beim Fehlbestand gehört die Zahl dazu.',
+        erklaerung: '`lager("Fehlbestand " + fehlt)` meldet in der Lagerbahn, wie viele Positionen fehlen; `shop(…)` legt die Meldung in die falsche Bahn, `lager("Fehlbestand")` lässt die Zahl weg. `lager("Paket gepackt")` packt im Lager; `shop("Paket gepackt")` ließe den Shop packen, und `lager("Rechnung gemailt")` macht im Lager die Aufgabe des Shops, das Paket bleibt ungepackt.'
+      }
+    ],
+    falle: 'Raute und Balken nicht verwechseln: Nach einer Raute läuft **ein** Weg, nach einem Balken laufen **alle**. Und „Bestellung abschließen“ darf erst hinter dem zweiten Balken stehen, sonst ist die Bestellung fertig, bevor Paket und Rechnung fertig sind.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Paket packen und Rechnung mailen laufen nach der Gabelung parallel. Wann startet „Bestellung abschließen“ hinter dem Synchronisationsbalken? Beim Auswählen stellt die Tafel nach, was die Antwort behauptet.',
+      optionen: [
+        { t: 'Erst wenn sowohl das Paket gepackt als auch die Rechnung gemailt ist', ok: true, warum: 'Der Synchronisationsbalken wartet auf alle eingehenden Stränge.' },
+        { t: 'Sobald der schnellere der beiden Stränge am Balken ankommt', warum: 'Dann wäre die Bestellung abgeschlossen, während die Rechnung noch fehlt. Der Balken wartet auf alle.' },
+        { t: 'Der Balken entscheidet, welcher der beiden Stränge überhaupt läuft', warum: 'Das tut eine Raute. Nach einem Gabelungsbalken laufen alle Stränge.' },
+        { t: 'Gleich nach der Zahlung; die beiden Stränge laufen danach weiter', warum: '„Abschließen“ steht hinter dem Synchronisationsbalken, also nach beiden Strängen.' }
+      ],
+      erklaerung: 'Gabelung: ein Eingang, mehrere Ausgänge, alle laufen. Synchronisation: mehrere Eingänge, ein Ausgang, weiter erst, wenn alle da sind.'
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);
