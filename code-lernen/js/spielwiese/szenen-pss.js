@@ -1703,4 +1703,169 @@
       erklaerung: 'Präsentation zeigt, Logik entscheidet und rechnet, Datenhaltung speichert. Neue Regeln wie Kurtaxe, Rabatt oder Versand landen in der Logikschicht.'
     }
   });
+
+  /* =====================================================================================================
+   * Küstenflug · KISS und benannte Konstanten: Die Tankrechnung mit Namen statt magischer Zahlen. Das Klemmbrett zeigt die
+   * Konstanten, die Formel mit Namen und Werten, daneben dieselbe Formel ohne Namen, und die Tankanzeige.
+   * ===================================================================================================== */
+  const KS_PSEUDO = (verbrauch, tank) => [
+    'RESERVE_MIN <- 45',
+    'VERBRAUCH_PRO_MIN <- ' + verbrauch,
+    'TANK_MAX <- ' + tank,
+    'flugzeit <- 110',
+    'kerosin <- (flugzeit + RESERVE_MIN) * VERBRAUCH_PRO_MIN',
+    'WENN kerosin <= TANK_MAX DANN',
+    '  AUSGABE "Tanken:", kerosin, "kg, nonstop"',
+    'SONST',
+    '  AUSGABE "Bedarf:", kerosin, "kg, Zwischenlandung"',
+    'ENDE WENN'
+  ];
+  const KS_JAVA = (name, verbrauch, tank) => [
+    'public class ' + name + ' {',
+    '    static final int RESERVE_MIN = 45;  @1',
+    '    static final int VERBRAUCH_PRO_MIN = ' + verbrauch + ';  @2',
+    '    static final int TANK_MAX = ' + tank + ';  @3',
+    '',
+    '    public static void main(String[] args) {',
+    '        int flugzeit = 110;  @4',
+    '        int kerosin = (flugzeit + RESERVE_MIN) * VERBRAUCH_PRO_MIN;  @5',
+    '        if (kerosin <= TANK_MAX) {  @6',
+    '            System.out.println("Tanken: " + kerosin + " kg, nonstop");  @7',
+    '        } else {  @8',
+    '            System.out.println("Bedarf: " + kerosin + " kg, Zwischenlandung");  @9',
+    '        }  @10',
+    '    }',
+    '}'
+  ];
+  const KS_PY = (verbrauch, tank) => [
+    'RESERVE_MIN = 45  @1',
+    'VERBRAUCH_PRO_MIN = ' + verbrauch + '  @2',
+    'TANK_MAX = ' + tank + '  @3',
+    'flugzeit = 110  @4',
+    'kerosin = (flugzeit + RESERVE_MIN) * VERBRAUCH_PRO_MIN  @5',
+    'if kerosin <= TANK_MAX:  @6',
+    '    print("Tanken:", kerosin, "kg, nonstop")  @7',
+    'else:  @8',
+    '    print("Bedarf:", kerosin, "kg, Zwischenlandung")  @9'
+  ];
+  const KS_KONST = [['RESERVE_MIN', 'Minuten Reserve'], ['VERBRAUCH_PRO_MIN', 'kg Kerosin pro Minute'], ['TANK_MAX', 'kg passen in den Tank']];
+  const ksKonst = (t, v) => t.replace(/\b[A-Z][A-Z_]{2,}\b/g, (n) => (v && typeof v[n] === 'number' ? String(v[n]) : n));
+  function ksBasis(v, src) {
+    const knoten = [{ id: 'konst', art: 'system', x: 0, y: 0, w: 504, h: 96, gr: 12, text: 'Konstanten: Name statt Zahl, an einer Stelle' }];
+    KS_KONST.forEach(([n, was], j) => knoten.push({ id: 'k' + j, art: 'box', x: 10 + j * 164, y: 26, w: 156, h: 62, gr: 10,
+      text: n + '\n= ' + (v && v[n] !== undefined ? fmt(v[n]) : '–') + '\n' + was, hl: src && new RegExp('\\b' + n + '\\b').test(src) ? 1 : 0 }));
+    return { id: 'tafel', x: 436, y: 90, w: 504, h: 336, titel: 'KLEMMBRETT · TANKRECHNUNG', knoten, kanten: [] };
+  }
+  function ksBild(v, ev, i, all, x, gut, code) {
+    const n = ev ? ev.line + 1 : 0, src = ev && !ev.end ? (zeile(x, n, (code[n - 1] || '').trim()) || '') : '';
+    const t = ksBasis(v, src), q = (k) => zeile(x, k, code[k - 1].trim());
+    const formel = q(5), bed = q(6).replace(/^WENN\s+/, '').replace(/\s+DANN$/, '');
+    const rechnung = formel.replace(/^\w+\s*<-\s*/, '');
+    const hatK = v && typeof v.kerosin === 'number';
+    t.knoten.push({ id: 'formel', art: 'box', x: 0, y: 106, w: 504, h: 56, gr: 11, hl: n === 5 ? 1 : 0,
+      text: formel + (hatK ? '\n= ' + ksKonst(rechnung.replace(/\bflugzeit\b/g, fmt(v.flugzeit)), v) + ' = ' + v.kerosin + ' kg' : '') });
+    t.knoten.push({ id: 'magisch', art: 'notiz', x: 0, y: 172, w: 504, h: 60, gr: 11,
+      text: 'Ohne Namen stünde dort:\n' + ksKonst(rechnung, v) + '   und   ' + ksKonst(bed, v) + '\nWas ist welche Zahl? Und wo steht sie noch?' });
+    const max = v && typeof v.TANK_MAX === 'number' && v.TANK_MAX > 0 ? v.TANK_MAX : 0;
+    t.knoten.push({ id: 'tank', art: 'box', x: 0, y: 242, w: 504, h: 30, gr: 11, hl: n === 6 ? 1 : 0,
+      text: hatK && max ? 'Tank: ' + v.kerosin + ' von ' + max + ' kg' + (v.kerosin > max ? ', passt nicht' : '') : 'Tank: noch nicht berechnet' });
+    if (hatK && max) t.knoten.push({ id: 'balken', art: 'balken', x: 0, y: 280, w: Math.max(6, Math.round(504 * Math.min(1, v.kerosin / max))), h: 10 });
+    const aus = (ev && ev.out) || '';
+    const p = { phase: 'start', x: 0.05, alt: 0, gear: 1, schub: 0.2, pitch: 0, skala: { max: 2000, einheit: 'm' }, label: '', warn: '', ok: '', tafel: t };
+    if (/nonstop/.test(aus)) Object.assign(p, { phase: 'flug', x: 0.3, alt: 0.55, gear: 0, schub: 0.9, pitch: 8, label: 'NONSTOP' });
+    else if (/Zwischenlandung/.test(aus)) Object.assign(p, { phase: 'flug', x: 0.3, alt: 0.3, gear: 0, schub: 0.8, pitch: 6, label: 'ZWISCHENSTOPP' });
+    else if (hatK) p.label = 'BETANKUNG';
+    if (x && x.versuch) ende(p, ev, x, gut);
+    return p;
+  }
+  // Challenge: die Fassung der Formel, die die Antwort für KISS hält
+  function ksVorschau(w) {
+    const t = ksBasis(null, '');
+    const fassung = [
+      'kerosin <- (flugzeit + RESERVE_MIN) * VERBRAUCH_PRO_MIN',
+      'WENN flugzeit < 60 DANN kerosin <- 4200\nSONST WENN flugzeit < 120 DANN kerosin <- 6600\nSONST WENN ... usw., ein Zweig je Flugzeitband',
+      'kerosin <- (flugzeit + 45) * 40',
+      'kerosin <- flugzeit * VERBRAUCH_PRO_MIN + RESERVE_MIN\n  * VERBRAUCH_PRO_MIN + 0 * TANK_MAX'
+    ][w];
+    t.knoten.push({ id: 'formel', art: 'box', x: 0, y: 106, w: 504, h: 76, gr: 11, hl: 1, text: 'Fassung laut Antwort:\n' + fassung });
+    return { phase: 'start', x: 0.05, alt: 0, gear: 1, schub: 0.2, warn: '', ok: '', tafel: t };
+  }
+  const KS_MAIN = KS_PSEUDO(40, 9000), KS_NEU = KS_PSEUDO(50, 12000);
+  const KS_F = (aus) => [
+    { name: '110 Minuten', aus: aus[0] },
+    { name: '180 Minuten', ersetze: [['110', '180']], aus: aus[1] },
+    { name: '200 Minuten', ersetze: [['110', '200']], aus: aus[2] }
+  ];
+  SW.szene({
+    welt: 'plane', thema: 'pss-planen',
+    titel: 'Tankrechnung nach KISS',
+    kurz: 'Wie viel Kerosin braucht der Flug? Der Bordcomputer rechnet mit **benannten Konstanten**: `RESERVE_MIN`, `VERBRAUCH_PRO_MIN` und `TANK_MAX` stehen einmal oben, die Formel nutzt nur ihre Namen. Das Klemmbrett zeigt daneben, wie dieselbe Rechnung mit **magischen Zahlen** aussähe. **KISS** heißt: die einfachste klare Lösung, eine Formel statt einer Tabelle von Sonderfällen.',
+    pseudo: KS_MAIN.join('\n'),
+    faelle: KS_F([]).map((f) => ({ name: f.name, ersetze: f.ersetze })),
+    languages: { java: KS_JAVA('Tankrechnung', 40, 9000), python: KS_PY(40, 9000) },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return ksVorschau(x.wahl);
+      return ksBild(v, ev, i, all, x, null, KS_MAIN);
+    },
+    hud(v) { return [['Flugzeit', v && v.flugzeit !== undefined ? v.flugzeit + ' min' : '–'], ['Kerosin', v && v.kerosin !== undefined ? v.kerosin + ' kg' : '–']]; },
+    metapher: 'Eine magische Zahl ist ein **Zettel ohne Beschriftung** im Cockpit: „45“. Reserve? Grad? Knoten? Eine benannte Konstante ist das **beschriftete Instrument**. Und wenn die Vorschrift die Reserve ändert, wird genau ein Instrument neu eingestellt, nicht jeder Zettel gesucht.',
+    beruf: '**Benannte Konstanten** schreibt man per Konvention GROSS (Java: `static final`, Python: GROSS als Absprache). Sie machen Code lesbar und änderbar an einer Stelle. **KISS** (Keep it simple, stupid) heißt nicht „möglichst kurz“: Eine kurze Formel mit nackten Zahlen ist kurz, aber nicht klar. Dazu gehören **Coding Conventions**: Ein Begriff hat überall denselben Namen.',
+    notizen: {
+      1: { bild: 'Die Reserve steht genau einmal im Programm.', beruf: 'GROSS geschrieben heißt: Dieser Wert ändert sich während des Laufs nicht.' },
+      3: { bild: 'Mehr passt nicht in den Tank.' },
+      5: { bild: 'Eine Formel mit Namen: Flugzeit plus Reserve, mal Verbrauch.' },
+      6: { bild: 'Passt das Kerosin in den Tank?' },
+      9: { bild: 'Zu viel für einen Tank: unterwegs nachtanken.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Die neue Reserve',
+        text: 'Die Vorschrift hat die Reserve von 30 auf 45 Minuten erhöht, geändert in Zeile 1. Ergänze Formel und Prüfung so, dass jede Änderung oben sofort überall gilt. Ein voller Tank zählt noch als passend.',
+        geruest: KS_MAIN.slice(0, 4).concat(['kerosin <- ...', 'WENN ... DANN'], KS_MAIN.slice(6)).join('\n'),
+        vorschlaege: [
+          ['(flugzeit + RESERVE_MIN) * VERBRAUCH_PRO_MIN', 'flugzeit + RESERVE_MIN * VERBRAUCH_PRO_MIN', '(flugzeit + 30) * VERBRAUCH_PRO_MIN'],
+          ['kerosin <= TANK_MAX', 'kerosin < TANK_MAX', 'kerosin >= TANK_MAX']
+        ],
+        faelle: KS_F(['Tanken: 6200 kg, nonstop', 'Tanken: 9000 kg, nonstop', 'Bedarf: 9800 kg, Zwischenlandung']),
+        loesung: KS_MAIN.join('\n'),
+        java: ohneMarken(KS_JAVA('Reserve', 40, 9000)), python: ohneMarken(KS_PY(40, 9000)),
+        bild(v, ev, i, all, x) { return ksBild(v, ev, i, all, x, 'NEUE RESERVE ÜBERALL', KS_MAIN); },
+        hud(v) { return [['kerosin', fmt(v && v.kerosin)]]; },
+        tipp: 'In der Formel steht keine einzige nackte Zahl. Punkt vor Strich gilt auch hier. Und „passt noch“ schließt den vollen Tank ein.',
+        erklaerung: '`(flugzeit + RESERVE_MIN) * VERBRAUCH_PRO_MIN` nutzt nur Namen und rechnet die Reserve mit. `flugzeit + RESERVE_MIN * VERBRAUCH_PRO_MIN` multipliziert nur die Reserve. `(flugzeit + 30)` ist die **magische Zahl**, die beim Ändern vergessen wurde: Oben steht 45, gerechnet wird mit 30. `kerosin <= TANK_MAX` lässt einen genau vollen Tank zu, `<` nicht, und `>=` dreht die Entscheidung um.'
+      },
+      {
+        titel: 'Neue Maschine, zwei Zeilen',
+        text: 'Die Airline stellt auf eine größere Maschine um: 50 kg Kerosin pro Minute, 12 Tonnen (12000 kg) Tank. Ändere nur die Konstanten, die Formel bleibt, wie sie ist.',
+        geruest: KS_NEU.slice(0, 1).concat(['VERBRAUCH_PRO_MIN <- ...', 'TANK_MAX <- ...'], KS_NEU.slice(3)).join('\n'),
+        vorschlaege: [
+          ['50', '40', '50 * 60'],
+          ['12000', '9000', '12']
+        ],
+        faelle: [
+          { name: '110 Minuten', aus: 'Tanken: 7750 kg, nonstop' },
+          { name: '195 Minuten', ersetze: [['110', '195']], aus: 'Tanken: 12000 kg, nonstop' },
+          { name: '200 Minuten', ersetze: [['110', '200']], aus: 'Bedarf: 12250 kg, Zwischenlandung' }
+        ],
+        loesung: KS_NEU.join('\n'),
+        java: ohneMarken(KS_JAVA('NeueMaschine', 50, 12000)), python: ohneMarken(KS_PY(50, 12000)),
+        bild(v, ev, i, all, x) { return ksBild(v, ev, i, all, x, 'ZWEI ZEILEN, NEUE MASCHINE', KS_NEU); },
+        hud(v) { return [['kerosin', fmt(v && v.kerosin)]]; },
+        tipp: 'Der Verbrauch gilt pro Minute, der Tank wird in Kilogramm gerechnet.',
+        erklaerung: '`50` ist der neue Verbrauch pro Minute, `40` der alte. `50 * 60` wäre der Verbrauch pro Stunde. `12000` sind die 12 Tonnen in Kilogramm, `9000` der alte Tank, `12` die Tonnen ohne Umrechnung. Weil die Formel nur Namen benutzt, reichen genau zwei geänderte Zeilen.'
+      }
+    ],
+    falle: 'KISS heißt nicht „so kurz wie möglich“. `(flugzeit + 45) * 40` ist kürzer als die Fassung mit Namen, aber niemand sieht, was 45 und 40 bedeuten, und bei der nächsten Änderung bleibt eine Kopie stehen.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Welche Fassung der Kerosinformel folgt KISS und den Coding Conventions? Beim Auswählen steht die Fassung auf dem Klemmbrett.',
+      optionen: [
+        { t: 'Eine Formel mit benannten Konstanten', ok: true, warum: 'Einfach, lesbar, an einer Stelle änderbar.' },
+        { t: 'Eine Kette von WENN-Zweigen mit festen Werten je Flugzeitband', warum: 'Viele Sonderfälle statt einer Regel. Jede neue Flugzeit braucht einen neuen Zweig.' },
+        { t: 'Die kürzeste Formel mit den Zahlen direkt im Code', warum: 'Kurz ist nicht klar: Magische Zahlen verraten nicht, was sie bedeuten, und werden beim Ändern vergessen.' },
+        { t: 'Eine Formel, die zur Sicherheit alle Konstanten verwendet, auch wenn sie nichts beitragen', warum: 'Unnötige Teile machen Code schwerer zu lesen. KISS lässt weg, was nichts tut.' }
+      ],
+      erklaerung: 'KISS: die einfachste klare Lösung. Benannte Konstanten machen sie lesbar und an einer Stelle änderbar. Sonderfall-Ketten, nackte Zahlen und Ballast sind das Gegenteil.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
