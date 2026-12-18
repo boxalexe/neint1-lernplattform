@@ -688,11 +688,12 @@
 
     if (c.typ === 'wahl') $$('.sw-opt', box).forEach((b) => b.addEventListener('click', () => {
       wahl = +b.dataset.k;
-      $$('.sw-opt', box).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+      $$('.sw-opt', box).forEach((x) => { x.classList.toggle('on', x === b); x.classList.toggle('richtig', false); x.classList.toggle('falsch', false); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
       api.extra({ wahl }); vorschauHinweis();
     }));
     const zeigeReihe = () => {
       $('.sw-reihe', box).innerHTML = reihe.map((k) => '<li>' + A.inl(c.teile[k].t) + '</li>').join('');
+      $('.sw-reihe', box).classList.toggle('richtig', false); $('.sw-reihe', box).classList.toggle('falsch', false);
       $$('.sw-chip', box).forEach((b) => { b.disabled = reihe.includes(+b.dataset.k); });
       api.extra({ reihe: reihe.slice() });
     };
@@ -726,12 +727,14 @@
         }
         if (c.typ === 'wahl') {
           if (wahl === null) { melde(false, 'Wähle zuerst eine Antwort.'); return; }
-          const o = c.optionen[wahl];
+          const o = c.optionen[wahl], gew = $('.sw-opt[data-k="' + wahl + '"]', box);
+          gew.classList.toggle('richtig', !!o.ok); gew.classList.toggle('falsch', !o.ok);
           melde(!!o.ok, (o.ok ? '<b>Richtig.</b> ' : '<b>Nicht ganz.</b> ') + A.inl(o.warum || '') + (o.ok && c.erklaerung ? ' ' + A.inl(c.erklaerung) : ''));
         }
         if (c.typ === 'reihe') {
           const ok = reihe.length === c.loesung.length && reihe.every((k, n) => k === c.loesung[n]);
           const falsch = reihe.find((k) => !c.loesung.includes(k));
+          $('.sw-reihe', box).classList.toggle('richtig', ok); $('.sw-reihe', box).classList.toggle('falsch', !ok);
           melde(ok, ok ? '<b>Richtig.</b> ' + A.inl(c.erklaerung || '') : '<b>Noch nicht.</b> ' + (falsch !== undefined ? A.inl(c.teile[falsch].warum || '„' + c.teile[falsch].t + '“ gehört nicht hinein.') : reihe.some((k, n) => k !== c.loesung[n]) ? 'Die Reihenfolge stimmt nicht.' : 'Es fehlt noch etwas.'));
         }
       }

@@ -110,7 +110,12 @@
 .sw-fill .sw-gap { padding: 0 4px; border: 1px solid var(--th-kw); border-radius: var(--r); background: var(--th-bg2); color: var(--th-kw); font: inherit; }
 .sw-opts { display: grid; gap: 8px; margin: 8px 0; }
 .sw-opt { text-align: left; font-size: .92rem; } .sw-opt code { background: transparent; }
-.sw-opt.on { border-color: var(--sw-b); background: color-mix(in srgb, var(--sw-b) 12%, transparent); color: var(--text); }
+/* Auswahl neutral (Cyan), erst nach dem Prüfen grün oder rot: Grün darf nie „richtig“ vortäuschen */
+.sw-opt.on { border-color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, transparent); color: var(--text); }
+.sw-opt.on.richtig { border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.sw-opt.on.falsch { border-color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
+.sw-reihe.richtig { border: 1px solid var(--green); background: color-mix(in srgb, var(--green) 8%, transparent); }
+.sw-reihe.falsch { border: 1px solid var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
 .sw-pool { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .sw-chip { padding: 4px 10px; font: .84rem var(--mono); } .sw-chip:disabled { opacity: .3; }
 .sw-reihe { min-height: 2.6em; margin: 6px 0; padding: 8px 10px 8px 34px; border: 1px dashed var(--border); font: .86rem var(--mono); }

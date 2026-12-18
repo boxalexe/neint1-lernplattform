@@ -8,6 +8,10 @@
  *   stationen [{ id, x, name, anzeige, led: 'gruen' | 'gelb' | 'rot' | 'aus', scan 0..1 (Lichtvorhang) }]
  *   ablagen [{ id, x, name, anzahl, akt (gerade beschrieben: Rahmen) }], laeuft 0..1 (Band bewegt sich), warn, ok
  *   zettel { x, y, w, titel, zeilen: [Text], neu (Index der zuletzt gedruckten Zeile) }: Ausdruck des Etikettendruckers
+ *   greifer { x, hoch (Unterkante des gegriffenen Teils über dem Band, Pixel), zu 0..1 (Backen geschlossen), name }: Greifarm an der Deckenschiene.
+ *     Das getragene Teil ist ein normales Teil mit derselben x und hoch; label dort besser mit labelSeite, sonst liegt es unter dem Greiferkopf.
+ *   paletten [{ id, x, name }]: Palette auf dem Band, Teile darauf werden mit hoch gestapelt (SW.fabrikHoehe: Höhe je Teiltyp, Palette 8 px)
+ *   teile[].labelSeite: Etikett rechts neben dem Teil statt darüber (für Stapel und den Greifer)
  *   bannerY: Höhe des Ergebnisbanners (Standard 120; tiefer, wenn Regalfächer über die ganze Breite stehen)
  *   seq { teilnehmer: [{ id, name, icon }], nachrichten: [{ id, von, an, text, antwort, neu }], fragmente: [{ id, art, text, von, bis }], aktiv: id }
  */
@@ -15,7 +19,10 @@
   'use strict';
   const SW = g.Spielwiese, W = SW.W, H = SW.H;
   const BAND = 352, MONO = '"DM Mono", Consolas, monospace';
-  const DEF = { ansicht: 'band', teile: [], stationen: [], ablagen: [], laeuft: 0, warn: '', ok: '', seq: null, zettel: null };
+  const DEF = { ansicht: 'band', teile: [], stationen: [], ablagen: [], laeuft: 0, warn: '', ok: '', seq: null, zettel: null, greifer: null, paletten: [] };
+  // Höhe der Teile in Pixeln: zum Stapeln (Szenen rechnen damit die hoch-Werte aus)
+  const HOEHE = { gpu: 30, ram: 16, ssd: 20, cpu: 24, kuehler: 34, karton: 40, board: 20, palette: 8 };
+  SW.fabrikHoehe = HOEHE;
   const alpha = (o) => (o._weg !== undefined ? 1 - o._weg : o._neu !== undefined ? o._neu : 1);
   function text(ctx, t, x, y, farbe, groesse, gewicht, mitte) {
     ctx.font = (gewicht || '500') + ' ' + groesse + 'px ' + MONO; ctx.fillStyle = farbe;
@@ -114,13 +121,52 @@
     }
     if (p.status === 'defekt') { ctx.strokeStyle = '#ff4b5c'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-14, -30); ctx.lineTo(14, -2); ctx.moveTo(14, -30); ctx.lineTo(-14, -2); ctx.stroke(); }
     if (p.status === 'scan') { ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.strokeRect(-44, -36, 88, 40); }
-    if (p.label) {
+    if (p.label && p.labelSeite) {
+      ctx.font = '600 12px ' + MONO; const w = ctx.measureText(p.label).width + 10, ly = -(HOEHE[p.typ] || 20) / 2 - 8;
+      ctx.fillStyle = p.status === 'scan' ? '#22d3ee' : '#ffffff'; ctx.fillRect(56, ly, w, 16);
+      ctx.strokeStyle = '#13202c'; ctx.lineWidth = 1; ctx.strokeRect(56, ly, w, 16);
+      text(ctx, p.label, 61, ly + 12, '#13202c', 12, '600');
+    } else if (p.label) {
       ctx.font = '600 13px ' + MONO; const w = ctx.measureText(p.label).width + 12;
       ctx.fillStyle = p.status === 'scan' ? '#22d3ee' : '#ffffff'; ctx.fillRect(-w / 2, -58, w, 20);
       ctx.strokeStyle = '#13202c'; ctx.lineWidth = 1; ctx.strokeRect(-w / 2, -58, w, 20);
       text(ctx, p.label, 0, -43, '#13202c', 13, '600', true);
     }
     if (p.index !== undefined && p.index !== null) text(ctx, '[' + p.index + ']', 0, 36, '#2b6fd6', 14, '700', true);
+    ctx.restore();
+  }
+  // Palette: Holz auf dem Band, Name darunter auf dem Hallenboden
+  function palette(ctx, p) {
+    ctx.save(); ctx.globalAlpha = alpha(p);
+    const x = p.x, y = BAND;
+    ctx.fillStyle = '#b98a52'; ctx.fillRect(x - 46, y - 8, 92, 3); ctx.fillRect(x - 46, y - 3, 92, 3);
+    ctx.fillStyle = '#8a6236'; for (const dx of [-44, -6, 32]) ctx.fillRect(x + dx, y - 8, 12, 8);
+    // Schild auf dem Hallenboden (mit Grund, damit die Linie der ESD-Zone nicht durch die Schrift läuft)
+    if (p.name) {
+      ctx.font = '700 12px ' + MONO; const w = ctx.measureText(p.name).width + 12;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x - w / 2, 412, w, 19); ctx.strokeStyle = '#13202c'; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2, 412, w, 19);
+      text(ctx, p.name, x, 426, '#13202c', 12, '700', true);
+    }
+    ctx.restore();
+  }
+  // Greifarm: Laufkatze auf der Deckenschiene, Teleskopstange, Kopf mit zwei Backen
+  function greifarm(ctx, gr, t) {
+    const x = gr.x, kopf = Math.max(124, BAND - (gr.hoch || 0) - 52), auf = 1 - Math.max(0, Math.min(1, gr.zu === undefined ? 0 : gr.zu)), hw = 48 + 12 * auf;
+    ctx.save(); ctx.globalAlpha = alpha(gr);
+    ctx.fillStyle = '#4a5562'; ctx.fillRect(0, 92, W, 10); ctx.fillStyle = '#6c7885'; ctx.fillRect(0, 92, W, 3);
+    ctx.fillStyle = '#f0b429'; ctx.fillRect(x - 24, 98, 48, 18); ctx.fillStyle = '#13202c'; ctx.fillRect(x - 24, 112, 48, 4);
+    ctx.fillStyle = '#9aa6b2'; ctx.fillRect(x - 5, 116, 10, kopf - 116); ctx.fillStyle = '#7d8996'; ctx.fillRect(x - 8, 116, 16, Math.min(26, kopf - 116));
+    ctx.fillStyle = '#f0b429'; ctx.fillRect(x - 32, kopf, 64, 14); ctx.fillStyle = '#13202c'; ctx.fillRect(x - 32, kopf + 10, 64, 4);
+    const led = gr.zu > 0.5 ? '#2fd36b' : '#ffc531'; ctx.fillStyle = led; ctx.beginPath(); ctx.arc(x + 24, kopf + 6, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5b6672'; ctx.fillRect(x - hw - 4, kopf + 6, (hw + 4) * 2, 6);
+    const unten = BAND - (gr.hoch || 0) - 4;
+    for (const s of [-1, 1]) {
+      const bx = x + s * hw;
+      ctx.fillStyle = '#3d4752'; ctx.fillRect(bx - 3, kopf + 6, 6, unten - kopf - 6);
+      ctx.fillRect(s < 0 ? bx : bx - 8, unten - 4, 8, 4);
+    }
+    // Namensschild an der Laufkatze: rechts, am rechten Rand links davon
+    if (gr.name) { ctx.font = '700 11px ' + MONO; const w = ctx.measureText(gr.name).width + 10, nx = x + 28 + w > W - 6 ? x - 28 - w : x + 28; ctx.fillStyle = '#13202c'; ctx.fillRect(nx, 98, w, 16); text(ctx, gr.name, nx + 5, 110, '#f0b429', 11, '700'); }
     ctx.restore();
   }
   // Fach im Regal: wächst mit langen Namen (Variablennamen), akt = gerade beschrieben
@@ -237,7 +283,9 @@
     band(ctx, t, z.laeuft);
     for (const s of z.stationen) station(ctx, s, t);
     if (z.zettel) zettel(ctx, z.zettel);
+    for (const p of z.paletten) palette(ctx, p);
     for (const p of z.teile) bauteil(ctx, p);
+    if (z.greifer) greifarm(ctx, z.greifer, t);
     rahmen(ctx, z.warn, 'warn', t, z.bannerY); if (!z.warn) rahmen(ctx, z.ok, 'ok', t, z.bannerY);
   }
 

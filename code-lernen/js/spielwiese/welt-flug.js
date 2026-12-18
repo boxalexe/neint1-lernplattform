@@ -5,7 +5,8 @@
  * Zustand (alle Zahlen werden beim Überblenden gemischt):
  *   x 0..1 Strecke (0 Start, 1 Ende der Landebahn), alt 0..1 Höhe (0 = Boden), pitch Grad, gear 0..1, schub 0..1, kreisen 0..1 (Warteschleife)
  *   phase 'start' | 'flug' | 'landung', skala { max, einheit }, soll (alt) mit sollText, warn (Text, rot), ok (Text, grün)
- *   korridore [{ id, von, bis, frei, label }], hindernisse [{ id, x, von, bis, typ: 'sturm' | 'turm' }], wegpunkte [{ id, x, alt, ok }]
+ *   korridore [{ id, von, bis, frei, label }], hindernisse [{ id, x, von, bis, typ: 'sturm' | 'turm' | 'ufo', label }]
+ *     ufo: schwebt in der Mitte zwischen von und bis (der gesperrte Höhenbereich), label steht darüber, wegpunkte [{ id, x, alt, ok }]
  *   wind { dir (Grad, 0 = von links), kt }, absturz 0..1, label (Text über dem Flugzeug)
  */
 (function (g) {
@@ -131,6 +132,22 @@
     ctx.fillStyle = Math.floor(t * 2) % 2 ? '#ff3b5c' : '#7a1a2a';
     ctx.beginPath(); ctx.arc(x, yTop - 4, 4, 0, Math.PI * 2); ctx.fill();
   }
+  // UFO: Untertasse mit Kuppel und Lauflichtern, schwebt leicht auf und ab
+  function ufo(ctx, x, y, t, label) {
+    const cy = y + Math.sin(t * 2 + x) * 3;
+    const glow = ctx.createRadialGradient(x, cy, 4, x, cy, 60); glow.addColorStop(0, 'rgba(125,252,255,.35)'); glow.addColorStop(1, 'rgba(125,252,255,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, cy, 60, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(190,255,240,.85)'; ctx.beginPath(); ctx.ellipse(x, cy - 8, 16, 13, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#5b6b8c'; ctx.beginPath(); ctx.ellipse(x, cy, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#8fa0c4'; ctx.beginPath(); ctx.ellipse(x, cy - 3, 38, 6, 0, 0, Math.PI * 2); ctx.fill();
+    const lauf = Math.floor(t * 6) % 5;
+    for (let k = 0; k < 5; k++) { ctx.fillStyle = k === lauf ? '#ffffff' : k % 2 ? '#ff3df0' : '#7dfcff'; ctx.beginPath(); ctx.arc(x - 28 + k * 14, cy + 2, 2.5, 0, Math.PI * 2); ctx.fill(); }
+    if (label) {
+      ctx.font = '600 13px ' + MONO; const w = ctx.measureText(label).width + 14;
+      ctx.fillStyle = 'rgba(10,14,30,.8)'; ctx.fillRect(x - w / 2, cy - 46, w, 22);
+      ctx.fillStyle = '#7dfcff'; ctx.fillText(label, x - w / 2 + 7, cy - 30);
+    }
+  }
   function flugzeug(ctx, z, t) {
     ctx.save();
     ctx.rotate(-z.pitch * Math.PI / 180);
@@ -233,6 +250,7 @@
       const hx = hd.x * LEN, al = hd._weg !== undefined ? 1 - hd._weg : hd._neu !== undefined ? hd._neu : 1;
       ctx.globalAlpha = al;
       if (hd.typ === 'turm') turm(ctx, hx, yAlt(hd.bis), t);
+      else if (hd.typ === 'ufo') ufo(ctx, hx, (yAlt(hd.von) + yAlt(hd.bis)) / 2, t, hd.label);
       else sturm(ctx, hx, yAlt(hd.bis), yAlt(hd.von), t, hd.aktiv !== false);
       ctx.globalAlpha = 1;
     }

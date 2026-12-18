@@ -148,6 +148,8 @@ Python kein Mal, abwärts nur mit `ABWÄRTS` oder `SCHRITT -1`. Ereignisse trage
    Über den Zonen die Phasen-Leiste (Beispiel, Aufgabe 1, Aufgabe 2, Mini-Challenge, bestandene mit ✓). In den Aufgaben ersetzt das
    Aufgaben-Panel Zone 3: Text, Editor mit Zeilennummern, Zeilenmarke und Lückenmenü, Fall-Auswahl, Ausführen/Prüfen, Variablen, Ausgabe, Vergleich.
 4. **Mini-Challenge:** Lücken (eintippen oder aus der Liste wählen) im Pseudocode oder Auswahl in der Szene. Der Versuch läuft auf der Bühne.
+   Eine gewählte Antwort ist neutral (Cyan) markiert, erst „Prüfen“ färbt sie grün (richtig) oder rot (falsch). Grün vor dem Prüfen würde
+   „richtig“ vortäuschen. Dasselbe gilt für die Reihenfolge-Liste.
    Bestanden: `P.simTeil[id].c`; sind alle Teile bestanden, `P.sim[szenenId] = true` im selben Speicher wie der übrige Fortschritt (`codelernen.v1`).
 
 ## Dateien
@@ -158,6 +160,11 @@ Python kein Mal, abwärts nur mit `ABWÄRTS` oder `SCHRITT -1`. Ereignisse trage
   stehen in `szenen-fabrik-pseudo.js` (lädt nach `szenen-fabrik.js`, Helfer über `SW.fabrik`). Neue Dateien in `SW_DATEIEN` (`app.js`) eintragen.
 - Fabrik-Bühne: Teile `gpu`, `ram`, `ssd`, `cpu`, `kuehler`, `board`, `karton`; Regalfächer (`ablagen`) wachsen mit dem Namen und
   leuchten mit `akt`; `zettel` zeigt Ausgaben als Ausdruck; `bannerY` legt das Ergebnisbanner tiefer, wenn Fächer die ganze Breite belegen.
+- Fabrik-Greifarm: `greifer { x, hoch, zu, name }` hängt an der Deckenschiene. Das gegriffene Teil ist ein normales Teil mit derselben
+  `x` und `hoch`, sein Etikett steht mit `labelSeite` daneben (über dem Teil läge es unter dem Greiferkopf). `paletten` sind Stapelplätze
+  auf dem Band, `SW.fabrikHoehe` liefert die Höhe je Teiltyp zum Stapeln. Regel: Die Stange des Arms darf nie über einer Station stehen,
+  darum greift er links oder rechts davon. Szenen mit Greifarm legen das Banner mit `bannerY: 44` über die Schiene.
+- Küstenflug: Hindernis `typ: 'ufo'` schwebt mittig im gesperrten Höhenbereich `von`…`bis`, `label` steht darüber.
 - `css/spielwiese.css`
 - Stage, Welten, Szenen und CSS lädt `app.js` erst, wenn die Spielwiese geöffnet wird.
 

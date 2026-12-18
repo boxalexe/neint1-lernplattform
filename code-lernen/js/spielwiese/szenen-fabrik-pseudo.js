@@ -14,7 +14,8 @@
 
   /* ---------- Was ist ein Algorithmus? Montageplan für einen PC ---------- */
   const MONTAGE = [{ id: 'board', typ: 'board' }, { id: 'cpu', typ: 'cpu', label: 'CPU' }, { id: 'ram', typ: 'ram' }, { id: 'ssd', typ: 'ssd', label: 'SSD' }];
-  const WARTE = [130, 230, 330, 420], VERBAUT = [480, 630, 740, 850];
+  // Wartende Teile links der Station: Der Greifarm greift dort, ohne dass seine Stange vor dem Stationsdisplay liegt
+  const WARTE = [110, 200, 290, 380], VERBAUT = [480, 630, 740, 850], PARK = { x: 895, hoch: 120, zu: 0, name: 'GREIFER' };
   function montageWahl(k) {
     const z = { laeuft: 0.2, teile: [], warn: '', ok: '', ablagen: [],
       stationen: [{ id: 'montage', x: 480, name: 'MONTAGE', anzeige: 'PLAN PRÜFEN', led: 'gelb', scan: 0 }] };
@@ -82,8 +83,10 @@
       };
       MONTAGE.forEach((p, k) => {
         const drin = n > k;
-        z.teile.push({ id: p.id, typ: p.typ, x: drin ? VERBAUT[k] : WARTE[k], label: drin ? (p.id === 'ram' ? v.ram_gb + ' GB' : p.label || 'PC') : '', status: drin && k === n - 1 && !test ? 'scan' : 'ok' });
+        z.teile.push({ id: p.id, typ: p.typ, x: drin ? VERBAUT[k] : WARTE[k], label: drin ? (p.id === 'ram' ? v.ram_gb + ' GB' : p.label || 'PC') : '', status: drin && k === n - 1 && !test ? 'scan' : 'ok', labelSeite: drin && k >= 1 && k === n - 1 && !test });
       });
+      // Schritt 2 bis 4 setzt der Greifarm ein und hält das Teil noch fest (Etikett daneben, sonst läge es unter dem Greiferkopf)
+      z.greifer = n >= 2 && !test ? { x: VERBAUT[n - 1], hoch: 0, zu: 1, name: 'SETZT ' + (MONTAGE[n - 1].label || 'RAM') } : PARK;
       if (fertig) z.ok = 'PC FERTIG: 5 SCHRITTE IN FESTER REIHENFOLGE';
       if (ev && ev.error) z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1);
       return z;
@@ -747,6 +750,489 @@
       },
       tipp: 'Probe rechnen: volle Kartons mal 4 plus Rest muss wieder 11 ergeben.',
       erklaerung: '11 DIV 4 = 2 volle Kartons, 11 MOD 4 = 3 Teile übrig. Probe: 2 · 4 + 3 = 11. Bei 8 Teilen sind es 2 Kartons und kein Rest.'
+    }
+  });
+
+  /* ---------- Entscheidungen: die Weiche am Prüfstand ---------- */
+  // „Prüfe: temperatur > 90. Ergebnis: FALSCH …“ → kurze Anzeige für das Stationsdisplay
+  function pruefAnzeige(ev) {
+    const m = ev && /^Prüfe: (.+?)\. Ergebnis: (WAHR|FALSCH)/.exec(ev.msg || '');
+    if (!m) return null;
+    const rest = m[1].replace(/^[A-Za-zÄÖÜäöüß_]\w*\s*/, ''), ja = m[2] === 'WAHR';
+    return { wahr: ja, text: rest.length <= 6 && !/\s(UND|ODER)\s/.test(m[1]) ? rest + (ja ? ' JA' : ' NEIN') : m[2] };
+  }
+  // cfg: station, typ, wert(v) → Etikett, ziel(v, aus) → Schlüssel, ziele [[Schlüssel, Palettenname, LED]], defekt(v)
+  function weicheBild(cfg) {
+    return function (v, ev, i, all, x) {
+      const aus = gedruckt(ev), etikett = cfg.wert(v), kurz = cfg.kurz ? cfg.kurz(v) : etikett, ziel = cfg.ziel(v, aus), fertig = aus.length > 0 || !!(ev && ev.end && !ev.error);
+      const n = cfg.ziele.findIndex((zz) => zz[0] === ziel), pr = pruefAnzeige(ev);
+      const z = {
+        laeuft: 0.2, bannerY: 44, teile: [], warn: '', ok: '', ablagen: [],
+        paletten: cfg.ziele.map((zz, k) => ({ id: 'pal-' + zz[0], x: 600 + k * 140, name: zz[1] })),
+        stationen: [{ id: 'pruef', x: 330, name: cfg.station, anzeige: pr ? pr.text : kurz || 'BEREIT', led: pr ? 'gelb' : 'aus', scan: pr ? 1 : 0 }],
+        greifer: { x: 470, hoch: 120, zu: 0, name: 'GREIFER' }
+      };
+      if (etikett !== undefined) {
+        const p = { id: 'teil', typ: cfg.typ, x: 330, label: etikett, status: cfg.defekt && cfg.defekt(v) ? 'defekt' : pr ? 'scan' : 'ok' };
+        if (ziel !== undefined && fertig && n >= 0) {
+          Object.assign(p, { x: 600 + n * 140, hoch: 8 });
+          z.greifer = { x: p.x, hoch: 60, zu: 0, name: 'ABGELEGT' };
+          z.stationen[0].led = cfg.ziele[n][2]; z.stationen[0].anzeige = kurz;
+        } else if (ziel !== undefined) {
+          Object.assign(p, { x: 470, label: '' });
+          z.greifer = { x: 470, hoch: 0, zu: 1, name: n >= 0 ? 'NACH ' + cfg.ziele[n][1] : 'ZIEL ' + String(ziel).toUpperCase() };
+          if (n >= 0) z.stationen[0].led = cfg.ziele[n][2];
+        }
+        z.teile.push(p);
+        if (fertig && ziel !== undefined && n < 0) z.warn = 'KEINE PALETTE FÜR „' + String(ziel).toUpperCase() + '“';
+      }
+      if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+      if (!z.warn) endkontrolle(z, ev, x, cfg.gut && fertig && n >= 0 ? cfg.gut(cfg.ziele[n][1]) : undefined);
+      // Beispiel ohne Sollausgabe: am Ende trotzdem sagen, wo das Teil gelandet ist
+      if (!z.warn && !z.ok && ev && ev.end && n >= 0 && !(x && x.fall && x.fall.aus !== undefined)) z.ok = 'ABGELEGT: ' + cfg.ziele[n][1];
+      return z;
+    };
+  }
+  const grad = (v) => (v.temperatur === undefined ? undefined : v.temperatur + ' °C' + (v.kratzer ? ' · ' + v.kratzer + ' Kratzer' : ''));
+  const TEMP_ZIELE = [['Versand', 'VERSAND', 'gruen'], ['Nacharbeit', 'NACHARBEIT', 'gelb'], ['Ausschuss', 'AUSSCHUSS', 'rot']];
+  const tempBild = weicheBild({ station: 'PRÜFSTAND', typ: 'gpu', wert: grad, kurz: (v) => (v.temperatur === undefined ? undefined : v.temperatur + ' °C'), ziel: (v) => v.ziel, ziele: TEMP_ZIELE, defekt: (v) => v.kratzer > 0, gut: (n) => 'RICHTIG SORTIERT: ' + n });
+  const ntBild = weicheBild({
+    station: 'MESSPLATZ', typ: 'board', wert: (v) => (v.spannung === undefined ? undefined : (v.spannung / 1000).toFixed(2).replace('.', ',') + ' V'),
+    ziel: (v, aus) => (aus.some((l) => /OK/.test(l)) ? 'ok' : aus.some((l) => /defekt/.test(l)) ? 'defekt' : undefined),
+    ziele: [['ok', 'VERSAND', 'gruen'], ['defekt', 'AUSSCHUSS', 'rot']]
+  });
+  SW.szene({
+    welt: 'factory', thema: 'pseudo-cond',
+    titel: 'Die Weiche am Prüfstand',
+    kurz: 'Jede Grafikkarte kommt auf den Prüfstand. Die Temperatur unter Last entscheidet, wohin der Greifarm sie legt: Versand, Nacharbeit oder Ausschuss. `WENN … SONST WENN … SONST` ist die Weiche, und genau ein Weg wird genommen.',
+    pseudo: [
+      'ALGORITHMUS Pruefstand',
+      'EINGABE temperatur',
+      'WENN temperatur > 90 DANN',
+      '  ziel <- "Ausschuss"',
+      'SONST WENN temperatur > 75 DANN',
+      '  ziel <- "Nacharbeit"',
+      'SONST',
+      '  ziel <- "Versand"',
+      'ENDE WENN',
+      'AUSGABE "GPU mit", temperatur, "Grad:", ziel',
+      'ENDE'
+    ].join('\n'),
+    faelle: [
+      { name: '68 Grad', eingaben: ['68'] },
+      { name: '80 Grad', eingaben: ['80'] },
+      { name: '95 Grad', eingaben: ['95'] },
+      { name: 'Grenzfall 75 Grad', eingaben: ['75'] }
+    ],
+    languages: {
+      java: [
+        'import java.util.Scanner;',
+        '',
+        'public class Pruefstand {  @1',
+        '    public static void main(String[] args) {',
+        '        Scanner sc = new Scanner(System.in);',
+        '        int temperatur = sc.nextInt();  @2',
+        '        String ziel;',
+        '        if (temperatur > 90) {  @3',
+        '            ziel = "Ausschuss";  @4',
+        '        } else if (temperatur > 75) {  @5',
+        '            ziel = "Nacharbeit";  @6',
+        '        } else {  @7',
+        '            ziel = "Versand";  @8',
+        '        }  @9',
+        '        System.out.println("GPU mit " + temperatur + " Grad: " + ziel);  @10',
+        '    }',
+        '}  @11'
+      ],
+      python: [
+        'temperatur = int(input())  @2',
+        'if temperatur > 90:  @3',
+        '    ziel = "Ausschuss"  @4',
+        'elif temperatur > 75:  @5',
+        '    ziel = "Nacharbeit"  @6',
+        'else:  @7',
+        '    ziel = "Versand"  @8',
+        'print("GPU mit", temperatur, "Grad:", ziel)  @10'
+      ]
+    },
+    bild(v, ev, i, all, x) {
+      const src = x && x.quelle ? [].concat(x.quelle).join('\n') : '';
+      return (v.spannung !== undefined || /spannung/.test(src) ? ntBild : tempBild).call(this, v, ev, i, all, x);
+    },
+    hud(v) { return v.spannung !== undefined ? [['spannung', v.spannung + ' mV']] : [['temperatur', v.temperatur !== undefined ? v.temperatur + ' °C' : '–'], ['ziel', wert(v.ziel)]]; },
+    metapher: 'Die **Weiche** im Paketzentrum: Jedes Paket fährt genau einen Weg, nie zwei. Der Prüfstand fragt von oben nach unten und nimmt die **erste** Bedingung, die stimmt. Der **Greifarm** führt die Entscheidung aus und legt die Karte auf die passende Palette.',
+    beruf: 'Entscheidungen steuern jede Software: Versandkosten nach Warenwert, Zugriff nach Rolle, Ampel nach Messwert. In der Prüfung kommen Grenzfälle dran: Was passiert bei genau 75 Grad? Dafür muss man `>` und `>=` sicher lesen.',
+    notizen: {
+      1: { bild: 'Der Prüfstand bekommt sein Programm.' },
+      2: { bild: 'Die GPU fährt in den Prüfstand, das Display zeigt ihre Temperatur unter Last.', beruf: '`EINGABE` liest den Messwert ein. Geprüft wird mit mehreren Fällen, darunter dem Grenzfall 75.' },
+      3: { bild: 'Erste Frage der Weiche: über 90 Grad?', beruf: 'Die Bedingung ergibt **WAHR** oder **FALSCH**. Nur bei WAHR läuft der eingerückte Block darunter.' },
+      4: { bild: 'Zu heiß: Der Greifarm packt zu, Ziel Ausschuss.' },
+      5: { bild: 'Zweite Frage, nur wenn die erste FALSCH war: über 75 Grad?', beruf: '`SONST WENN` wird nur geprüft, wenn alles darüber FALSCH war. Darum muss hier nicht `temperatur <= 90 UND` davorstehen.' },
+      6: { bild: 'Warm, aber nicht kaputt: ab zur Nacharbeit.' },
+      7: { bild: 'Keine Frage traf zu: Der SONST-Zweig fängt alles Übrige.', beruf: '`SONST` hat keine Bedingung. Es ist der Weg für alles, was oben nicht passte.' },
+      8: { bild: 'Kühl genug: Die Karte geht in den Versand.' },
+      9: { bild: 'Die Weiche ist durch, genau ein Zweig ist gelaufen.', beruf: 'In Java schließt `}` den Block, in Python endet er mit der Einrückung. `SONST WENN` heißt dort `else if` bzw. `elif`.' },
+      10: { bild: 'Der Greifarm legt die Karte ab, das Protokoll wird gedruckt.' },
+      11: { bild: 'Fertig. Die nächste Karte kann kommen.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Kratzer oder zu heiß',
+        text: 'Eine Karte ist Ausschuss, wenn sie **mindestens einen Kratzer** hat **oder** wärmer als 90 Grad wird. Eins von beiden reicht. Alle anderen gehen in den Versand. Ergänze die Bedingung und den SONST-Zweig. Geprüft wird mit vier Karten: ohne Kratzer und kühl, mit Kratzern, zu heiß, und beides.',
+        geruest: 'EINGABE kratzer\nEINGABE temperatur\nWENN ... DANN\n  ziel <- "Ausschuss"\nSONST\n  ziel <- ...\nENDE WENN\nAUSGABE "Ziel:", ziel',
+        vorschlaege: [
+          ['kratzer > 0 ODER temperatur > 90', 'kratzer > 0 UND temperatur > 90', 'kratzer = 0 ODER temperatur <= 90'],
+          ['"Versand"', '"Ausschuss"', 'ziel']
+        ],
+        faelle: [
+          { name: 'heil und kühl', eingaben: ['0', '70'], aus: 'Ziel: Versand' },
+          { name: '2 Kratzer, kühl', eingaben: ['2', '70'], aus: 'Ziel: Ausschuss' },
+          { name: 'heil, 95 Grad', eingaben: ['0', '95'], aus: 'Ziel: Ausschuss' },
+          { name: '1 Kratzer, 95 Grad', eingaben: ['1', '95'], aus: 'Ziel: Ausschuss' }
+        ],
+        loesung: 'EINGABE kratzer\nEINGABE temperatur\nWENN kratzer > 0 ODER temperatur > 90 DANN\n  ziel <- "Ausschuss"\nSONST\n  ziel <- "Versand"\nENDE WENN\nAUSGABE "Ziel:", ziel',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Kratzer {',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int kratzer = sc.nextInt();',
+          '        int temperatur = sc.nextInt();',
+          '        String ziel;',
+          '        if (kratzer > 0 || temperatur > 90) {   // ODER: ||',
+          '            ziel = "Ausschuss";',
+          '        } else {',
+          '            ziel = "Versand";',
+          '        }',
+          '        System.out.println("Ziel: " + ziel);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'kratzer = int(input())',
+          'temperatur = int(input())',
+          'if kratzer > 0 or temperatur > 90:',
+          '    ziel = "Ausschuss"',
+          'else:',
+          '    ziel = "Versand"',
+          'print("Ziel:", ziel)'
+        ],
+        bild: tempBild,
+        hud(v) { return [['kratzer', wert(v.kratzer)], ['temperatur', wert(v.temperatur)], ['ziel', wert(v.ziel)]]; },
+        tipp: '„Eins von beiden reicht“ ist ODER. Mit UND landet eine zerkratzte, aber kühle Karte im Versand. Und im SONST-Zweig muss ein fester Text stehen: `ziel` selbst hat dort noch keinen Wert.',
+        erklaerung: '`ODER` ist WAHR, sobald **mindestens eine** Seite WAHR ist, `UND` erst, wenn **beide** WAHR sind. Die dritte Bedingung ist das genaue Gegenteil der richtigen und schickt gute Karten in den Ausschuss. Java schreibt `||` und `&&`, Python `or` und `and`.'
+      },
+      {
+        titel: 'Versandart nach Gewicht',
+        text: 'Die Weiche am Packplatz arbeitet andersherum: Sie fragt mit `<=` von der **kleinsten** Grenze aufwärts. Bis 2 kg geht ein Karton als Paket S, bis 10 kg als Paket M, alles darüber per Spedition. Setz die beiden Grenzen ein. Geprüft wird mit 1, 2, 7, 10 und 25 kg.',
+        geruest: 'EINGABE gewicht\nWENN gewicht <= ... DANN\n  art <- "Paket S"\nSONST WENN gewicht <= ... DANN\n  art <- "Paket M"\nSONST\n  art <- "Spedition"\nENDE WENN\nAUSGABE "Versandart:", art',
+        vorschlaege: [['2', '10'], ['10', '2']],
+        faelle: [
+          { name: '1 kg', eingaben: ['1'], aus: 'Versandart: Paket S' },
+          { name: 'Grenzfall 2 kg', eingaben: ['2'], aus: 'Versandart: Paket S' },
+          { name: '7 kg', eingaben: ['7'], aus: 'Versandart: Paket M' },
+          { name: 'Grenzfall 10 kg', eingaben: ['10'], aus: 'Versandart: Paket M' },
+          { name: '25 kg', eingaben: ['25'], aus: 'Versandart: Spedition' }
+        ],
+        loesung: 'EINGABE gewicht\nWENN gewicht <= 2 DANN\n  art <- "Paket S"\nSONST WENN gewicht <= 10 DANN\n  art <- "Paket M"\nSONST\n  art <- "Spedition"\nENDE WENN\nAUSGABE "Versandart:", art',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Versandart {',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int gewicht = sc.nextInt();',
+          '        String art;',
+          '        if (gewicht <= 2) {',
+          '            art = "Paket S";',
+          '        } else if (gewicht <= 10) {',
+          '            art = "Paket M";',
+          '        } else {',
+          '            art = "Spedition";',
+          '        }',
+          '        System.out.println("Versandart: " + art);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'gewicht = int(input())',
+          'if gewicht <= 2:',
+          '    art = "Paket S"',
+          'elif gewicht <= 10:',
+          '    art = "Paket M"',
+          'else:',
+          '    art = "Spedition"',
+          'print("Versandart:", art)'
+        ],
+        bild: weicheBild({
+          station: 'WAAGE', typ: 'karton', wert: (v) => (v.gewicht === undefined ? undefined : v.gewicht + ' kg'), ziel: (v) => v.art,
+          ziele: [['Paket S', 'PAKET S', 'gruen'], ['Paket M', 'PAKET M', 'gruen'], ['Spedition', 'SPEDITION', 'gelb']], gut: (n) => 'RICHTIG: ' + n
+        }),
+        hud(v) { return [['gewicht', v.gewicht !== undefined ? v.gewicht + ' kg' : '–'], ['art', wert(v.art)]]; },
+        tipp: 'Die Weiche nimmt den **ersten** Zweig, der passt. Steht `gewicht <= 10` oben, rutscht auch ein 1-kg-Karton schon dort durch und landet nie bei Paket S.',
+        erklaerung: 'Bei `<=` gehört die **kleinste** Grenze nach oben, bei `>` wie am Prüfstand die **größte**. Beides ist dasselbe Prinzip: Die engste Bedingung zuerst, sonst fängt eine weitere sie ab. Die Grenzfälle 2 und 10 zeigen, dass `<=` die Grenze selbst einschließt.'
+      }
+    ],
+    falle: 'Die Reihenfolge der Zweige ist Logik, nicht Geschmack. Steht `temperatur > 75` vor `temperatur > 90`, landet eine 95 Grad heiße Karte in der Nacharbeit, weil schon die erste Frage WAHR ist. Und Grenzfälle wie genau 75 entscheiden zwischen `>` und `>=`.',
+    challenge: {
+      typ: 'luecke',
+      frage: 'Ein 12-Volt-Netzteil ist in Ordnung, wenn seine Spannung **von 11400 bis einschließlich 12600** Millivolt liegt. Setz Vergleich und Verknüpfung so ein, dass der Messplatz richtig entscheidet. Geprüft wird mit 12000, beiden Grenzen und zwei Ausreißern.',
+      vorlage: 'EINGABE spannung\nWENN spannung {{a}} 11400 {{b}} spannung <= 12600 DANN\n  AUSGABE "Netzteil OK"\nSONST\n  AUSGABE "Netzteil defekt"\nENDE WENN',
+      luecken: { a: ['>=', '>', '<=', '='], b: ['UND', 'ODER'] },
+      loesung: { a: '>=', b: 'UND' },
+      faelle: [
+        { name: '12000 mV', eingaben: ['12000'], soll: 'Netzteil OK' },
+        { name: 'untere Grenze 11400 mV', eingaben: ['11400'], soll: 'Netzteil OK' },
+        { name: 'obere Grenze 12600 mV', eingaben: ['12600'], soll: 'Netzteil OK' },
+        { name: '11000 mV', eingaben: ['11000'], soll: 'Netzteil defekt' },
+        { name: '13000 mV', eingaben: ['13000'], soll: 'Netzteil defekt' }
+      ],
+      ziel(res, f) {
+        if (res.error) return 'Laufzeitfehler: ' + res.error.msg;
+        const ist = res.output.trim();
+        return ist === f.soll ? true : 'Bei ' + f.eingaben[0] + ' mV meldet der Messplatz „' + (ist || 'nichts') + '“, richtig wäre „' + f.soll + '“.';
+      },
+      tipp: '„Von … bis einschließlich“: Beide Grenzen gehören dazu. Und die Spannung muss über der unteren **und** unter der oberen Grenze liegen, nicht nur eins von beiden.',
+      erklaerung: '`spannung >= 11400 UND spannung <= 12600` beschreibt einen Bereich: Beide Bedingungen müssen gleichzeitig gelten. Mit ODER wäre jede Spannung in Ordnung, denn jede Zahl liegt über 11400 oder unter 12600. In Java: `spannung >= 11400 && spannung <= 12600`, in Python sogar kurz `11400 <= spannung <= 12600`.'
+    }
+  });
+
+  /* ---------- Schleifen: der Greifarm arbeitet die Pickliste ab ---------- */
+  const H = SW.fabrikHoehe || { palette: 8 };
+  const SLOT = (e) => 100 + e * 100;
+  // cfg: liste, elem, typ(w, e), label(w), status(w), paletten [{ x, name(v, anzahl) }], zaehler (Variable: ändert sie sich im Durchlauf, geht das Teil auf Palette 1)
+  function pickBild(cfg) {
+    return function (v, ev, i, all, x) {
+      const liste = Array.isArray(v[cfg.liste]) ? v[cfg.liste].slice(0, 5) : [];
+      const iter = []; let k = -1, durch = false, kopf = false, prueft = false;
+      for (let j = 0; j <= i && j < all.length; j++) {
+        const msg = all[j].msg || '', m = /\(Element (\d+) von (\d+)\)/.exec(msg);
+        if (m) { k = +m[1] - 1; iter[k] = { treffer: false }; kopf = j === i; prueft = false; continue; }
+        if (/Alle Elemente sind durch/.test(msg)) { durch = true; k = -1; continue; }
+        if (k >= 0 && j === i) prueft = /^Prüfe:/.test(msg);
+        if (k >= 0 && cfg.zaehler) {
+          const a = SW.varsVon(all[j])[cfg.zaehler], b = j > 0 ? SW.varsVon(all[j - 1])[cfg.zaehler] : undefined;
+          if (a !== undefined && a !== b) iter[k].treffer = true;
+        }
+      }
+      const z = { laeuft: 0.2, bannerY: 44, teile: [], warn: '', ok: '', stationen: [], ablagen: [],
+        paletten: cfg.paletten.map((p, n) => ({ id: 'pal' + n, x: p.x, name: p.name(v, 0) })), greifer: { x: 500, hoch: 150, zu: 0, name: 'GREIFER' } };
+      const hoehe = cfg.paletten.map(() => H.palette), anzahl = cfg.paletten.map(() => 0);
+      let zuletzt = -1;
+      liste.forEach((w, e) => {
+        const p = { id: 'e' + e, typ: cfg.typ(w, e), x: SLOT(e), label: cfg.label(w), status: cfg.status ? cfg.status(w) : 'ok', index: e };
+        const fertig = durch || e < k || (e === k && !kopf && !prueft);
+        if (fertig && iter[e]) {
+          const n = iter[e].treffer && cfg.paletten.length > 1 ? 1 : 0;
+          Object.assign(p, { x: cfg.paletten[n].x, hoch: hoehe[n], labelSeite: true, index: null });
+          hoehe[n] += H[p.typ] || 20; anzahl[n]++; zuletzt = n;
+          if (e === k) z.greifer = { x: p.x, hoch: hoehe[n] + 40, zu: 0, name: 'ABGELEGT' };
+        } else if (e === k) {
+          Object.assign(p, { hoch: prueft ? 40 : 0, label: '', index: prueft ? null : e, status: prueft ? 'scan' : p.status });
+          z.greifer = { x: p.x, hoch: p.hoch, zu: 1, name: cfg.elem + ' = ' + wert(w) };
+        }
+        z.teile.push(p);
+      });
+      z.paletten.forEach((p, n) => { p.name = cfg.paletten[n].name(v, anzahl[n]); });
+      if (durch && zuletzt >= 0) z.greifer = { x: cfg.paletten[zuletzt].x, hoch: hoehe[zuletzt] + 40, zu: 0, name: 'FERTIG' };
+      if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+      endkontrolle(z, ev, x, cfg.gut ? cfg.gut(v) : undefined);
+      if (!z.warn && !z.ok && ev && ev.end && !(x && x.fall && x.fall.aus !== undefined) && !(x && x.versuch)) z.ok = 'LISTE DURCH: ' + liste.length + ' TEILE GESTAPELT';
+      return z;
+    };
+  }
+  const auftragBild = pickBild({
+    liste: 'auftrag', elem: 'teil', typ: (w) => F.TYP[w] || 'board', label: (w) => w, zaehler: 'ram',
+    paletten: [{ x: 640, name: (v, n) => 'KARTON: ' + n }, { x: 820, name: (v, n) => 'RAM: ' + n }]
+  });
+  const pruefBild = pickBild({
+    liste: 'pruefung', elem: 'ergebnis', typ: () => 'gpu', label: (w) => w, status: (w) => (w === 'defekt' ? 'defekt' : 'ok'), zaehler: 'defekte',
+    paletten: [{ x: 640, name: (v, n) => 'VERSAND: ' + n }, { x: 820, name: (v, n) => 'AUSSCHUSS: ' + n }]
+  });
+  SW.szene({
+    welt: 'factory', thema: 'pseudo-loops',
+    titel: 'Die Pickliste',
+    kurz: 'Der Greifarm arbeitet die Pickliste eines Auftrags ab: Teil für Teil, bis die Liste durch ist. `FÜR JEDES` sagt ihm, dass er jedes Element genau einmal anfasst. Nebenbei zählt er mit und legt RAM auf einen eigenen Stapel.',
+    pseudo: [
+      'ALGORITHMUS Kommissionieren',
+      'auftrag <- ["GPU", "RAM", "SSD", "RAM"]',
+      'gepickt <- 0',
+      'ram <- 0',
+      'FÜR JEDES teil IN auftrag',
+      '  WENN teil = "RAM" DANN',
+      '    ram <- ram + 1',
+      '  ENDE WENN',
+      '  gepickt <- gepickt + 1',
+      'ENDE FÜR',
+      'AUSGABE gepickt, "Teile gepickt, davon", ram, "RAM"',
+      'ENDE'
+    ].join('\n'),
+    faelle: [
+      { name: 'Auftrag mit 4 Teilen' },
+      { name: 'Auftrag mit 5 Teilen', ersetze: [['"GPU", "RAM", "SSD", "RAM"', '"CPU", "RAM", "RAM", "RAM", "GPU"']] }
+    ],
+    languages: {
+      java: [
+        'public class Kommissionieren {  @1',
+        '    public static void main(String[] args) {',
+        '        String[] auftrag = {"GPU", "RAM", "SSD", "RAM"};  @2',
+        '        int gepickt = 0;  @3',
+        '        int ram = 0;  @4',
+        '        for (String teil : auftrag) {  @5',
+        '            if (teil.equals("RAM")) {  @6',
+        '                ram = ram + 1;  @7',
+        '            }  @8',
+        '            gepickt = gepickt + 1;  @9',
+        '        }  @10',
+        '        System.out.println(gepickt + " Teile gepickt, davon " + ram + " RAM");  @11',
+        '    }',
+        '}  @12'
+      ],
+      python: [
+        'auftrag = ["GPU", "RAM", "SSD", "RAM"]  @2',
+        'gepickt = 0  @3',
+        'ram = 0  @4',
+        'for teil in auftrag:  @5',
+        '    if teil == "RAM":  @6',
+        '        ram = ram + 1  @7',
+        '    gepickt = gepickt + 1  @9',
+        'print(gepickt, "Teile gepickt, davon", ram, "RAM")  @11'
+      ]
+    },
+    bild(v, ev, i, all, x) {
+      const src = x && x.quelle ? [].concat(x.quelle).join('\n') : '';
+      return (v.pruefung !== undefined || /pruefung/.test(src) ? pruefBild : auftragBild).call(this, v, ev, i, all, x);
+    },
+    hud(v) { return v.pruefung !== undefined ? [['ergebnis', wert(v.ergebnis)], ['defekte', wert(v.defekte)]] : [['teil', wert(v.teil)], ['gepickt', wert(v.gepickt)], ['ram', wert(v.ram)]]; },
+    metapher: 'Der **Kommissionierer mit Pickliste**: Er geht die Liste von oben nach unten durch, greift jedes Teil genau einmal und hakt es ab. Wie lang die Liste ist, muss er vorher nicht wissen. Der **Greifarm** ist hier dieser Kommissionierer, die Variable `teil` ist das, was er gerade in der Hand hält.',
+    beruf: 'Schleifen arbeiten Listen ab: Warenkörbe, Bestellungen, Logzeilen, Messwerte. In der Prüfung musst du Schleifen von Hand durchspielen und sagen, wie oft der Rumpf läuft und welchen Wert ein Zähler am Ende hat.',
+    notizen: {
+      1: { bild: 'Der Greifarm bekommt seinen Auftrag.' },
+      2: { bild: 'Die Pickliste: vier Teile liegen auf dem Band, jedes mit seinem Index.', beruf: 'Eine **Liste** hält mehrere Werte in fester Reihenfolge. Der Index beginnt bei 0. Java nimmt hier ein Array `String[]`, Python eine Liste.' },
+      3: { bild: 'Der Zähler für alle Teile startet bei 0.', beruf: 'Ein **Zähler** braucht seinen Startwert **vor** der Schleife. Stünde `gepickt <- 0` in der Schleife, finge er bei jedem Teil wieder bei 0 an.' },
+      4: { bild: 'Ein zweiter Zähler nur für RAM.' },
+      5: { bild: 'Der Greifarm greift das nächste Teil. Sein Name steht oben am Arm.', beruf: '`FÜR JEDES teil IN auftrag` setzt `teil` nacheinander auf jedes Element. Java schreibt `for (String teil : auftrag)`, Python `for teil in auftrag:`.' },
+      6: { bild: 'Prüfung am angehobenen Teil: Ist es RAM?', beruf: 'Texte vergleichst du in Java mit `equals`, nicht mit `==`. `==` vergleicht dort, ob es dasselbe Objekt ist, nicht ob der Text gleich ist.' },
+      7: { bild: 'RAM kommt auf den eigenen Stapel, der RAM-Zähler steigt.' },
+      8: { bild: 'Ende der Prüfung.' },
+      9: { bild: 'Abgelegt und abgehakt: Der Gesamtzähler steigt.', beruf: '`gepickt <- gepickt + 1` ist das Zählmuster: alter Wert plus eins zurück ins selbe Fach.' },
+      10: { bild: 'Weiter zum nächsten Teil, bis die Liste durch ist.', beruf: 'Die Schleife endet von selbst, wenn jedes Element einmal dran war. Eine Endlosschleife kann es mit `FÜR JEDES` nicht geben.' },
+      11: { bild: 'Die Packliste: wie viele Teile, davon wie viele RAM.' },
+      12: { bild: 'Fertig. Zwei saubere Stapel.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Der Warenwert im Korb',
+        text: 'Der Greifarm legt jedes Teil in den Korb, die Kasse soll dabei den Warenwert aufsummieren. Ergänze den **Startwert** vor der Schleife und die Rechnung darin. Geprüft wird mit drei Teilen, mit einem Teil und mit einer **leeren** Liste: Auch dann muss eine Summe herauskommen.',
+        geruest: 'preise <- [54900, 8990, 6490]\n...\nFÜR JEDES preis IN preise\n  summe <- ...\nENDE FÜR\nAUSGABE "Summe:", summe',
+        vorschlaege: [
+          ['summe <- 0', 'summe <- preis', 'preis <- 0'],
+          ['summe + preis', 'preis', 'summe + 1']
+        ],
+        faelle: [
+          { name: 'drei Teile', aus: 'Summe: 70380' },
+          { name: 'ein Teil', ersetze: [['54900, 8990, 6490', '29900']], aus: 'Summe: 29900' },
+          { name: 'leere Liste', ersetze: [['54900, 8990, 6490', '']], aus: 'Summe: 0' }
+        ],
+        loesung: 'preise <- [54900, 8990, 6490]\nsumme <- 0\nFÜR JEDES preis IN preise\n  summe <- summe + preis\nENDE FÜR\nAUSGABE "Summe:", summe',
+        java: [
+          'public class Warenwert {',
+          '    public static void main(String[] args) {',
+          '        int[] preise = {54900, 8990, 6490};',
+          '        int summe = 0;',
+          '        for (int preis : preise) {',
+          '            summe = summe + preis;',
+          '        }',
+          '        System.out.println("Summe: " + summe);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'preise = [54900, 8990, 6490]',
+          'summe = 0',
+          'for preis in preise:',
+          '    summe = summe + preis',
+          'print("Summe:", summe)'
+        ],
+        bild: pickBild({
+          liste: 'preise', elem: 'preis', typ: (w, e) => F.TYPEN[e % F.TYPEN.length], label: (w) => euro(w),
+          paletten: [{ x: 760, name: (v) => 'KORB ' + (typeof v.summe === 'number' ? euro(v.summe) : '–') }],
+          gut: (v) => 'SUMME: ' + euro(v.summe)
+        }),
+        hud(v) { return [['preis', wert(v.preis)], ['summe', wert(v.summe)]]; },
+        tipp: 'Die Summe braucht einen Startwert, bevor das erste Teil kommt, und bei einer leeren Liste ist das zugleich das Ergebnis. Im Rumpf kommt zum **bisherigen** Stand der Preis dazu.',
+        erklaerung: 'Das **Summenmuster**: `summe <- 0` vor der Schleife, `summe <- summe + preis` darin. Mit `summe <- preis` bliebe nur der letzte Preis übrig, mit `summe + 1` hättest du gezählt statt summiert. Und die leere Liste zeigt, warum der Startwert vor die Schleife gehört: Der Rumpf läuft dann kein einziges Mal.'
+      },
+      {
+        titel: 'Kartons beschriften',
+        text: 'Ein Auftrag wird auf mehrere Kartons verteilt. Jeder Karton bekommt ein Etikett wie `Karton 2 von 3`. Hier gibt es keine Liste, nur eine Anzahl: Die **Zählschleife** `FÜR i VON … BIS …` zählt selbst mit. Geprüft wird mit 3 Kartons, mit 1 Karton und mit 0, dann wird gar nichts gedruckt.',
+        geruest: 'EINGABE anzahl\n...\n  AUSGABE "Karton", ..., "von", anzahl\nENDE FÜR',
+        vorschlaege: [
+          ['FÜR i VON 1 BIS anzahl', 'FÜR i VON 0 BIS anzahl', 'FÜR i VON 1 BIS anzahl - 1'],
+          ['i', 'anzahl', '1']
+        ],
+        faelle: [
+          { name: '3 Kartons', eingaben: ['3'], aus: 'Karton 1 von 3\nKarton 2 von 3\nKarton 3 von 3' },
+          { name: '1 Karton', eingaben: ['1'], aus: 'Karton 1 von 1' },
+          { name: 'keine Kartons', eingaben: ['0'], aus: '' }
+        ],
+        loesung: 'EINGABE anzahl\nFÜR i VON 1 BIS anzahl\n  AUSGABE "Karton", i, "von", anzahl\nENDE FÜR',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Kartons {',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int anzahl = sc.nextInt();',
+          '        for (int i = 1; i <= anzahl; i++) {',
+          '            System.out.println("Karton " + i + " von " + anzahl);',
+          '        }',
+          '    }',
+          '}'
+        ],
+        python: [
+          'anzahl = int(input())',
+          'for i in range(1, anzahl + 1):   # range endet VOR dem zweiten Wert',
+          '    print("Karton", i, "von", anzahl)'
+        ],
+        bild(v, ev, i, all, x) {
+          const aus = gedruckt(ev).slice(0, 4), zuletztDruck = !!(ev && /^Ausgabe:/.test(ev.msg || ''));
+          const z = { laeuft: 0.2, bannerY: 44, teile: [], warn: '', ok: '', stationen: [], ablagen: [], paletten: [{ id: 'pal', x: 640, name: 'VERSAND: ' + aus.length }], greifer: { x: 640, hoch: 150, zu: 0, name: 'GREIFER' } };
+          let h = H.palette;
+          aus.forEach((l, k) => { z.teile.push({ id: 'k' + k, typ: 'karton', x: 640, hoch: h, label: l, labelSeite: true }); h += H.karton || 40; });
+          const laeuft = v.i !== undefined && !(ev && ev.end) && !/beendet/.test((ev && ev.msg) || '');
+          if (zuletztDruck) z.greifer = { x: 640, hoch: h + 40, zu: 0, name: 'ETIKETT DRAUF' };
+          else if (laeuft) { z.teile.push({ id: 'k' + aus.length, typ: 'karton', x: 200, label: '' }); z.greifer = { x: 200, hoch: 0, zu: 1, name: 'i = ' + v.i }; }
+          if (gedruckt(ev).length > 4) z.warn = 'MEHR KARTONS ALS BESTELLT';
+          if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+          if (!z.warn) endkontrolle(z, ev, x, 'ALLE KARTONS BESCHRIFTET');
+          return z;
+        },
+        hud(v, ev) { return [['anzahl', wert(v.anzahl)], ['i', wert(v.i)], ['Etiketten', String(gedruckt(ev).length)]]; },
+        tipp: 'Gezählt wird ab 1 wie auf dem Etikett, und der letzte Karton hat die Nummer `anzahl`. In die Ausgabe gehört der **Zähler**, der sich bei jedem Durchlauf ändert.',
+        erklaerung: '`FÜR i VON 1 BIS anzahl` läuft genau `anzahl`-mal, **beide** Grenzen gehören dazu. `VON 0` druckt einen Karton zu viel, `BIS anzahl - 1` einen zu wenig: der klassische **Off-by-one-Fehler**. Bei `anzahl = 0` läuft die Schleife gar nicht. Java schreibt `for (int i = 1; i <= anzahl; i++)`, Python `range(1, anzahl + 1)`, weil `range` **vor** dem zweiten Wert aufhört.'
+      }
+    ],
+    falle: 'Zählgrenzen: `FÜR i VON 1 BIS 3` läuft dreimal, beide Grenzen gehören dazu. Python `range(1, 3)` läuft nur zweimal, Java `i < 3` ebenfalls. Wer zwischen den Notationen übersetzt, prüft die letzte Runde immer von Hand.',
+    challenge: {
+      typ: 'luecke',
+      frage: 'Am Ende der Prüfstrecke zählt der Greifarm die defekten Grafikkarten und legt sie auf den Ausschuss-Stapel. Setz Vergleich und Zählschritt ein. Geprüft wird auch mit einer zweiten Prüfliste.',
+      vorlage: 'pruefung <- ["ok", "defekt", "ok", "defekt", "ok"]\ndefekte <- 0\nFÜR JEDES ergebnis IN pruefung\n  WENN ergebnis {{a}} "defekt" DANN\n    defekte <- {{b}}\n  ENDE WENN\nENDE FÜR\nAUSGABE defekte, "von", LÄNGE(pruefung), "defekt"',
+      luecken: { a: ['=', '!=', '<-'], b: ['defekte + 1', '1', 'ergebnis', 'defekte'] },
+      loesung: { a: '=', b: 'defekte + 1' },
+      faelle: [
+        { name: '5 Karten', soll: 2 },
+        { name: '4 Karten', ersetze: [['["ok", "defekt", "ok", "defekt", "ok"]', '["defekt", "ok", "defekt", "defekt"]']], soll: 3 }
+      ],
+      ziel(res, f) {
+        if (res.error) return 'Laufzeitfehler: ' + res.error.msg;
+        const d = res.vars.defekte;
+        if (d === f.soll) return true;
+        return 'Gezählt: ' + wert(d) + ', defekt sind aber ' + f.soll + '. Schau auf den Ausschuss-Stapel: Was liegt dort, was fehlt?';
+      },
+      tipp: 'Im Pseudocode prüft ein einfaches `=` auf Gleichheit, `<-` weist zu. Und zählen heißt: zum bisherigen Stand eins dazu.',
+      erklaerung: '`ergebnis = "defekt"` vergleicht, `defekte <- defekte + 1` zählt. `!=` hätte die guten Karten gezählt, `defekte <- 1` bleibt bei 1 hängen, egal wie viele defekt sind. Das ist das **Zählmuster**: Startwert 0 vor der Schleife, bei jedem Treffer plus eins.'
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);
