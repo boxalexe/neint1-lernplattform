@@ -139,7 +139,6 @@
 .sw-material { margin: 8px 0; } .sw-mc { max-height: 280px; overflow: auto; }
 .sw-material .cb-table, .sw-vergleich .cb-table { font-size: .82rem; }
 .sw-arbeit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 10px 0 4px; }
-@container (min-width: 620px) { .sw-arbeit { grid-template-columns: minmax(0, 1fr) 230px; align-items: start; } }
 .sw-ed { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
 .sw-ed:focus-within { box-shadow: 0 0 0 2px var(--th-kw) inset; }
 .sw-ed-gut { overflow: hidden; padding: 8px 6px 8px 10px; border-right: 1px solid var(--th-line); color: var(--th-com); font: .86rem/1.6 var(--mono); text-align: right; user-select: none; }
@@ -163,13 +162,9 @@
 .sw-em-it code { background: none; padding: 0; font-size: .84rem; white-space: pre; }
 .sw-em-it .sw-em-d { display: block; color: var(--th-note); font-size: .74rem; }
 .sw-em-it:hover, .sw-em-it.on { background: var(--th-hl-strong); box-shadow: inset 3px 0 0 var(--th-kw); }
-.sw-vor { border: 1px solid var(--border); border-radius: var(--r); padding: 6px 10px 10px; background: var(--panel-2); }
-.sw-vor summary { cursor: pointer; color: var(--sw-b); font: 500 .76rem var(--mono); text-transform: uppercase; letter-spacing: .08em; }
-.sw-vor p { margin: 6px 0; }
-.sw-vlist { display: flex; flex-direction: column; gap: 6px; }
-.sw-vlist button { padding: 5px 8px; text-align: left; font-size: .8rem; }
-.sw-vlist code { background: transparent; white-space: pre-wrap; }
-.sw-vlist .sw-vd { display: block; color: var(--muted); font-size: .74rem; }
+.sw-edbox > .sw-zh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.sw-zh-hint { color: var(--th-note); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.sw-zh-hint .sw-ed-lk { padding: 0 3px; }
 .sw-abtn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
 .sw-afall { display: flex; align-items: center; gap: 6px; color: var(--muted); font: .8rem var(--mono); }
 .sw-afall select { padding: 3px 6px; border: 1px solid var(--border); border-radius: var(--r); background: var(--panel-2); color: var(--text); font: .8rem var(--mono); }

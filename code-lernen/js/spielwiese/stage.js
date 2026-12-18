@@ -293,17 +293,6 @@
         const y = zeile * zeilenHoehe();
         if (y < ta.scrollTop || y + zeilenHoehe() > ta.scrollTop + ta.clientHeight - pad() * 2) { ta.scrollTop = Math.max(0, y - ta.clientHeight / 3); lage(); }
       },
-      // Vorschlag aus der Liste daneben: in die Lücke der Zeile mit dem Cursor, sonst in die erste Lücke, sonst als neue Zeile darunter
-      einsetzen(snippet) {
-        const v = ta.value, lines = v.split('\n');
-        const cur = v.slice(0, ta.selectionStart).split('\n').length - 1;
-        const z = luecken(lines[cur] || '').length ? cur : lines.findIndex((l) => luecken(l).length);
-        schliesse();
-        if (z >= 0) { const gap = luecken(lines[z])[0]; setzeAn(z, gap.s, gap.n, snippet); return; }
-        const ind = (lines[cur] || '').match(/^\s*/)[0];
-        lines.splice(cur + 1, 0, ...snippet.split('\n').map((x) => ind + x));
-        ta.value = lines.join('\n'); nummern(); onInput();
-      },
       lage
     };
   }
@@ -534,14 +523,12 @@
     }
 
     function aufgabe(k) {
-      const a = aufgaben[k], fs = a.faelle || [{ name: null }], alleV = SW.vorschlagListen(a).alle;
+      const a = aufgaben[k], fs = a.faelle || [{ name: null }], mitAuswahl = SW.vorschlagListen(a).alle.length > 0;
       const nx = phasen[phase + 1];
       za.innerHTML = '<h2>Aufgabe ' + (k + 1) + ': ' + esc(a.titel) + '</h2><div class="sw-atext">' + md(a.text) + '</div>'
         + (a.material ? '<div class="sw-material"><div class="sw-zh">' + esc(a.material.titel || 'Vorgegeben') + '</div><div class="sw-mc">' + codeTabelle(a.material.lang, zeilen(a.material.code)) + '</div></div>' : '')
-        + '<div class="sw-arbeit"><div class="sw-edbox"><div class="sw-zh">Dein Pseudocode</div><div class="sw-edhost"></div></div>'
-        + (alleV.length ? '<details class="sw-vor" open><summary>Vorschläge</summary><p class="small muted">Klick im Code auf <code>...</code> öffnet die passende Auswahl direkt an der Lücke. Ein Klick hier setzt in die nächste Lücke. Nicht jeder Vorschlag ist richtig.</p><div class="sw-vlist">'
-          + alleV.map((v, n) => '<button data-v="' + n + '"><code>' + v.t.split('\n').map(farbig).join('<br>') + '</code>' + (v.d ? '<span class="sw-vd">' + esc(v.d) + '</span>' : '') + '</button>').join('') + '</div></details>' : '')
-        + '</div>'
+        + '<div class="sw-arbeit"><div class="sw-edbox"><div class="sw-zh">Dein Pseudocode'
+        + (mitAuswahl ? '<span class="sw-zh-hint">Klick auf <span class="sw-ed-lk">...</span> zeigt Vorschläge, nicht jeder ist richtig</span>' : '') + '</div><div class="sw-edhost"></div></div></div>'
         + '<div class="sw-abtn">' + (fs.length > 1 ? '<label class="sw-afall">Fall <select>' + fs.map((x, n) => '<option value="' + n + '">' + esc(x.name) + '</option>').join('') + '</select></label>' : '')
         + '<button data-t="run">▶ Ausführen</button><button data-t="pruefen" class="primary">Prüfen' + (fs.length > 1 ? ' (alle ' + fs.length + ' Fälle)' : '') + '</button>' + (a.tipp ? '<button data-t="tipp">Tipp</button>' : '') + '<button data-t="gerust">Gerüst zurück</button><button data-t="loesung" class="link">Lösung zeigen</button></div>'
         + '<div class="sw-afb" aria-live="polite"></div>'
@@ -565,7 +552,6 @@
       const melde = (cls, html) => { afb.className = 'sw-afb t-fb ' + cls; afb.innerHTML = html; };
       za.onclick = (e) => {
         const btn = e.target.closest('button'); if (!btn || !za.contains(btn)) return;
-        if (btn.dataset.v !== undefined) { ed.einsetzen(alleV[+btn.dataset.v].t); return; }
         if (btn.dataset.vl) { zeigeVergleich(btn.dataset.vl); return; }
         const act = btn.dataset.t;
         if (act === 'weiter') { zeigePhase(phase + 1, true); return; }

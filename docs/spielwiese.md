@@ -13,9 +13,9 @@ zeigt die 26 Themen aus FUNDAMENT (Pseudocode 12, PSS 7, OOP & UML 7) in drei an
   Interpreter (`js/pseudo.js`) wirklich ausgeführt, die Bühne spielt das Ergebnis ab (Flugzeug kreist endlos, Teil fällt durch). Kein freier
   Java- oder Python-Code, den der Browser nicht ausführen kann.
 - **Ablauf je Szene (zweite Runde):** Beispiel → Aufgabe 1 → Aufgabe 2 → Mini-Challenge, jeweils mit „Weiter“. In den Aufgaben schreibt
-  man selbst Pseudocode: Das Gerüst hat Lücken (`...`), alles bleibt editierbar, daneben eine aufklappbare Liste mit Vorschlägen (nicht alle
-  richtig). Klick auf `...` im Code öffnet die Auswahl direkt an der Lücke (Pfeiltasten, Enter, Esc; Alt+Pfeil runter öffnet
-  sie per Tastatur), die Liste daneben setzt in die nächste Lücke. Der Editor färbt Pseudocode wie die Lektionen (Tokyo Hack):
+  man selbst Pseudocode: Das Gerüst hat Lücken (`...`), alles bleibt editierbar. Klick auf `...` im Code öffnet
+  die Vorschläge dieser Lücke direkt an der Stelle (nicht alle richtig; Pfeiltasten, Enter, Esc; Alt+Pfeil runter öffnet sie per
+  Tastatur). Eine zweite Vorschlagsliste neben dem Editor gibt es bewusst nicht mehr, sie war doppelt. Der Editor färbt Pseudocode wie die Lektionen (Tokyo Hack):
   transparentes Textfeld über einer Farbebene, Lücken gelb markiert. Typen im Pseudocode wie im UML-Klassendiagramm der
   Lektionen: `String`, `int`, `Zimmer[0..*]`. Pseudocode darf man immer selbst schreiben. Java und Python stehen als Musterlösung zum Vergleich da und klappen erst nach dem
   Bestehen (oder „Lösung zeigen“) auf. Ist echter Code fester Teil einer Aufgabe, steht er als `material` über dem Pseudocode.
@@ -146,7 +146,7 @@ Python kein Mal, abwärts nur mit `ABWÄRTS` oder `SCHRITT -1`. Ereignisse trage
 2. **Doppelspur:** „Im Bild“ (Metapher) und „Im Beruf und in der IHK-Prüfung“ (Fachbedeutung, Alltag, Prüfungsfalle).
 3. **Code:** Pseudocode mit Zeilenmarke und Variablen, daneben Tabs Java und Python. Die zum Schritt gehörenden Zeilen leuchten mit.
    Über den Zonen die Phasen-Leiste (Beispiel, Aufgabe 1, Aufgabe 2, Mini-Challenge, bestandene mit ✓). In den Aufgaben ersetzt das
-   Aufgaben-Panel Zone 3: Text, Editor mit Zeilennummern und Zeilenmarke, Vorschläge, Fall-Auswahl, Ausführen/Prüfen, Variablen, Ausgabe, Vergleich.
+   Aufgaben-Panel Zone 3: Text, Editor mit Zeilennummern, Zeilenmarke und Lückenmenü, Fall-Auswahl, Ausführen/Prüfen, Variablen, Ausgabe, Vergleich.
 4. **Mini-Challenge:** Lücken (eintippen oder aus der Liste wählen) im Pseudocode oder Auswahl in der Szene. Der Versuch läuft auf der Bühne.
    Bestanden: `P.simTeil[id].c`; sind alle Teile bestanden, `P.sim[szenenId] = true` im selben Speicher wie der übrige Fortschritt (`codelernen.v1`).
 
