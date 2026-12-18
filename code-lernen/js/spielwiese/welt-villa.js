@@ -8,12 +8,14 @@
  *            raeume: [{ id, name }], abriss 0..1, blase (Sprechblase), hl 0..1, zeiger: [Variablennamen, die auf diese Villa zeigen] }]
  *   besitzer [{ id, x, name, hl, weg 0..1 }], linien [{ id, von, nach, art: 'assoz' | 'kompo' | 'aggr', text, mvon, mnach, bogen (px nach oben) }]
  *   lose [{ id, x, y, name }] (Zimmer ohne Villa), zaehler { text } (Neonschild für {static}), warn, ok
+ *   karten [{ id, x, y, w, titel, zeilen: [...], hl (Zeile, -1 = keine), fuss, kopf, farbe }]: Notizzettel auf dunkler Platte,
+ *     z. B. ein Aufruf mit seinen lokalen Variablen (kopf: kleine Überschrift darüber, fuss: Rückgabe in Gelb)
  */
 (function (g) {
   'use strict';
   const SW = g.Spielwiese, W = SW.W, H = SW.H;
   const HORIZONT = 300, BODEN = 438, MONO = '"DM Mono", Consolas, monospace';
-  const DEF = { bauplan: null, villen: [], besitzer: [], linien: [], lose: [], zaehler: null, warn: '', ok: '' };
+  const DEF = { bauplan: null, villen: [], besitzer: [], linien: [], lose: [], karten: [], zaehler: null, warn: '', ok: '' };
   const alpha = (o) => (o._weg !== undefined ? 1 - o._weg : o._neu !== undefined ? o._neu : 1);
 
   function himmel(ctx, t) {
@@ -241,6 +243,25 @@
     if (l.mnach) text(ctx, l.mnach, b.x - Math.cos(ang) * 40 - 6, b.y - Math.sin(ang) * 40 - 8, '#ffffff', 13, '700');
     ctx.restore();
   }
+  // Notizzettel: Höhe ergibt sich aus der Zahl der Zeilen (kartenHoehe), damit Szenen Stapel planen können
+  const kartenHoehe = (k) => 34 + (k.zeilen || []).length * 20 + (k.fuss ? 24 : 0);
+  function karte(ctx, k) {
+    const a = alpha(k); if (a <= 0.01) return;
+    const x = k.x, y = k.y, w = k.w || 250, h = kartenHoehe(k), farbe = k.farbe || '#3df0ff';
+    ctx.save(); ctx.globalAlpha = a;
+    if (k.kopf) text(ctx, k.kopf, x, y - 8, 'rgba(255,255,255,.75)', 11, '600');
+    ctx.fillStyle = 'rgba(14,6,30,.92)'; ctx.fillRect(x, y, w, h);
+    neon(ctx, farbe, 1.6, () => ctx.strokeRect(x, y, w, h));
+    ctx.fillStyle = farbe; ctx.globalAlpha = a * 0.22; ctx.fillRect(x, y, w, 26); ctx.globalAlpha = a;
+    text(ctx, k.titel || '', x + 10, y + 18, farbe, 13, '700');
+    (k.zeilen || []).forEach((t, n) => {
+      const yy = y + 46 + n * 20;
+      if (k.hl === n) { ctx.fillStyle = 'rgba(255,230,107,.25)'; ctx.fillRect(x + 2, yy - 14, w - 4, 19); }
+      text(ctx, t, x + 10, yy, k.hl === n ? '#ffe66b' : '#e8f2ff', 13, '500');
+    });
+    if (k.fuss) { const yy = y + h - 9; ctx.fillStyle = 'rgba(255,230,107,.16)'; ctx.fillRect(x + 2, yy - 15, w - 4, 21); text(ctx, k.fuss, x + 10, yy, '#ffe66b', 13, '700'); }
+    ctx.restore();
+  }
   function rahmen(ctx, t, art, zeit) {
     if (!t) return;
     const blink = art === 'warn' ? 0.55 + 0.45 * Math.abs(Math.sin(zeit * 4)) : 1, col = art === 'warn' ? '255,70,90' : '61,220,132';
@@ -277,11 +298,12 @@
     for (const l of z.lose) raum(ctx, l.x, l.y, l.name, alpha(l));
     for (const l of z.linien) linie(ctx, l, ziele);
     for (const p of z.besitzer) person(ctx, p);
+    for (const k of z.karten) karte(ctx, k);
     rahmen(ctx, z.warn, 'warn', t); if (!z.warn) rahmen(ctx, z.ok, 'ok', t);
   }
 
   SW.welt({
-    id: 'villa', zeichne,
+    id: 'villa', zeichne, kartenHoehe,
     vorschau: {
       bauplan: { sichtbar: 1, name: 'Villa', attribute: ['- adresse: String', '- zimmer: int'], methoden: ['+ beschreibung(): String'], hl: -1 },
       villen: [{ id: 'a', x: 470, s: 0.9, name: 'a: Villa', zimmer: 6, farbe: '#ff3df0' }, { id: 'b', x: 760, s: 0.9, name: 'b: Villa', zimmer: 3, farbe: '#3df0ff' }]

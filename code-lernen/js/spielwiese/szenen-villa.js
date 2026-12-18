@@ -706,4 +706,271 @@
       erklaerung: 'Prüfe Beziehungen immer mit der Abriss-Frage: Kann das Teil ohne das Ganze existieren?'
     }
   });
+
+  /* ---------- Funktionen: der Preisrechner der Ferienvillen ----------
+   * Jeder laufende Aufruf ist ein Zettel mit seinen lokalen Variablen. Ruft eine Funktion eine andere auf, kommt ein Zettel obendrauf
+   * (Aufrufstapel), bei GIB ZURÜCK verschwindet er wieder und der Wert wandert zum Aufrufer. */
+  const fmtW = (w) => (w === true ? 'WAHR' : w === false ? 'FALSCH' : typeof w === 'string' ? '"' + w + '"' : String(w));
+  function aufrufKarten(ev, x0, y0) {
+    if (!ev) return [];
+    const frames = ev.scopes.slice(1), rueck = /^GIB ZURÜCK (.+?)\. Die Funktion endet/.exec(ev.msg || ''), hoehe = SW.welten.villa.kartenHoehe;
+    let y = y0;
+    return frames.map((sc, k) => {
+      const oben = k === frames.length - 1;
+      const kt = { id: 'f' + k + sc.name, x: x0 + k * 16, y, w: 290, titel: sc.name, kopf: k === 0 ? 'AUFRUF' : 'RUFT AUF', farbe: k === 0 ? '#3df0ff' : '#ff3df0',
+        zeilen: Object.entries(sc.vars).map(([n, w]) => n + ' = ' + fmtW(w)), hl: -1, fuss: oben && rueck ? 'GIB ZURÜCK ' + rueck[1] : '' };
+      y += hoehe(kt) + 30;
+      return kt;
+    });
+  }
+  // Ferienvillen: a mit Pool (8 Zimmer), b als Strandhaus ohne Pool (5 Zimmer); welche gerade berechnet wird, steht im ersten Aufruf
+  function ferienBild(v, ev, i, all, x, opt) {
+    const o = opt || {}, aus = zeilenAus(ev), frames = ev ? ev.scopes.slice(1) : [], zim = frames.length && typeof frames[0].vars.zimmer === 'number' ? frames[0].vars.zimmer : null;
+    const villa = (id, xx, typ, name, zimmer, farbe) => {
+      const zeile = aus.slice().reverse().find((l) => l.startsWith(name));
+      return { id, x: xx, s: 0.78, typ, name, farbe, zimmer, schild: o.schild ? o.schild(id, v) : [], hl: zim === zimmer ? 1 : 0, blase: zeile ? kurzBlase(zeile.slice(name.length + 1).trim()) : '' };
+    };
+    const z = {
+      villen: [villa('a', 500, 'villa', 'Ocean Drive 1', 8, '#ff3df0'), villa('b', 790, 'strandhaus', 'Palm Avenue 12', 5, '#3df0ff')],
+      karten: aufrufKarten(ev, 20, 78), warn: '', ok: ''
+    };
+    if (ev && ev.error) z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1);
+    else if (ev && ev.end && x && x.fall && x.fall.aus !== undefined) { if ((ev.out || '').trim() === x.fall.aus) z.ok = o.gut || 'AUSGABE STIMMT'; else z.warn = 'AUSGABE WEICHT AB'; }
+    else if (ev && ev.end && o.ende) z.ok = o.ende;
+    return z;
+  }
+  const kurzBlase = (t) => (t.length > 30 ? t.slice(0, 29) + '…' : t);
+  const zeilenAus = (ev) => (ev && ev.out ? ev.out.replace(/\n$/, '').split('\n') : []);
+  const aufrufHud = (v, ev) => { const f = ev ? ev.scopes.slice(1) : []; return [['Aufrufe offen', String(f.length)], ['oben', f.length ? f[f.length - 1].name : '–']]; };
+  const RECHNUNG = ['950', '750', '1150', '450'];
+  SW.szene({
+    welt: 'villa', thema: 'pseudo-funcs',
+    titel: 'Der Preisrechner der Ferienvillen',
+    kurz: 'Zwei Ferienvillen, ein Preisrechner. Die Funktion `nachtpreis` holt sich den Grundpreis bei einer zweiten Funktion, rechnet den Pool dazu und **gibt das Ergebnis zurück**. Jeder Aufruf bekommt einen eigenen Zettel mit seinen Variablen, und der Zettel verschwindet, sobald die Funktion fertig ist.',
+    pseudo: [
+      'ALGORITHMUS Ferienvillen',
+      'FUNKTION grundpreis(zimmer)',
+      '  GIB ZURÜCK zimmer * 150',
+      'ENDE FUNKTION',
+      'FUNKTION nachtpreis(zimmer, pool)',
+      '  preis <- grundpreis(zimmer)',
+      '  WENN NICHT pool DANN',
+      '    GIB ZURÜCK preis',
+      '  ENDE WENN',
+      '  GIB ZURÜCK preis + 200',
+      'ENDE FUNKTION',
+      'a <- nachtpreis(8, WAHR)',
+      'b <- nachtpreis(5, FALSCH)',
+      'AUSGABE "Ocean Drive 1:", a, "Euro pro Nacht"',
+      'AUSGABE "Palm Avenue 12:", b, "Euro pro Nacht"',
+      'ENDE'
+    ].join('\n'),
+    languages: {
+      java: [
+        'public class Ferienvillen {  @1',
+        '    static int grundpreis(int zimmer) {  @2',
+        '        return zimmer * 150;  @3',
+        '    }  @4',
+        '',
+        '    static int nachtpreis(int zimmer, boolean pool) {  @5',
+        '        int preis = grundpreis(zimmer);  @6',
+        '        if (!pool) {  @7',
+        '            return preis;  @8',
+        '        }  @9',
+        '        return preis + 200;  @10',
+        '    }  @11',
+        '',
+        '    public static void main(String[] args) {',
+        '        int a = nachtpreis(8, true);  @12',
+        '        int b = nachtpreis(5, false);  @13',
+        '        System.out.println("Ocean Drive 1: " + a + " Euro pro Nacht");  @14',
+        '        System.out.println("Palm Avenue 12: " + b + " Euro pro Nacht");  @15',
+        '    }',
+        '}  @16'
+      ],
+      python: [
+        'def grundpreis(zimmer):  @2',
+        '    return zimmer * 150  @3',
+        '',
+        '',
+        'def nachtpreis(zimmer, pool):  @5',
+        '    preis = grundpreis(zimmer)  @6',
+        '    if not pool:  @7',
+        '        return preis  @8',
+        '    return preis + 200  @10',
+        '',
+        '',
+        'a = nachtpreis(8, True)  @12',
+        'b = nachtpreis(5, False)  @13',
+        'print("Ocean Drive 1:", a, "Euro pro Nacht")  @14',
+        'print("Palm Avenue 12:", b, "Euro pro Nacht")  @15'
+      ]
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) {
+        return { villen: ferienBild(v, null, i, all, x).villen, karten: [{ id: 'rechnung', x: 20, y: 78, w: 330, kopf: 'DEINE ANTWORT', titel: 'AUSGABE', zeilen: ['nachtpreis(3, FALSCH)', '+ nachtpreis(2, WAHR)'], fuss: '= ' + RECHNUNG[x.wahl] }], warn: '', ok: '' };
+      }
+      return ferienBild(v, ev, i, all, x, {
+        ende: 'ZWEI VILLEN, EIN PREISRECHNER',
+        schild: (id, vv) => { const p = id === 'a' ? vv.a : vv.b; return [id === 'a' ? 'zimmer = 8, pool' : 'zimmer = 5, kein pool'].concat(typeof p === 'number' ? [id + ' = ' + p + ' Euro'] : []); }
+      });
+    },
+    hud(v, ev, x) { if (x && x.wahl !== undefined) return [['Deine Antwort', RECHNUNG[x.wahl]]]; return aufrufHud(v, ev).concat([['a', v.a !== undefined ? String(v.a) : '–'], ['b', v.b !== undefined ? String(v.b) : '–']]); },
+    metapher: 'Eine Funktion ist der **Preisrechner im Büro der Vermietung**: Zimmerzahl und Pool hinein, der Nachtpreis heraus. Wer rechnet, bekommt einen eigenen **Notizzettel**. Braucht der Rechner den Grundpreis, fragt er einen Kollegen, dessen Zettel kommt obendrauf. Ist die Antwort da, wird der Zettel weggeworfen.',
+    beruf: 'Funktionen machen Code wiederverwendbar und testbar: eine Regel, ein Name, beliebig viele Aufrufe. Prüfungsrelevant sind **Parameter** und **Argumente**, der **Rückgabewert**, der **frühe Ausstieg** mit `GIB ZURÜCK` und dass **lokale Variablen** nach dem Aufruf weg sind.',
+    notizen: {
+      1: { bild: 'Das Vermietungsbüro öffnet. Die Funktionen sind beschrieben, gerechnet wird erst beim Aufruf.', beruf: 'Der Block von `FUNKTION` bis `ENDE FUNKTION` wird beim Durchlauf übersprungen. Er läuft erst, wenn ihn jemand aufruft.' },
+      2: { bild: 'Der Kollege für den Grundpreis bekommt seinen eigenen Zettel, nur mit `zimmer`.', beruf: 'Jeder Aufruf hat **eigene** Parameter. `zimmer` hier ist nicht dieselbe Variable wie `zimmer` in `nachtpreis`, sie hat nur denselben Wert bekommen.' },
+      3: { bild: 'Grundpreis: 150 Euro pro Zimmer. Die Antwort geht zurück, der Zettel fliegt weg.', beruf: '`GIB ZURÜCK` beendet die Funktion **sofort** und liefert den Wert an die Stelle, an der sie aufgerufen wurde.' },
+      5: { bild: 'Ein Aufruf beginnt: Die Werte 8 und WAHR landen auf einem neuen Zettel.', beruf: '`zimmer` und `pool` sind **Parameter**, die Werte beim Aufruf (`8`, `WAHR`) heißen **Argumente**. Java will für jeden Parameter einen Typ: `int zimmer, boolean pool`.' },
+      6: { bild: 'Der Preisrechner fragt den Kollegen. Ein zweiter Zettel liegt jetzt oben auf dem Stapel.', beruf: 'Eine Funktion darf andere Funktionen aufrufen. Der Rechner merkt sich dafür einen **Aufrufstapel**: Was zuletzt aufgerufen wurde, ist zuerst fertig.' },
+      7: { bild: 'Kein Pool? Dann ist der Grundpreis schon der Nachtpreis.', beruf: '`NICHT pool` ist WAHR, wenn `pool` FALSCH ist. Java `!pool`, Python `not pool`.' },
+      8: { bild: 'Früher Ausstieg: Die Antwort geht sofort zurück, Zeile 10 läuft nicht mehr.', beruf: 'Ein **früher Ausstieg** spart ein `SONST`: Nach `GIB ZURÜCK` läuft in dieser Funktion nichts mehr.' },
+      10: { bild: 'Mit Pool kommen 200 Euro dazu.', beruf: 'Ein Rückgabewert darf eine ganze Rechnung sein. Erst wird gerechnet, dann zurückgegeben.' },
+      12: { bild: 'Die Antwort für die Villa mit Pool steht im Fach `a`.', beruf: 'Der Aufruf `nachtpreis(8, WAHR)` steht für seinen Rückgabewert. Den kann man speichern, ausgeben oder weiterrechnen.' },
+      13: { bild: 'Derselbe Rechner, andere Argumente: das Strandhaus ohne Pool.', beruf: 'Eine Funktion, beliebig viele Aufrufe. Ändert sich die Preisregel, ändert man sie an **einer** Stelle.' },
+      14: { bild: 'Die Preise kommen ans Schild.' },
+      16: { bild: 'Alle Zettel sind weg, übrig sind nur `a` und `b`.', beruf: '`preis` gibt es hier nicht mehr: Es war eine **lokale Variable** von `nachtpreis` und ist mit dem Aufruf verschwunden.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Passt die Gruppe?',
+        text: 'In jedes Zimmer passen zwei Gäste. Die Funktion `passt(gaeste, zimmer)` soll **FALSCH zurückgeben**, sobald mehr Gäste kommen, als Betten da sind. Steht die Antwort fest, braucht es keinen weiteren Schritt: Sie geht sofort zurück. Ergänze Bedingung und **frühen Ausstieg**. Dieselbe Funktion prüft danach beide Villen, geprüft wird mit 10, 16 und 17 Gästen.',
+        geruest: 'FUNKTION passt(gaeste, zimmer)\n  WENN ... DANN\n    ...\n  ENDE WENN\n  GIB ZURÜCK WAHR\nENDE FUNKTION\nEINGABE gaeste\nWENN passt(gaeste, 8) DANN\n  AUSGABE "Ocean Drive 1: gebucht für", gaeste, "Gäste"\nSONST\n  AUSGABE "Ocean Drive 1: zu klein"\nENDE WENN\nWENN passt(gaeste, 5) DANN\n  AUSGABE "Palm Avenue 12: gebucht für", gaeste, "Gäste"\nSONST\n  AUSGABE "Palm Avenue 12: zu klein"\nENDE WENN',
+        vorschlaege: [
+          ['gaeste > zimmer * 2', 'gaeste >= zimmer * 2', 'gaeste > 16'],
+          ['GIB ZURÜCK FALSCH', 'GIB ZURÜCK WAHR', 'AUSGABE "passt nicht"']
+        ],
+        faelle: [
+          { name: '10 Gäste', eingaben: ['10'], aus: 'Ocean Drive 1: gebucht für 10 Gäste\nPalm Avenue 12: gebucht für 10 Gäste' },
+          { name: '16 Gäste', eingaben: ['16'], aus: 'Ocean Drive 1: gebucht für 16 Gäste\nPalm Avenue 12: zu klein' },
+          { name: '17 Gäste', eingaben: ['17'], aus: 'Ocean Drive 1: zu klein\nPalm Avenue 12: zu klein' }
+        ],
+        loesung: 'FUNKTION passt(gaeste, zimmer)\n  WENN gaeste > zimmer * 2 DANN\n    GIB ZURÜCK FALSCH\n  ENDE WENN\n  GIB ZURÜCK WAHR\nENDE FUNKTION\nEINGABE gaeste\nWENN passt(gaeste, 8) DANN\n  AUSGABE "Ocean Drive 1: gebucht für", gaeste, "Gäste"\nSONST\n  AUSGABE "Ocean Drive 1: zu klein"\nENDE WENN\nWENN passt(gaeste, 5) DANN\n  AUSGABE "Palm Avenue 12: gebucht für", gaeste, "Gäste"\nSONST\n  AUSGABE "Palm Avenue 12: zu klein"\nENDE WENN',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Belegung {',
+          '    static boolean passt(int gaeste, int zimmer) {',
+          '        if (gaeste > zimmer * 2) {',
+          '            return false; // früher Ausstieg',
+          '        }',
+          '        return true;',
+          '    }',
+          '',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int gaeste = sc.nextInt();',
+          '        if (passt(gaeste, 8)) {',
+          '            System.out.println("Ocean Drive 1: gebucht für " + gaeste + " Gäste");',
+          '        } else {',
+          '            System.out.println("Ocean Drive 1: zu klein");',
+          '        }',
+          '        if (passt(gaeste, 5)) {',
+          '            System.out.println("Palm Avenue 12: gebucht für " + gaeste + " Gäste");',
+          '        } else {',
+          '            System.out.println("Palm Avenue 12: zu klein");',
+          '        }',
+          '    }',
+          '}'
+        ],
+        python: [
+          'def passt(gaeste, zimmer):',
+          '    if gaeste > zimmer * 2:',
+          '        return False  # früher Ausstieg',
+          '    return True',
+          '',
+          '',
+          'gaeste = int(input())',
+          'if passt(gaeste, 8):',
+          '    print("Ocean Drive 1: gebucht für", gaeste, "Gäste")',
+          'else:',
+          '    print("Ocean Drive 1: zu klein")',
+          'if passt(gaeste, 5):',
+          '    print("Palm Avenue 12: gebucht für", gaeste, "Gäste")',
+          'else:',
+          '    print("Palm Avenue 12: zu klein")'
+        ],
+        bild(v, ev, i, all, x) {
+          const g = typeof v.gaeste === 'number' ? v.gaeste : x && x.fall && x.fall.eingaben ? +x.fall.eingaben[0] : null;
+          return ferienBild(v, ev, i, all, x, { gut: 'BELEGUNG GEPRÜFT', schild: (id) => [(id === 'a' ? 16 : 10) + ' Betten'].concat(g !== null ? [g + ' Gäste angefragt'] : []) });
+        },
+        hud: aufrufHud,
+        tipp: 'Bei 16 Gästen und 8 Zimmern sind alle Betten belegt, die Gruppe passt noch genau hinein. Und die Funktion soll ihre Antwort **zurückgeben**: Eine Ausgabe auf dem Bildschirm liest das `WENN` darunter nicht.',
+        erklaerung: '`gaeste > zimmer * 2` rechnet mit dem Parameter, darum funktioniert dieselbe Funktion für beide Villen. Eine feste `16` stimmt nur für Ocean Drive 1. Mit `>=` wäre die Villa schon bei genau 16 Gästen „zu klein“. `GIB ZURÜCK FALSCH` beendet die Funktion sofort, `GIB ZURÜCK WAHR` darunter läuft dann nicht mehr. Ein bloßes `AUSGABE` schreibt nur etwas auf den Bildschirm, die Funktion läuft weiter und gibt trotzdem WAHR zurück.'
+      },
+      {
+        titel: 'Eine Funktion ruft die andere',
+        text: 'Ein Aufenthalt kostet so viele Nächte wie gebucht, ab 7 Nächten ist eine Nacht gratis. Die Funktion `aufenthalt` soll dafür den **Nachtpreis** bei `nachtpreis` erfragen, statt ihn selbst auszurechnen. Ergänze die Rechnung und den Aufruf in der Ausgabe. Geprüft wird mit 3, 7 und 1 Nacht.',
+        geruest: 'FUNKTION nachtpreis(zimmer)\n  GIB ZURÜCK zimmer * 150\nENDE FUNKTION\nFUNKTION aufenthalt(zimmer, naechte)\n  summe <- ...\n  WENN naechte >= 7 DANN\n    summe <- summe - nachtpreis(zimmer)\n  ENDE WENN\n  GIB ZURÜCK summe\nENDE FUNKTION\nEINGABE naechte\nAUSGABE "Ocean Drive 1:", ..., "Euro, Nächte:", naechte',
+        vorschlaege: [
+          ['nachtpreis(zimmer) * naechte', 'nachtpreis(zimmer) + naechte', 'zimmer * naechte'],
+          ['aufenthalt(8, naechte)', 'aufenthalt(naechte, 8)', 'summe']
+        ],
+        faelle: [
+          { name: '3 Nächte', eingaben: ['3'], aus: 'Ocean Drive 1: 3600 Euro, Nächte: 3' },
+          { name: '7 Nächte', eingaben: ['7'], aus: 'Ocean Drive 1: 7200 Euro, Nächte: 7' },
+          { name: '1 Nacht', eingaben: ['1'], aus: 'Ocean Drive 1: 1200 Euro, Nächte: 1' }
+        ],
+        loesung: 'FUNKTION nachtpreis(zimmer)\n  GIB ZURÜCK zimmer * 150\nENDE FUNKTION\nFUNKTION aufenthalt(zimmer, naechte)\n  summe <- nachtpreis(zimmer) * naechte\n  WENN naechte >= 7 DANN\n    summe <- summe - nachtpreis(zimmer)\n  ENDE WENN\n  GIB ZURÜCK summe\nENDE FUNKTION\nEINGABE naechte\nAUSGABE "Ocean Drive 1:", aufenthalt(8, naechte), "Euro, Nächte:", naechte',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Aufenthalt {',
+          '    static int nachtpreis(int zimmer) {',
+          '        return zimmer * 150;',
+          '    }',
+          '',
+          '    static int aufenthalt(int zimmer, int naechte) {',
+          '        int summe = nachtpreis(zimmer) * naechte;',
+          '        if (naechte >= 7) {',
+          '            summe = summe - nachtpreis(zimmer);',
+          '        }',
+          '        return summe;',
+          '    }',
+          '',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int naechte = sc.nextInt();',
+          '        System.out.println("Ocean Drive 1: " + aufenthalt(8, naechte) + " Euro, Nächte: " + naechte);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'def nachtpreis(zimmer):',
+          '    return zimmer * 150',
+          '',
+          '',
+          'def aufenthalt(zimmer, naechte):',
+          '    summe = nachtpreis(zimmer) * naechte',
+          '    if naechte >= 7:',
+          '        summe = summe - nachtpreis(zimmer)',
+          '    return summe',
+          '',
+          '',
+          'naechte = int(input())',
+          'print("Ocean Drive 1:", aufenthalt(8, naechte), "Euro, Nächte:", naechte)'
+        ],
+        bild(v, ev, i, all, x) {
+          const n = typeof v.naechte === 'number' ? v.naechte : x && x.fall && x.fall.eingaben ? +x.fall.eingaben[0] : null;
+          return ferienBild(v, ev, i, all, x, { gut: 'AUFENTHALT RICHTIG BERECHNET', schild: (id) => (id === 'a' ? ['8 Zimmer, 1200 Euro pro Nacht'].concat(n !== null ? [n + (n === 1 ? ' Nacht' : ' Nächte') + ' gebucht'] : []) : ['nicht angefragt']) });
+        },
+        hud: aufrufHud,
+        tipp: 'Die Argumente kommen in der Reihenfolge der Parameter an: erst `zimmer`, dann `naechte`. Und `summe` lebt nur auf dem Zettel von `aufenthalt`.',
+        erklaerung: '`nachtpreis(zimmer) * naechte` lässt die zweite Funktion den Preis einer Nacht liefern und rechnet mit ihrem **Rückgabewert** weiter. `aufenthalt(8, naechte)` übergibt die Argumente in der Reihenfolge der Parameter, vertauscht würde die Villa 3 Zimmer und 8 Nächte bekommen. `summe` ist eine **lokale Variable**: Außerhalb der Funktion gibt es sie nicht, der Ablauf bricht dort ab.'
+      }
+    ],
+    falle: '`AUSGABE` statt `GIB ZURÜCK`. Eine Funktion, die ihr Ergebnis nur auf den Bildschirm schreibt, liefert dem Aufrufer nichts: `a <- nachtpreis(8, WAHR)` hätte dann keinen Wert. Und lokale Variablen wie `preis` gibt es außerhalb der Funktion nicht.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Mit den Funktionen aus dem Beispiel: Was gibt `AUSGABE nachtpreis(3, FALSCH) + nachtpreis(2, WAHR)` aus? Beim Auswählen zeigt die Bühne deine Rechnung.',
+      optionen: [
+        { t: '950', ok: true, warum: '`nachtpreis(3, FALSCH)`: Grundpreis 450, kein Pool, früher Ausstieg mit 450. `nachtpreis(2, WAHR)`: 300 plus 200 Pool, also 500. Zusammen 950.' },
+        { t: '750', warum: 'Der Pool fehlt. `nachtpreis(2, WAHR)` läuft am frühen Ausstieg vorbei bis `GIB ZURÜCK preis + 200`.' },
+        { t: '1150', warum: 'Hier hat auch das Haus ohne Pool 200 Euro bekommen. Bei `FALSCH` endet die Funktion schon in Zeile 8, Zeile 10 läuft nicht mehr.' },
+        { t: '450', warum: 'Das ist nur der erste Aufruf. Beide Aufrufe liefern einen Wert, und `+` rechnet sie zusammen.' }
+      ],
+      erklaerung: 'Ein Aufruf steht für seinen Rückgabewert. Rechne jeden Aufruf einzeln aus, mit seinen eigenen Argumenten, und setze das Ergebnis an seine Stelle.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
