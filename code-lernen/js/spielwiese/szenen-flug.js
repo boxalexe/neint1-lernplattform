@@ -460,4 +460,196 @@
       erklaerung: '`SOLANGE hoehe > 0` mit `hoehe - sinkrate` endet sicher, auch wenn 0 übersprungen wird. Bei 0 m ist die Bedingung sofort FALSCH, der Rumpf läuft kein Mal.'
     }
   });
+
+  /* ---------- Schreibtischtest: UFOs ausweichen, der Flugschreiber als Tabelle ---------- */
+  const UFO_X = (k) => 0.34 + k * 0.11;
+  // nur UFOs, die links vom Höhenband auf dem Bildschirm liegen (Kamera wie in welt-flug.js)
+  const ufoSichtbar = (ux, px) => { const len = (SW.welten.plane && SW.welten.plane.LEN) || 2600, cam = Math.max(0, Math.min(len - SW.W, px * len - 380)), sx = ux * len - cam; return sx > 30 && sx < 850; };
+  const wertM = (w) => (w === undefined ? '–' : w + ' m');
+  const zeilenAus = (ev) => (ev && ev.out ? ev.out.replace(/\n$/, '').split('\n') : []);
+  function ufoBild(v, ev, i, all, x) {
+    const ufos = Array.isArray(v.ufos) ? v.ufos.slice(0, 5) : [], aus = zeilenAus(ev), p = aus.length;
+    let k = typeof v.i === 'number' ? v.i : -1;
+    if (k < 0) for (let j = Math.min(i, all.length - 1); j >= 0; j--) { const m = /\(Element (\d+) von/.exec(all[j].msg || ''); if (m) { k = +m[1] - 1; break; } }
+    const hoehe = typeof v.hoehe === 'number' ? v.hoehe : 1000, vor = SW.vorher(all, i, 'hoehe');
+    const pos = k < 0 ? UFO_X(0) - 0.14 : p > k ? UFO_X(Math.min(k, 4)) + 0.05 : UFO_X(Math.min(k, 4)) - 0.07;
+    const z = {
+      phase: 'flug', x: pos, alt: al(hoehe), gear: 0, schub: 0.8, skala: { max: MAX, einheit: 'm' }, wind: { dir: 30, kt: 14 },
+      pitch: typeof vor === 'number' && hoehe > vor ? 11 : 0,
+      hindernisse: ufos.map((u, n) => ({ id: 'ufo' + n, x: UFO_X(n), von: al(u - 60), bis: al(u + 60), typ: 'ufo', label: u + ' M' })).filter((h) => ufoSichtbar(h.x, pos)),
+      warn: '', ok: '', label: ''
+    };
+    // gestreift: Beim Passieren (Ausgabe des Sektors) liegt das Flugzeug genau auf UFO-Höhe
+    const vorbei = Math.min(p, ufos.length), hoehen = aus.map((l) => { const m = /(\d+) m$/.exec(l) || /(\d+)$/.exec(l); return m ? +m[1] : null; });
+    for (let n = 0; n < vorbei; n++) {
+      const h = /fliegen auf/.test(aus[n] || '') ? hoehen[n] : typeof v.hoehe === 'number' ? null : 1000;
+      if (h !== null && h === ufos[n]) { z.warn = 'UFO GESTREIFT IN SEKTOR ' + n; z.absturz = 0.3; z.x = UFO_X(n) - 0.01; break; } // Berührung zeigen: Flugzeug am UFO
+    }
+    if (z.warn) return z;
+    if (ev && ev.error) { z.warn = /Index|gibt es nicht/.test(ev.error.msg || '') ? 'ABBRUCH: SEKTOR ' + (typeof v.i === 'number' ? v.i : '?') + ' GIBT ES NICHT' : 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+    endkontrolle(z, ev, x);
+    if (!z.warn && !z.ok && ev && ev.end && !(x && x.fall && x.fall.aus !== undefined)) z.ok = 'ALLE UFOS PASSIERT, KEIN KONTAKT';
+    return z;
+  }
+  // Vorschau der Challenge: Der Bordcomputer mit „>“ statt „=“ steigt in Sektor 0 genau auf die Höhe des UFOs
+  function ufoFehlerBild() {
+    return {
+      phase: 'flug', x: UFO_X(0) - 0.01, alt: al(1200), gear: 0, schub: 0.8, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 30, kt: 14 }, absturz: 0.3,
+      hindernisse: [1200, 900, 1500, 1200].map((u, n) => ({ id: 'ufo' + n, x: UFO_X(n), von: al(u - 60), bis: al(u + 60), typ: 'ufo', label: u + ' M' })).filter((h) => ufoSichtbar(h.x, UFO_X(0) - 0.01)),
+      warn: 'LÄUFT OHNE MELDUNG, STEIGT ABER IN DAS UFO', ok: '', label: ''
+    };
+  }
+  SW.szene({
+    welt: 'plane', thema: 'pseudo-schreibtisch',
+    titel: 'UFOs ausweichen, Zeile für Zeile',
+    kurz: 'Über der Küste schweben UFOs, jedes in einem eigenen Sektor. Der Bordcomputer weicht 300 m nach oben aus, wenn ein UFO genau auf seiner Höhe steht. Ob das klappt, zeigt der **Schreibtischtest**: Du spielst den Computer und schreibst nach jedem Schritt auf, was in den Variablen steht.',
+    pseudo: [
+      'ALGORITHMUS UfoAusweichen',
+      'hoehe <- 900',
+      'ufos <- [1200, 900, 1500, 1200]',
+      'FÜR JEDES ufo IN ufos',
+      '  WENN ufo = hoehe DANN',
+      '    hoehe <- hoehe + 300',
+      '  ENDE WENN',
+      '  AUSGABE "UFO auf", ufo, "m, wir fliegen auf", hoehe, "m"',
+      'ENDE FÜR',
+      'ENDE'
+    ].join('\n'),
+    faelle: [
+      { name: 'vier UFOs' },
+      { name: 'UFO-Kette', ersetze: [['1200, 900, 1500, 1200', '900, 1200, 1500']] }
+    ],
+    languages: {
+      java: [
+        'public class UfoAusweichen {  @1',
+        '    public static void main(String[] args) {',
+        '        int hoehe = 900;  @2',
+        '        int[] ufos = {1200, 900, 1500, 1200};  @3',
+        '        for (int ufo : ufos) {  @4',
+        '            if (ufo == hoehe) {  @5',
+        '                hoehe = hoehe + 300;  @6',
+        '            }  @7',
+        '            System.out.println("UFO auf " + ufo + " m, wir fliegen auf " + hoehe + " m");  @8',
+        '        }  @9',
+        '    }',
+        '}  @10'
+      ],
+      python: [
+        'hoehe = 900  @2',
+        'ufos = [1200, 900, 1500, 1200]  @3',
+        'for ufo in ufos:  @4',
+        '    if ufo == hoehe:  @5',
+        '        hoehe = hoehe + 300  @6',
+        '    print("UFO auf", ufo, "m, wir fliegen auf", hoehe, "m")  @8'
+      ]
+    },
+    bild(v, ev, i, all, x) { return x && x.wahl !== undefined ? ufoFehlerBild() : ufoBild(v, ev, i, all, x); },
+    hud(v) { return [['ufo', v.ufo !== undefined ? v.ufo + ' m' : '–'], ['hoehe', v.hoehe !== undefined ? v.hoehe + ' m' : '–']]; },
+    metapher: 'Der **Flugschreiber** notiert nach jedem Sektor Höhe und Lage. Genau das ist ein **Schreibtischtest**: eine Tabelle mit einer Spalte je Variable und einer Zeile je Schritt. Wer sie von Hand führt, sieht den Zusammenstoß, bevor das Flugzeug überhaupt startet.',
+    beruf: 'Der Schreibtischtest ist Pflichtstoff der Prüfung: Ablauf gegeben, Tabelle ausfüllen, Ausgabe angeben. Im Beruf findest du so Fehler in fremdem Code, bevor du ihn änderst. Und du musst Fehler einordnen: **Syntax** (startet nicht), **Laufzeit** (bricht ab) oder **Logik** (läuft und liefert Falsches).',
+    notizen: {
+      1: { bild: 'Der Bordcomputer lädt das Ausweichprogramm.' },
+      2: { bild: 'Reiseflughöhe 900 m. Erste Zeile der Tabelle: hoehe = 900.', beruf: 'Im Schreibtischtest bekommt jede Variable eine Spalte. Startwerte stehen in der ersten Zeile.' },
+      3: { bild: 'Vier UFOs, eins je Sektor, mit ihrer Höhe.' },
+      4: { bild: 'Das Flugzeug nähert sich dem nächsten Sektor, `ufo` ist dessen Höhe.', beruf: 'Bei Schleifen notierst du eine Tabellenzeile pro Durchlauf, immer an derselben Stelle.' },
+      5: { bild: 'Steht das UFO genau auf unserer Höhe?', beruf: 'Prüfe mit dem **aktuellen** Wert von `hoehe`, nicht mit dem Startwert. Genau hier verrechnet man sich im Kopf am leichtesten.' },
+      6: { bild: 'Ausweichen: 300 m steigen.', beruf: 'Die neue Höhe gilt ab sofort, auch für alle folgenden Sektoren. Darum steht im vierten Sektor wieder ein UFO auf unserer Höhe.' },
+      7: { bild: 'Ende der Entscheidung.' },
+      8: { bild: 'Der Flugschreiber notiert: UFO-Höhe und eigene Höhe. Das Flugzeug passiert den Sektor.' },
+      9: { bild: 'Nächster Sektor, bis alle UFOs passiert sind.' },
+      10: { bild: 'Alle Sektoren durch, kein Kontakt.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Der Flugschreiber verrät den Code',
+        text: 'Nach einem Testflug liegt nur die Tabelle des Flugschreibers vor, eine Zeile je Sektor:\n\n`ufo  600 | hoehe  900`\n`ufo  900 | hoehe 1100`\n`ufo  900 | hoehe 1100`\n\nRekonstruiere aus der Tabelle die **Starthöhe** und den **Ausweichschritt**. Die Ausgabe muss genau diese Tabelle ergeben, geprüft wird auch ein Flug mit nur einem UFO auf 900 m.',
+        geruest: 'ufos <- [600, 900, 900]\n...\nFÜR JEDES ufo IN ufos\n  WENN ufo = hoehe DANN\n    hoehe <- ...\n  ENDE WENN\n  AUSGABE ufo, hoehe\nENDE FÜR',
+        vorschlaege: [
+          ['hoehe <- 900', 'hoehe <- 600', 'hoehe <- 1100'],
+          ['hoehe + 200', 'hoehe + 300', 'ufo']
+        ],
+        faelle: [
+          { name: 'Testflug', aus: '600 900\n900 1100\n900 1100' },
+          { name: 'ein UFO auf 900 m', ersetze: [['600, 900, 900', '900']], aus: '900 1100' }
+        ],
+        loesung: 'ufos <- [600, 900, 900]\nhoehe <- 900\nFÜR JEDES ufo IN ufos\n  WENN ufo = hoehe DANN\n    hoehe <- hoehe + 200\n  ENDE WENN\n  AUSGABE ufo, hoehe\nENDE FÜR',
+        java: [
+          'public class Flugschreiber {',
+          '    public static void main(String[] args) {',
+          '        int[] ufos = {600, 900, 900};',
+          '        int hoehe = 900;',
+          '        for (int ufo : ufos) {',
+          '            if (ufo == hoehe) {',
+          '                hoehe = hoehe + 200;',
+          '            }',
+          '            System.out.println(ufo + " " + hoehe);',
+          '        }',
+          '    }',
+          '}'
+        ],
+        python: [
+          'ufos = [600, 900, 900]',
+          'hoehe = 900',
+          'for ufo in ufos:',
+          '    if ufo == hoehe:',
+          '        hoehe = hoehe + 200',
+          '    print(ufo, hoehe)'
+        ],
+        bild: ufoBild,
+        hud(v) { return [['ufo', wertM(v.ufo)], ['hoehe', wertM(v.hoehe)]]; },
+        tipp: 'Lies die Tabelle zeilenweise. Beim ersten UFO (600) hat sich die Höhe nicht geändert: Wie hoch flog das Flugzeug also schon vorher? Und um wie viel ist sie beim zweiten UFO gestiegen?',
+        erklaerung: 'Die erste Zeile zeigt 900 bei einem UFO auf 600: kein Treffer, also war 900 schon der Startwert. Beim zweiten UFO springt die Höhe auf 1100, also weicht der Computer um 200 m aus. Danach steht das dritte UFO auf 900, das Flugzeug aber auf 1100: kein Treffer mehr. Genau so liest man einen **Schreibtischtest** rückwärts.'
+      },
+      {
+        titel: 'Ein Sektor zu weit',
+        text: 'Der Bordcomputer meldet jeden Sektor über einen Index. Dabei darf er nicht über das Ende der Liste hinauslesen: Die Liste hat Plätze 0 bis LÄNGE − 1. Ergänze Bedingung und Zählschritt. Geprüft wird mit drei UFOs, mit einem und mit einer leeren Liste.',
+        geruest: 'ufos <- [1200, 900, 1500]\ni <- 0\nSOLANGE i ... LÄNGE(ufos)\n  AUSGABE "Sektor", i, "UFO auf", ufos[i], "m"\n  i <- ...\nENDE SOLANGE',
+        vorschlaege: [
+          ['<', '<=', '>'],
+          ['i + 1', 'i', '1']
+        ],
+        faelle: [
+          { name: 'drei UFOs', aus: 'Sektor 0 UFO auf 1200 m\nSektor 1 UFO auf 900 m\nSektor 2 UFO auf 1500 m' },
+          { name: 'ein UFO', ersetze: [['1200, 900, 1500', '700']], aus: 'Sektor 0 UFO auf 700 m' },
+          { name: 'keine UFOs', ersetze: [['1200, 900, 1500', '']], aus: '' }
+        ],
+        loesung: 'ufos <- [1200, 900, 1500]\ni <- 0\nSOLANGE i < LÄNGE(ufos)\n  AUSGABE "Sektor", i, "UFO auf", ufos[i], "m"\n  i <- i + 1\nENDE SOLANGE',
+        java: [
+          'public class Sektoren {',
+          '    public static void main(String[] args) {',
+          '        int[] ufos = {1200, 900, 1500};',
+          '        int i = 0;',
+          '        while (i < ufos.length) {',
+          '            System.out.println("Sektor " + i + " UFO auf " + ufos[i] + " m");',
+          '            i = i + 1;',
+          '        }',
+          '    }',
+          '}'
+        ],
+        python: [
+          'ufos = [1200, 900, 1500]',
+          'i = 0',
+          'while i < len(ufos):',
+          '    print("Sektor", i, "UFO auf", ufos[i], "m")',
+          '    i = i + 1'
+        ],
+        bild: ufoBild,
+        hud(v) { return [['i', v.i !== undefined ? String(v.i) : '–'], ['LÄNGE(ufos)', Array.isArray(v.ufos) ? String(v.ufos.length) : '–']]; },
+        tipp: 'Drei UFOs haben die Plätze 0, 1 und 2. Bei welchem Wert von `i` muss die Schleife aufhören? Und ohne Zählschritt, der `i` wirklich weiterbewegt, fliegt das Flugzeug ewig im selben Sektor.',
+        erklaerung: '`SOLANGE i < LÄNGE(ufos)` hört bei `i = 3` auf, bevor ein Platz gelesen wird, den es nicht gibt. Mit `<=` liest die Schleife `ufos[3]` und bricht ab: ein **Laufzeitfehler**, dessen Ursache im Schleifenkopf liegt, nicht in der Zeile, in der es knallt. `i <- i` oder `i <- 1` ergeben eine **Endlosschleife**.'
+      }
+    ],
+    falle: 'Im Schreibtischtest rechnet man gern mit dem Startwert weiter, obwohl eine Variable längst geändert wurde. Im Beispiel trifft das vierte UFO nur, weil das Flugzeug vorher ausgewichen ist. Wer nur die Startwerte im Kopf hat, sagt hier „kein Treffer“.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Ein Kollege ändert im Bordcomputer `WENN ufo = hoehe DANN` zu `WENN ufo > hoehe DANN`. Welche Fehlerart entsteht, und was passiert? Beim Auswählen zeigt die Bühne, wie der Flug mit diesem Code tatsächlich verläuft.',
+      optionen: [
+        { t: 'Logikfehler: Der Ablauf läuft durch, steigt aber in Sektor 0 genau auf die Höhe des UFOs', ok: true, warum: 'Das UFO auf 1200 m ist höher als 900 m, also steigt der Computer um 300 m, genau auf 1200 m. Nichts bricht ab, das Ergebnis ist trotzdem falsch: Logikfehler.' },
+        { t: 'Syntaxfehler: `>` ist in einer WENN-Bedingung nicht erlaubt', warum: '`>` ist ein ganz normaler Vergleich. Der Ablauf startet ohne Meldung.' },
+        { t: 'Laufzeitfehler: Der Ablauf bricht beim zweiten UFO ab', warum: 'Es wird kein Platz außerhalb der Liste gelesen und keine Variable ohne Wert benutzt. Nichts bricht ab.' },
+        { t: 'Kein Fehler: Höher ausweichen ist immer sicherer', warum: 'Ausgewichen wird hier vor dem falschen UFO, und zwar genau auf dessen Höhe. Der Schreibtischtest zeigt es schon in der ersten Zeile.' }
+      ],
+      erklaerung: 'Logikfehler meldet niemand. Sie fallen nur auf, wenn man das Ergebnis prüft, am sichersten mit einem Schreibtischtest.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

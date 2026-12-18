@@ -1235,4 +1235,294 @@
       erklaerung: '`ergebnis = "defekt"` vergleicht, `defekte <- defekte + 1` zählt. `!=` hätte die guten Karten gezählt, `defekte <- 1` bleibt bei 1 hängen, egal wie viele defekt sind. Das ist das **Zählmuster**: Startwert 0 vor der Schleife, bei jedem Treffer plus eins.'
     }
   });
+
+  /* ---------- Standardalgorithmen: sortieren, dann stapeln ---------- */
+  const SORT_X = (j) => 110 + j * 130, STAPEL_X = 820, SORT_PARK = { x: 700, hoch: 160, zu: 0, name: 'GREIFER' };
+  // Index aus „i“, „i + 1“ oder einer Zahl (ohne eval: die Seite läuft mit strenger CSP)
+  function indexVon(ausdruck, vars) {
+    const m = /^\s*([A-Za-z_]\w*|\d+)\s*(?:([+-])\s*(\d+))?\s*$/.exec(ausdruck || '');
+    if (!m) return null;
+    const basis = /^\d+$/.test(m[1]) ? +m[1] : vars[m[1]];
+    if (typeof basis !== 'number') return null;
+    return m[2] ? basis + (m[2] === '+' ? +m[3] : -m[3]) : basis;
+  }
+  // Spielt die Schritte 0..i nach und verfolgt, welches Teil (id) in welchem Platz liegt; tmp ist die Hand des Greifarms
+  function sortZustand(cfg, all, i, quelle) {
+    const L = cfg.liste, st = { werte: {}, plaetze: [], hand: null, handVon: null, gelegt: null, verloren: 0, stapel: [], neu: 0 };
+    const neuesTeil = (w) => { const id = 'x' + (st.neu++); st.werte[id] = w; return id; };
+    for (let j = 0; j <= i && j < all.length; j++) {
+      const ev = all[j], v = SW.varsVon(ev), msg = ev.msg || '', zeile = (quelle[ev.line] || '').trim();
+      st.gelegt = null;
+      if (!st.plaetze.length && Array.isArray(v[L])) { v[L].slice(0, 5).forEach((w, k) => { const id = 'g' + k; st.werte[id] = w; st.plaetze.push(id); }); continue; }
+      let m = new RegExp('^' + cfg.hilfs + ' bekommt den Wert').exec(msg);
+      if (m) {
+        const r = /<-\s*\w+\[(.+)\]\s*$/.exec(zeile), k = r ? indexVon(r[1], v) : null;
+        if (k !== null && st.plaetze[k]) { st.hand = st.plaetze[k]; st.handVon = k; } else { st.hand = neuesTeil(v[cfg.hilfs]); st.handVon = 0; }
+        continue;
+      }
+      m = new RegExp('^' + L + '\\[(\\d+)\\] bekommt den Wert').exec(msg);
+      if (m) {
+        const ziel = +m[1], alt = st.plaetze[ziel], r = /<-\s*(.+)$/.exec(zeile), rechts = r ? r[1].trim() : '';
+        const quelleIdx = /^\w+\[(.+)\]$/.test(rechts) ? indexVon(rechts.replace(/^\w+\[(.+)\]$/, '$1'), v) : null;
+        if (rechts === cfg.hilfs && st.hand) { const h = st.hand; st.plaetze = st.plaetze.map((id) => (id === h ? null : id)); st.plaetze[ziel] = h; st.hand = null; st.gelegt = ziel; }
+        else if (quelleIdx !== null && st.plaetze[quelleIdx]) { st.plaetze[ziel] = st.plaetze[quelleIdx]; st.plaetze[quelleIdx] = null; }
+        else st.plaetze[ziel] = neuesTeil(v[L][ziel]);
+        if (alt && alt !== st.hand && !st.plaetze.includes(alt)) st.verloren++;
+        continue;
+      }
+      m = /^Ausgabe: .*?(-?\d+)/.exec(msg);
+      if (m && cfg.stapeln) {
+        const w = +m[1], k = st.plaetze.findIndex((id) => id && st.werte[id] === w);
+        if (k >= 0) { st.stapel.push(st.plaetze[k]); st.plaetze[k] = null; }
+      }
+    }
+    return st;
+  }
+  function sortBild(cfg) {
+    return function (v, ev, i, all, x) {
+      const quelle = x && x.quelle ? [].concat(x.quelle) : this.pseudo.split('\n');
+      const st = sortZustand(cfg, all, i, quelle), pr = pruefAnzeige(ev), iv = v.i;
+      const z = { laeuft: 0.15, bannerY: 44, teile: [], warn: '', ok: '', stationen: [], ablagen: [], greifer: Object.assign({}, SORT_PARK), paletten: cfg.stapeln ? [{ id: 'pal', x: STAPEL_X, name: 'STAPEL: ' + st.stapel.length }] : [] };
+      const etikett = (id) => st.werte[id] + ' g';
+      st.plaetze.forEach((id, j) => {
+        if (!id || id === st.hand) return;
+        const vergleich = pr && typeof iv === 'number' && (j === iv || j === iv + 1);
+        z.teile.push({ id, typ: 'karton', x: SORT_X(j), label: etikett(id), index: j, status: vergleich ? 'scan' : 'ok' });
+      });
+      if (st.hand) {
+        const hx = SORT_X(st.handVon === null ? 0 : st.handVon);
+        z.teile.push({ id: st.hand, typ: 'karton', x: hx, hoch: 70, label: etikett(st.hand), labelSeite: true });
+        z.greifer = { x: hx, hoch: 70, zu: 1, name: cfg.hilfs + ' = ' + st.werte[st.hand] };
+      } else if (st.gelegt !== null) z.greifer = { x: SORT_X(st.gelegt), hoch: 44, zu: 0, name: 'ZURÜCKGELEGT' };
+      let h = H.palette, kippt = '';
+      st.stapel.forEach((id, k) => {
+        if (k > 0 && st.werte[id] > st.werte[st.stapel[k - 1]] && !kippt) kippt = 'STAPEL KIPPT: ' + st.werte[id] + ' G AUF ' + st.werte[st.stapel[k - 1]] + ' G';
+        z.teile.push({ id, typ: 'karton', x: STAPEL_X, hoch: h, label: etikett(id), labelSeite: true }); h += H.karton || 40;
+      });
+      if (st.stapel.length && /^Ausgabe:/.test((ev && ev.msg) || '')) z.greifer = { x: STAPEL_X, hoch: h + 40, zu: 0, name: 'GESTAPELT' };
+      if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+      if (st.verloren) { z.warn = 'TEIL VERLOREN: ÜBERSCHRIEBEN OHNE HILFSFACH'; return z; }
+      if (kippt) { z.warn = kippt; return z; }
+      endkontrolle(z, ev, x, cfg.gut);
+      if (!z.warn && !z.ok && ev && ev.end && cfg.stapeln && st.stapel.length && !(x && x.fall && x.fall.aus !== undefined)) z.ok = 'SCHWERSTES UNTEN: DER STAPEL STEHT';
+      return z;
+    };
+  }
+  const stapelBild = sortBild({ liste: 'gewichte', hilfs: 'tmp', stapeln: true });
+  // Vorschau der Challenge: so sähe der Stapel mit dieser Bedingung aus
+  const SORT_START = [1200, 300, 2500, 800];
+  function stapelVorschau(k) {
+    const g = SORT_START.slice(), tausch = [(a, b) => a < b, (a, b) => a > b, (a, b) => a === b, (a, b) => a !== b][k];
+    for (let r = 1; r < g.length; r++) for (let i = 0; i < g.length - 1; i++) if (tausch(g[i], g[i + 1])) { const t = g[i]; g[i] = g[i + 1]; g[i + 1] = t; }
+    const z = { laeuft: 0, bannerY: 44, teile: [], warn: '', ok: '', stationen: [], ablagen: [], greifer: Object.assign({}, SORT_PARK), paletten: [{ id: 'pal', x: STAPEL_X, name: 'STAPEL' }] };
+    let h = H.palette, kippt = '';
+    g.forEach((w, n) => {
+      if (n > 0 && w > g[n - 1] && !kippt) kippt = 'STAPEL KIPPT: ' + w + ' G AUF ' + g[n - 1] + ' G';
+      z.teile.push({ id: 'g' + SORT_START.indexOf(w), typ: 'karton', x: STAPEL_X, hoch: h, label: w + ' g', labelSeite: true }); h += H.karton || 40;
+    });
+    if (kippt) z.warn = kippt; else z.ok = 'SCHWERSTES UNTEN: DER STAPEL STEHT';
+    return z;
+  }
+  SW.szene({
+    welt: 'factory', thema: 'pseudo-algos',
+    titel: 'Sortieren und stapeln',
+    kurz: 'Vier Kartons sollen auf eine Palette, der schwerste unten. Bubble Sort vergleicht immer zwei Nachbarn und tauscht sie, wenn der leichtere vorn steht. Zum Tauschen hebt der Greifarm einen Karton an: Er ist das Hilfsfach `tmp`. Danach stapelt er in sortierter Reihenfolge.',
+    pseudo: [
+      'ALGORITHMUS SortierenUndStapeln',
+      '// Schwerstes Teil nach vorn: Es kommt zuerst auf die Palette',
+      'gewichte <- [1200, 300, 2500, 800]',
+      'n <- LÄNGE(gewichte)',
+      'FÜR runde VON 1 BIS n - 1',
+      '  FÜR i VON 0 BIS n - 2',
+      '    WENN gewichte[i] < gewichte[i + 1] DANN',
+      '      tmp <- gewichte[i]',
+      '      gewichte[i] <- gewichte[i + 1]',
+      '      gewichte[i + 1] <- tmp',
+      '    ENDE WENN',
+      '  ENDE FÜR',
+      'ENDE FÜR',
+      'FÜR JEDES g IN gewichte',
+      '  AUSGABE "Stapeln:", g, "g"',
+      'ENDE FÜR',
+      'ENDE'
+    ].join('\n'),
+    faelle: [
+      { name: 'gemischt' },
+      { name: 'genau verkehrt herum', ersetze: [['1200, 300, 2500, 800', '300, 800, 1200, 2500']] }
+    ],
+    languages: {
+      java: [
+        'public class Stapeln {  @1',
+        '    public static void main(String[] args) {',
+        '        // Schwerstes Teil nach vorn: Es kommt zuerst auf die Palette  @2',
+        '        int[] gewichte = {1200, 300, 2500, 800};  @3',
+        '        int n = gewichte.length;  @4',
+        '        for (int runde = 1; runde <= n - 1; runde++) {  @5',
+        '            for (int i = 0; i <= n - 2; i++) {  @6',
+        '                if (gewichte[i] < gewichte[i + 1]) {  @7',
+        '                    int tmp = gewichte[i];  @8',
+        '                    gewichte[i] = gewichte[i + 1];  @9',
+        '                    gewichte[i + 1] = tmp;  @10',
+        '                }  @11',
+        '            }  @12',
+        '        }  @13',
+        '        for (int g : gewichte) {  @14',
+        '            System.out.println("Stapeln: " + g + " g");  @15',
+        '        }  @16',
+        '    }',
+        '}  @17'
+      ],
+      python: [
+        '# Schwerstes Teil nach vorn: Es kommt zuerst auf die Palette  @2',
+        'gewichte = [1200, 300, 2500, 800]  @3',
+        'n = len(gewichte)  @4',
+        'for runde in range(1, n):  @5',
+        '    for i in range(0, n - 1):  @6',
+        '        if gewichte[i] < gewichte[i + 1]:  @7',
+        '            tmp = gewichte[i]  @8',
+        '            gewichte[i] = gewichte[i + 1]  @9',
+        '            gewichte[i + 1] = tmp  @10',
+        'for g in gewichte:  @14',
+        '    print("Stapeln:", g, "g")  @15'
+      ]
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return stapelVorschau(x.wahl);
+      return stapelBild.call(this, v, ev, i, all, x);
+    },
+    hud(v) { return [['runde', wert(v.runde)], ['i', wert(v.i)], ['tmp', wert(v.tmp)], ['gewichte', Array.isArray(v.gewichte) ? '[' + v.gewichte.join(', ') + ']' : '–']]; },
+    metapher: 'Zwei Kartons tauschen auf einem vollen Band: Einer muss kurz **in die Luft**, sonst ist kein Platz. Der Greifarm hebt ihn an, der Nachbar rückt nach, der Arm setzt ab. Die Hand des Greifarms ist das **Hilfsfach** `tmp`. Nach jeder Runde ist der leichteste Karton ganz nach hinten gewandert, wie eine Blase im Wasser nach oben steigt.',
+    beruf: 'Sortieren steckt hinter jeder Liste „nach Preis“ oder „nach Datum“. Im Projekt nutzt du die fertigen Sortierfunktionen, in der Prüfung wird Bubble Sort von Hand durchgespielt und programmiert: zwei Schleifen, Nachbarvergleich, Tausch mit Hilfsvariable.',
+    notizen: {
+      1: { bild: 'Der Greifarm bekommt sein Programm.' },
+      2: { bild: 'Eine Notiz: Absteigend sortieren, damit das schwerste Teil zuerst gestapelt wird.' },
+      3: { bild: 'Vier Kartons liegen ungeordnet auf dem Band, jeder mit seinem Index.', beruf: 'Gewichte in Gramm als ganze Zahlen: Vergleiche bleiben exakt.' },
+      4: { bild: 'Wie viele Kartons sind es? Vier.' },
+      5: { bild: 'Eine neue Runde beginnt.', beruf: '`n - 1` Runden genügen: Nach jeder Runde steht mindestens ein weiterer Karton an seinem endgültigen Platz.' },
+      6: { bild: 'Das nächste Nachbarpaar ist dran.', beruf: 'Bis `n - 2`, weil `i + 1` sonst über das Ende der Liste hinauszeigt. Ein Index zu weit wäre ein **Laufzeitfehler**.' },
+      7: { bild: 'Beide Kartons werden gewogen: Steht der leichtere vorn?', beruf: '`<` sortiert **absteigend**, `>` aufsteigend. Ein einziges Zeichen entscheidet die Richtung.' },
+      8: { bild: 'Der Greifarm hebt den linken Karton an. Seine Hand ist jetzt `tmp`.', beruf: 'Ohne Hilfsvariable wäre der linke Wert in der nächsten Zeile überschrieben und verloren.' },
+      9: { bild: 'Der rechte Nachbar rückt in die Lücke.' },
+      10: { bild: 'Der Arm setzt den Karton rechts ab. Getauscht.', beruf: 'Tauschen heißt immer: **sichern, überschreiben, zurückschreiben**.' },
+      11: { bild: 'Ende des Vergleichs.' },
+      12: { bild: 'Die Runde ist durch, hinten steht ein Karton an seinem Platz.' },
+      13: { bild: 'Alle Runden sind durch: absteigend sortiert.' },
+      14: { bild: 'Jetzt wird gestapelt, in sortierter Reihenfolge.' },
+      15: { bild: 'Der Greifarm setzt den nächsten Karton auf den Stapel.' },
+      16: { bild: 'Der Stapel ist komplett.' },
+      17: { bild: 'Fertig: das schwerste Teil unten, das leichteste oben.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Das leichteste Teil finden',
+        text: 'Bevor gestapelt wird, will der Greifarm wissen, welcher Karton der leichteste ist: Der kommt ganz oben auf den Stapel. Ergänze den **Startwert** und die Bedingung. Geprüft wird mit vier Kartons, mit nur einem Karton und mit drei anderen.',
+        geruest: 'gewichte <- [1200, 300, 2500, 800]\n...\nFÜR JEDES g IN gewichte\n  WENN ... DANN\n    leichtestes <- g\n  ENDE WENN\nENDE FÜR\nAUSGABE "Leichtestes Teil:", leichtestes, "g"',
+        vorschlaege: [
+          ['leichtestes <- gewichte[0]', 'leichtestes <- 0', 'leichtestes <- LÄNGE(gewichte)'],
+          ['g < leichtestes', 'g > leichtestes', 'g = leichtestes']
+        ],
+        faelle: [
+          { name: 'vier Kartons', aus: 'Leichtestes Teil: 300 g' },
+          { name: 'ein Karton', ersetze: [['1200, 300, 2500, 800', '5000']], aus: 'Leichtestes Teil: 5000 g' },
+          { name: 'drei Kartons', ersetze: [['1200, 300, 2500, 800', '900, 400, 700']], aus: 'Leichtestes Teil: 400 g' }
+        ],
+        loesung: 'gewichte <- [1200, 300, 2500, 800]\nleichtestes <- gewichte[0]\nFÜR JEDES g IN gewichte\n  WENN g < leichtestes DANN\n    leichtestes <- g\n  ENDE WENN\nENDE FÜR\nAUSGABE "Leichtestes Teil:", leichtestes, "g"',
+        java: [
+          'public class Leichtestes {',
+          '    public static void main(String[] args) {',
+          '        int[] gewichte = {1200, 300, 2500, 800};',
+          '        int leichtestes = gewichte[0];   // mit einem echten Wert starten',
+          '        for (int g : gewichte) {',
+          '            if (g < leichtestes) {',
+          '                leichtestes = g;',
+          '            }',
+          '        }',
+          '        System.out.println("Leichtestes Teil: " + leichtestes + " g");',
+          '    }',
+          '}'
+        ],
+        python: [
+          'gewichte = [1200, 300, 2500, 800]',
+          'leichtestes = gewichte[0]   # mit einem echten Wert starten; fertig: min(gewichte)',
+          'for g in gewichte:',
+          '    if g < leichtestes:',
+          '        leichtestes = g',
+          'print("Leichtestes Teil:", leichtestes, "g")'
+        ],
+        bild(v, ev, i, all, x) {
+          const liste = Array.isArray(v.gewichte) ? v.gewichte.slice(0, 5) : [];
+          let k = -1;
+          for (let j = Math.min(i, all.length - 1); j >= 0; j--) { const m = /\(Element (\d+) von/.exec(all[j].msg || ''); if (m) { k = +m[1] - 1; break; } if (/Alle Elemente sind durch/.test(all[j].msg || '')) break; }
+          const z = { laeuft: 0.15, bannerY: 44, teile: [], warn: '', ok: '', stationen: [], ablagen: [], paletten: [], greifer: Object.assign({}, SORT_PARK) };
+          liste.forEach((w, j) => z.teile.push({ id: 'g' + j, typ: 'karton', x: SORT_X(j), label: w + ' g', index: j, status: j === k ? 'scan' : 'ok' }));
+          if (v.leichtestes !== undefined) {
+            const j = liste.indexOf(v.leichtestes);
+            z.greifer = j >= 0 ? { x: SORT_X(j), hoch: 44, zu: 0, name: 'leichtestes = ' + v.leichtestes } : Object.assign({}, SORT_PARK, { name: 'leichtestes = ' + v.leichtestes });
+          }
+          if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+          endkontrolle(z, ev, x, 'LEICHTESTES TEIL: ' + v.leichtestes + ' G');
+          return z;
+        },
+        hud(v) { return [['g', wert(v.g)], ['leichtestes', wert(v.leichtestes)]]; },
+        tipp: 'Startest du mit 0, ist kein Karton leichter, und die 0 bleibt stehen, obwohl kein Karton 0 g wiegt. Starte mit einem Wert, der wirklich in der Liste steht.',
+        erklaerung: 'Das **Minimum-Muster**: Startwert ist das erste Element, dann wird jedes Element verglichen, und nur ein **kleineres** ersetzt den bisherigen Kandidaten. Mit `>` hättest du das Maximum gesucht. Eine 0 oder die Länge als Startwert sind Werte, die gar nicht in der Liste stehen: ein **Logikfehler**, der ohne Absturz Falsches liefert.'
+      },
+      {
+        titel: 'Eine Runde tauschen',
+        text: 'Eine einzige Runde Bubble Sort: Jedes Nachbarpaar wird verglichen, und steht der leichtere vorn, tauschen die beiden. Ergänze die zwei Zeilen, in denen der Greifarm einen Karton **anhebt** und **wieder absetzt**. Danach steht der leichteste Karton ganz hinten.',
+        geruest: 'gewichte <- [300, 1200, 800, 2500]\nFÜR i VON 0 BIS LÄNGE(gewichte) - 2\n  WENN gewichte[i] < gewichte[i + 1] DANN\n    tmp <- ...\n    gewichte[i] <- gewichte[i + 1]\n    gewichte[i + 1] <- ...\n  ENDE WENN\nENDE FÜR\nAUSGABE gewichte',
+        vorschlaege: [
+          ['gewichte[i]', 'gewichte[i + 1]', '0'],
+          ['tmp', 'gewichte[i]', 'gewichte[i + 1]']
+        ],
+        faelle: [
+          { name: 'leichtestes vorn', aus: '[1200, 800, 2500, 300]' },
+          { name: 'andere Reihenfolge', ersetze: [['300, 1200, 800, 2500', '2500, 800, 1200, 300']], aus: '[2500, 1200, 800, 300]' }
+        ],
+        loesung: 'gewichte <- [300, 1200, 800, 2500]\nFÜR i VON 0 BIS LÄNGE(gewichte) - 2\n  WENN gewichte[i] < gewichte[i + 1] DANN\n    tmp <- gewichte[i]\n    gewichte[i] <- gewichte[i + 1]\n    gewichte[i + 1] <- tmp\n  ENDE WENN\nENDE FÜR\nAUSGABE gewichte',
+        java: [
+          'import java.util.Arrays;',
+          '',
+          'public class EineRunde {',
+          '    public static void main(String[] args) {',
+          '        int[] gewichte = {300, 1200, 800, 2500};',
+          '        for (int i = 0; i <= gewichte.length - 2; i++) {',
+          '            if (gewichte[i] < gewichte[i + 1]) {',
+          '                int tmp = gewichte[i];',
+          '                gewichte[i] = gewichte[i + 1];',
+          '                gewichte[i + 1] = tmp;',
+          '            }',
+          '        }',
+          '        System.out.println(Arrays.toString(gewichte));',
+          '    }',
+          '}'
+        ],
+        python: [
+          'gewichte = [300, 1200, 800, 2500]',
+          'for i in range(0, len(gewichte) - 1):',
+          '    if gewichte[i] < gewichte[i + 1]:',
+          '        tmp = gewichte[i]   # Python kann auch: a[i], a[i + 1] = a[i + 1], a[i]',
+          '        gewichte[i] = gewichte[i + 1]',
+          '        gewichte[i + 1] = tmp',
+          'print(gewichte)'
+        ],
+        bild: sortBild({ liste: 'gewichte', hilfs: 'tmp', stapeln: false, gut: 'LEICHTESTES TEIL IST HINTEN' }),
+        hud(v) { return [['i', wert(v.i)], ['tmp', wert(v.tmp)], ['gewichte', Array.isArray(v.gewichte) ? '[' + v.gewichte.join(', ') + ']' : '–']]; },
+        tipp: 'Gesichert wird der Wert, der in der nächsten Zeile **überschrieben** wird. Und zurückgelegt wird genau das, was der Greifarm in der Hand hält.',
+        erklaerung: 'Erst `tmp <- gewichte[i]` sichern, dann `gewichte[i]` überschreiben, dann `gewichte[i + 1] <- tmp` zurückschreiben. Wer den rechten Wert sichert oder statt `tmp` einen Listenplatz zurückschreibt, hat am Ende zwei gleiche Kartons im Regal und einen verloren. Python kennt dafür die Kurzform `a[i], a[i + 1] = a[i + 1], a[i]`.'
+      }
+    ],
+    falle: 'Die Richtung steckt in einem Zeichen: `<` im Vergleich sortiert absteigend, `>` aufsteigend. Und beim Tauschen ohne `tmp` verschwindet ein Wert: `a <- b` gefolgt von `b <- a` ergibt zweimal b.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Welche Bedingung im Bubble Sort sorgt dafür, dass der **schwerste** Karton zuerst gestapelt wird und unten liegt? Beim Auswählen zeigt die Bühne den Stapel, der damit entstünde.\n\n`WENN … DANN` (danach wird getauscht)',
+      optionen: [
+        { t: '`gewichte[i] < gewichte[i + 1]`', ok: true, warum: 'Getauscht wird, wenn der leichtere vorn steht. So wandern die schweren nach vorn und werden zuerst gestapelt.' },
+        { t: '`gewichte[i] > gewichte[i + 1]`', warum: 'Das sortiert aufsteigend: Der leichteste Karton liegt unten, der schwerste oben. Der Stapel kippt.' },
+        { t: '`gewichte[i] = gewichte[i + 1]`', warum: 'Getauscht würde nur bei gleichem Gewicht, und das ändert nichts. Die Kartons bleiben ungeordnet.' },
+        { t: '`gewichte[i] != gewichte[i + 1]`', warum: 'Dann wird jedes ungleiche Paar getauscht, egal wie herum. Das ist kein Sortieren, nur Durcheinanderschieben.' }
+      ],
+      erklaerung: 'Bubble Sort tauscht Nachbarn, die **falsch herum** stehen. Was „falsch herum“ heißt, legt der Vergleich fest: `<` für absteigend, `>` für aufsteigend.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -70,7 +70,7 @@
 .sw-tempo input { width: 86px; accent-color: var(--cyan); }
 .sw-tempo output { min-width: 3.2em; }
 .sw-fall select { padding: 3px 6px; border: 1px solid var(--border); border-radius: var(--r); background: var(--panel-2); color: var(--text); font: .8rem var(--mono); }
-.sw-count { margin-left: auto; color: var(--muted); font: .8rem var(--mono); }
+.sw-count { min-width: 19ch; margin-left: auto; color: var(--muted); font: .8rem var(--mono); text-align: right; } /* feste Breite: „Start“ und „Schritt 18 von 18“ dürfen die Leiste nicht umbrechen */
 
 /* Zone 2: Doppelspur Metapher ↔ Beruf */
 .sw-z2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
