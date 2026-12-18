@@ -275,7 +275,6 @@
     if (z.soll !== null && z.soll !== undefined) {
       const y = yAlt(z.soll); ctx.strokeStyle = '#ff3df0'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 5]);
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W - 64, y); ctx.stroke(); ctx.setLineDash([]);
-      if (z.sollText) { ctx.font = '600 14px ' + MONO; ctx.fillStyle = '#ffc2fa'; ctx.fillText(z.sollText, W - 64 - ctx.measureText(z.sollText).width - 6, y - 6); }
     }
     // Flugzeug; in der Warteschleife fliegt es Ovale um seinen Platz
     let sx = px - cam, sy = yAlt(z.alt);
@@ -299,6 +298,12 @@
     }
     // Palmen im Vordergrund an den Rändern, dann Telemetrie
     palme(ctx, 18, H + 8, 1.5, t, 1); palme(ctx, W - 140, H + 14, 1.35, t, 2);
+    // Beschriftung der Sollhöhe nach den Vordergrund-Palmen und auf dunkler Platte, sonst verschwindet sie in Wedeln und Abendrot
+    if (z.soll !== null && z.soll !== undefined && z.sollText) {
+      const y = yAlt(z.soll); ctx.font = '600 14px ' + MONO; const w = ctx.measureText(z.sollText).width + 12;
+      ctx.fillStyle = 'rgba(10,14,30,.78)'; ctx.fillRect(W - 70 - w, y - 24, w, 20);
+      ctx.fillStyle = '#ffc2fa'; ctx.fillText(z.sollText, W - 64 - w, y - 9);
+    }
     hoehenband(ctx, z); horizont(ctx, z); wind(ctx, z); phasen(ctx, z);
     rahmen(ctx, z.warn, 'warn', t); if (!z.warn) rahmen(ctx, z.ok, 'ok', t);
   }

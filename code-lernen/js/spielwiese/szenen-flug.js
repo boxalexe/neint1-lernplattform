@@ -844,4 +844,201 @@
       erklaerung: 'Ein Algorithmus muss nach endlich vielen Schritten fertig sein (**Terminierung**). Eine Bedingung, die nie eintritt, macht daraus eine Endlosschleife.'
     }
   });
+
+  /* ---------- Variablen und Eingabe: das Bordbuch ---------- */
+  const zahlText = (w) => (w === undefined ? '–' : typeof w === 'string' ? '"' + w + '"' : String(w));
+  const geaendertIn = (all, i) => { const v = SW.varsVon(all[i]), vor = i > 0 ? SW.varsVon(all[i - 1]) : {}; return Object.keys(v).filter((k) => JSON.stringify(v[k]) !== JSON.stringify(vor[k])); };
+  // Das Flugzeug fliegt auf dem Wert von hoehe; die gestrichelte Linie zeigt den Wert, den die Zuweisung gerade überschrieben hat
+  function bordbuchBild(v, ev, i, all, x) {
+    const neu = ev ? geaendertIn(all, i) : [], vor = SW.vorher(all, i, 'hoehe');
+    const z = { phase: 'flug', x: 0.33 + 0.022 * i, alt: al(typeof v.hoehe === 'number' ? v.hoehe : 0), gear: 0, schub: 0.7, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, label: '', warn: '', ok: '' };
+    if (typeof v.hoehe !== 'number') Object.assign(z, { phase: 'start', x: 0.22, gear: 1, schub: 0.3 });
+    if (neu.includes('hoehe') && typeof vor === 'number') Object.assign(z, { soll: al(vor), sollText: 'VORHER ' + vor + ' M, ÜBERSCHRIEBEN', pitch: v.hoehe > vor ? 9 : -6 });
+    if (neu.length) z.label = neu.map((n) => n + ' = ' + zahlText(v[n])).join('  ');
+    if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+    endkontrolle(z, ev, x);
+    if (!z.ok && !z.warn && ev && ev.end && !(x && x.fall && x.fall.aus !== undefined)) { z.ok = 'BORDBUCH: ' + v.hoehe + ' M, ' + v.treibstoff + ' KG'; z.label = ''; }
+    return z;
+  }
+  const mhz = (w) => (typeof w === 'number' ? (w / 1000).toFixed(3) : '–');
+  function funkBild(v, ev, i, all, x) {
+    const z = { phase: 'flug', x: 0.4, alt: al(1100), gear: 0, schub: 0.6, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, warn: '', ok: '',
+      label: 'AKTIV ' + mhz(v.aktiv) + '   STBY ' + mhz(v.standby) + (typeof v.hilf === 'number' ? '   HILF ' + mhz(v.hilf) : '') };
+    // Warnung erst, wenn auch hilf den alten Wert nicht mehr hält
+    if (typeof v.aktiv === 'number' && v.aktiv === v.standby && (typeof v.hilf !== 'number' || v.hilf === v.aktiv || v.hilf === 0) && !(ev && ev.error)) z.warn = 'BEIDE AUF ' + mhz(v.aktiv) + ': EINE FREQUENZ VERLOREN';
+    if (!z.warn) endkontrolle(z, ev, x, 'FREQUENZEN GETAUSCHT');
+    return z;
+  }
+  function tankBild(v, ev, i, all, x) {
+    const z = { phase: 'start', x: 0.12, alt: 0, gear: 1, schub: 0.2, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 8 }, warn: '', ok: '',
+      label: typeof v.bedarf === 'number' ? 'TANKEN ' + v.bedarf + ' KG' : typeof v.flugzeit === 'number' ? 'FLUGZEIT ' + v.flugzeit + ' MIN' : '' };
+    endkontrolle(z, ev, x, 'RICHTIG BETANKT');
+    return z;
+  }
+  // Vorschau der Challenge: Flugzeug auf hoehe, Linie auf der behaupteten sollHoehe
+  function kopieVorschau(k) {
+    const w = [900, 1200, null, null][k];
+    const z = { phase: 'flug', x: 0.42, alt: al(1200), gear: 0, schub: 0.7, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, label: 'hoehe = 1200', warn: '', ok: '' };
+    if (w !== null) Object.assign(z, { soll: al(w), sollText: 'sollHoehe = ' + w });
+    else z.sollText = '';
+    return z;
+  }
+  SW.szene({
+    welt: 'plane', thema: 'pseudo-vars',
+    titel: 'Das Bordbuch',
+    kurz: 'Im Bordbuch steht, was das Flugzeug gerade ist: Kennung, Höhe, Treibstoff. Jede Angabe ist eine **Variable** mit Namen und Wert. Die Starthöhe meldet der Tower per Eingabe, die Steigrate steht fest. Bei jeder Zuweisung wird der alte Wert überschrieben, die gestrichelte Linie zeigt, welcher.',
+    pseudo: [
+      'ALGORITHMUS Bordbuch',
+      'kennung <- "D-NEON"',
+      'STEIGRATE <- 300',
+      'EINGABE hoehe',
+      'treibstoff <- 2400',
+      'hoehe <- hoehe + STEIGRATE',
+      'treibstoff <- treibstoff - 150',
+      'hoehe <- hoehe + STEIGRATE',
+      'treibstoff <- treibstoff - 150',
+      'AUSGABE kennung, "auf", hoehe, "m, Treibstoff:", treibstoff, "kg"',
+      'ENDE'
+    ].join('\n'),
+    faelle: [{ name: 'Start auf 600 m', eingaben: ['600'] }, { name: 'Start auf 900 m', eingaben: ['900'] }],
+    languages: {
+      java: [
+        'import java.util.Scanner;',
+        '',
+        'public class Bordbuch {  @1',
+        '    public static void main(String[] args) {',
+        '        String kennung = "D-NEON";  @2',
+        '        final int STEIGRATE = 300;  @3',
+        '        Scanner sc = new Scanner(System.in);',
+        '        int hoehe = sc.nextInt();  @4',
+        '        int treibstoff = 2400;  @5',
+        '        hoehe = hoehe + STEIGRATE;  @6',
+        '        treibstoff = treibstoff - 150;  @7',
+        '        hoehe = hoehe + STEIGRATE;  @8',
+        '        treibstoff = treibstoff - 150;  @9',
+        '        System.out.println(kennung + " auf " + hoehe + " m, Treibstoff: " + treibstoff + " kg");  @10',
+        '    }',
+        '}  @11'
+      ],
+      python: [
+        'kennung = "D-NEON"  @2',
+        'STEIGRATE = 300  @3',
+        'hoehe = int(input())  @4',
+        'treibstoff = 2400  @5',
+        'hoehe = hoehe + STEIGRATE  @6',
+        'treibstoff = treibstoff - 150  @7',
+        'hoehe = hoehe + STEIGRATE  @8',
+        'treibstoff = treibstoff - 150  @9',
+        'print(kennung, "auf", hoehe, "m, Treibstoff:", treibstoff, "kg")  @10'
+      ]
+    },
+    bild(v, ev, i, all, x) { return x && x.wahl !== undefined ? kopieVorschau(x.wahl) : bordbuchBild(v, ev, i, all, x); },
+    hud(v) { return [['kennung', zahlText(v.kennung)], ['hoehe', v.hoehe !== undefined ? v.hoehe + ' m' : '–'], ['treibstoff', v.treibstoff !== undefined ? v.treibstoff + ' kg' : '–']]; },
+    metapher: 'Eine Variable ist eine **Zeile im Bordbuch**: links der Name, rechts der aktuelle Wert. Wer einen neuen Wert einträgt, streicht den alten durch. Nachlesen kann man ihn danach nicht mehr.',
+    beruf: 'Variablen, Datentypen und Zuweisung sind die Grundlage jeder Prüfungsaufgabe. Du musst sagen können, welcher Wert nach einer Folge von Zuweisungen in einer Variable steht, und welchen Typ sie in Java hätte (`String`, `int`, `double`, `boolean`).',
+    notizen: {
+      1: { bild: 'Das Bordbuch wird aufgeschlagen.' },
+      2: { bild: 'Die Kennung des Flugzeugs: ein Text.', beruf: 'Texte stehen in Anführungszeichen. In Java heißt der Typ `String`.' },
+      3: { bild: 'Die Steigrate steht fest: 300 m pro Stufe.', beruf: 'Eine **Konstante** ändert sich nie. Großbuchstaben zeigen das an, Java sichert es mit `final` ab. Python kennt keine echte Konstante, nur die Schreibweise.' },
+      4: { bild: 'Der Tower meldet die Starthöhe, das Flugzeug fliegt auf ihr.', beruf: '`EINGABE` liest einen Wert von außen. In Java mit `Scanner`, in Python mit `input()`, dort ist es erst Text und wird mit `int()` zur Zahl.' },
+      5: { bild: 'Volle Tanks: 2400 kg.' },
+      6: { bild: 'Steigen. Die Linie zeigt den alten Wert, der jetzt überschrieben ist.', beruf: 'Bei einer **Zuweisung** wird erst rechts gerechnet, mit dem alten Wert, dann landet das Ergebnis links. Darum ist `hoehe <- hoehe + STEIGRATE` kein Widerspruch.' },
+      7: { bild: 'Der Steigflug kostet Treibstoff.' },
+      8: { bild: 'Noch eine Stufe, wieder vom aktuellen Wert aus.' },
+      9: { bild: 'Und wieder 150 kg weniger.' },
+      10: { bild: 'Eintrag ins Bordbuch: Kennung, Höhe, Treibstoff.', beruf: 'In der Ausgabe stehen Variablen **ohne** Anführungszeichen. `"hoehe"` würde das Wort drucken, nicht den Wert.' },
+      11: { bild: 'Fertig.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Funkfrequenzen tauschen',
+        text: 'Im Cockpit gibt es eine aktive und eine Standby-Frequenz. Ein Knopfdruck tauscht beide. Der Bordcomputer braucht dafür eine **Hilfsvariable**, sonst geht eine Frequenz verloren. Frequenzen stehen hier in kHz: 118500 ist 118,500 MHz. Ergänze die beiden Zuweisungen.',
+        geruest: 'aktiv <- 118500\nstandby <- 121500\nhilf <- ...\naktiv <- ...\nstandby <- hilf\nAUSGABE "aktiv:", aktiv, "standby:", standby',
+        vorschlaege: [
+          ['aktiv', 'standby', '0'],
+          ['standby', 'hilf', 'aktiv']
+        ],
+        faelle: [
+          { name: 'Tower und Notfrequenz', aus: 'aktiv: 121500 standby: 118500' },
+          { name: 'Anflug und Rollkontrolle', ersetze: [['118500', '119100']], aus: 'aktiv: 121500 standby: 119100' }
+        ],
+        loesung: 'aktiv <- 118500\nstandby <- 121500\nhilf <- aktiv\naktiv <- standby\nstandby <- hilf\nAUSGABE "aktiv:", aktiv, "standby:", standby',
+        java: [
+          'public class Funk {',
+          '    public static void main(String[] args) {',
+          '        int aktiv = 118500;',
+          '        int standby = 121500;',
+          '        int hilf = aktiv;',
+          '        aktiv = standby;',
+          '        standby = hilf;',
+          '        System.out.println("aktiv: " + aktiv + " standby: " + standby);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'aktiv = 118500',
+          'standby = 121500',
+          'hilf = aktiv',
+          'aktiv = standby',
+          'standby = hilf',
+          'print("aktiv:", aktiv, "standby:", standby)   # kurz: aktiv, standby = standby, aktiv'
+        ],
+        bild: funkBild,
+        hud(v) { return [['aktiv', mhz(v.aktiv)], ['standby', mhz(v.standby)], ['hilf', mhz(v.hilf)]]; },
+        tipp: 'Sichere zuerst den Wert, den du gleich überschreibst. Erst dann darf `aktiv` den neuen Wert bekommen.',
+        erklaerung: '`hilf <- aktiv` rettet die alte aktive Frequenz, `aktiv <- standby` überschreibt sie, `standby <- hilf` holt sie zurück. Ohne Hilfsvariable stehen am Ende beide auf demselben Wert. Python kann es in einer Zeile: `aktiv, standby = standby, aktiv`.'
+      },
+      {
+        titel: 'Tanken nach Plan',
+        text: 'Wie viel Treibstoff braucht ein Flug? Pro Minute 40 kg, dazu eine feste Reserve von 600 kg. Die Flugzeit kommt per Eingabe. Ergänze die Rechnung und die Ausgabe. Achtung: Punkt vor Strich gilt auch hier. Geprüft wird mit 90 und mit 30 Minuten.',
+        geruest: 'EINGABE flugzeit\nVERBRAUCH_PRO_MIN <- 40\nRESERVE <- 600\nbedarf <- ...\n...',
+        vorschlaege: [
+          ['flugzeit * VERBRAUCH_PRO_MIN + RESERVE', 'flugzeit + VERBRAUCH_PRO_MIN * RESERVE', '(flugzeit + RESERVE) * VERBRAUCH_PRO_MIN'],
+          ['AUSGABE "Tanken:", bedarf, "kg"', 'AUSGABE "Tanken:", "bedarf", "kg"', 'AUSGABE "Tanken: bedarf kg"']
+        ],
+        faelle: [
+          { name: '90 Minuten', eingaben: ['90'], aus: 'Tanken: 4200 kg' },
+          { name: '30 Minuten', eingaben: ['30'], aus: 'Tanken: 1800 kg' }
+        ],
+        loesung: 'EINGABE flugzeit\nVERBRAUCH_PRO_MIN <- 40\nRESERVE <- 600\nbedarf <- flugzeit * VERBRAUCH_PRO_MIN + RESERVE\nAUSGABE "Tanken:", bedarf, "kg"',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Tanken {',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int flugzeit = sc.nextInt();',
+          '        final int VERBRAUCH_PRO_MIN = 40;',
+          '        final int RESERVE = 600;',
+          '        int bedarf = flugzeit * VERBRAUCH_PRO_MIN + RESERVE;',
+          '        System.out.println("Tanken: " + bedarf + " kg");',
+          '    }',
+          '}'
+        ],
+        python: [
+          'flugzeit = int(input())',
+          'VERBRAUCH_PRO_MIN = 40',
+          'RESERVE = 600',
+          'bedarf = flugzeit * VERBRAUCH_PRO_MIN + RESERVE',
+          'print("Tanken:", bedarf, "kg")'
+        ],
+        bild: tankBild,
+        hud(v) { return [['flugzeit', v.flugzeit !== undefined ? v.flugzeit + ' min' : '–'], ['bedarf', v.bedarf !== undefined ? v.bedarf + ' kg' : '–']]; },
+        tipp: 'Erst wird der Verbrauch für die Flugzeit gerechnet, dann kommt die Reserve dazu. `*` bindet stärker als `+`. Und eine Variable in Anführungszeichen ist nur noch ein Wort.',
+        erklaerung: '`flugzeit * VERBRAUCH_PRO_MIN + RESERVE` rechnet zuerst 90 · 40 = 3600, dann + 600. Die Klammer-Variante addiert die Reserve zu den Minuten, das ergibt Unsinn. In der Ausgabe muss `bedarf` ohne Anführungszeichen stehen, sonst steht dort das Wort „bedarf“.'
+      }
+    ],
+    falle: 'Eine Zuweisung kopiert den **Wert**, keine Verbindung. Wer `b <- a` schreibt und danach `a` ändert, ändert `b` nicht mit.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Das Flugzeug fliegt auf 900 m. Der Bordcomputer führt aus:\n\n`hoehe <- 900`\n`sollHoehe <- hoehe`\n`hoehe <- hoehe + 300`\n`AUSGABE sollHoehe`\n\nWas wird ausgegeben? Beim Auswählen zeigt die Bühne die Sollhöhe so, wie die Antwort es behauptet.',
+      optionen: [
+        { t: '900', ok: true, warum: '`sollHoehe <- hoehe` kopiert den Wert, der in diesem Moment in `hoehe` steht: 900. Was danach mit `hoehe` passiert, ändert `sollHoehe` nicht.' },
+        { t: '1200', warum: 'So wäre es, wenn `sollHoehe` an `hoehe` gekoppelt wäre. Eine Zuweisung kopiert aber nur den Wert.' },
+        { t: 'hoehe', warum: 'Ausgegeben wird der Wert der Variable, nicht ihr Name. Und in `sollHoehe` steht eine Zahl.' },
+        { t: 'Ein Fehler, weil sollHoehe vorher keinen Wert hatte', warum: '`sollHoehe` bekommt in Zeile 2 ihren ersten Wert. Eine Zuweisung legt die Variable an.' }
+      ],
+      erklaerung: 'Zuweisung heißt: Wert rechts ausrechnen, in das Fach links kopieren. Bei Zahlen und Texten entsteht keine Verbindung zwischen den Variablen.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

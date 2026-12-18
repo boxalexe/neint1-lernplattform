@@ -180,6 +180,8 @@ Python kein Mal, abwärts nur mit `ABWÄRTS` oder `SCHRITT -1`. Ereignisse trage
 - Fabrik-Sprachen: Fächer tragen den Java-Typ im Namen (`int preis`), das HUD zeigt die Zuweisung des Schritts in Java und Python.
   Java-Zeichen im Pseudocode (`%`, `==`, `&&`) fängt die Aufgabe über `nicht` mit einer Erklärung ab, bevor der Interpreter abbricht.
 - Küstenflug: Hindernis `typ: 'ufo'` schwebt mittig im gesperrten Höhenbereich `von`…`bis`, `label` steht darüber.
+- Küstenflug: `sollText` steht auf dunkler Platte und wird nach den Vordergrund-Palmen gezeichnet, sonst verschwindet er bei
+  niedriger Sollhöhe in Wedeln und Abendrot. Flug-Variablen nutzen die Linie für den überschriebenen Wert („VORHER … M“).
 - `css/spielwiese.css`
 - Stage, Welten, Szenen und CSS lädt `app.js` erst, wenn die Spielwiese geöffnet wird.
 
