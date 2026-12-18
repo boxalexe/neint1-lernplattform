@@ -1319,4 +1319,175 @@
       erklaerung: 'Java: Quelltext → javac → Bytecode (.class) → JVM. Python und dieser Pseudocode: Der Interpreter prüft die Schreibweise und führt dann Zeile für Zeile aus. C: Compiler → Maschinencode → Linker → fertige Datei für genau eine Plattform.'
     }
   });
+
+  /* =====================================================================================================
+   * IT-Fabrik · Warum man plant: dieselbe Versandregel als Kopien (Code-and-Fix) gegen eine Funktion mit Aufrufen (modular).
+   * ===================================================================================================== */
+  const PL_PSEUDO = (grenze, liste) => [
+    'FUNKTION versandInCent(warenwert)',
+    '  WENN warenwert >= ' + grenze + ' DANN',
+    '    GIB ZURÜCK 0',
+    '  ENDE WENN',
+    '  GIB ZURÜCK 495',
+    'ENDE FUNKTION',
+    'bestellungen <- [' + liste + ']',
+    'FÜR JEDES wert IN bestellungen',
+    '  AUSGABE wert, "+", versandInCent(wert), "Cent Versand"',
+    'ENDE FÜR'
+  ];
+  const PL_JAVA = (name, grenze, liste) => [
+    'public class ' + name + ' {',
+    '    static int versandInCent(int warenwert) {  @1',
+    '        if (warenwert >= ' + grenze + ') {  @2',
+    '            return 0;  @3',
+    '        }  @4',
+    '        return 495;  @5',
+    '    }  @6',
+    '',
+    '    public static void main(String[] args) {',
+    '        int[] bestellungen = {' + liste + '};  @7',
+    '        for (int wert : bestellungen) {  @8',
+    '            System.out.println(wert + " + " + versandInCent(wert) + " Cent Versand");  @9',
+    '        }  @10',
+    '    }',
+    '}'
+  ];
+  const PL_PY = (grenze, liste) => [
+    'def versand_in_cent(warenwert):  @1',
+    '    if warenwert >= ' + grenze + ':  @2',
+    '        return 0  @3',
+    '    return 495  @5',
+    '',
+    '',
+    'bestellungen = [' + liste + ']  @7',
+    'for wert in bestellungen:  @8',
+    '    print(wert, "+", versand_in_cent(wert), "Cent Versand")  @9'
+  ];
+  function plBasis(x, code) {
+    const z = (n) => zeile(x, n, code[n - 1].trim());
+    const knoten = [
+      { id: 'spag', art: 'system', x: 0, y: 0, w: 396, h: 236, gr: 12, text: 'Code-and-Fix: dieselbe Regel dreimal kopiert' },
+      { id: 's1', art: 'box', x: 12, y: 28, w: 372, h: 50, gr: 11, text: 'Kasse:\nWENN wert >= 5000 DANN versand <- 0' },
+      { id: 's2', art: 'box', x: 12, y: 86, w: 372, h: 50, gr: 11, text: 'Rechnung:\nWENN wert >= 5000 DANN versand <- 0' },
+      { id: 's3', art: 'box', x: 12, y: 144, w: 372, h: 50, gr: 11, text: 'Lieferschein:\nWENN wert > 5000 DANN versand <- 0' },
+      { id: 'shin', art: 'text', x: 12, y: 200, w: 372, h: 32, gr: 11, farbe: 'leise', text: 'Eine Kopie weicht schon ab. Bei 50,00 € widersprechen\nsich Kasse und Lieferschein.' },
+      { id: 'mod', art: 'system', x: 412, y: 0, w: 516, h: 236, gr: 12, text: 'Modular: eine Funktion, viele Aufrufe' },
+      { id: 'fn', art: 'box', x: 650, y: 40, w: 266, h: 84, gr: 11, text: z(1).replace(/^FUNKTION\s+/, '') + '\n' + z(2).replace(/\s+DANN$/, '') + ' → ' + z(3).replace(/^GIB ZURÜCK\s+/, '') + '\nsonst → ' + z(5).replace(/^GIB ZURÜCK\s+/, '') }
+    ];
+    return { id: 'tafel', x: 16, y: 30, w: 928, h: 262, titel: 'LEITSTAND · VERSANDREGEL', knoten, kanten: [] };
+  }
+  function plBild(v, ev, i, all, x, gut, code) {
+    const t = plBasis(x, code), k = (id) => t.knoten.find((n) => n.id === id);
+    const liste = v && Array.isArray(v.bestellungen) ? v.bestellungen.slice(0, 3) : [];
+    let e = 0;
+    for (let j = 0; all && j <= i && j < all.length; j++) { const m = /Element (\d+) von/.exec(all[j].msg || ''); if (m) e = Number(m[1]); }
+    const sc = ev ? ev.scopes[ev.scopes.length - 1] : null, imFn = !!(sc && sc.name && /^versandInCent\(/.test(sc.name));
+    if (ev && (ev.end || /Alle Elemente sind durch/.test(ev.msg || ''))) e = liste.length + 1; // Schleife fertig: kein Aufruf mehr aktiv
+    liste.forEach((w, j) => {
+      t.knoten.push({ id: 'c' + j, art: 'box', x: 422, y: 30 + j * 56, w: 200, h: 40, gr: 11, text: 'Aufruf ' + (j + 1) + '\nversandInCent(' + fmt(w) + ')', hl: ev && !ev.end && j === e - 1 ? 1 : 0 });
+      t.kanten.push({ id: 'e' + j, von: 'c' + j, nach: 'fn', art: 'pfeil', hl: imFn && j === e - 1 ? 1 : 0 });
+    });
+    if (imFn) k('fn').hl = 1;
+    // Rückgabe: was die Funktion beim letzten Aufruf geliefert hat (steht in der Ausgabezeile)
+    t.knoten.push(Object.assign(ausNotiz(ev, { x: 650, y: 140, w: 266, h: 84 }, 4), { gr: 11 }));
+    const teile = liste.map((w, j) => ({ id: 'k' + j, typ: 'karton', x: 330 + j * 200, label: euro(w), status: j < e - 1 || (ev && ev.end) || (j === e - 1 && /Ausgabe/.test(ev.msg || '')) ? 'ok' : j === e - 1 ? 'scan' : undefined }));
+    const z = { teile, stationen: [], ablagen: [], laeuft: 0, bannerY: 470, warn: '', ok: '', tafel: t };
+    if (x && x.versuch) ende(z, ev, x, gut);
+    return z;
+  }
+  // Challenge: wo die Antwort die neue Grenze von 60 € einträgt
+  function plVorschau(w) {
+    const code = PL_PSEUDO(5000, '3998, 6200, 5000'), t = plBasis(null, code), k = (id) => t.knoten.find((n) => n.id === id);
+    const neu = (id, alt) => { k(id).text = k(id).text.replace(alt, alt.replace('5000', '6000')); k(id).hl = 1; };
+    if (w === 0) { k('fn').text = k('fn').text.replace('5000', '6000'); k('fn').hl = 1; }
+    if (w === 2) neu('s1', 'wert >= 5000');
+    if (w === 3) { k('fn').text = k('fn').text.replace('5000', '6000'); k('fn').hl = 1; neu('s1', 'wert >= 5000'); neu('s2', 'wert >= 5000'); neu('s3', 'wert > 5000'); }
+    ['3998', '6200', '5000'].forEach((wert, j) => {
+      t.knoten.push({ id: 'c' + j, art: 'box', x: 422, y: 30 + j * 56, w: 200, h: 40, gr: 11, text: 'Aufruf ' + (j + 1) + '\nversandInCent(' + wert + (w === 1 ? ', 6000' : '') + ')', hl: w === 1 ? 1 : 0 });
+      t.kanten.push({ id: 'e' + j, von: 'c' + j, nach: 'fn', art: 'pfeil' });
+    });
+    t.knoten.push({ id: 'claim', art: 'notiz', x: 650, y: 140, w: 266, h: 52, gr: 11, text: 'Laut Antwort geändert:\nleuchtende Stellen jetzt 6000' });
+    return { teile: [], stationen: [], ablagen: [], laeuft: 0, bannerY: 470, warn: '', ok: '', tafel: t };
+  }
+  const PL_MAIN = PL_PSEUDO(5000, '3998, 6200, 5000'), PL_NEU = PL_PSEUDO(6000, '3998, 6200, 6000');
+  SW.szene({
+    welt: 'factory', thema: 'pss-planen',
+    titel: 'Eine Regel, eine Stelle',
+    kurz: 'Am Leitstand hängen zwei Pläne für dieselbe Versandregel. Links **Code-and-Fix**: Die Regel wurde in Kasse, Rechnung und Lieferschein kopiert, und eine Kopie weicht schon ab. Rechts **modular**: Die Regel steht genau einmal in der Funktion `versandInCent`, und jede Bestellung auf dem Band ruft sie auf. Ändert sich die Grenze, ändert man eine Zeile.',
+    pseudo: PL_MAIN.join('\n'),
+    faelle: [
+      { name: 'Drei Bestellungen' },
+      { name: 'Knapp darunter', ersetze: [['3998, 6200, 5000', '4999, 5000']] },
+      { name: 'Eine kleine', ersetze: [['3998, 6200, 5000', '1000']] }
+    ],
+    languages: { java: PL_JAVA('Versandregel', 5000, '3998, 6200, 5000'), python: PL_PY(5000, '3998, 6200, 5000') },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return plVorschau(x.wahl);
+      return plBild(v, ev, i, all, x, null, PL_MAIN);
+    },
+    hud(v) { return [['wert', fmt(v && v.wert)], ['warenwert', fmt(v && v.warenwert)]]; },
+    metapher: 'Kopierte Regeln sind wie **drei Aushänge** mit der Versandgrenze an drei Stationen der Halle. Ändert sich die Grenze, muss jemand alle drei finden und gleich ändern, und irgendwann hängt ein alter. Die Funktion ist **ein Aushang am Leitstand**: Jede Station fragt dort nach, und eine Änderung gilt sofort überall.',
+    beruf: '**Modularität** heißt: kleine Bausteine mit genau einer Aufgabe. Kopierter Code ist der Anfang von **Spaghetti-Code** und **technischen Schulden**: Der schnelle Start spart heute Minuten und kostet später Tage, weil jede Änderung an mehreren Stellen nötig ist. Je später ein Fehler auffällt, desto teurer wird er.',
+    notizen: {
+      1: { bild: 'Die Regel steht genau einmal, als Funktion.', beruf: 'Ein Baustein, eine Aufgabe: Die Funktion rechnet nur den Versand, sie gibt nichts aus.' },
+      2: { bild: 'Ab 50 € (5000 Cent) ist der Versand frei.' },
+      3: { bild: 'Rückgabe statt Ausgabe: Der Aufrufer entscheidet, was er damit macht.' },
+      7: { bild: 'Die Bestellungen auf dem Band.' },
+      9: { bild: 'Jede Bestellung ruft dieselbe Funktion auf.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Der Baustein liefert',
+        text: 'Ergänze die Funktion: Sie soll den Versand nur berechnen und zurückgeben, ausgegeben wird beim Aufrufer. Ab 50 € ist er frei, sonst kostet er 4,95 €, alles in Cent.',
+        geruest: PL_MAIN.slice(0, 2).concat(['    ...', PL_MAIN[3], '  ...'], PL_MAIN.slice(5)).join('\n'),
+        vorschlaege: [
+          ['GIB ZURÜCK 0', 'AUSGABE 0', 'GIB ZURÜCK warenwert'],
+          ['GIB ZURÜCK 495', 'GIB ZURÜCK 4.95', 'GIB ZURÜCK warenwert + 495']
+        ],
+        faelle: [
+          { name: 'Drei Bestellungen', aus: '3998 + 495 Cent Versand\n6200 + 0 Cent Versand\n5000 + 0 Cent Versand' },
+          { name: 'Knapp darunter', ersetze: [['3998, 6200, 5000', '4999, 5000']], aus: '4999 + 495 Cent Versand\n5000 + 0 Cent Versand' },
+          { name: 'Eine kleine', ersetze: [['3998, 6200, 5000', '1000']], aus: '1000 + 495 Cent Versand' }
+        ],
+        loesung: PL_MAIN.join('\n'),
+        java: ohneMarken(PL_JAVA('Baustein', 5000, '3998, 6200, 5000')), python: ohneMarken(PL_PY(5000, '3998, 6200, 5000')),
+        bild(v, ev, i, all, x) { return plBild(v, ev, i, all, x, 'EIN BAUSTEIN, RICHTIGER VERSAND', PL_MAIN); },
+        hud(v) { return [['wert', fmt(v && v.wert)]]; },
+        tipp: 'Die Funktion soll den Versand liefern, nicht den Warenwert und nicht selbst etwas ausgeben. Gerechnet wird in Cent.',
+        erklaerung: '`GIB ZURÜCK 0` und `GIB ZURÜCK 495` liefern genau den Versand. `AUSGABE 0` druckt selbst eine Zeile und gibt nichts zurück, also fällt der Ablauf in die zweite Rückgabe. `GIB ZURÜCK warenwert` und `warenwert + 495` liefern den Betrag statt des Versands, und `4.95` mischt Euro in eine Rechnung in Cent.'
+      },
+      {
+        titel: 'Neue Grenze, eine Zeile',
+        text: 'Ab sofort ist der Versand erst ab 60 € frei. Ändere die Regel, an genau einer Stelle, und lass jede Bestellung die Funktion mit ihrem eigenen Wert aufrufen.',
+        geruest: PL_NEU.slice(0, 1).concat(['  WENN ... DANN'], PL_NEU.slice(2, 8), ['  AUSGABE wert, "+", ..., "Cent Versand"'], PL_NEU.slice(9)).join('\n'),
+        vorschlaege: [
+          ['warenwert >= 6000', 'warenwert >= 60', 'warenwert > 6000'],
+          ['versandInCent(wert)', 'versandInCent(bestellungen)', 'versandInCent(3998)']
+        ],
+        faelle: [
+          { name: 'Drei Bestellungen', aus: '3998 + 495 Cent Versand\n6200 + 0 Cent Versand\n6000 + 0 Cent Versand' },
+          { name: 'Knapp darunter', ersetze: [['3998, 6200, 6000', '5999, 6000']], aus: '5999 + 495 Cent Versand\n6000 + 0 Cent Versand' },
+          { name: 'Eine große', ersetze: [['3998, 6200, 6000', '7000']], aus: '7000 + 0 Cent Versand' }
+        ],
+        loesung: PL_NEU.join('\n'),
+        java: ohneMarken(PL_JAVA('NeueGrenze', 6000, '3998, 6200, 6000')), python: ohneMarken(PL_PY(6000, '3998, 6200, 6000')),
+        bild(v, ev, i, all, x) { return plBild(v, ev, i, all, x, 'GRENZE AN EINER STELLE GEÄNDERT', PL_NEU); },
+        hud(v) { return [['wert', fmt(v && v.wert)]]; },
+        tipp: '„Ab 60 €“ schließt genau 60 € ein, und die Kasse rechnet in Cent. Jeder Aufruf bekommt den Wert seiner Bestellung.',
+        erklaerung: '`warenwert >= 6000` ist 60 € in Cent, genau 60 € eingeschlossen. `>= 60` wären 60 Cent, `> 6000` verlangt bei genau 60 € Versand. `versandInCent(wert)` fragt für jede Bestellung mit ihrem Wert. Mit `bestellungen` bekommt die Funktion die ganze Liste und kann sie nicht mit einer Zahl vergleichen, mit `3998` rechnet jede Bestellung so, als wäre sie die erste.'
+      }
+    ],
+    falle: 'Kopieren fühlt sich schneller an als eine Funktion. Das ist der Kredit hinter den **technischen Schulden**: Die Zinsen zahlt, wer später an drei Stellen dieselbe Änderung machen muss und eine vergisst.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Die Grenze für freien Versand steigt auf 60 €. Welche Änderung ist im Sinne des modularen Plans richtig? Beim Auswählen leuchtet, was die Antwort ändert.',
+      optionen: [
+        { t: 'Eine Zeile in der Funktion versandInCent, alle Aufrufe rechnen sofort mit 60 €', ok: true, warum: 'Die Regel steht genau einmal. Jeder Aufruf fragt dort nach.' },
+        { t: 'Jeder Aufruf schickt die neue Grenze als zusätzliche Zahl mit', warum: 'Dann steht die Grenze wieder an jeder Aufrufstelle, nur verteilt statt kopiert. Eine vergessene Stelle rechnet weiter mit 50 €.' },
+        { t: 'Die Regel an der Kasse ändern, Rechnung und Lieferschein ziehen von selbst nach', warum: 'Kopien ziehen nie nach. Genau so entstehen Widersprüche zwischen Kasse und Lieferschein.' },
+        { t: 'Die Funktion und zur Sicherheit auch alle alten Kopien', warum: 'Wer die Kopien behält, pflegt dieselbe Regel weiter an vier Stellen. Im modularen Plan gibt es sie nicht mehr.' }
+      ],
+      erklaerung: 'Eine Regel, eine Stelle: Das ist der Kern von Modularität und KISS. Wer die Regel ändern muss, findet sie sofort, und kein Teil des Shops rechnet mit einer alten Grenze.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
