@@ -3,7 +3,7 @@
 Die alte Spielwiese (Pseudocode, JavaScript, SQL, UML-Werkstatt unter `#/play/…`) wird vollständig ersetzt. Die neue Spielwiese
 zeigt die 26 Themen aus FUNDAMENT (Pseudocode 12, PSS 7, OOP & UML 7) in drei animierten 2D-Welten. Echter Code nur in Java und Python.
 
-## Entscheidungen (Allvater, 18.12.2026)
+## Entscheidungen (18.12.2026)
 
 - **Fortschritt:** Szenen-Challenges zählen zur Lektion. Sie stehen im Status neben Quiz und Übungen („Szenen 1/2“), „Alles gelöst“
   verlangt auch sie. Abschließen bleibt ein Klick, der Zähler im Menü (z. B. 0/12) springt nicht von allein.
