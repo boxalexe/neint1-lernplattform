@@ -656,4 +656,205 @@
       erklaerung: 'Gabelung: ein Eingang, mehrere Ausgänge, alle laufen. Synchronisation: mehrere Eingänge, ein Ausgang, weiter erst, wenn alle da sind.'
     }
   });
+
+  /* =====================================================================================================
+   * Küstenflug · Aktivitätsdiagramm: Landeanflug mit Durchstarten (Schleife aus Zusammenführung und Entscheidung),
+   * Gabelung Fahrwerk ‖ Klappen und Ausweichflughafen. Das Flugzeug fliegt, was der Code ausgibt.
+   * ===================================================================================================== */
+  const ANF_PSEUDO = [
+    'sicht <- [300, 450, 800]',
+    'mindest <- 550',
+    'versuch <- 0',
+    'WIEDERHOLE',
+    '  versuch <- versuch + 1',
+    '  AUSGABE "Anflug", versuch, "Sicht", sicht[versuch - 1], "m"',
+    'BIS sicht[versuch - 1] >= mindest ODER versuch = 3',
+    'WENN sicht[versuch - 1] >= mindest DANN',
+    '  AUSGABE "Fahrwerk ausgefahren"',
+    '  AUSGABE "Klappen gesetzt"',
+    '  AUSGABE "Aufgesetzt"',
+    'SONST',
+    '  AUSGABE "Ausweichflughafen"',
+    'ENDE WENN'
+  ];
+  const ANF_JAVA = (name) => [
+    'public class ' + name + ' {',
+    '    public static void main(String[] args) {',
+    '        int[] sicht = {300, 450, 800};  @1',
+    '        int mindest = 550;  @2',
+    '        int versuch = 0;  @3',
+    '        do {  @4',
+    '            versuch = versuch + 1;  @5',
+    '            System.out.println("Anflug " + versuch + " Sicht " + sicht[versuch - 1] + " m");  @6',
+    '        } while (!(sicht[versuch - 1] >= mindest || versuch == 3));  @7',
+    '        if (sicht[versuch - 1] >= mindest) {  @8',
+    '            System.out.println("Fahrwerk ausgefahren");  @9',
+    '            System.out.println("Klappen gesetzt");  @10',
+    '            System.out.println("Aufgesetzt");  @11',
+    '        } else {  @12',
+    '            System.out.println("Ausweichflughafen");  @13',
+    '        }  @14',
+    '    }',
+    '}'
+  ];
+  const ANF_PY = [
+    'sicht = [300, 450, 800]  @1',
+    'mindest = 550  @2',
+    'versuch = 0  @3',
+    'while True:  @4',
+    '    versuch = versuch + 1  @5',
+    '    print("Anflug", versuch, "Sicht", sicht[versuch - 1], "m")  @6',
+    '    if sicht[versuch - 1] >= mindest or versuch == 3:  @7',
+    '        break',
+    'if sicht[versuch - 1] >= mindest:  @8',
+    '    print("Fahrwerk ausgefahren")  @9',
+    '    print("Klappen gesetzt")  @10',
+    '    print("Aufgesetzt")  @11',
+    'else:  @12',
+    '    print("Ausweichflughafen")  @13'
+  ];
+  function anfBasis() {
+    const knoten = [
+      { id: 'start', art: 'start', x: 91, y: 4, w: 18, h: 18 },
+      { id: 'merge', art: 'raute', x: 75, y: 30, w: 50, h: 28 },
+      { id: 'anflug', art: 'aktion', x: 25, y: 72, w: 150, h: 34, gr: 12, text: 'Anflug', zeilen: [5, 6] },
+      { id: 'dec1', art: 'raute', x: 15, y: 120, w: 170, h: 62, gr: 10, text: 'Sicht < 550 m und\nVersuch < 3 ?', zeilen: [7] },
+      { id: 'dec2', art: 'raute', x: 40, y: 204, w: 120, h: 50, gr: 11, text: 'Sicht ≥\n550 m ?', zeilen: [8] },
+      { id: 'ausweich', art: 'aktion', x: 10, y: 272, w: 140, h: 34, gr: 11, text: 'Ausweich-\nflughafen', zeilen: [13] },
+      { id: 'ende2', art: 'ende', x: 168, y: 279, w: 20, h: 20, endknoten: true },
+      { id: 'fork', art: 'balken', x: 250, y: 42, w: 220, h: 6 },
+      { id: 'fahrwerk', art: 'aktion', x: 232, y: 64, w: 118, h: 40, gr: 12, text: 'Fahrwerk\nausfahren', zeilen: [9] },
+      { id: 'klappen', art: 'aktion', x: 364, y: 64, w: 118, h: 40, gr: 12, text: 'Klappen\nsetzen', zeilen: [10] },
+      { id: 'join', art: 'balken', x: 250, y: 122, w: 220, h: 6 },
+      { id: 'aufsetzen', art: 'aktion', x: 290, y: 144, w: 140, h: 32, gr: 12, text: 'Aufsetzen', zeilen: [11] },
+      { id: 'ende', art: 'ende', x: 349, y: 192, w: 22, h: 22, endknoten: true }
+    ];
+    const kanten = [
+      { id: 'k1', von: 'start', nach: 'merge', art: 'pfeil' },
+      { id: 'k2', von: 'merge', nach: 'anflug', art: 'pfeil' },
+      { id: 'k3', von: 'anflug', nach: 'dec1', art: 'pfeil' },
+      { id: 'k4', von: 'dec1', nach: 'merge', art: 'pfeil', text: '[ja]', gr: 11, punkte: [[6, 151], [6, 44]], dx: 12, dy: 30 },
+      { id: 'k5', von: 'dec1', nach: 'dec2', art: 'pfeil', text: '[nein]', gr: 11, dx: 28 },
+      { id: 'k6', von: 'dec2', nach: 'fork', art: 'pfeil', text: '[ja]', gr: 11, punkte: [[205, 229], [205, 45]] },
+      { id: 'k7', von: 'dec2', nach: 'ausweich', art: 'pfeil', text: '[nein]', gr: 11, dx: 28 },
+      { id: 'k8', von: 'ausweich', nach: 'ende2', art: 'pfeil' },
+      { id: 'k9', von: 'fork', nach: 'fahrwerk', art: 'pfeil', punkte: [[291, 48]] },
+      { id: 'k10', von: 'fork', nach: 'klappen', art: 'pfeil', punkte: [[423, 48]] },
+      { id: 'k11', von: 'fahrwerk', nach: 'join', art: 'pfeil', punkte: [[291, 122]] },
+      { id: 'k12', von: 'klappen', nach: 'join', art: 'pfeil', punkte: [[423, 122]] },
+      { id: 'k13', von: 'join', nach: 'aufsetzen', art: 'pfeil', punkte: [[360, 128]] },
+      { id: 'k14', von: 'aufsetzen', nach: 'ende', art: 'pfeil' }
+    ];
+    return { id: 'tafel', x: 452, y: 88, w: 488, h: 340, titel: 'KLEMMBRETT · LANDEANFLUG', knoten, kanten };
+  }
+  function anfBild(v, ev, i, all, x, gut) {
+    const t = fluss(anfBasis(), ev, i, all, { start: 'start', ende: { ausweich: 'ende2', '*': 'ende' } });
+    t.knoten.push({ id: 'vars', art: 'notiz', x: 204, y: 0, w: 282, h: 30, gr: 11, text: 'versuch = ' + fmt(v && v.versuch) + '  sicht = ' + fmt(v && v.sicht) });
+    t.knoten.push(Object.assign(ausNotiz(ev, { x: 220, y: 226, w: 262, h: 82 }, 4), { gr: 11 }));
+    // Das Flugzeug folgt der echten Ausgabe und dem Ergebnis der Prüfung
+    const out = (ev && ev.out) || '', z = Number(ev ? ev.line + 1 : 0), MAX = 1000;
+    const p = { phase: 'landung', x: 0.62, alt: 0.4, gear: 0, schub: 0.5, pitch: -3, skala: { max: MAX, einheit: 'm' }, wind: { dir: 190, kt: 16 }, label: '', warn: '', ok: '', tafel: t };
+    if (v && v.versuch) {
+      Object.assign(p, { x: 0.7, alt: 0.12, pitch: -4, label: 'ANFLUG ' + v.versuch });
+      if (z === 7 && /FALSCH/.test(ev.msg || '')) Object.assign(p, { x: 0.66, alt: 0.38, pitch: 12, schub: 1, label: 'DURCHSTARTEN' });
+    }
+    if (/Fahrwerk ausgefahren/.test(out)) Object.assign(p, { gear: 1, x: 0.72, alt: 0.08, label: 'FAHRWERK' });
+    if (/Klappen gesetzt/.test(out)) p.label = 'KLAPPEN';
+    if (/Aufgesetzt/.test(out)) Object.assign(p, { x: 0.76, alt: 0, pitch: 0, schub: 0.2, label: 'GELANDET' });
+    if (/Ausweichflughafen/.test(out)) Object.assign(p, { phase: 'flug', x: 0.68, alt: 0.55, pitch: 10, schub: 1, label: 'AUSWEICHEN' });
+    if (x && x.versuch) ende(p, ev, x, gut);
+    return p;
+  }
+  // Challenge: die Elemente, die laut Antwort eine Schleife ausmachen, leuchten
+  function anfVorschau(w) {
+    const t = anfBasis(), an = [['merge', 'dec1', 'k4'], ['fork', 'join'], ['ende2', 'ende'], ['dec2', 'k6', 'k7']][w];
+    t.knoten.forEach((k) => { k.hl = an.includes(k.id) ? 1 : 0; });
+    t.kanten.forEach((e) => { e.hl = an.includes(e.id) ? 1 : 0; });
+    return { phase: 'landung', x: 0.62, alt: 0.4, gear: 0, schub: 0.5, pitch: -3, skala: { max: 1000, einheit: 'm' }, warn: '', ok: '', tafel: t };
+  }
+  SW.szene({
+    welt: 'plane', thema: 'pss-aktivitaet',
+    titel: 'Landeanflug im Aktivitätsdiagramm',
+    kurz: 'Auf dem Klemmbrett steht der Landeanflug als **Aktivitätsdiagramm**. Ist die Sicht zu schlecht, wird durchgestartet und neu angeflogen, höchstens dreimal: eine **Schleife** aus Zusammenführung (oben) und Entscheidung (unten). Für die Landung teilt ein **Gabelungsbalken** in zwei Stränge, Fahrwerk und Klappen, und der **Synchronisationsbalken** wartet auf beide. Das Flugzeug fliegt, was der Code wirklich tut.',
+    pseudo: ANF_PSEUDO.join('\n'),
+    faelle: [
+      { name: 'Im dritten Anflug', },
+      { name: 'Gleich beim ersten', ersetze: [['300, 450, 800', '600, 300, 300']] },
+      { name: 'Nie genug Sicht', ersetze: [['300, 450, 800', '300, 300, 300']] }
+    ],
+    languages: { java: ANF_JAVA('Landeanflug'), python: ANF_PY },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return anfVorschau(x.wahl);
+      return anfBild(v, ev, i, all, x);
+    },
+    hud(v) { return [['Versuch', fmt(v && v.versuch)], ['Sicht', v && v.versuch ? fmt(v.sicht && v.sicht[v.versuch - 1]) + ' m' : '–'], ['Mindestsicht', v && v.mindest ? v.mindest + ' m' : '–']]; },
+    metapher: 'Die Schleife im Aktivitätsdiagramm ist die **Platzrunde**: Oben führt die Zusammenführung alle Wege wieder auf den Anflug, unten fragt die Entscheidung, ob es noch eine Runde gibt. Der Gabelungsbalken ist das Kommando „Fahrwerk und Klappen“: Copilot und Pilot arbeiten gleichzeitig, aufgesetzt wird erst, wenn beide fertig gemeldet haben.',
+    beruf: 'Eine Schleife besteht im Aktivitätsdiagramm aus **zwei Rauten**: der Zusammenführung oben (mehrere Eingänge, ein Ausgang) und der Entscheidung unten mit einem Rückweg. An den Ausgängen stehen Bedingungen in eckigen Klammern, die alle Fälle abdecken. Das Muster ist dasselbe wie bei der Login-Sperre nach drei Fehlversuchen.',
+    notizen: {
+      1: { bild: 'Sicht in Metern bei jedem möglichen Anflug.' },
+      2: { bild: 'Landen nur ab 550 m Sicht.' },
+      4: { bild: 'Zusammenführung: Hier kommt jeder neue Anflug an.' },
+      5: { bild: 'Anflug Nummer versuch.' },
+      7: { bild: 'Entscheidung: noch eine Runde, wenn die Sicht nicht reicht und noch Versuche übrig sind.', beruf: '`BIS` nennt, wann die Schleife endet: genug Sicht **oder** der dritte Versuch. Im Diagramm steht am Rückweg das Gegenteil: zu schlecht **und** weniger als drei.' },
+      8: { bild: 'Zweite Entscheidung: Landen oder ausweichen?' },
+      9: { bild: 'Strang 1 nach der Gabelung.', beruf: 'Im Programm laufen die Stränge nacheinander. Das Diagramm sagt nur: Reihenfolge egal, aufgesetzt wird erst nach beiden.' },
+      10: { bild: 'Strang 2 nach der Gabelung.' },
+      11: { bild: 'Nach dem Synchronisationsbalken: aufsetzen.' },
+      13: { bild: 'Kein Anflug mit genug Sicht: Ausweichflughafen.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Die Platzrunde',
+        text: 'Setze die Schleife aus dem Diagramm um: Jeder Anflug zählt den Versuch hoch, und die Schleife endet, sobald die Sicht reicht oder der dritte Anflug geflogen ist.',
+        geruest: ANF_PSEUDO.slice(0, 4).concat(['  ...'], ANF_PSEUDO.slice(5, 6), ['BIS ...'], ANF_PSEUDO.slice(7)).join('\n'),
+        vorschlaege: [
+          ['versuch <- versuch + 1', 'versuch <- 1', 'versuch <- versuch - 1'],
+          ['sicht[versuch - 1] >= mindest ODER versuch = 3', 'sicht[versuch - 1] >= mindest UND versuch = 3', 'sicht[versuch - 1] >= mindest']
+        ],
+        faelle: [
+          { name: 'Im dritten Anflug', aus: 'Anflug 1 Sicht 300 m\nAnflug 2 Sicht 450 m\nAnflug 3 Sicht 800 m\nFahrwerk ausgefahren\nKlappen gesetzt\nAufgesetzt' },
+          { name: 'Gleich beim ersten', ersetze: [['300, 450, 800', '600, 300, 300']], aus: 'Anflug 1 Sicht 600 m\nFahrwerk ausgefahren\nKlappen gesetzt\nAufgesetzt' },
+          { name: 'Nie genug Sicht', ersetze: [['300, 450, 800', '300, 300, 300']], aus: 'Anflug 1 Sicht 300 m\nAnflug 2 Sicht 300 m\nAnflug 3 Sicht 300 m\nAusweichflughafen' }
+        ],
+        loesung: ANF_PSEUDO.join('\n'),
+        java: ohneMarken(ANF_JAVA('Platzrunde')), python: ohneMarken(ANF_PY),
+        bild(v, ev, i, all, x) { return anfBild(v, ev, i, all, x, 'HÖCHSTENS DREI ANFLÜGE'); },
+        hud(v) { return [['versuch', fmt(v && v.versuch)]]; },
+        tipp: 'Jeder Anflug ist einer mehr als der vorige. Die Schleife endet, wenn **eine** der beiden Bedingungen erfüllt ist.',
+        erklaerung: '`versuch <- versuch + 1` zählt jeden Anflug. `versuch <- 1` bleibt beim ersten Anflug hängen, `versuch - 1` zählt rückwärts und greift auf eine Stelle vor der Liste. `… ODER versuch = 3` endet bei genug Sicht oder nach dem dritten Anflug. Mit `UND` müsste beides zugleich gelten, dann wird auch bei guter Sicht weiter durchgestartet. Ohne die Grenze fliegt das Flugzeug nach drei schlechten Anflügen einen vierten, den es in der Liste nicht gibt.'
+      },
+      {
+        titel: 'Landen oder ausweichen',
+        text: 'Nach der Schleife entscheidet die zweite Raute: Reicht die Sicht im letzten Anflug, wird gelandet, sonst geht es zum Ausweichflughafen. Ergänze Bedingung und Nein-Zweig.',
+        geruest: ANF_PSEUDO.slice(0, 7).concat(['WENN ... DANN'], ANF_PSEUDO.slice(8, 12), ['  ...'], ANF_PSEUDO.slice(13)).join('\n'),
+        vorschlaege: [
+          ['sicht[versuch - 1] >= mindest', 'versuch < 3', 'versuch = 3'],
+          ['AUSGABE "Ausweichflughafen"', 'AUSGABE "Aufgesetzt"', 'AUSGABE "Ausweichflughafen", versuch']
+        ],
+        faelle: [
+          { name: 'Im dritten Anflug', aus: 'Anflug 1 Sicht 300 m\nAnflug 2 Sicht 450 m\nAnflug 3 Sicht 800 m\nFahrwerk ausgefahren\nKlappen gesetzt\nAufgesetzt' },
+          { name: 'Gleich beim ersten', ersetze: [['300, 450, 800', '600, 300, 300']], aus: 'Anflug 1 Sicht 600 m\nFahrwerk ausgefahren\nKlappen gesetzt\nAufgesetzt' },
+          { name: 'Nie genug Sicht', ersetze: [['300, 450, 800', '300, 300, 300']], aus: 'Anflug 1 Sicht 300 m\nAnflug 2 Sicht 300 m\nAnflug 3 Sicht 300 m\nAusweichflughafen' }
+        ],
+        loesung: ANF_PSEUDO.join('\n'),
+        java: ohneMarken(ANF_JAVA('Ausweichen')), python: ohneMarken(ANF_PY),
+        bild(v, ev, i, all, x) { return anfBild(v, ev, i, all, x, 'SICHER GELANDET ODER AUSGEWICHEN'); },
+        hud(v) { return [['versuch', fmt(v && v.versuch)]]; },
+        tipp: 'Die Schleife kann aus zwei Gründen enden. Welcher es war, verrät nur die Sicht im letzten Anflug, nicht die Zahl der Versuche.',
+        erklaerung: '`sicht[versuch - 1] >= mindest` fragt nach dem Grund, warum die Schleife endete. `versuch < 3` und `versuch = 3` raten aus der Zahl der Anflüge: Im dritten Anflug kann die Sicht reichen, und beim ersten kann sie gut genug sein. Im Nein-Zweig steht nur `"Ausweichflughafen"`; `"Aufgesetzt"` landet ohne Sicht, und mit `versuch` kommt eine Zahl in die Meldung, die dort nicht hingehört.'
+      }
+    ],
+    falle: 'Am Rückweg der Schleife steht die Bedingung, unter der **noch einmal** angeflogen wird, bei `BIS` die, unter der **Schluss** ist. Aus „zu schlecht **und** weniger als 3“ wird „gut genug **oder** der dritte“: Beim Umdrehen werden auch `UND` und `ODER` getauscht.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Woran erkennt man im Aktivitätsdiagramm eine Schleife? Beim Auswählen leuchten auf dem Klemmbrett die Elemente, die die Antwort nennt.',
+      optionen: [
+        { t: 'An einer Zusammenführungsraute oben und einer Entscheidungsraute darunter, von der ein Weg zurückführt', ok: true, warum: 'Genau so: Der Rückweg führt zur Zusammenführung, die Entscheidung bestimmt, ob es noch eine Runde gibt.' },
+        { t: 'An einem Gabelungs- und einem Synchronisationsbalken', warum: 'Die Balken teilen in parallele Stränge und führen sie wieder zusammen. Sie wiederholen nichts.' },
+        { t: 'An zwei Endknoten', warum: 'Mehrere Enden zeigen verschiedene Ausgänge der Aktivität, keine Wiederholung.' },
+        { t: 'An einer Entscheidungsraute mit zwei Ausgängen nach unten', warum: 'Das ist eine einfache Verzweigung. Zur Schleife gehört ein Weg zurück nach oben.' }
+      ],
+      erklaerung: 'Schleife = Rückweg zu einer Zusammenführung. Ohne Pfeil zurück gibt es keine Wiederholung, egal wie viele Rauten oder Balken im Bild stehen.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
