@@ -957,4 +957,287 @@
       erklaerung: 'Gestrichelt plus hohles Dreieck: realisiert eine Schnittstelle. Durchgezogen plus hohles Dreieck: erbt von einer Klasse. Gestrichelt plus offene Spitze: hängt ab von.'
     }
   });
+
+  /* ---------- Warum Objekte? Lagerkisten statt loser Listen ----------
+   * Jedes Bauteil-Objekt steht als Teil auf dem Band (Nummer, Name, Bestand). Die Variablen sind Regalfächer oben:
+   * Sie enthalten nicht das Teil, sondern nur den Zettel mit seiner Nummer (Referenz). Zwei Fächer können zum selben Teil führen. */
+  const BT_TYP = { GPU: 'gpu', RAM: 'ram', SSD: 'ssd', CPU: 'cpu' };
+  const istBauteil = (w) => !!w && typeof w === 'object' && w.obj === 'Bauteil' && 'id' in w;
+  function bauteileIn(all) {
+    const r = [], gesehen = {};
+    const lauf = (w) => { if (Array.isArray(w)) w.forEach(lauf); else if (istBauteil(w) && !gesehen[w.id]) { gesehen[w.id] = 1; r.push(w.id); } };
+    for (const e of all) { for (const sc of e.scopes) { for (const n in sc.vars) lauf(sc.vars[n]); if (sc.self) lauf(sc.self); } }
+    return r;
+  }
+  const zettelVon = (w) => (istBauteil(w) ? '→ #' + w.id : Array.isArray(w) ? '[' + w.map((x) => (istBauteil(x) ? '#' + x.id : String(x))).join(', ') + ']' : typeof w === 'string' ? '"' + w + '"' : w === undefined ? '–' : String(w));
+  function lagerBild(v, ev, i, all, x, opt) {
+    const o = opt || {}, ids = bauteileIn(all), aktuell = {};
+    const z = { laeuft: 0.15, teile: [], ablagen: [], stationen: [], bannerY: 44, warn: '', ok: '', overlay: { uml: o.uml } };
+    // letzter bekannter Stand je Kiste: eine gerade gebaute Kiste bleibt sichtbar, auch bevor sie in einer Variablen steht
+    if (ev) for (let j = 0; j <= i; j++) { const e = all[j] || (j === i ? ev : null); if (e) for (const sc of e.scopes) { for (const n in sc.vars) (Array.isArray(sc.vars[n]) ? sc.vars[n] : [sc.vars[n]]).forEach((w) => { if (istBauteil(w)) aktuell[w.id] = w; }); if (istBauteil(sc.self)) aktuell[sc.self.id] = sc.self; } }
+    const selbst = ev && ev.scopes.length > 1 ? ev.scopes[ev.scopes.length - 1].self : null;
+    ids.forEach((id, k) => {
+      const w = aktuell[id]; if (!w) return;
+      const f = w.f || {};
+      z.teile.push({ id: 'b' + id, typ: BT_TYP[f.name] || 'karton', x: (o.teilX || 420) + k * (o.teilAbstand || 160), einfahren: true,
+        label: '#' + id + ' ' + (f.name === null ? '?' : f.name) + ' · ' + (f.lager === null ? '?' : f.lager), status: selbst && selbst.id === id ? 'scan' : undefined });
+    });
+    // Fächer: die Variablen des Hauptprogramms (Referenzen), das gerade geschriebene leuchtet
+    const vorher = i > 0 && all[i - 1] ? all[i - 1].scopes[0].vars : {};
+    const haupt = ev ? ev.scopes[0].vars : {};
+    Object.keys(haupt).forEach((n, k) => z.ablagen.push({ id: 'v-' + n, x: 80 + k * 125, name: n, anzahl: zettelVon(haupt[n]), akt: JSON.stringify(haupt[n]) !== JSON.stringify(vorher[n]) }));
+    const zl = ev && ev.out ? ev.out.replace(/\n$/, '').split('\n').filter((l) => l) : [];
+    if (zl.length) z.zettel = { x: 600, y: 150, w: 300, titel: o.titel || 'LIEFERSCHEIN', zeilen: zl, neu: ev && /^Ausgabe/.test(ev.msg || '') ? zl.length - 1 : -1 };
+    endkontrolle(z, ev, x, o.gut);
+    return z;
+  }
+  const UML_BAUTEIL = 'klasse Bauteil\n  - name: String\n  - lager: int\n  + Bauteil(name: String, lager: int)\n  + entnehmen(n: int)\n  + etikett(): String';
+  const KLASSE_BAUTEIL = [
+    'KLASSE Bauteil',
+    '  - name: String',
+    '  - lager: int',
+    '  KONSTRUKTOR Bauteil(name: String, lager: int)',
+    '    DIESES.name <- name',
+    '    DIESES.lager <- lager',
+    '  ENDE KONSTRUKTOR',
+    '  + METHODE entnehmen(n: int)',
+    '    lager <- lager - n',
+    '  ENDE METHODE',
+    '  + METHODE etikett(): String',
+    '    GIB ZURÜCK name + ": " + lager + " Stück"',
+    '  ENDE METHODE',
+    'ENDE KLASSE'
+  ];
+  const JAVA_BAUTEIL = [
+    'class Bauteil {',
+    '    private String name;',
+    '    private int lager;',
+    '',
+    '    Bauteil(String name, int lager) {',
+    '        this.name = name;',
+    '        this.lager = lager;',
+    '    }',
+    '',
+    '    void entnehmen(int n) {',
+    '        lager = lager - n;',
+    '    }',
+    '',
+    '    String etikett() {',
+    '        return name + ": " + lager + " Stück";',
+    '    }',
+    '}'
+  ];
+  const PY_BAUTEIL = [
+    'class Bauteil:',
+    '    def __init__(self, name, lager):',
+    '        self._name = name',
+    '        self._lager = lager',
+    '',
+    '    def entnehmen(self, n):',
+    '        self._lager = self._lager - n',
+    '',
+    '    def etikett(self):',
+    '        return f"{self._name}: {self._lager} Stück"'
+  ];
+  // Vorschau der Challenge: drei lose Listen, nur lager wurde sortiert; die Fächer zeigen, was die Antwort behauptet
+  const LOSE_NAMEN = ['GPU', 'RAM', 'SSD'];
+  function listenVorschau(w) {
+    const lager = w === 0 ? [3, 8, 12] : w === 1 ? [8, 3, 12] : w === 3 ? [12, 3, 8] : null;
+    const z = { laeuft: 0.1, teile: [], stationen: [], bannerY: 44, warn: '', ok: '', overlay: { uml: UML_BAUTEIL },
+      ablagen: [{ id: 'n', x: 150, name: 'namen', anzahl: '["GPU", "RAM", "SSD"]' }, { id: 'l', x: 420, name: 'lager', anzahl: lager ? '[' + lager.join(', ') + ']' : 'sortieren?' }] };
+    LOSE_NAMEN.forEach((n, k) => z.teile.push({ id: 'l' + k, typ: BT_TYP[n], x: 560 + k * 140, label: n + ' · ' + (lager ? lager[k] : '?'), status: w === 2 ? 'defekt' : undefined }));
+    return z;
+  }
+  SW.szene({
+    welt: 'factory', thema: 'oop-warum',
+    titel: 'Lagerkisten statt loser Listen',
+    kurz: 'Ein Bauteil hat einen Namen und einen Bestand, und beides gehört zusammen. Die Klasse `Bauteil` packt es in **ein** Objekt. Eine Variable enthält dabei nie das Teil selbst, sondern nur einen **Zettel mit seiner Nummer**: eine Referenz. Wer den Zettel kopiert, hat kein zweites Teil, sondern zwei Wege zum selben.',
+    pseudo: KLASSE_BAUTEIL.concat([
+      'gpu <- NEU Bauteil("GPU", 3)',
+      'ram <- NEU Bauteil("RAM", 8)',
+      'montage <- gpu',
+      'montage.entnehmen(1)',
+      'AUSGABE gpu.etikett()',
+      'AUSGABE ram.etikett()'
+    ]).join('\n'),
+    faelle: [
+      { name: 'Montage nimmt 1' },
+      { name: 'Montage nimmt 3', ersetze: [['entnehmen(1)', 'entnehmen(3)']] }
+    ],
+    languages: {
+      java: JAVA_BAUTEIL.map((l, k) => l + (['  @1', '  @2', '  @3', '', '  @4', '  @5', '  @6', '  @7', '', '  @8', '  @9', '  @10', '', '  @11', '  @12', '  @13', '  @14'][k] || '')).concat([
+        '',
+        'public class Lager {',
+        '    public static void main(String[] args) {',
+        '        Bauteil gpu = new Bauteil("GPU", 3);  @15',
+        '        Bauteil ram = new Bauteil("RAM", 8);  @16',
+        '        Bauteil montage = gpu; // kopiert nur die Referenz  @17',
+        '        montage.entnehmen(1);  @18',
+        '        System.out.println(gpu.etikett());  @19',
+        '        System.out.println(ram.etikett());  @20',
+        '    }',
+        '}'
+      ]),
+      python: PY_BAUTEIL.map((l, k) => l + (['  @1', '  @4', '  @2,5', '  @3,6', '', '  @8', '  @9', '', '  @11', '  @12'][k] || '')).concat([
+        '',
+        '',
+        'gpu = Bauteil("GPU", 3)  @15',
+        'ram = Bauteil("RAM", 8)  @16',
+        'montage = gpu  # kopiert nur die Referenz  @17',
+        'montage.entnehmen(1)  @18',
+        'print(gpu.etikett())  @19',
+        'print(ram.etikett())  @20'
+      ])
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return listenVorschau(x.wahl);
+      return lagerBild(v, ev, i, all, x, { uml: UML_BAUTEIL });
+    },
+    hud(v, ev, x) {
+      if (x && x.wahl !== undefined) return [['lager nach dem Sortieren', ['[3, 8, 12]', '[8, 3, 12]', 'Fehler', '[12, 3, 8]'][x.wahl] || '–']];
+      const n = bauteileIn(ev ? [ev] : []).length;
+      return [['Objekte', String(n)], ['Variablen', String(ev ? Object.keys(ev.scopes[0].vars).length : 0)]];
+    },
+    metapher: 'Ohne Objekte führt das Lager **lose Listen**: eine mit Namen, eine mit Beständen, und nur die Position verbindet sie. Sortiert jemand eine davon, passt nichts mehr. Mit Objekten liegt jedes Teil in einer **Kiste mit Nummer**, Name und Bestand stehen auf derselben Kiste. Die Variablen im Regal sind nur **Zettel mit der Kistennummer**.',
+    beruf: 'Eine **Klasse** ist der Bauplan (Attribute und Methoden), ein **Objekt** ein Exemplar mit eigenen Werten. Im UML-Kasten stehen oben der Name, in der Mitte die Attribute (`- lager: int`), unten Konstruktor und Methoden. `-` heißt privat, `+` öffentlich. Variablen vom Typ einer Klasse speichern eine **Referenz**: `b = a` kopiert die Adresse, nicht das Objekt.',
+    notizen: {
+      1: { bild: 'Der Bauplan für jede Lagerkiste.' },
+      2: { bild: 'Name und Bestand gehören in dieselbe Kiste.', beruf: '`- name: String`: Sichtbarkeit, Name, Doppelpunkt, Datentyp. So steht es im UML-Kasten und in der Prüfung.' },
+      4: { bild: 'Der Konstruktor richtet eine neue Kiste ein.', beruf: 'Der **Konstruktor** heißt wie die Klasse und hat keinen Rückgabetyp. Er läuft für jedes neue Objekt genau einmal.' },
+      8: { bild: 'Die Kiste gibt Teile heraus und zählt selbst mit.' },
+      11: { bild: 'Das Etikett liest Name und Bestand derselben Kiste.' },
+      15: { bild: 'Kiste #1 mit drei Grafikkarten, im Fach gpu liegt ihr Zettel.', beruf: '`NEU` baut das Objekt, die Variable bekommt die **Referenz** darauf.' },
+      16: { bild: 'Kiste #2 mit acht RAM-Riegeln.' },
+      17: { bild: 'Das Fach montage bekommt eine Kopie des Zettels: Er führt zu Kiste #1.', beruf: 'Hier entsteht **kein** neues Objekt. Beide Variablen zeigen auf dieselbe Kiste. Ein zweites Objekt gäbe es nur mit `NEU`.' },
+      18: { bild: 'Die Montage nimmt eine Grafikkarte aus Kiste #1.' },
+      19: { bild: 'Über gpu sieht man dieselbe Kiste: Auch hier fehlt die Karte.', beruf: 'Prüfungsklassiker: Nach `b <- a` wirkt jede Änderung über `b` auch über `a`, denn es ist dasselbe Objekt.' },
+      20: { bild: 'Die RAM-Kiste ist ein eigenes Objekt und bleibt unberührt.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Nur über die Schnittstelle',
+        text: 'Der Lieferschein soll alle Bauteile aufführen, die vorrätig sind. Name und Bestand sind privat. Ergänze die Bedingung und die Ausgabe so, dass von außen nur die öffentlichen Methoden benutzt werden. Geprüft wird mit leerem und gefülltem RAM-Lager.',
+        geruest: KLASSE_BAUTEIL.slice(0, 7).concat([
+          '  + METHODE istVorraetig(): boolean',
+          '    GIB ZURÜCK lager > 0',
+          '  ENDE METHODE'
+        ], KLASSE_BAUTEIL.slice(10), [
+          'regal <- [NEU Bauteil("GPU", 3), NEU Bauteil("RAM", 0), NEU Bauteil("SSD", 12)]',
+          'FÜR JEDES b IN regal',
+          '  WENN ... DANN',
+          '    AUSGABE ...',
+          '  ENDE WENN',
+          'ENDE FÜR'
+        ]).join('\n'),
+        vorschlaege: [
+          ['b.istVorraetig()', 'b.lager > 0', 'Bauteil.istVorraetig()'],
+          ['b.etikett()', 'b.name', 'Bauteil.etikett()']
+        ],
+        faelle: [
+          { name: 'RAM leer', aus: 'GPU: 3 Stück\nSSD: 12 Stück' },
+          { name: 'RAM gefüllt', ersetze: [['"RAM", 0', '"RAM", 4']], aus: 'GPU: 3 Stück\nRAM: 4 Stück\nSSD: 12 Stück' }
+        ],
+        loesung: KLASSE_BAUTEIL.slice(0, 7).concat([
+          '  + METHODE istVorraetig(): boolean',
+          '    GIB ZURÜCK lager > 0',
+          '  ENDE METHODE'
+        ], KLASSE_BAUTEIL.slice(10), [
+          'regal <- [NEU Bauteil("GPU", 3), NEU Bauteil("RAM", 0), NEU Bauteil("SSD", 12)]',
+          'FÜR JEDES b IN regal',
+          '  WENN b.istVorraetig() DANN',
+          '    AUSGABE b.etikett()',
+          '  ENDE WENN',
+          'ENDE FÜR'
+        ]).join('\n'),
+        java: JAVA_BAUTEIL.slice(0, 9).concat([
+          '    boolean istVorraetig() {',
+          '        return lager > 0;',
+          '    }'
+        ], JAVA_BAUTEIL.slice(12), [
+          '',
+          'public class Lieferschein {',
+          '    public static void main(String[] args) {',
+          '        Bauteil[] regal = { new Bauteil("GPU", 3), new Bauteil("RAM", 0), new Bauteil("SSD", 12) };',
+          '        for (Bauteil b : regal) {',
+          '            if (b.istVorraetig()) {',
+          '                System.out.println(b.etikett());',
+          '            }',
+          '        }',
+          '    }',
+          '}'
+        ]),
+        python: PY_BAUTEIL.slice(0, 5).concat([
+          '    def ist_vorraetig(self):',
+          '        return self._lager > 0'
+        ], PY_BAUTEIL.slice(7), [
+          '',
+          '',
+          'regal = [Bauteil("GPU", 3), Bauteil("RAM", 0), Bauteil("SSD", 12)]',
+          'for b in regal:',
+          '    if b.ist_vorraetig():',
+          '        print(b.etikett())'
+        ]),
+        bild(v, ev, i, all, x) { return lagerBild(v, ev, i, all, x, { uml: 'klasse Bauteil\n  - name: String\n  - lager: int\n  + Bauteil(name: String, lager: int)\n  + istVorraetig(): boolean\n  + etikett(): String', teilX: 380, teilAbstand: 190, gut: 'LIEFERSCHEIN NUR ÜBER METHODEN' }); },
+        hud(v) { return [['b zeigt auf', v.b && v.b.obj ? 'Kiste #' + v.b.id : '–']]; },
+        tipp: 'Das Minus vor `name` und `lager` heißt: Von außen kommt niemand direkt heran. Frag die Kiste, auf die `b` gerade zeigt, mit ihren öffentlichen Methoden.',
+        erklaerung: '`b.istVorraetig()` und `b.etikett()` fragen das Objekt, auf das `b` gerade zeigt, über seine öffentliche Schnittstelle. `b.lager > 0` und `b.name` greifen von außen auf private Attribute zu: Das verbietet die Kapselung, Java schon beim Übersetzen. `Bauteil.istVorraetig()` und `Bauteil.etikett()` fragen den Bauplan statt einer Kiste, der hat aber keinen Bestand.'
+      },
+      {
+        titel: 'Zwei Zettel, eine Kiste',
+        text: 'Die Montage bekommt einen eigenen Zettel `b` für die SSD-Kiste `a` und entnimmt vier SSDs. Danach soll das Etikett von `a` den neuen Bestand zeigen, denn es ist dieselbe Kiste. Ergänze die Zuweisung und die Entnahme.',
+        geruest: KLASSE_BAUTEIL.concat([
+          'a <- NEU Bauteil("SSD", 10)',
+          'b <- ...',
+          '...',
+          'AUSGABE a.etikett()'
+        ]).join('\n'),
+        vorschlaege: [
+          ['a', 'NEU Bauteil("SSD", 10)', 'a.etikett()'],
+          ['b.entnehmen(4)', 'b.lager <- 6', 'entnehmen(b, 4)']
+        ],
+        faelle: [{ name: null, aus: 'SSD: 6 Stück' }],
+        loesung: KLASSE_BAUTEIL.concat([
+          'a <- NEU Bauteil("SSD", 10)',
+          'b <- a',
+          'b.entnehmen(4)',
+          'AUSGABE a.etikett()'
+        ]).join('\n'),
+        java: JAVA_BAUTEIL.concat([
+          '',
+          'public class ZweiZettel {',
+          '    public static void main(String[] args) {',
+          '        Bauteil a = new Bauteil("SSD", 10);',
+          '        Bauteil b = a;',
+          '        b.entnehmen(4);',
+          '        System.out.println(a.etikett());',
+          '    }',
+          '}'
+        ]),
+        python: PY_BAUTEIL.concat([
+          '',
+          '',
+          'a = Bauteil("SSD", 10)',
+          'b = a',
+          'b.entnehmen(4)',
+          'print(a.etikett())'
+        ]),
+        bild(v, ev, i, all, x) { return lagerBild(v, ev, i, all, x, { uml: UML_BAUTEIL, teilX: 500, gut: 'EINE KISTE, ZWEI ZETTEL' }); },
+        hud(v) { return [['a zeigt auf', v.a && v.a.obj ? 'Kiste #' + v.a.id : '–'], ['b zeigt auf', v.b && v.b.obj ? 'Kiste #' + v.b.id : v.b !== undefined ? 'keine Kiste' : '–']]; },
+        tipp: '`b` soll dieselbe Kiste meinen wie `a`, also bekommt `b` den Zettel von `a`. Eine neue Kiste entsteht nur mit `NEU`. Und geändert wird der Bestand nur über eine Methode der Kiste.',
+        erklaerung: '`b <- a` kopiert die Referenz: zwei Zettel, eine Kiste. `b.entnehmen(4)` ändert diese Kiste, also zeigt `a.etikett()` 6 Stück. Mit `NEU Bauteil("SSD", 10)` bekäme `b` eine zweite Kiste, `a` hätte weiter 10. `a.etikett()` legt nur den Etikett-Text in `b`, ein Text hat keine Methode `entnehmen`. `b.lager <- 6` greift von außen auf ein privates Attribut zu, und `entnehmen(b, 4)` ruft eine Methode wie eine Funktion auf.'
+      }
+    ],
+    falle: '`b <- a` baut **kein** zweites Objekt. Wer eine echte Kopie braucht, muss sie mit `NEU` (bzw. einem Kopierkonstruktor) bauen. Und Vergleiche: `a = b` fragt bei Objekten in Java (`==`), ob es **dieselbe** Kiste ist, nicht ob zwei Kisten gleich aussehen.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Ohne Objekte führte das Lager zwei lose Listen: `namen <- ["GPU", "RAM", "SSD"]` und `lager <- [8, 3, 12]`. Jemand sortiert nur die Liste `lager` aufsteigend. Welchen Bestand zeigt danach die GPU (Position 0)? Beim Auswählen zeigt die Bühne die Listen so, wie die Antwort es behauptet.',
+      optionen: [
+        { t: 'Die GPU zeigt 3, den Bestand des RAM: Die Listen passen nicht mehr zusammen', ok: true, warum: 'Sortiert wurde nur `lager` zu `[3, 8, 12]`. `namen` blieb, also steht an Position 0 jetzt GPU neben der 3 des RAM. Mit Objekten bliebe der Bestand in der Kiste der GPU.' },
+        { t: 'Die GPU zeigt weiter 8, denn beide Listen werden gemeinsam sortiert', warum: 'Zwei Listen wissen nichts voneinander. Nur ein Objekt hält Name und Bestand fest zusammen.' },
+        { t: 'Das Sortieren bricht mit einem Fehler ab', warum: 'Eine Zahlenliste lässt sich problemlos sortieren. Gerade das ist das Tückische: Es gibt keinen Fehler, nur falsche Daten.' },
+        { t: 'Die GPU zeigt 12, die größte Zahl kommt nach vorn', warum: 'Aufsteigend heißt: kleinste zuerst. Und selbst dann passte der Bestand nicht zum Namen.' }
+      ],
+      erklaerung: 'Parallele Listen hängen nur über die Position zusammen. Ein Objekt bündelt, was zusammengehört, darum sortiert man Objekte als Ganzes, etwa nach `lager`, und nichts reißt auseinander.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
