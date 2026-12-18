@@ -1956,4 +1956,506 @@
       erklaerung: 'Wer Fächer, Postleitzahlen oder Artikelnummern als Text sortiert, bekommt 1, 10, 2, 20, 3. Zahlen, nach denen sortiert wird, gehören als Zahl gespeichert.'
     }
   });
+
+  /* ---------- Schreibtischtest: das Prüfprotokoll füllt sich Zeile für Zeile ---------- */
+  // Eine Protokollzeile je Schritt, der eine beobachtete Variable ändert; eingetragen wird nur, was sich ändert (Prüfungsform)
+  const PROTO = { x: 20, y: 84, w: 440, max: 9 };
+  function protokoll(spalten, all, i) {
+    const zeilen = [], breite = spalten.map((n) => n.length);
+    let vor = {};
+    all.forEach((e, j) => {
+      const v = SW.varsVon(e), zellen = spalten.map((n) => (v[n] !== undefined && JSON.stringify(v[n]) !== JSON.stringify(vor[n]) ? wert(v[n]) : ''));
+      zellen.forEach((c, n) => { breite[n] = Math.max(breite[n], c.length); });
+      if (j <= i && zellen.some((c) => c !== '')) zeilen.push({ j, z: e.line + 1, zellen });
+      vor = v;
+    });
+    return { zeilen, breite };
+  }
+  // Tabelle als Text: feste Spaltenbreiten über den ganzen Lauf, damit beim Abspielen nichts springt
+  function tabelle(spalten, breite, zeilen) {
+    const zelle = (t, b) => String(t).padEnd(b, ' ');
+    const kopf = ['Zeile'].concat(spalten).map((t, n) => zelle(t, n ? breite[n - 1] : 5)).join('  ');
+    return [kopf].concat(zeilen.map((r) => [zelle(r.z, 5)].concat(r.zellen.map((c, n) => zelle(c, breite[n]))).join('  ')));
+  }
+  // cfg: spalten, station, anzeige(v, ev), teil(v, ev, all, i), lager (Variable als Kartonstapel), lagerName, fertig, gut
+  function protokollBild(cfg) {
+    return function (v, ev, i, all, x) {
+      const p = protokoll(cfg.spalten, all, i), sicht = p.zeilen.slice(-PROTO.max);
+      // Schleife durch? Dann ist kein Auftrag mehr an der Station
+      let durch = false;
+      for (let j = Math.min(i, all.length - 1); j >= 0; j--) { const m = all[j].msg || ''; if (/\(Element \d+ von/.test(m)) break; if (/Alle Elemente sind durch/.test(m)) { durch = true; break; } }
+      const z = {
+        laeuft: 0.15, teile: [], warn: '', ok: '', ablagen: [], paletten: [], bannerY: 44,
+        stationen: [{ id: 'pruef', x: 600, name: cfg.station, anzeige: cfg.anzeige(v, ev, durch), led: ev && /^Prüfe/.test(ev.msg || '') ? (/WAHR/.test(ev.msg) ? 'gruen' : 'rot') : 'aus', scan: ev && /^Prüfe/.test(ev.msg || '') ? 1 : 0 }],
+        zettel: { x: PROTO.x, y: PROTO.y, w: PROTO.w, titel: 'PRÜFPROTOKOLL · SCHREIBTISCHTEST', zeilen: tabelle(cfg.spalten, p.breite, sicht), neu: sicht.length && sicht[sicht.length - 1].j === i ? sicht.length : -1 }
+      };
+      const t = cfg.teil && !durch ? cfg.teil(v, ev, all, i) : null;
+      if (t) z.teile.push(Object.assign({ id: 'auftrag', x: 600 }, t));
+      if (cfg.lager) lagerStapel(z, v[cfg.lager], cfg.lagerName);
+      if (ev && ev.error) { z.warn = x && x.endlos ? 'ENDLOSSCHLEIFE' : 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+      endkontrolle(z, ev, x, cfg.gut);
+      if (!z.warn && !z.ok && ev && ev.end && cfg.fertig && !(x && x.fall && x.fall.aus !== undefined)) z.ok = cfg.fertig;
+      return z;
+    };
+  }
+  // Bestand als Kartonstapel auf einer Palette (höchstens 6 Kartons, darüber steht die Zahl am Schild)
+  function lagerStapel(z, n, name) {
+    const anz = typeof n === 'number' ? n : 0, sichtbar = Math.max(0, Math.min(6, anz));
+    z.paletten.push({ id: 'lager', x: 840, name: (name || 'LAGER') + ': ' + (typeof n === 'number' ? n : '–') });
+    for (let k = 0; k < sichtbar; k++) z.teile.push({ id: 'k' + k, typ: 'karton', x: 840, hoch: 8 + k * 40 });
+  }
+  const pruefText = (ev, links, rechts, op) => (ev && /^Prüfe/.test(ev.msg || '') ? links + ' ' + op + ' ' + rechts + ': ' + (/WAHR/.test(ev.msg) ? 'JA' : 'NEIN') : null);
+  const lagerBild = protokollBild({
+    spalten: ['menge', 'bestand', 'abgelehnt'], station: 'PRÜFUNG', lager: 'bestand', fertig: 'PROTOKOLL VOLLSTÄNDIG',
+    anzeige: (v, ev, durch) => pruefText(ev, v.menge, v.bestand, '<=') || (durch ? 'BESTAND ' + v.bestand : typeof v.menge === 'number' ? 'ENTNAHME ' + v.menge : 'BEREIT'),
+    teil(v, ev, all, i) {
+      if (typeof v.menge !== 'number' || (ev && ev.end)) return null;
+      // abgelehnt in diesem Durchlauf? Dann ist das Teil rot durchgestrichen
+      let weg = false;
+      for (let j = i; j >= 0; j--) { const m = all[j].msg || ''; if (/\(Element \d+ von/.test(m)) break; if (/^abgelehnt bekommt/.test(m)) weg = true; }
+      return { typ: 'karton', label: 'ENTNAHME ' + v.menge, status: weg ? 'defekt' : ev && /^Prüfe/.test(ev.msg || '') ? 'scan' : 'ok' };
+    }
+  });
+  // Vorschau der Challenge: Das Protokoll enthält genau die gewählten Zeilen
+  const CH_ZEILEN = [
+    { t: '`Zeile 1: lager = 4`', z: 1, lager: 4 },
+    { t: '`Zeile 2: m = 3`', z: 2, m: 3 },
+    { t: '`Zeile 4: lager = 1`', z: 4, lager: 1 },
+    { t: '`Zeile 2: m = 2`', z: 2, m: 2 },
+    { t: '`Zeile 4: lager = -1`', z: 4, lager: -1, warum: 'Zeile 4 läuft im zweiten Durchlauf gar nicht: `2 <= 1` ist FALSCH. Genau dafür steht die Bedingung da, das Lager wird nie negativ.' },
+    { t: '`Zeile 4: lager = 2`', z: 4, lager: 2, warum: 'Das wäre 4 − 2: gerechnet mit dem Startwert. Nach dem ersten Durchlauf steht in `lager` aber schon 1.' }
+  ];
+  function protokollVorschau(reihe) {
+    const gew = reihe.map((k) => CH_ZEILEN[k]), breite = [5, 3];
+    const zeilen = gew.map((r) => ({ z: r.z, zellen: [r.lager !== undefined ? String(r.lager) : '', r.m !== undefined ? String(r.m) : ''] }));
+    const z = { laeuft: 0, teile: [], warn: '', ok: '', ablagen: [], paletten: [], bannerY: 44,
+      stationen: [{ id: 'pruef', x: 600, name: 'PRÜFUNG', anzeige: 'VORSCHAU', led: 'aus', scan: 0 }],
+      zettel: { x: PROTO.x, y: PROTO.y, w: PROTO.w, titel: 'PRÜFPROTOKOLL · DEINE REIHENFOLGE', zeilen: tabelle(['lager', 'm'], breite, zeilen), neu: zeilen.length } };
+    const letzt = gew.filter((r) => r.lager !== undefined).pop();
+    lagerStapel(z, letzt ? letzt.lager : undefined);
+    return z;
+  }
+  SW.szene({
+    welt: 'factory', thema: 'pseudo-schreibtisch',
+    titel: 'Das Prüfprotokoll',
+    kurz: 'Das Lager gibt Teile nur heraus, wenn genug da ist. Ob der Ablauf das wirklich tut, zeigt der **Schreibtischtest**: Neben der Halle liegt ein Prüfprotokoll, und jede Zeile, die eine Variable ändert, bekommt dort einen Eintrag. Am Ende steht da, was der Rechner getan hat, bevor er es getan hat.',
+    pseudo: [
+      'ALGORITHMUS Lagerbestand',
+      'bestand <- 5',
+      'entnahmen <- [3, 4, 1]',
+      'abgelehnt <- 0',
+      'FÜR JEDES menge IN entnahmen',
+      '  WENN menge <= bestand DANN',
+      '    bestand <- bestand - menge',
+      '  SONST',
+      '    abgelehnt <- abgelehnt + 1',
+      '  ENDE WENN',
+      'ENDE FÜR',
+      'AUSGABE "Bestand:", bestand, "Abgelehnt:", abgelehnt',
+      'ENDE'
+    ].join('\n'),
+    faelle: [
+      { name: 'drei Entnahmen' },
+      { name: 'Großauftrag zuerst', ersetze: [['3, 4, 1', '6, 2']] }
+    ],
+    languages: {
+      java: [
+        'public class Lagerbestand {  @1',
+        '    public static void main(String[] args) {',
+        '        int bestand = 5;  @2',
+        '        int[] entnahmen = {3, 4, 1};  @3',
+        '        int abgelehnt = 0;  @4',
+        '        for (int menge : entnahmen) {  @5',
+        '            if (menge <= bestand) {  @6',
+        '                bestand = bestand - menge;  @7',
+        '            } else {  @8',
+        '                abgelehnt = abgelehnt + 1;  @9',
+        '            }  @10',
+        '        }  @11',
+        '        System.out.println("Bestand: " + bestand + " Abgelehnt: " + abgelehnt);  @12',
+        '    }',
+        '}  @13'
+      ],
+      python: [
+        'bestand = 5  @2',
+        'entnahmen = [3, 4, 1]  @3',
+        'abgelehnt = 0  @4',
+        'for menge in entnahmen:  @5',
+        '    if menge <= bestand:  @6',
+        '        bestand = bestand - menge  @7',
+        '    else:  @8',
+        '        abgelehnt = abgelehnt + 1  @9',
+        'print("Bestand:", bestand, "Abgelehnt:", abgelehnt)  @12'
+      ]
+    },
+    bild(v, ev, i, all, x) { return x && x.reihe ? protokollVorschau(x.reihe) : lagerBild.call(this, v, ev, i, all, x); },
+    hud(v) { return [['menge', wert(v.menge)], ['bestand', wert(v.bestand)], ['abgelehnt', wert(v.abgelehnt)]]; },
+    metapher: 'Ein **Schreibtischtest** ist ein Prüfprotokoll: eine Spalte je Variable, eine Zeile je Schritt, der etwas ändert. Du spielst den Rechner mit Stift und Papier. Was im Protokoll steht, muss der Rechner später genauso tun, sonst stimmt der Code nicht oder dein Kopf.',
+    beruf: 'Pflichtstoff der Prüfung: Code gegeben, Tabelle ausfüllen, Ausgabe angeben. Eingetragen wird nur, was sich in diesem Schritt ändert, die Zeilennummer sagt, welche Anweisung es war. Im Beruf ersetzt dasselbe Vorgehen oft den Debugger: Kontrollausgaben zeigen, ob der Ablauf so läuft wie gedacht.',
+    notizen: {
+      1: { bild: 'Das Protokoll ist noch leer. Spalten: menge, bestand, abgelehnt.' },
+      2: { bild: 'Fünf Kartons im Lager. Erste Protokollzeile: Zeile 2, bestand = 5.', beruf: 'Jede Zuweisung an eine beobachtete Variable ist eine neue Zeile im Protokoll.' },
+      3: { bild: 'Drei Entnahmen stehen an. Die Liste bekommt keine Spalte, sie ändert sich nie.', beruf: 'Ins Protokoll gehören die Variablen, die sich ändern. Konstante Eingaben schreibst du einmal darüber.' },
+      4: { bild: 'Noch nichts abgelehnt: abgelehnt = 0.' },
+      5: { bild: 'Die nächste Entnahme kommt an die Prüfung. Im Protokoll steht der neue Wert von menge.', beruf: 'Die Kopfzeile einer FÜR-JEDES-Schleife ist auch eine Zuweisung: Sie schreibt das nächste Element in die Laufvariable.' },
+      6: { bild: 'Ist genug da? Die Prüfung vergleicht mit dem **aktuellen** Bestand.', beruf: 'Bedingungen ändern keine Variable, darum keine Protokollzeile. Manche Lehrbücher notieren das Ergebnis trotzdem in einer eigenen Spalte. Beides ist erlaubt, solange es einheitlich bleibt.' },
+      7: { bild: 'Kartons verlassen das Lager, der neue Bestand steht im Protokoll.' },
+      8: { bild: 'Nicht genug da:' },
+      9: { bild: 'Die Entnahme wird abgelehnt und gezählt, der Bestand bleibt.', beruf: 'Hier sieht man, warum das Protokoll nur Änderungen einträgt: In der Zeile steht abgelehnt = 1, bei bestand bleibt die Zelle leer. Der Wert ist der letzte darüber.' },
+      10: { bild: 'Ende der Entscheidung.' },
+      11: { bild: 'Nächste Entnahme, bis die Liste durch ist.' },
+      12: { bild: 'Das Ergebnis passt zur letzten Zeile jeder Spalte im Protokoll.', beruf: 'Die Ausgabe am Ende ist die Probe: Sie muss zu den letzten Werten im Protokoll passen.' },
+      13: { bild: 'Fertig. Das Protokoll hat acht Zeilen.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Der Rechner führt selbst Protokoll',
+        text: 'Ein Wiegeband addiert Kartongewichte. Damit man jeden Zwischenstand sieht, soll der Ablauf nach jedem Karton eine **Kontrollausgabe** schreiben, genau wie eine Zeile im Schreibtischtest:\n\n`g = 400 summe = 400`\n`g = 250 summe = 650`\n`g = 300 summe = 950`\n`Gesamt: 950`\n\nErgänze die Rechnung und die Kontrollausgabe. Geprüft wird auch mit nur einem Karton.',
+        geruest: 'gewichte <- [400, 250, 300]\nsumme <- 0\nFÜR JEDES g IN gewichte\n  summe <- ...\n  ...\nENDE FÜR\nAUSGABE "Gesamt:", summe',
+        vorschlaege: [
+          ['summe + g', 'g', 'summe + 1'],
+          ['AUSGABE "g =", g, "summe =", summe', 'AUSGABE "g =", g, "summe =", summe + g', 'AUSGABE "Gesamt:", summe']
+        ],
+        faelle: [
+          { name: 'drei Kartons', aus: 'g = 400 summe = 400\ng = 250 summe = 650\ng = 300 summe = 950\nGesamt: 950' },
+          { name: 'ein Karton', ersetze: [['400, 250, 300', '120']], aus: 'g = 120 summe = 120\nGesamt: 120' }
+        ],
+        loesung: 'gewichte <- [400, 250, 300]\nsumme <- 0\nFÜR JEDES g IN gewichte\n  summe <- summe + g\n  AUSGABE "g =", g, "summe =", summe\nENDE FÜR\nAUSGABE "Gesamt:", summe',
+        java: [
+          'public class Wiegeband {',
+          '    public static void main(String[] args) {',
+          '        int[] gewichte = {400, 250, 300};',
+          '        int summe = 0;',
+          '        for (int g : gewichte) {',
+          '            summe = summe + g;',
+          '            System.out.println("g = " + g + " summe = " + summe);',
+          '        }',
+          '        System.out.println("Gesamt: " + summe);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'gewichte = [400, 250, 300]',
+          'summe = 0',
+          'for g in gewichte:',
+          '    summe = summe + g',
+          '    print("g =", g, "summe =", summe)',
+          'print("Gesamt:", summe)'
+        ],
+        bild: protokollBild({
+          spalten: ['g', 'summe'], station: 'WAAGE', gut: 'KONTROLLAUSGABEN STIMMEN',
+          anzeige: (v) => (typeof v.summe === 'number' ? 'SUMME ' + v.summe + ' g' : 'BEREIT'),
+          teil: (v, ev) => (typeof v.g === 'number' && !(ev && ev.end) ? { typ: 'karton', label: v.g + ' g' } : null)
+        }),
+        hud(v) { return [['g', wert(v.g)], ['summe', wert(v.summe)]]; },
+        tipp: 'Jede Kontrollzeile zeigt den Karton und den Stand **nach** dem Addieren. Die Summe wächst um das Gewicht des Kartons, nicht um eins.',
+        erklaerung: '`summe <- summe + g` und danach `AUSGABE "g =", g, "summe =", summe`: Die Ausgabe ist eine Zeile des Schreibtischtests, nur schreibt sie der Rechner selbst. Mit `summe + g` in der Ausgabe würde das Gewicht ein zweites Mal addiert, und `"Gesamt:"` in der Schleife meldet ein Ergebnis, bevor es fertig ist.'
+      },
+      {
+        titel: 'Das Protokoll zeigt den Fehler',
+        text: 'Ein Kollege berechnet den Mittelwert der Prüfstandstemperaturen. Sein Programm gibt `Mittel: 3` aus, sein Schreibtischtest sieht so aus:\n\n`m  | summe | anzahl`\n`62 |  62   |  62`\n`75 | 137   |  75`\n`58 | 195   |  58`\n\nDie Summe stimmt, eine andere Spalte nicht. Ergänze Zählschritt und Mittelwert so, dass `Mittel: 65` herauskommt. Geprüft wird auch mit einem Messwert und ohne Messwerte.',
+        geruest: 'messwerte <- [62, 75, 58]\nsumme <- 0\nanzahl <- 0\nFÜR JEDES m IN messwerte\n  summe <- summe + m\n  anzahl <- ...\nENDE FÜR\nWENN anzahl > 0 DANN\n  AUSGABE "Mittel:", ...\nSONST\n  AUSGABE "Keine Messwerte"\nENDE WENN',
+        vorschlaege: [
+          ['anzahl + 1', 'm', '1'],
+          ['summe DIV anzahl', 'summe DIV 3', 'summe']
+        ],
+        faelle: [
+          { name: 'drei Messwerte', aus: 'Mittel: 65' },
+          { name: 'ein Messwert', ersetze: [['62, 75, 58', '70']], aus: 'Mittel: 70' },
+          { name: 'keine Messwerte', ersetze: [['62, 75, 58', '']], aus: 'Keine Messwerte' }
+        ],
+        loesung: 'messwerte <- [62, 75, 58]\nsumme <- 0\nanzahl <- 0\nFÜR JEDES m IN messwerte\n  summe <- summe + m\n  anzahl <- anzahl + 1\nENDE FÜR\nWENN anzahl > 0 DANN\n  AUSGABE "Mittel:", summe DIV anzahl\nSONST\n  AUSGABE "Keine Messwerte"\nENDE WENN',
+        java: [
+          'public class Mittelwert {',
+          '    public static void main(String[] args) {',
+          '        int[] messwerte = {62, 75, 58};',
+          '        int summe = 0;',
+          '        int anzahl = 0;',
+          '        for (int m : messwerte) {',
+          '            summe = summe + m;',
+          '            anzahl = anzahl + 1;',
+          '        }',
+          '        if (anzahl > 0) {',
+          '            System.out.println("Mittel: " + summe / anzahl);',
+          '        } else {',
+          '            System.out.println("Keine Messwerte");',
+          '        }',
+          '    }',
+          '}'
+        ],
+        python: [
+          'messwerte = [62, 75, 58]',
+          'summe = 0',
+          'anzahl = 0',
+          'for m in messwerte:',
+          '    summe = summe + m',
+          '    anzahl = anzahl + 1',
+          'if anzahl > 0:',
+          '    print("Mittel:", summe // anzahl)',
+          'else:',
+          '    print("Keine Messwerte")'
+        ],
+        bild: protokollBild({
+          spalten: ['m', 'summe', 'anzahl'], station: 'MESSUNG', gut: 'MITTELWERT STIMMT',
+          anzeige: (v, ev, durch) => pruefText(ev, v.anzahl, 0, '>') || (typeof v.m === 'number' && !durch ? v.m + ' °C' : 'BEREIT'),
+          teil: (v, ev) => (typeof v.m === 'number' && !(ev && ev.end) ? { typ: 'cpu', label: v.m + ' °C' } : null)
+        }),
+        hud(v) { return [['m', wert(v.m)], ['summe', wert(v.summe)], ['anzahl', wert(v.anzahl)]]; },
+        tipp: 'Lies die Spalte `anzahl` im Protokoll des Kollegen: Sie zeigt jedes Mal den Messwert statt der Zahl der Messwerte. Und der Mittelwert soll auch bei einem einzigen Messwert stimmen.',
+        erklaerung: 'Gezählt wird mit `anzahl <- anzahl + 1`, geteilt durch genau diese Zahl: `summe DIV anzahl`. Der Kollege hat `anzahl <- m` geschrieben, im Protokoll sofort zu sehen. `summe DIV 3` stimmt nur zufällig bei drei Werten. Die Prüfung `anzahl > 0` schützt vor der Division durch null, wenn keine Messwerte da sind.'
+      }
+    ],
+    falle: 'Im Kopf rechnet man gern mit dem Startwert weiter. Im Protokoll steht der aktuelle Wert immer in der letzten ausgefüllten Zelle der Spalte, auch wenn die Zeile darunter leer ist.',
+    challenge: {
+      typ: 'reihe',
+      frage: 'Fülle das Prüfprotokoll für diesen Ablauf aus, eine Zeile je Änderung, von oben nach unten:\n\n`1 lager <- 4`\n`2 FÜR JEDES m IN [3, 2]`\n`3 WENN m <= lager DANN`\n`4 lager <- lager - m`\n`5 ENDE WENN`\n`6 ENDE FÜR`\n\nNicht jeder Baustein gehört hinein. Die Bühne trägt deine Zeilen ins Protokoll ein.',
+      teile: CH_ZEILEN.map((r) => ({ t: r.t, warum: r.warum })),
+      loesung: [0, 1, 2, 3],
+      erklaerung: 'Nach dem ersten Durchlauf steht `lager = 1`. Im zweiten Durchlauf ist `2 <= 1` FALSCH, Zeile 4 läuft nicht. Das Protokoll endet mit `m = 2`, und `lager` bleibt 1.'
+    }
+  });
+
+  /* ---------- Von Pseudocode zu Java und Python: Fächer mit Typenschild ---------- */
+  // Java will den Typ wissen, Python nimmt ihn vom Wert. Das Fach zeigt den Java-Typ, das HUD beide Zeilen.
+  const javaTyp = (w) => (typeof w === 'string' ? 'String' : typeof w === 'boolean' ? 'boolean' : typeof w === 'number' ? (Number.isInteger(w) ? 'int' : 'double') : Array.isArray(w) ? (typeof w[0] === 'string' ? 'String[]' : 'int[]') : '?');
+  const javaWert = (w) => (typeof w === 'string' ? '"' + w + '"' : typeof w === 'boolean' ? String(w) : String(w));
+  const pyWert = (w) => (typeof w === 'string' ? '"' + w + '"' : w === true ? 'True' : w === false ? 'False' : String(w));
+  // HUD: Wie sähe die Zuweisung dieses Schritts in Java und in Python aus?
+  function zweiSprachen(v, ev) {
+    const m = ev && /^(\w+) bekommt den Wert/.exec(ev.msg || '');
+    if (!m || v[m[1]] === undefined) return [['Java', '–'], ['Python', '–']];
+    const n = m[1], w = v[n];
+    return [['Java', javaTyp(w) + ' ' + n + ' = ' + javaWert(w) + ';'], ['Python', n + ' = ' + pyWert(w)]];
+  }
+  // cfg: vars (Reihenfolge der Fächer), xs, station { x, name }, anzeige(v, ev), teil(v, ev), stapel(v) -> { n, name }, fertig, gut
+  function sprachBild(cfg) {
+    return function (v, ev, i, all, x) {
+      const neu = ev ? geaendert(v, all, i) : [];
+      const z = {
+        laeuft: 0.15, teile: [], warn: '', ok: '', paletten: [], bannerY: 44,
+        ablagen: cfg.vars.filter((n) => v[n] !== undefined).map((n) => ({ id: 'f-' + n, x: cfg.xs[cfg.vars.indexOf(n)], name: javaTyp(v[n]) + ' ' + n, anzahl: wert(v[n]), akt: neu.includes(n) })),
+        stationen: [{ id: 'st', x: cfg.station.x, name: cfg.station.name, anzeige: cfg.anzeige(v, ev), led: ev && /^Prüfe/.test(ev.msg || '') ? (/WAHR/.test(ev.msg) ? 'gruen' : 'rot') : 'aus', scan: ev && /^Prüfe/.test(ev.msg || '') ? 1 : 0 }]
+      };
+      const t = cfg.teil ? cfg.teil(v, ev) : null;
+      if (t) z.teile.push(Object.assign({ id: 'paket', x: cfg.station.x }, t));
+      if (cfg.stapel) { const s = cfg.stapel(v); z.paletten.push({ id: 'pal', x: 840, name: s.name }); for (let k = 0; k < Math.min(6, s.n); k++) z.teile.push({ id: 'k' + k, typ: 'karton', x: 840, hoch: 8 + k * 40 }); }
+      if (ev && ev.error) { z.warn = x && x.endlos ? 'ENDLOSSCHLEIFE' : /Unbekanntes Zeichen|Unerwartet/.test(ev.error.msg || '') ? 'SYNTAXFEHLER IN ZEILE ' + (ev.line + 1) : 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+      endkontrolle(z, ev, x, cfg.gut);
+      if (!z.warn && !z.ok && ev && ev.end && cfg.fertig && !(x && x.fall && x.fall.aus !== undefined)) z.ok = cfg.fertig;
+      return z;
+    };
+  }
+  const letzteAusgabe = (ev) => { const a = gedruckt(ev); return a.length ? a[a.length - 1] : ''; };
+  const versandBild = sprachBild({
+    vars: ['kunde', 'land', 'gewicht', 'express', 'preis'], xs: [80, 220, 360, 500, 640], station: { x: 840, name: 'VERSAND' }, fertig: 'DREI SPRACHEN, EIN ERGEBNIS',
+    anzeige: (v, ev) => (ev && /^Prüfe/.test(ev.msg || '') ? (/WAHR/.test(ev.msg) ? 'BEDINGUNG: JA' : 'BEDINGUNG: NEIN') : typeof v.preis === 'number' ? v.preis + ' CENT' : 'BEREIT'),
+    teil: (v) => (typeof v.kunde === 'string' ? { typ: 'karton', label: v.kunde } : null)
+  });
+  // Vorschau der Challenge: Was die Antwort über beide Variablen behauptet
+  function divVorschau(k) {
+    const [j, p] = [['3', '3.5'], ['3', '3'], ['3.5', '3.5'], ['3.5', '3']][k];
+    const z = { laeuft: 0, teile: [], warn: '', ok: '', paletten: [], bannerY: 44,
+      ablagen: [{ id: 'java', x: 220, name: 'Java: int kartons', anzahl: j }, { id: 'py', x: 500, name: 'Python: kartons', anzahl: p }],
+      stationen: [{ id: 'st', x: 840, name: 'VERSAND', anzeige: '7 TEILE / 2', led: 'aus', scan: 0 }] };
+    if (j === '3.5') z.warn = 'EIN int SPEICHERT KEINE KOMMAZAHL';
+    return z;
+  }
+  SW.szene({
+    welt: 'factory', thema: 'pseudo-sprachen',
+    titel: 'Ein Ablauf, drei Sprachen',
+    kurz: 'Der Versand rechnet den Paketpreis aus. Der Ablauf steht in Pseudocode, rechts daneben dieselben Zeilen in Java und Python. Die Regalfächer tragen ein **Typenschild**: Java will vorher wissen, was in ein Fach passt, Python liest es am Wert ab.',
+    pseudo: [
+      'ALGORITHMUS Versandlabel',
+      'kunde <- "Kim Berger"',
+      'land <- "AT"',
+      'gewicht <- 2400',
+      'express <- WAHR',
+      'preis <- 490',
+      'WENN land != "DE" DANN',
+      '  preis <- preis + 500',
+      'ENDE WENN',
+      'WENN express UND gewicht > 2000 DANN',
+      '  preis <- preis + 300',
+      'ENDE WENN',
+      'AUSGABE "Versand für", kunde, "kostet", preis, "Cent"',
+      'ENDE'
+    ].join('\n'),
+    faelle: [
+      { name: 'nach Österreich' },
+      { name: 'innerhalb Deutschlands', ersetze: [['"AT"', '"DE"']] }
+    ],
+    languages: {
+      java: [
+        'public class Versandlabel {  @1',
+        '    public static void main(String[] args) {',
+        '        String kunde = "Kim Berger";  @2',
+        '        String land = "AT";  @3',
+        '        int gewicht = 2400;  @4',
+        '        boolean express = true;  @5',
+        '        int preis = 490;  @6',
+        '        if (!land.equals("DE")) {  @7',
+        '            preis = preis + 500;  @8',
+        '        }  @9',
+        '        if (express && gewicht > 2000) {  @10',
+        '            preis = preis + 300;  @11',
+        '        }  @12',
+        '        System.out.println("Versand für " + kunde + " kostet " + preis + " Cent");  @13',
+        '    }',
+        '}  @14'
+      ],
+      python: [
+        'kunde = "Kim Berger"  @2',
+        'land = "AT"  @3',
+        'gewicht = 2400  @4',
+        'express = True  @5',
+        'preis = 490  @6',
+        'if land != "DE":  @7',
+        '    preis = preis + 500  @8',
+        'if express and gewicht > 2000:  @10',
+        '    preis = preis + 300  @11',
+        'print("Versand für", kunde, "kostet", preis, "Cent")  @13'
+      ]
+    },
+    bild(v, ev, i, all, x) { return x && x.wahl !== undefined ? divVorschau(x.wahl) : versandBild.call(this, v, ev, i, all, x); },
+    hud: zweiSprachen,
+    metapher: 'Pseudocode ist der **Bauplan**, Java und Python sind zwei Werkstätten, die danach bauen. Java ist die Werkstatt mit beschrifteten Fächern: Auf jedem steht, was hinein darf (`int`, `String`, `boolean`). Python legt Teile ins Fach und liest erst beim Herausnehmen, was es ist.',
+    beruf: 'In der Prüfung steht der Ablauf oft in Pseudocode, gefragt ist eine Zeile in einer echten Sprache, oder umgekehrt. Merke dir die Übersetzungen: `<-` wird `=`, `=` wird `==` (Texte in Java mit `equals`), `UND` wird `&&` bzw. `and`, `MOD` wird `%`, `DIV` wird `/` bei `int` in Java und `//` in Python.',
+    notizen: {
+      1: { bild: 'Der Versand lädt den Ablauf.', beruf: 'Java packt alles in eine Klasse mit `main`, Python beginnt direkt mit der ersten Zeile.' },
+      2: { bild: 'Ein Fach mit Typenschild `String`: Hier liegt Text.', beruf: 'Java: `String kunde = "Kim Berger";` mit Typ und Semikolon. Python: `kunde = "Kim Berger"`, ohne beides.' },
+      3: { bild: 'Das Zielland, auch Text.' },
+      4: { bild: 'Ganze Zahl: Typenschild `int`.', beruf: 'Ganze Zahlen sind in Java `int`, Kommazahlen `double`. Python unterscheidet `int` und `float`, schreibt es aber nicht hin.' },
+      5: { bild: 'Ein Wahrheitswert: Typenschild `boolean`.', beruf: '`WAHR` heißt in Java `true`, in Python `True` mit großem T.' },
+      6: { bild: 'Grundpreis 490 Cent.' },
+      7: { bild: 'Geht das Paket ins Ausland?', beruf: 'Ungleich: in Pseudocode und Python `!=`. Texte vergleicht Java mit `equals`, darum `!land.equals("DE")`. Ein `!=` zwischen Texten vergleicht in Java nur, ob es dasselbe Objekt ist.' },
+      8: { bild: 'Auslandszuschlag 500 Cent.' },
+      9: { bild: 'Ende der Entscheidung. Java schließt mit `}`, Python hört einfach auf einzurücken.', beruf: 'In Python bestimmt die **Einrückung**, was zum Block gehört. Ein Leerzeichen zu wenig, und die Zeile gehört nicht mehr dazu.' },
+      10: { bild: 'Express und schwer?', beruf: '`UND` heißt in Java `&&`, in Python `and`. `ODER` entsprechend `||` und `or`.' },
+      11: { bild: 'Expresszuschlag für schwere Pakete.' },
+      12: { bild: 'Ende der Entscheidung.' },
+      13: { bild: 'Das Etikett wird gedruckt.', beruf: 'Java hängt Texte mit `+` zusammen und braucht die Leerzeichen selbst. Python setzt zwischen die Werte von `print` automatisch ein Leerzeichen.' },
+      14: { bild: 'Fertig. Pseudocode, Java und Python liefern dieselbe Zeile.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Java lesen, Pseudocode schreiben',
+        text: 'Eine Weiche verteilt Seriennummern auf zwei Bänder. Der Code dafür liegt in Java vor (siehe oben). Übertrage ihn in Pseudocode. Achtung: Java-Zeichen wie `%`, `==` und `&&` gibt es in Pseudocode nicht. Geprüft wird mit 4712, 4713 und 512.',
+        material: { lang: 'java', titel: 'So steht es in Java', code: [
+          'int nummer = 4712;',
+          'boolean gerade = nummer % 2 == 0;',
+          'if (gerade && nummer > 1000) {',
+          '    System.out.println("Band A");',
+          '} else {',
+          '    System.out.println("Band B");',
+          '}'
+        ] },
+        geruest: 'nummer <- 4712\ngerade <- ...\nWENN ... DANN\n  AUSGABE "Band A"\nSONST\n  AUSGABE "Band B"\nENDE WENN',
+        vorschlaege: [
+          ['nummer MOD 2 = 0', 'nummer % 2 == 0', 'nummer DIV 2 = 0'],
+          ['gerade UND nummer > 1000', 'gerade && nummer > 1000', 'gerade ODER nummer > 1000']
+        ],
+        faelle: [
+          { name: '4712', aus: 'Band A' },
+          { name: '4713', ersetze: [['4712', '4713']], aus: 'Band B' },
+          { name: '512', ersetze: [['4712', '512']], aus: 'Band B' }
+        ],
+        nicht: [
+          [/%/, 'Syntaxfehler: `%` ist Java. Den Rest einer Division schreibt Pseudocode als `MOD`.'],
+          [/==/, 'Syntaxfehler: `==` ist Java. In Pseudocode vergleicht ein einfaches `=`, weil die Zuweisung schon `<-` heißt.'],
+          [/&&/, 'Syntaxfehler: `&&` ist Java. In Pseudocode heißt es `UND`.']
+        ],
+        loesung: 'nummer <- 4712\ngerade <- nummer MOD 2 = 0\nWENN gerade UND nummer > 1000 DANN\n  AUSGABE "Band A"\nSONST\n  AUSGABE "Band B"\nENDE WENN',
+        java: [
+          'public class Weiche {',
+          '    public static void main(String[] args) {',
+          '        int nummer = 4712;',
+          '        boolean gerade = nummer % 2 == 0;',
+          '        if (gerade && nummer > 1000) {',
+          '            System.out.println("Band A");',
+          '        } else {',
+          '            System.out.println("Band B");',
+          '        }',
+          '    }',
+          '}'
+        ],
+        python: [
+          'nummer = 4712',
+          'gerade = nummer % 2 == 0',
+          'if gerade and nummer > 1000:',
+          '    print("Band A")',
+          'else:',
+          '    print("Band B")'
+        ],
+        bild: sprachBild({
+          vars: ['nummer', 'gerade'], xs: [160, 360], station: { x: 640, name: 'WEICHE' }, gut: 'RICHTIG ÜBERSETZT',
+          anzeige: (v, ev) => (letzteAusgabe(ev) ? letzteAusgabe(ev).toUpperCase() : ev && /^Prüfe/.test(ev.msg || '') ? (/WAHR/.test(ev.msg) ? 'NACH A' : 'NACH B') : 'BEREIT'),
+          teil: (v) => (typeof v.nummer === 'number' ? { typ: 'ssd', label: 'SN ' + v.nummer } : null)
+        }),
+        hud: zweiSprachen,
+        tipp: 'Rest bei Division heißt in Pseudocode `MOD`, Vergleich auf Gleichheit ist ein einfaches `=`, und `&&` heißt `UND`. Prüfe auch 512: gerade, aber nicht über 1000.',
+        erklaerung: '`gerade <- nummer MOD 2 = 0` und `WENN gerade UND nummer > 1000 DANN`. In Pseudocode steht `=` für den Vergleich, weil die Zuweisung schon `<-` hat. Java braucht `==`, weil `=` dort zuweist. `DIV` wäre die ganzzahlige Division, nicht der Rest, und mit `ODER` landet 512 auf Band A.'
+      },
+      {
+        titel: 'Python lesen: das halboffene range',
+        text: 'Das Lager plant Lieferungen: 12 Kartons pro Tag, mit Kontrollausgabe nach jedem Tag. Der Code liegt in Python vor (siehe oben). Übertrage den Schleifenkopf und die Rechnung in Pseudocode. Geprüft wird mit 3 Tagen, 1 Tag und 0 Tagen.',
+        material: { lang: 'python', titel: 'So steht es in Python', code: [
+          'tage = 3',
+          'gesamt = 0',
+          'for tag in range(1, tage + 1):',
+          '    gesamt = gesamt + 12',
+          '    print("Tag", tag, "gesamt", gesamt)'
+        ] },
+        geruest: 'tage <- 3\ngesamt <- 0\n...\n  gesamt <- ...\n  AUSGABE "Tag", tag, "gesamt", gesamt\nENDE FÜR',
+        vorschlaege: [
+          ['FÜR tag VON 1 BIS tage', 'FÜR tag VON 1 BIS tage + 1', 'FÜR tag VON 0 BIS tage'],
+          ['gesamt + 12', 'gesamt + tag', '12']
+        ],
+        faelle: [
+          { name: '3 Tage', aus: 'Tag 1 gesamt 12\nTag 2 gesamt 24\nTag 3 gesamt 36' },
+          { name: '1 Tag', ersetze: [['3', '1']], aus: 'Tag 1 gesamt 12' },
+          { name: '0 Tage', ersetze: [['3', '0']], aus: '' }
+        ],
+        loesung: 'tage <- 3\ngesamt <- 0\nFÜR tag VON 1 BIS tage\n  gesamt <- gesamt + 12\n  AUSGABE "Tag", tag, "gesamt", gesamt\nENDE FÜR',
+        java: [
+          'public class Liefertage {',
+          '    public static void main(String[] args) {',
+          '        int tage = 3;',
+          '        int gesamt = 0;',
+          '        for (int tag = 1; tag <= tage; tag++) {',
+          '            gesamt = gesamt + 12;',
+          '            System.out.println("Tag " + tag + " gesamt " + gesamt);',
+          '        }',
+          '    }',
+          '}'
+        ],
+        python: [
+          'tage = 3',
+          'gesamt = 0',
+          'for tag in range(1, tage + 1):',
+          '    gesamt = gesamt + 12',
+          '    print("Tag", tag, "gesamt", gesamt)'
+        ],
+        bild: sprachBild({
+          vars: ['tage', 'gesamt', 'tag'], xs: [100, 260, 420], station: { x: 620, name: 'LIEFERUNG' }, gut: 'RICHTIG ÜBERSETZT',
+          anzeige: (v) => (typeof v.tag === 'number' ? 'TAG ' + v.tag : 'BEREIT'),
+          stapel: (v) => ({ n: typeof v.gesamt === 'number' ? Math.round(v.gesamt / 12) : 0, name: 'KARTONS: ' + (typeof v.gesamt === 'number' ? v.gesamt : '–') })
+        }),
+        hud: zweiSprachen,
+        tipp: '`range(1, tage + 1)` zählt von 1 bis **ausschließlich** `tage + 1`, also bis `tage`. In Pseudocode ist `BIS` einschließlich.',
+        erklaerung: '`FÜR tag VON 1 BIS tage`: Pythons `range` lässt die obere Grenze weg, darum steht dort `tage + 1`. Pseudocode und Java (`tag <= tage`) schließen sie ein. Wer das `+ 1` mitnimmt, liefert einen Tag zu viel, wer bei 0 beginnt, einen Tag 0, den es nicht gibt.'
+      }
+    ],
+    falle: 'Die Übersetzung ist selten Wort für Wort: `=` ist in Pseudocode ein Vergleich, in Java und Python eine Zuweisung. Texte vergleicht Java mit `equals`. Und `/` rechnet in Java mit zwei `int` ganzzahlig, in Python immer mit Komma.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'In Java steht `int kartons = 7 / 2;`, in Python `kartons = 7 / 2`. Was steht danach jeweils in `kartons`? Beim Auswählen zeigt die Bühne die beiden Fächer so, wie die Antwort es behauptet.',
+      optionen: [
+        { t: 'Java: 3, Python: 3.5', ok: true, warum: 'Java teilt zwei `int` ganzzahlig, der Rest fällt weg. Python 3 rechnet mit `/` immer mit Komma, die ganzzahlige Division heißt dort `//`.' },
+        { t: 'In beiden 3', warum: 'Für Java stimmt das. Python rechnet mit `/` aber mit Komma. Ganzzahlig wäre `7 // 2`.' },
+        { t: 'In beiden 3.5', warum: 'Ein `int` kann keine Kommazahl speichern. In Java teilen zwei ganze Zahlen ganzzahlig.' },
+        { t: 'Java: 3.5, Python: 3', warum: 'Genau umgekehrt: Java teilt `int` ganzzahlig, Python mit `/` nicht.' }
+      ],
+      erklaerung: 'Pseudocode schreibt es eindeutig: `7 DIV 2` ist 3, `7 / 2` ist 3.5. In Java wird `DIV` zu `/` zwischen zwei `int`, in Python zu `//`.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
