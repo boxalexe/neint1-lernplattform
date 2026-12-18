@@ -4,6 +4,35 @@
   const SW = g.Spielwiese;
   const MAX = 2000, al = (m) => Math.max(0, Math.min(1, m / MAX));
   const erster = (all, n, sonst) => { for (const e of all) { const v = e.scopes[0].vars; if (n in v) return v[n]; } return sonst; };
+  // Eingabewert des Falls (Aufgaben lesen Startwerte mit EINGABE ein)
+  const ein = (x, n, sonst) => { const e = x && x.fall && x.fall.eingaben; return e && e[n] !== undefined ? +e[n] : sonst; };
+  // Nase nach oben oder unten, je nachdem, ob sich die Höhe im letzten Schritt geändert hat
+  const neigung = (v, all, i, hoch, runter) => { const vor = SW.vorher(all, i, 'hoehe'); if (vor === undefined || v.hoehe === undefined) return 0; return v.hoehe > vor ? hoch : v.hoehe < vor ? runter : 0; };
+  // Am Ende einer eigenen Lösung: Stimmt die Ausgabe mit dem Fall überein?
+   const kurz = (t) => { const s = String(t).split('\n')[0].toUpperCase(); return s.length > 24 ? s.slice(0, 23) + '…' : s; };
+  const endkontrolle = (z, ev, x, gut) => {
+    if (ev && ev.error && !(x && x.endlos)) { z.ok = ''; z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return; }
+    if (!ev || !ev.end || !x || !x.fall || x.fall.aus === undefined) return;
+    const ist = (ev.out || '').trim();
+     if (ist === x.fall.aus) { z.warn = ''; z.ok = gut || 'RICHTIG: ' + kurz(ist); }
+     else { z.ok = ''; z.warn = 'SOLL „' + kurz(x.fall.aus) + '“, IST „' + kurz(ist || '–') + '“'; }
+  };
+  // Bild der Entscheidungsaufgaben: steigen (A1) oder dem Sturm ausweichen (A2)
+  function entscheidBild(v, ev, i, all, x) {
+    const hoehe = v.hoehe !== undefined ? v.hoehe : ein(x, 0, 900);
+    const roh = v.aktion !== undefined ? v.aktion : v.warnung, wahl = roh === undefined || roh === null ? '' : roh === true ? 'WAHR' : roh === false ? 'FALSCH' : String(roh), vorWahl = SW.vorher(all, i, v.aktion !== undefined ? 'aktion' : 'warnung');
+    const hoch = wahl === 'steigen' || wahl === 'ausweichen';
+    const su = v.sturm_unten !== undefined ? v.sturm_unten : 500, so = v.sturm_oben !== undefined ? v.sturm_oben : 1150;
+    const z = {
+      phase: 'flug', x: 0.27 + 0.2 * (i + 1) / Math.max(1, all.length), alt: al(hoch ? 1300 : hoehe), gear: 0,
+      pitch: hoch && wahl !== vorWahl ? 11 : 0, schub: hoch ? 1 : 0.6, skala: { max: MAX, einheit: 'm' }, wind: { dir: 200, kt: 28 },
+      hindernisse: [{ id: 'sturm', x: 0.42, von: al(su), bis: al(so), typ: 'sturm', aktiv: true }],
+      korridore: v.korridor_unten !== undefined ? [{ id: 'k', von: al(v.korridor_unten), bis: al(1500), frei: true, label: 'FREI AB ' + v.korridor_unten + ' M' }] : [],
+      label: wahl ? wahl.toUpperCase() : '', warn: !wahl && hoehe >= su && hoehe <= so ? 'STURM AUF ' + hoehe + ' M' : '', ok: ''
+    };
+    endkontrolle(z, ev, x);
+    return z;
+  }
 
   /* ---------- Entscheidungen mit WENN: dem Sturm ausweichen ---------- */
   SW.szene({
@@ -68,14 +97,14 @@
       ]
     },
     bild(v, ev, i, all, x) {
-      const start = erster(all, 'hoehe', 900), hoehe = v.hoehe !== undefined ? v.hoehe : start;
-      const line = ev ? ev.line + 1 : 0, imSturm = hoehe >= 500 && hoehe <= 1150;
+       const start = erster(all, 'hoehe', ein(x, 0, 900)), hoehe = v.hoehe !== undefined ? v.hoehe : start;
+      const imSturm = hoehe >= 500 && hoehe <= 1150;
       const z = {
-        phase: 'flug', x: 0.27 + 0.2 * (i + 1) / Math.max(1, all.length), alt: al(hoehe), gear: 0, schub: line === 6 ? 1 : 0.6,
-        pitch: line === 6 ? 11 : line === 9 ? -9 : 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 200, kt: 28 },
+         phase: 'flug', x: 0.27 + 0.2 * (i + 1) / Math.max(1, all.length), alt: al(hoehe), gear: 0, schub: neigung(v, all, i, 1, 0.6) || 0.6,
+         pitch: neigung(v, all, i, 11, -9), skala: { max: MAX, einheit: 'm' }, wind: { dir: 200, kt: 28 },
         hindernisse: [{ id: 'sturm', x: 0.42, von: al(500), bis: al(1150), typ: 'sturm', aktiv: true }],
         korridore: v.korridor_unten !== undefined ? [{ id: 'k', von: al(v.korridor_unten), bis: al(v.korridor_oben !== undefined ? v.korridor_oben : v.korridor_unten), frei: true, label: 'FREI ' + v.korridor_unten + (v.korridor_oben !== undefined ? '–' + v.korridor_oben : '') + ' m' }] : [],
-        label: v.aktion ? v.aktion.toUpperCase() : '',
+         label: v.aktion ? String(v.aktion).toUpperCase() : '',
         warn: !v.aktion && imSturm ? 'STURM VORAUS AUF ' + hoehe + ' M' : '',
         ok: ''
       };
@@ -101,6 +130,100 @@
       11: { bild: 'Weder zu tief noch zu hoch: Höhe halten.', beruf: '`SONST` hat keine eigene Bedingung. Es fängt alle Fälle ab, die keine Bedingung davor erfüllt haben.' },
       13: { bild: 'Funkspruch an den Tower.', beruf: '`AUSGABE` ist in Java `System.out.println`, in Python `print`. Python setzt zwischen die Teile automatisch ein Leerzeichen, in Java baust du es mit `+ " "` selbst ein.' }
     },
+    aufgaben: [
+      {
+        titel: 'Steigen oder halten',
+        text: 'Der Bordcomputer liest die aktuelle Höhe ein. Liegt sie **unter** dem Korridor (1200 m), gibt er `steigen` aus, sonst `halten`. Ersetze jedes `...` im Gerüst. Geprüft wird mit 900 m, 1199 m, genau 1200 m und 1400 m.',
+        geruest: 'EINGABE hoehe\nkorridor_unten <- 1200\nWENN ... DANN\n  aktion <- ...\nSONST\n  aktion <- ...\nENDE WENN\nAUSGABE aktion',
+        vorschlaege: ['hoehe < korridor_unten', 'hoehe <= korridor_unten', 'hoehe > korridor_unten', '"steigen"', '"halten"'],
+        faelle: [
+          { name: '900 m', eingaben: ['900'], aus: 'steigen' },
+          { name: '1199 m', eingaben: ['1199'], aus: 'steigen' },
+          { name: 'genau 1200 m', eingaben: ['1200'], aus: 'halten' },
+          { name: '1400 m', eingaben: ['1400'], aus: 'halten' }
+        ],
+        muss: [[/^\s*WENN\b/m, 'Die Entscheidung gehört in ein `WENN … DANN … SONST`.']],
+        loesung: 'EINGABE hoehe\nkorridor_unten <- 1200\nWENN hoehe < korridor_unten DANN\n  aktion <- "steigen"\nSONST\n  aktion <- "halten"\nENDE WENN\nAUSGABE aktion',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class SteigenOderHalten {',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int hoehe = sc.nextInt();',
+          '        int korridorUnten = 1200;',
+          '        String aktion;',
+          '        if (hoehe < korridorUnten) {',
+          '            aktion = "steigen";',
+          '        } else {',
+          '            aktion = "halten";',
+          '        }',
+          '        System.out.println(aktion);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'hoehe = int(input())',
+          'korridor_unten = 1200',
+          'if hoehe < korridor_unten:',
+          '    aktion = "steigen"',
+          'else:',
+          '    aktion = "halten"',
+          'print(aktion)'
+        ],
+        bild: entscheidBild,
+        hud(v) { return [['Höhe', (v.hoehe !== undefined ? v.hoehe : '–') + ' m'], ['Korridor ab', (v.korridor_unten !== undefined ? v.korridor_unten : '–') + ' m'], ['Aktion', v.aktion || '–']]; },
+        tipp: 'Wer genau auf 1200 m fliegt, ist schon im Korridor. Welcher Vergleich ist bei 1200 und 1200 FALSCH?',
+        erklaerung: '`hoehe < korridor_unten` ist nur unterhalb von 1200 WAHR. Mit `<=` würde der Bordcomputer bei genau 1200 m unnötig steigen. `SONST` fängt alle übrigen Höhen ab, eine zweite Bedingung braucht es nicht.'
+      },
+      {
+        titel: 'Sturmwarnung mit UND',
+        text: 'Der Sturm reicht von 500 bis 1150 m, **beide Grenzen gehören dazu**. Liegt die eingelesene Höhe darin, gibt der Bordcomputer `ausweichen` aus, sonst `frei`. Dafür müssen zwei Vergleiche gleichzeitig gelten. Geprüft wird mit 400, 500, 1150 und 1200 m.',
+        geruest: 'EINGABE hoehe\nsturm_unten <- 500\nsturm_oben <- 1150\nWENN ... DANN\n  warnung <- ...\nSONST\n  warnung <- ...\nENDE WENN\nAUSGABE warnung',
+        vorschlaege: ['hoehe >= sturm_unten UND hoehe <= sturm_oben', 'hoehe >= sturm_unten ODER hoehe <= sturm_oben', 'hoehe > sturm_unten UND hoehe < sturm_oben', '"ausweichen"', '"frei"'],
+        faelle: [
+          { name: '400 m (darunter)', eingaben: ['400'], aus: 'frei' },
+          { name: 'genau 500 m', eingaben: ['500'], aus: 'ausweichen' },
+          { name: 'genau 1150 m', eingaben: ['1150'], aus: 'ausweichen' },
+          { name: '1200 m (darüber)', eingaben: ['1200'], aus: 'frei' }
+        ],
+        muss: [[/^\s*WENN\b/m, 'Die Entscheidung gehört in ein `WENN … DANN … SONST`.']],
+        loesung: 'EINGABE hoehe\nsturm_unten <- 500\nsturm_oben <- 1150\nWENN hoehe >= sturm_unten UND hoehe <= sturm_oben DANN\n  warnung <- "ausweichen"\nSONST\n  warnung <- "frei"\nENDE WENN\nAUSGABE warnung',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Sturmwarnung {',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int hoehe = sc.nextInt();',
+          '        int sturmUnten = 500;',
+          '        int sturmOben = 1150;',
+          '        String warnung;',
+          '        if (hoehe >= sturmUnten && hoehe <= sturmOben) {',
+          '            warnung = "ausweichen";',
+          '        } else {',
+          '            warnung = "frei";',
+          '        }',
+          '        System.out.println(warnung);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'hoehe = int(input())',
+          'sturm_unten = 500',
+          'sturm_oben = 1150',
+          'if hoehe >= sturm_unten and hoehe <= sturm_oben:',
+          '    warnung = "ausweichen"',
+          'else:',
+          '    warnung = "frei"',
+          'print(warnung)'
+        ],
+        bild: entscheidBild,
+        hud(v) { return [['Höhe', (v.hoehe !== undefined ? v.hoehe : '–') + ' m'], ['Sturm', (v.sturm_unten !== undefined ? v.sturm_unten : '–') + '–' + (v.sturm_oben !== undefined ? v.sturm_oben : '–') + ' m'], ['Warnung', v.warnung || '–']]; },
+        tipp: '„Im Sturm“ heißt: nicht darunter **und** nicht darüber. Mit ODER ist jede Höhe entweder über 500 oder unter 1150, also immer WAHR.',
+        erklaerung: 'Ein Bereich mit eingeschlossenen Grenzen ist `x >= unten UND x <= oben`, in Java `&&`, in Python `and` (dort geht auch `500 <= hoehe <= 1150`). Das Gegenstück, „außerhalb“, ist `x < unten ODER x > oben`.'
+      }
+    ],
     falle: 'Grenzwerte. Bei genau 1200 m ist `hoehe < 1200` FALSCH, `hoehe <= 1200` dagegen WAHR. Prüfungsaufgaben fragen gern nach genau diesem Wert. Spiel den Fall „Grenzwert“ durch.',
     challenge: {
       typ: 'luecke',
@@ -170,14 +293,14 @@
       ]
     },
     bild(v, ev, i, all, x) {
-      const start = erster(all, 'hoehe', 1200), rate = v.sinkrate || erster(all, 'sinkrate', 300);
-      const hoehe = v.hoehe !== undefined ? v.hoehe : start, line = ev ? ev.line + 1 : 0;
+       const start = erster(all, 'hoehe', ein(x, 0, 1200)), rate = v.sinkrate || erster(all, 'sinkrate', 300);
+      const hoehe = v.hoehe !== undefined ? v.hoehe : start;
       const stufen = Math.max(1, Math.ceil(start / rate)), s = v.schritte || 0;
       const unten = hoehe <= 0;
       const z = {
         phase: unten ? 'landung' : 'flug', skala: { max: MAX, einheit: 'm' }, wind: { dir: 175, kt: 9 },
         x: start <= 0 ? 0.8 : 0.55 + 0.2 * Math.min(1, s / stufen), alt: al(hoehe), gear: hoehe <= 600 ? 1 : 0,
-        pitch: line === 5 ? -7 : 0, schub: unten ? 0.15 : 0.45,
+         pitch: neigung(v, all, i, 0, -7), schub: unten ? 0.15 : 0.45,
         wegpunkte: [], label: '', warn: '', ok: ''
       };
       if (ev && ev.end && unten) { z.x = start <= 0 ? 0.8 : 0.86; z.ok = s === 0 ? 'SCHON AM BODEN: SCHLEIFE LIEF 0-MAL' : 'GELANDET NACH ' + s + ' STUFEN'; }
@@ -203,6 +326,104 @@
       7: { bild: 'Zurück zum Höhenmesser: Die Bedingung wird neu geprüft.', beruf: '`ENDE SOLANGE` springt zurück zur Bedingung, nicht zur nächsten Zeile. Dafür steht im Player der Pfeil nach oben.' },
       8: { bild: 'Aufgesetzt. Funkspruch an den Tower.', beruf: 'Nach der Schleife gilt die Bedingung nicht mehr: hier ist `hoehe` 0 oder kleiner. Beim Anflug aus 1000 m landet der Wert bei -200, die Piste fängt das ab.' }
     },
+    aufgaben: [
+      {
+        titel: 'Sinkflug mit 250 m pro Stufe',
+        text: 'Diesmal sinkt das Flugzeug um 250 m pro Stufe, die Starthöhe wird eingelesen. Ergänze Bedingung und Rechnung, sodass am Ende die Zahl der Stufen ausgegeben wird. Aus 1000 m und aus 900 m sind es 4 Stufen, am Boden (0 m) keine.',
+        geruest: 'EINGABE hoehe\nsinkrate <- 250\nschritte <- 0\nSOLANGE ...\n  hoehe <- ...\n  schritte <- schritte + 1\nENDE SOLANGE\nAUSGABE "Stufen:", schritte',
+        vorschlaege: ['hoehe > 0', 'hoehe != 0', 'hoehe >= 0', 'hoehe - sinkrate', 'hoehe + sinkrate'],
+        faelle: [
+          { name: 'aus 1000 m', eingaben: ['1000'], aus: 'Stufen: 4' },
+          { name: 'aus 900 m', eingaben: ['900'], aus: 'Stufen: 4' },
+          { name: 'am Boden: 0 m', eingaben: ['0'], aus: 'Stufen: 0' }
+        ],
+        muss: [[/^\s*SOLANGE\b/m, 'Die Aufgabe verlangt eine `SOLANGE`-Schleife.']],
+        loesung: 'EINGABE hoehe\nsinkrate <- 250\nschritte <- 0\nSOLANGE hoehe > 0\n  hoehe <- hoehe - sinkrate\n  schritte <- schritte + 1\nENDE SOLANGE\nAUSGABE "Stufen:", schritte',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Sinkflug {',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int hoehe = sc.nextInt();',
+          '        int sinkrate = 250;',
+          '        int schritte = 0;',
+          '        while (hoehe > 0) {',
+          '            hoehe = hoehe - sinkrate;',
+          '            schritte = schritte + 1;',
+          '        }',
+          '        System.out.println("Stufen: " + schritte);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'hoehe = int(input())',
+          'sinkrate = 250',
+          'schritte = 0',
+          'while hoehe > 0:',
+          '    hoehe = hoehe - sinkrate',
+          '    schritte = schritte + 1',
+          'print("Stufen:", schritte)'
+        ],
+        tipp: 'Aus 900 m geht es 650, 400, 150, -100. Welche Bedingung hört dort auf, und welche trifft die 0 nie?',
+        erklaerung: '`hoehe > 0` beendet die Schleife auch dann, wenn die 0 übersprungen wird. `!= 0` klappt zufällig aus 1000 m, aus 900 m läuft es endlos. `>= 0` sinkt bei genau 0 m noch eine Stufe zu tief.'
+      },
+      {
+        titel: 'Warteschleife mit WIEDERHOLE … BIS',
+        text: 'Die Piste ist belegt. Das Flugzeug kreist, eine Runde dauert 4 Minuten, die Wartezeit wird eingelesen. Es fliegt **mindestens eine** Runde und hört auf, **sobald** die Minuten die Wartezeit erreicht haben. Ausgegeben wird die Zahl der Runden: Bei 10 und 12 Minuten sind es 3, bei 0 Minuten trotzdem 1.',
+        geruest: 'EINGABE wartezeit\nminuten <- 0\nrunden <- 0\nWIEDERHOLE\n  minuten <- ...\n  runden <- runden + 1\nBIS ...\nAUSGABE "Runden:", runden',
+        vorschlaege: ['minuten + 4', 'minuten - 4', 'minuten >= wartezeit', 'minuten > wartezeit', 'minuten < wartezeit'],
+        faelle: [
+          { name: '10 Minuten', eingaben: ['10'], aus: 'Runden: 3' },
+          { name: 'genau 12 Minuten', eingaben: ['12'], aus: 'Runden: 3' },
+          { name: '0 Minuten', eingaben: ['0'], aus: 'Runden: 1' }
+        ],
+        muss: [[/^\s*WIEDERHOLE\s*$/m, 'Die Aufgabe verlangt eine fußgesteuerte Schleife mit `WIEDERHOLE … BIS`.']],
+        loesung: 'EINGABE wartezeit\nminuten <- 0\nrunden <- 0\nWIEDERHOLE\n  minuten <- minuten + 4\n  runden <- runden + 1\nBIS minuten >= wartezeit\nAUSGABE "Runden:", runden',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Warteschleife {',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int wartezeit = sc.nextInt();',
+          '        int minuten = 0;',
+          '        int runden = 0;',
+          '        do {',
+          '            minuten = minuten + 4;',
+          '            runden = runden + 1;',
+          '        } while (minuten < wartezeit); // BIS umgedreht: weiter, solange noch nicht erreicht',
+          '        System.out.println("Runden: " + runden);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'wartezeit = int(input())',
+          'minuten = 0',
+          'runden = 0',
+          'while True:  # Python hat keine fußgesteuerte Schleife',
+          '    minuten = minuten + 4',
+          '    runden = runden + 1',
+          '    if minuten >= wartezeit:',
+          '        break',
+          'print("Runden:", runden)'
+        ],
+        bild(v, ev, i, all, x) {
+          const r = v.runden || 0, m = v.minuten || 0, fertig = !!(ev && ev.end && !x.endlos);
+          const z = {
+            phase: 'flug', skala: { max: MAX, einheit: 'm' }, wind: { dir: 175, kt: 9 },
+            x: fertig ? 0.74 : 0.58, alt: al(fertig ? 500 : 900), gear: fertig ? 1 : 0, pitch: fertig ? -5 : 0, schub: 0.45,
+            kreisen: !fertig && r > 0 ? 1 : 0, label: r ? 'RUNDE ' + r + ' · ' + m + ' MIN' : '', warn: '', ok: ''
+          };
+          if (x.endlos) { z.kreisen = 1; z.warn = 'WARTESCHLEIFE OHNE ENDE'; }
+          endkontrolle(z, ev, x, 'FREIGABE NACH ' + r + ' RUNDEN');
+          return z;
+        },
+        hud(v) { return [['Wartezeit', (v.wartezeit !== undefined ? v.wartezeit : '–') + ' min'], ['Minuten', v.minuten !== undefined ? String(v.minuten) : '–'], ['Runden', v.runden !== undefined ? String(v.runden) : '–']]; },
+        tipp: '`BIS` nennt die **Abbruchbedingung**: Die Schleife hört auf, sobald sie WAHR ist. Bei genau 12 Minuten ist die Wartezeit erreicht.',
+        erklaerung: 'Fußgesteuert heißt: erst der Rumpf, dann die Prüfung, darum mindestens eine Runde, auch bei 0 Minuten. Java hat dafür `do … while`, aber mit **Laufbedingung**: `BIS minuten >= wartezeit` wird zu `while (minuten < wartezeit)`. Python hat keine fußgesteuerte Schleife und baut sie mit `while True` und `break` nach.'
+      }
+    ],
     falle: '`!= 0` statt `> 0`. Aus 1000 m mit 300 m pro Stufe wird 0 nie genau getroffen (100 → -200), die Schleife läuft endlos weiter. Abbruchbedingungen mit `>` oder `<` sind robuster als mit `!=`.',
     challenge: {
       typ: 'luecke',

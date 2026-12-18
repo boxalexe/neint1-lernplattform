@@ -16,6 +16,17 @@
  * Listen: [1, 2, 3], liste[0] (Index beginnt bei 0), LÄNGE(liste), ANHÄNGEN(liste, wert),
  *         LETZTES_ENTFERNEN(liste) und ERSTES_ENTFERNEN(liste) (nehmen das Element heraus und geben es zurück)
  * Operatoren: + - * / DIV MOD  = != < > <= >=  UND ODER NICHT
+ * Objekte (Schlüsselwörter nur in Großschreibung, damit Variablen wie „neu“ weiter gehen):
+ *   KLASSE Villa [ERBT VON Haus]
+ *     - adresse: Text            Attribut, - privat, # geschützt, + öffentlich; optional <- Startwert
+ *     STATISCH anzahl <- 0       Klassenattribut (auch {static}), von außen Villa.anzahl
+ *     + beschreibung(): Text     UML-Signatur ohne Rumpf: nur Deklaration
+ *     KONSTRUKTOR(a, z) ... ENDE KONSTRUKTOR      ohne Konstruktor setzt NEU die Attribute der Reihe nach
+ *     METHODE name(p) ... GIB ZURÜCK ... ENDE METHODE
+ *   ENDE KLASSE
+ *   v <- NEU Villa("Ocean Drive 1", 8)   v.zimmer   v.zimmer <- 9   v.beschreibung()   v <- NICHTS
+ *   In Methoden: DIESES.x, Attribute auch ohne DIESES, OBERKLASSE(…) ruft den Konstruktor der Oberklasse.
+ *   METHODE Klasse.name(p) außerhalb einer KLASSE hängt die Methode an die Klasse an.
  */
 (function (g) {
   'use strict';
@@ -25,6 +36,8 @@
 
   class PErr extends Error { constructor(msg, line) { super(msg); this.line = line; } }
   class Ret { constructor(v) { this.v = v; } }
+  // Objekt zur Laufzeit; im Protokoll steht stattdessen { obj: Klassenname, id, f: Attribute }
+  class Obj { constructor(cls, id) { this.cls = cls; this.id = id; this.f = {}; } }
 
   /* ---------- Werte ---------- */
   function num(n) { return Number.isInteger(n) ? String(n) : String(parseFloat(n.toFixed(6))); }
@@ -33,12 +46,32 @@
     if (typeof v === 'string') return raw ? v : '"' + v + '"';
     if (typeof v === 'boolean') return v ? 'WAHR' : 'FALSCH';
     if (Array.isArray(v)) return '[' + v.map((x) => fmt(x, false)).join(', ') + ']';
+    if (v === null || v === undefined) return 'NICHTS';
+    if (v instanceof Obj) return v.cls.name + '#' + v.id;
+    if (typeof v === 'object' && 'obj' in v && 'id' in v) return v.obj + '#' + v.id;
     return String(v);
   }
+  // Listen werden kopiert, Objekte nicht: Eine Variable hält nur einen Verweis auf das Objekt
   const copy = (v) => (Array.isArray(v) ? v.map(copy) : v);
+  function snapV(v, d) {
+    if (Array.isArray(v)) return v.map((x) => snapV(x, d));
+    if (v instanceof Obj) {
+      const o = { obj: v.cls.name, id: v.id };
+      if (d < 3) { o.f = {}; for (const k in v.f) o.f[k] = snapV(v.f[k], d + 1); }
+      return o;
+    }
+    return v;
+  }
+  function gleich(a, b) {
+    if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => gleich(x, b[i]));
+    if (Array.isArray(a) || Array.isArray(b)) return false;
+    return a === b || (a == null && b == null);
+  }
 
   /* ---------- Ausdrücke: Tokenizer ---------- */
   const KWS = ['UND', 'ODER', 'NICHT', 'DIV', 'MOD', 'WAHR', 'FALSCH'];
+  // nur exakt in Großschreibung Schlüsselwort, sonst bleiben Variablen wie „neu“ oder „nichts“ gültig
+  const KWS_GROSS = ['NEU', 'NICHTS', 'DIESES', 'OBERKLASSE'];
   function tokenize(s, line) {
     const out = [];
     let i = 0;
@@ -57,12 +90,12 @@
       if ((m = /^\d+(\.\d+)?/.exec(s.slice(i)))) { out.push({ t: 'num', v: parseFloat(m[0]) }); i += m[0].length; continue; }
       if ((m = new RegExp('^' + ID).exec(s.slice(i)))) {
         const up = m[0].toUpperCase();
-        out.push(KWS.includes(up) ? { t: 'kw', v: up } : { t: 'id', v: m[0] });
+        out.push(KWS.includes(up) ? { t: 'kw', v: up } : KWS_GROSS.includes(m[0]) ? { t: 'kw', v: m[0] } : { t: 'id', v: m[0] });
         i += m[0].length; continue;
       }
       const two = s.slice(i, i + 2);
       if (['<=', '>=', '!='].includes(two)) { out.push({ t: 'op', v: two }); i += 2; continue; }
-      if ('+-*/()[],<>=≠≤≥'.includes(c)) { out.push({ t: 'op', v: c }); i++; continue; }
+      if ('+-*/()[],<>=≠≤≥.'.includes(c)) { out.push({ t: 'op', v: c }); i++; continue; }
       throw new PErr('Unbekanntes Zeichen „' + c + '“', line);
     }
     return out;
@@ -90,7 +123,18 @@
     function add() { let l = mul(); while (isOp('+') || isOp('-')) { const o = tokens[p++].v; l = { k: 'bin', op: o, l, r: mul() }; } return l; }
     function mul() { let l = un(); while (isOp('*') || isOp('/') || isKw('DIV') || isKw('MOD')) { const o = tokens[p++].v; l = { k: 'bin', op: o, l, r: un() }; } return l; }
     function un() { if (isOp('-')) { p++; return { k: 'un', op: '-', e: un() }; } return post(); }
-    function post() { let e = prim(); while (isOp('[')) { p++; const i = or(); expect(']'); e = { k: 'idx', e, i }; } return e; }
+    const argListe = () => { const args = []; expect('('); if (!isOp(')')) { do { args.push(or()); if (isOp(',')) p++; else break; } while (true); } expect(')'); return args; };
+    function post() {
+      let e = prim();
+      while (isOp('[') || isOp('.')) {
+        if (isOp('[')) { p++; const i = or(); expect(']'); e = { k: 'idx', e, i }; continue; }
+        p++;
+        const t = tokens[p++];
+        if (!t || t.t !== 'id') throw new PErr('Nach dem Punkt muss der Name eines Attributs oder einer Methode stehen', line);
+        e = isOp('(') ? { k: 'mcall', e, name: t.v, args: argListe() } : { k: 'get', e, name: t.v };
+      }
+      return e;
+    }
     function prim() {
       const t = tokens[p++];
       if (!t) throw new PErr('Ausdruck ist unvollständig', line);
@@ -98,6 +142,14 @@
       if (t.t === 'str') return { k: 'lit', v: t.v };
       if (t.t === 'kw' && t.v === 'WAHR') return { k: 'lit', v: true };
       if (t.t === 'kw' && t.v === 'FALSCH') return { k: 'lit', v: false };
+      if (t.t === 'kw' && t.v === 'NICHTS') return { k: 'lit', v: null };
+      if (t.t === 'kw' && t.v === 'DIESES') return { k: 'this' };
+      if (t.t === 'kw' && t.v === 'OBERKLASSE') return { k: 'super', args: argListe() };
+      if (t.t === 'kw' && t.v === 'NEU') {
+        const c = tokens[p++];
+        if (!c || c.t !== 'id') throw new PErr('Nach NEU steht der Name einer Klasse, zum Beispiel NEU Villa("Ocean Drive 1", 8)', line);
+        return { k: 'new', cls: c.v, args: isOp('(') ? argListe() : [] };
+      }
       if (t.t === 'id') {
         if (isOp('(')) {
           p++; const args = [];
@@ -154,24 +206,71 @@
     fn: new RegExp('^(?:FUNKTION|METHODE)\\s+(' + ID + ')\\s*\\((.*)\\)\\s*$', 'i'),
     ret: /^(?:GIB\s+ZUR(?:Ü|UE)CK|R(?:Ü|UE)CKGABE)\b\s*(.*)$/i,
     setze: /^SETZE\s+(.+?)(?:\s+AUF\s+|\s*:=\s*|\s*=\s*)(.*)$/i,
-    assign: new RegExp('^(' + ID + '(?:\\s*\\[.*\\])?)\\s*(?:<-|←|:=)\\s*(.*)$')
+    assign: new RegExp('^(' + ID + '(?:\\s*\\.\\s*' + ID + ')*(?:\\s*\\[.*\\])?)\\s*(?:<-|←|:=)\\s*(.*)$'),
+    // Objekte
+    klasse: new RegExp('^KLASSE\\s+(' + ID + ')(?:\\s+(?:ERBT\\s+VON|ERWEITERT)\\s+(' + ID + '))?\\s*$', 'i'),
+    endKlasse: /^ENDE\s*KLASSE$/i,
+    ctor: new RegExp('^KONSTRUKTOR(?:\\s+' + ID + ')?\\s*\\((.*)\\)\\s*$', 'i'),
+    endCtor: /^ENDE\s*KONSTRUKTOR$/i,
+    meth: new RegExp('^(?:[-+#~]\\s*)?(STATISCH\\s+)?(?:METHODE|FUNKTION)\\s+(' + ID + ')\\s*\\((.*)\\)\\s*(?::.*)?$', 'i'),
+    methAussen: new RegExp('^(?:METHODE|FUNKTION)\\s+(' + ID + ')\\.(' + ID + ')\\s*\\((.*)\\)\\s*(?::.*)?$', 'i'),
+    sig: new RegExp('^[-+#~]?\\s*(?:\\{static\\}\\s*)?' + ID + '\\s*\\(.*\\)\\s*(?::.*)?$'),
+    attr: new RegExp('^([-+#~])?\\s*(STATISCH\\s+|\\{static\\}\\s*)?(' + ID + ')\\s*(?::\\s*([^<←:=]+?))?\\s*(?:(?:<-|←|:=)\\s*(.*))?$', 'i')
   };
+  // Parameter dürfen Typen tragen (preis: Zahl); gezählt wird nur der Name
+  const params = (s) => (s.trim() ? s.split(',').map((x) => x.split(':')[0].trim()) : []);
 
   function parse(src) {
     const raw = src.replace(/\r/g, '').split('\n');
     const lines = [];
+    // # ist Kommentar, in einer KLASSE aber auch „geschützt“ (# name: Text, # info()): solche Zeilen bleiben stehen
+    const geschuetzt = new RegExp('^#\\s*(?:STATISCH\\s+|\\{static\\}\\s*)?' + ID + '\\s*(?:\\(.*\\))?\\s*(?::\\s*[^<←:=]+?)?\\s*(?:(?:<-|←|:=).*)?$', 'i');
+    let inKlasse = false;
     raw.forEach((l, i) => {
-      const t = l.replace(/\s*(\/\/|#).*$/, (m, c, off) => (insideString(l, off) ? m : '')).trim();
+      const roh = l.trim();
+      if (R.klasse.test(roh)) inKlasse = true;
+      else if (R.endKlasse.test(roh)) inKlasse = false;
+      const t = inKlasse && geschuetzt.test(roh.replace(/\s*\/\/.*$/, '')) ? roh.replace(/\s*\/\/.*$/, '') : l.replace(/\s*(\/\/|#).*$/, (m, c, off) => (insideString(l, off) ? m : '')).trim();
       // Einrückung merken (Tab = 4 Leerzeichen): Sie unterscheidet das SOLANGE am Ende eines WIEDERHOLE von einer inneren Schleife
       if (t) lines.push({ n: i, t, ind: l.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length });
     });
     let pos = 0;
-    const funcs = {};
+    const funcs = {}, classes = {}, aussen = [];
 
     function parseTarget(s, line) {
-      const m = new RegExp('^(' + ID + ')\\s*(?:\\[(.*)\\])?$').exec(s.trim());
-      if (!m) throw new PErr('Links von der Zuweisung muss ein Variablenname stehen', line);
-      return { name: m[1], idx: m[2] !== undefined ? parseExpr(m[2], line) : null };
+      let e;
+      try { e = parseExpr(s, line); } catch (x) { e = null; }
+      if (!e || !['var', 'idx', 'get'].includes(e.k)) throw new PErr('Links von der Zuweisung muss ein Variablenname stehen (oder liste[i], objekt.attribut)', line);
+      return e;
+    }
+    // KLASSE … ENDE KLASSE: Attribute, Signaturen, KONSTRUKTOR, METHODEN
+    function klasse() {
+      const { n, t } = lines[pos], m = R.klasse.exec(t);
+      if (classes[m[1]]) throw new PErr('Die Klasse „' + m[1] + '“ gibt es schon', n);
+      const cls = { name: m[1], parent: m[2] || null, line: n, attrs: [], methods: {}, ctor: null, st: {} };
+      pos++;
+      while (pos < lines.length && !R.endKlasse.test(lines[pos].t)) {
+        const z = lines[pos]; let mm;
+        if ((mm = R.ctor.exec(z.t))) {
+          pos++; const body = block([R.endCtor]);
+          if (pos >= lines.length) throw new PErr('KONSTRUKTOR wird nicht mit ENDE KONSTRUKTOR abgeschlossen', z.n);
+          pos++; cls.ctor = { name: cls.name, params: params(mm[1]), body, line: z.n, cls, ctor: true }; continue;
+        }
+        if ((mm = R.meth.exec(z.t))) {
+          pos++; const body = block([R.endFn]);
+          if (pos >= lines.length) throw new PErr('METHODE wird nicht mit ENDE METHODE abgeschlossen', z.n);
+          pos++; cls.methods[mm[2].toLowerCase()] = { name: mm[2], params: params(mm[3]), body, line: z.n, cls, statisch: !!mm[1] }; continue;
+        }
+        if (R.sig.test(z.t)) { pos++; continue; }
+        if ((mm = R.attr.exec(z.t))) {
+          pos++; cls.attrs.push({ name: mm[3], vis: mm[1] || '', statisch: !!mm[2], init: mm[5] !== undefined && mm[5].trim() ? parseExpr(mm[5], z.n) : null, line: z.n }); continue;
+        }
+        throw new PErr('In einer KLASSE stehen nur Attribute, KONSTRUKTOR und METHODEN, nicht „' + z.t + '“', z.n);
+      }
+      if (pos >= lines.length) throw new PErr('KLASSE wird nicht mit ENDE KLASSE abgeschlossen', n);
+      pos++;
+      classes[cls.name] = cls;
+      return { k: 'nop', line: n };
     }
 
     function block(stops) {
@@ -192,6 +291,15 @@
       const { n, t } = lines[pos];
       let m;
       if (R.algo.test(t)) { pos++; return { k: 'nop', line: n }; }
+      if (R.klasse.test(t)) return klasse();
+      if ((m = R.methAussen.exec(t))) {
+        pos++;
+        const body = block([R.endFn]);
+        if (pos >= lines.length) throw new PErr('METHODE wird nicht mit ENDE METHODE abgeschlossen', n);
+        pos++;
+        aussen.push({ klasse: m[1], name: m[2], params: params(m[3]), body, line: n });
+        return { k: 'nop', line: n };
+      }
       if ((m = R.out.exec(t))) { pos++; return { k: 'out', es: splitArgs(m[1], n), line: n }; }
       if ((m = R.inp.exec(t))) { pos++; return { k: 'in', name: m[1], line: n }; }
       if ((m = R.if.exec(t))) {
@@ -246,27 +354,32 @@
       }
       if ((m = R.fn.exec(t))) {
         pos++;
-        const params = m[2].trim() ? m[2].split(',').map((x) => x.trim()) : [];
+        const ps = params(m[2]);
         const body = block([R.endFn]);
         if (pos >= lines.length) throw new PErr('FUNKTION wird nicht mit ENDE FUNKTION abgeschlossen', n);
         pos++;
-        funcs[m[1].toLowerCase()] = { name: m[1], params, body, line: n };
+        funcs[m[1].toLowerCase()] = { name: m[1], params: ps, body, line: n };
         return { k: 'nop', line: n };
       }
       if ((m = R.ret.exec(t))) { pos++; return { k: 'ret', e: m[1].trim() ? parseExpr(m[1], n) : null, line: n }; }
       if ((m = R.setze.exec(t))) { pos++; return { k: 'set', target: parseTarget(m[1], n), e: parseExpr(m[2], n), line: n }; }
       if ((m = R.assign.exec(t))) { pos++; return { k: 'set', target: parseTarget(m[1], n), e: parseExpr(m[2], n), line: n }; }
-      if (R.endIf.test(t) || R.endWhile.test(t) || R.endFor.test(t) || R.endFn.test(t) || R.else.test(t) || R.elseIf.test(t) || R.until.test(t)) {
+      if (R.endIf.test(t) || R.endWhile.test(t) || R.endFor.test(t) || R.endFn.test(t) || R.else.test(t) || R.elseIf.test(t) || R.until.test(t) || R.endKlasse.test(t) || R.endCtor.test(t)) {
         throw new PErr('„' + t + '“ passt hier zu keinem Anfang (ein Block wurde nicht geöffnet oder schon geschlossen)', n);
       }
       pos++;
       const e = parseExpr(t, n);
-      if (e.k !== 'call') throw new PErr('Diese Zeile ist keine Anweisung. Gemeint ist zum Beispiel eine Zuweisung wie x <- 5, eine AUSGABE oder ein Funktionsaufruf', n);
+      if (!['call', 'mcall', 'super', 'new'].includes(e.k)) throw new PErr('Diese Zeile ist keine Anweisung. Gemeint ist zum Beispiel eine Zuweisung wie x <- 5, eine AUSGABE oder ein Funktionsaufruf', n);
       return { k: 'call', e, line: n };
     }
 
     const body = block([]);
-    return { body, funcs };
+    // METHODE Klasse.name außerhalb: an die Klasse hängen (fehlt sie, entsteht sie leer)
+    for (const a of aussen) {
+      const cls = classes[a.klasse] || (classes[a.klasse] = { name: a.klasse, parent: null, line: a.line, attrs: [], methods: {}, ctor: null, st: {} });
+      cls.methods[a.name.toLowerCase()] = { name: a.name, params: a.params, body: a.body, line: a.line, cls };
+    }
+    return { body, funcs, classes };
   }
 
   function insideString(l, off) {
@@ -286,17 +399,94 @@
       if (e instanceof PErr) return { events: [], error: { msg: e.message, line: e.line }, output: '' };
       throw e;
     }
-    const frames = [{ name: null, vars: {} }];
-    const snap = () => frames.map((f) => ({ name: f.name, vars: Object.fromEntries(Object.entries(f.vars).map(([k, v]) => [k, copy(v)])) }));
+    const frames = [{ name: null, vars: {}, self: null, cls: null }];
+    const classes = prog.classes || {}, klassenListe = Object.values(classes);
+    const hatStatik = klassenListe.some((c) => c.attrs.some((a) => a.statisch));
+    let objN = 0;
+    const snap = () => frames.map((f) => {
+      const o = { name: f.name, vars: Object.fromEntries(Object.entries(f.vars).map(([k, v]) => [k, snapV(v, 0)])) };
+      if (f.self) o.self = snapV(f.self, 0);
+      return o;
+    });
+    const snapStatik = () => Object.fromEntries(klassenListe.filter((c) => Object.keys(c.st).length).map((c) => [c.name, Object.fromEntries(Object.entries(c.st).map(([k, v]) => [k, snapV(v, 0)]))]));
     const emit = (line, msg, extra) => {
       if (++steps > MAXSTEPS) throw new PErr('Abbruch nach ' + MAXSTEPS + ' Schritten. Vermutlich ist das eine Endlosschleife, weil die Bedingung nie FALSCH wird', line);
-      events.push(Object.assign({ line, msg, scopes: snap(), out }, extra || {}));
+      events.push(Object.assign({ line, msg, scopes: snap(), out }, hatStatik ? { statik: snapStatik() } : {}, extra || {}));
     };
-    const top = () => frames[frames.length - 1].vars;
+    const fr = () => frames[frames.length - 1];
+    const top = () => fr().vars;
+
+    /* Klassen und Objekte */
+    const findCls = (n) => classes[n] || klassenListe.find((c) => c.name.toLowerCase() === String(n).toLowerCase()) || null;
+    function kette(cls) { const out = []; let c = cls; while (c && out.length < 50 && !out.includes(c)) { out.push(c); c = c.parent ? findCls(c.parent) : null; } return out; }
+    const statikVon = (cls, name) => (cls ? kette(cls).find((c) => name in c.st) || null : null);
+    const findMethode = (cls, name) => { for (const c of kette(cls)) { const m = c.methods[name.toLowerCase()]; if (m) return m; } return null; };
+    const istVariable = (name) => name in top() || !!(fr().self && name in fr().self.f) || name in frames[0].vars;
+    // Als Wert (Villa.anzahl, Fehlermeldungen) zählt nur der exakt geschriebene Klassenname: zimmer ist nicht Zimmer, wie in Java
+    const exakteKlasse = (n) => (Object.prototype.hasOwnProperty.call(classes, n) ? classes[n] : null);
+    const istKlasse = (e) => e.k === 'var' && !istVariable(e.name) && !!exakteKlasse(e.name);
+    const ref = (o) => (o ? { obj: o.cls.name, id: o.id } : null);
+    const bez = (e) => (e.k === 'var' ? e.name : e.k === 'this' ? 'DIESES' : e.k === 'get' ? bez(e.e) + '.' + e.name : e.k === 'idx' ? bez(e.e) + '[…]' : e.k === 'mcall' ? bez(e.e) + '.' + e.name + '()' : 'der Ausdruck');
+    const nullFehler = (wo, was, line) => new PErr(wo + ' zeigt auf NICHTS, also gibt es kein Objekt für „' + was + '“ (in Java eine NullPointerException)', line);
+    // Kapselung: - nur in der eigenen Klasse, # auch in Unterklassen
+    function darf(cls, name, line) {
+      let info = null;
+      for (const c of kette(cls)) { const a = c.attrs.find((x) => x.name === name); if (a) { info = { a, c }; break; } }
+      if (!info || (info.a.vis !== '-' && info.a.vis !== '#')) return;
+      const ctx = fr().cls;
+      if (info.a.vis === '-' && ctx === info.c) return;
+      if (info.a.vis === '#' && ctx && kette(ctx).includes(info.c)) return;
+      throw new PErr('„' + name + '“ ist in ' + info.c.name + (info.a.vis === '-' ? ' privat (-)' : ' geschützt (#)') + '. Von außen kommt man nur über eine Methode der Klasse heran (Kapselung; Java meldet das schon beim Übersetzen)', line);
+    }
     function lookup(name, line) {
-      if (name in top()) return top()[name];
+      const f = fr();
+      if (name in f.vars) return f.vars[name];
+      if (f.self && name in f.self.f) return f.self.f[name];
+      const st = statikVon(f.cls, name);
+      if (st) return st.st[name];
       if (name in frames[0].vars) return frames[0].vars[name];
+      if (exakteKlasse(name)) throw new PErr('„' + name + '“ ist eine Klasse, kein Wert. Ein Objekt entsteht mit NEU ' + name + '(…)', line);
       throw new PErr('Die Variable „' + name + '“ hat noch keinen Wert. Sie muss vorher mit ← gesetzt werden', line);
+    }
+    // in Methoden gilt wie in Java: lokale Variable, sonst Attribut, sonst Klassenattribut, sonst neue lokale Variable
+    function setzeVar(name, v) {
+      const f = fr();
+      if (name in f.vars) { f.vars[name] = v; return name; }
+      if (f.self && name in f.self.f) { f.self.f[name] = v; return 'DIESES.' + name; }
+      const st = statikVon(f.cls, name);
+      if (st) { st.st[name] = v; return st.name + '.' + name; }
+      f.vars[name] = v; return name;
+    }
+    function neu(cn, args, line) {
+      const cls = findCls(cn);
+      if (!cls) throw new PErr('Die Klasse „' + cn + '“ gibt es nicht. Sie muss vorher mit KLASSE ' + cn + ' … ENDE KLASSE beschrieben werden', line);
+      const o = new Obj(cls, ++objN);
+      for (const c of kette(cls).reverse()) for (const a of c.attrs) if (!a.statisch) o.f[a.name] = a.init ? ev(a.init, a.line) : null;
+      konstruiere(cls, o, args, line);
+      return o;
+    }
+    function konstruiere(cls, o, args, line) {
+      if (cls.ctor) { rufe(o, cls.ctor, args, line, true); return; }
+      if (!args.length) return;
+      const felder = kette(cls).reverse().flatMap((c) => c.attrs.filter((a) => !a.statisch).map((a) => a.name));
+      if (args.length !== felder.length) throw new PErr(cls.name + ' hat keinen KONSTRUKTOR. Dann setzt NEU die Attribute der Reihe nach (' + felder.join(', ') + ') und braucht ' + felder.length + ' Wert(e), hier sind es ' + args.length, line);
+      felder.forEach((n, i) => { o.f[n] = copy(args[i]); });
+    }
+    function rufe(o, m, args, line, istCtor) {
+      if (args.length !== m.params.length) throw new PErr('„' + m.name + '“ erwartet ' + m.params.length + ' Wert(e), bekommt aber ' + args.length, line);
+      if (frames.length > MAXDEPTH) throw new PErr('Zu viele verschachtelte Aufrufe (eine Methode ruft sich ohne Ende selbst auf?)', line);
+      const vars = {};
+      m.params.forEach((p, i) => { vars[p] = copy(args[i]); });
+      const von = fr().self, liste = args.map((a) => fmt(a)).join(', '), mname = istCtor ? m.cls.name : m.name;
+      frames.push({ name: (istCtor ? 'KONSTRUKTOR ' + m.cls.name : fmt(o) + '.' + m.name) + '(' + liste + ')', vars, self: o, cls: m.cls });
+      emit(m.line, (istCtor ? 'Der Konstruktor von ' + m.cls.name + ' läuft für das neue Objekt ' + fmt(o) : 'Aufruf: ' + m.name + '(' + liste + ') am Objekt ' + fmt(o)) + '. Die Parameter bekommen ihre Werte',
+        { call: true, ruf: { von: ref(von), an: ref(o), methode: mname, args: args.map((a) => snapV(a, 1)), ctor: !!istCtor, zeile: line } });
+      let v = null;
+      try { exec(m.body); } catch (r) { if (r instanceof Ret) v = r.v; else throw r; }
+      frames.pop();
+      emit(line, istCtor ? 'Das Objekt ' + fmt(o) + ' ist fertig gebaut' : 'Zurück aus ' + m.name + '()' + (v === null ? '' : ', Ergebnis: ' + fmt(v)),
+        { rueck: { von: ref(o), an: ref(von), methode: mname, wert: snapV(v, 1), ctor: !!istCtor } });
+      return v;
     }
     function needNum(v, op, line) { if (typeof v !== 'number') throw new PErr('„' + op + '“ rechnet nur mit Zahlen, hier steht aber ' + fmt(v), line); return v; }
     function needBool(v, line) { if (typeof v !== 'boolean') throw new PErr('Hier muss eine Bedingung stehen (WAHR oder FALSCH), nicht ' + fmt(v), line); return v; }
@@ -327,6 +517,41 @@
       switch (e.k) {
         case 'lit': return e.v;
         case 'var': return lookup(e.name, line);
+        case 'this': if (!fr().self) throw new PErr('DIESES gibt es nur in einem KONSTRUKTOR oder einer METHODE', line); return fr().self;
+        case 'new': return neu(e.cls, e.args.map((x) => ev(x, line)), line);
+        case 'super': {
+          const f = fr(), p = f.cls && f.cls.parent ? findCls(f.cls.parent) : null;
+          if (!f.self || !p) throw new PErr('OBERKLASSE(…) steht nur im KONSTRUKTOR einer Klasse mit ERBT VON', line);
+          konstruiere(p, f.self, e.args.map((x) => ev(x, line)), line);
+          return null;
+        }
+        case 'get': {
+          if (istKlasse(e.e)) {
+            const cls = findCls(e.e.name), st = statikVon(cls, e.name);
+            if (!st) throw new PErr('Die Klasse ' + cls.name + ' hat kein statisches Attribut „' + e.name + '“', line);
+            darf(cls, e.name, line);
+            return st.st[e.name];
+          }
+          const o = ev(e.e, line);
+          if (o === null || o === undefined) throw nullFehler(bez(e.e), e.name, line);
+          if (!(o instanceof Obj)) throw new PErr('„.' + e.name + '“ geht nur bei Objekten, ' + bez(e.e) + ' ist aber ' + fmt(o), line);
+          if (!(e.name in o.f)) {
+            const st = statikVon(o.cls, e.name);
+            if (st) return st.st[e.name];
+            throw new PErr('Ein Objekt der Klasse ' + o.cls.name + ' hat kein Attribut „' + e.name + '“', line);
+          }
+          darf(o.cls, e.name, line);
+          return o.f[e.name];
+        }
+        case 'mcall': {
+          if (istKlasse(e.e)) throw new PErr('Methoden ruft man an einem Objekt auf, nicht an der Klasse ' + e.e.name + ' (erst NEU ' + e.e.name + '(…))', line);
+          const o = ev(e.e, line), args = e.args.map((x) => ev(x, line));
+          if (o === null || o === undefined) throw nullFehler(bez(e.e), e.name + '()', line);
+          if (!(o instanceof Obj)) throw new PErr('„.' + e.name + '()“ geht nur bei Objekten, ' + bez(e.e) + ' ist aber ' + fmt(o), line);
+          const m = findMethode(o.cls, e.name);
+          if (!m) throw new PErr('Die Klasse ' + o.cls.name + ' hat keine Methode „' + e.name + '“', line);
+          return rufe(o, m, args, line, false);
+        }
         case 'list': return e.items.map((x) => ev(x, line));
         case 'idx': {
           const l = ev(e.e, line), i = ev(e.i, line);
@@ -350,10 +575,10 @@
             case '/': if (needNum(r, '/', line) === 0) throw new PErr('Durch 0 kann man nicht teilen', line); return needNum(l, '/', line) / r;
             case 'DIV': if (needNum(r, 'DIV', line) === 0) throw new PErr('Durch 0 kann man nicht teilen', line); return Math.trunc(needNum(l, 'DIV', line) / r);
             case 'MOD': if (needNum(r, 'MOD', line) === 0) throw new PErr('Durch 0 kann man nicht teilen', line); return needNum(l, 'MOD', line) % r;
-            case '=': return JSON.stringify(l) === JSON.stringify(r);
-            case '!=': return JSON.stringify(l) !== JSON.stringify(r);
+            case '=': return gleich(l, r);
+            case '!=': return !gleich(l, r);
             case '<': case '>': case '<=': case '>=': {
-              if (typeof l !== typeof r || typeof l === 'boolean') throw new PErr('Vergleichen kann man nur Zahl mit Zahl oder Text mit Text', line);
+              if (typeof l !== typeof r || (typeof l !== 'number' && typeof l !== 'string')) throw new PErr('Vergleichen kann man nur Zahl mit Zahl oder Text mit Text', line);
               return e.op === '<' ? l < r : e.op === '>' ? l > r : e.op === '<=' ? l <= r : l >= r;
             }
           }
@@ -361,10 +586,18 @@
         }
         case 'call': {
           const args = e.args.map((x) => ev(x, line));
+          // in einer Methode zuerst die eigenen Methoden (ohne DIESES davor), wie in Java
+          const self = fr().self, eigene = self ? findMethode(self.cls, e.name) : null;
+          if (eigene) return rufe(self, eigene, args, line, false);
           const fn = prog.funcs[e.name.toLowerCase()];
           if (fn) return callUser(fn, args, line);
           const b = B[e.name.toLowerCase()];
           if (b) { curLine = line; return b(args); }
+          // typische OOP-Verwechslungen mit eigener Meldung: Klasse ohne NEU, Methode ohne Objekt
+          const k = exakteKlasse(e.name);
+          if (k) throw new PErr('„' + k.name + '“ ist eine Klasse, keine Funktion. Ein Objekt entsteht mit NEU ' + k.name + '(…)', line);
+          const mk = klassenListe.find((c) => c.methods[e.name.toLowerCase()]);
+          if (mk) throw new PErr('„' + e.name + '“ ist eine Methode der Klasse ' + mk.name + '. Sie braucht ein Objekt davor, z. B. objekt.' + e.name + '(…)', line);
           throw new PErr('Die Funktion „' + e.name + '“ gibt es nicht (weder eigene noch eingebaute)', line);
         }
       }
@@ -388,17 +621,38 @@
         switch (s.k) {
           case 'nop': break;
           case 'set': {
-            const v = ev(s.e, s.line);
-            if (s.target.idx) {
-              const l = lookup(s.target.name, s.line), i = ev(s.target.idx, s.line);
-              if (!Array.isArray(l)) throw new PErr('„' + s.target.name + '“ ist keine Liste', s.line);
+            const v = ev(s.e, s.line), t = s.target;
+            if (t.k === 'var') { emit(s.line, setzeVar(t.name, v) + ' bekommt den Wert ' + fmt(v)); break; }
+            if (t.k === 'idx') {
+              const l = ev(t.e, s.line), i = ev(t.i, s.line);
+              if (!Array.isArray(l)) throw new PErr('„' + bez(t.e) + '“ ist keine Liste', s.line);
               if (!Number.isInteger(i) || i < 0 || i >= l.length) throw new PErr('Index ' + fmt(i) + ' gibt es nicht: gültig sind 0 bis ' + (l.length - 1), s.line);
               l[i] = v;
-              emit(s.line, s.target.name + '[' + i + '] bekommt den Wert ' + fmt(v));
-            } else {
-              top()[s.target.name] = v;
-              emit(s.line, s.target.name + ' bekommt den Wert ' + fmt(v));
+              emit(s.line, bez(t.e) + '[' + i + '] bekommt den Wert ' + fmt(v));
+              break;
             }
+            // objekt.attribut oder Klasse.attribut
+            if (istKlasse(t.e)) {
+              const cls = findCls(t.e.name), st = statikVon(cls, t.name);
+              if (!st) throw new PErr('Die Klasse ' + cls.name + ' hat kein statisches Attribut „' + t.name + '“', s.line);
+              darf(cls, t.name, s.line);
+              st.st[t.name] = v;
+              emit(s.line, st.name + '.' + t.name + ' bekommt den Wert ' + fmt(v));
+              break;
+            }
+            const o = ev(t.e, s.line);
+            if (o === null || o === undefined) throw nullFehler(bez(t.e), t.name, s.line);
+            if (!(o instanceof Obj)) throw new PErr('„.' + t.name + '“ geht nur bei Objekten, ' + bez(t.e) + ' ist aber ' + fmt(o), s.line);
+            if (!(t.name in o.f)) {
+              const st = statikVon(o.cls, t.name);
+              if (!st) throw new PErr('Ein Objekt der Klasse ' + o.cls.name + ' hat kein Attribut „' + t.name + '“. Attribute stehen in der KLASSE', s.line);
+              st.st[t.name] = v;
+              emit(s.line, st.name + '.' + t.name + ' bekommt den Wert ' + fmt(v));
+              break;
+            }
+            darf(o.cls, t.name, s.line);
+            o.f[t.name] = v;
+            emit(s.line, bez(t.e) + '.' + t.name + ' bekommt den Wert ' + fmt(v));
             break;
           }
           case 'out': {
@@ -408,6 +662,7 @@
             break;
           }
           case 'in': {
+            if (!inputs.length && opts.festeEingaben) throw new PErr('Für „' + s.name + '“ ist keine Eingabe mehr da. Dieser Fall liefert nur ' + (opts.inputs || []).length + ' Wert(e)', s.line);
             let v = inputs.length ? inputs.shift() : (typeof prompt === 'function' ? prompt('Eingabe für „' + s.name + '“:') : '');
             if (v === null) v = '';
             const n = parseFloat(v);
@@ -447,14 +702,15 @@
             break;
           }
           case 'for': {
-            const a = needNum(ev(s.from, s.line), 'VON', s.line), b = needNum(ev(s.to, s.line), 'BIS', s.line), st = s.step ? needNum(ev(s.step, s.line), 'SCHRITT', s.line) : (a <= b ? 1 : -1);
+            const a = needNum(ev(s.from, s.line), 'VON', s.line), b = needNum(ev(s.to, s.line), 'BIS', s.line), st = s.step ? needNum(ev(s.step, s.line), 'SCHRITT', s.line) : 1; // abwärts nur mit ABWÄRTS oder SCHRITT -1, wie for in Java und range in Python
             if (st === 0) throw new PErr('SCHRITT darf nicht 0 sein (sonst käme die Schleife nie ans Ende)', s.line);
             for (let i = a; st > 0 ? i <= b : i >= b; i += st) {
               top()[s.v] = i;
               emit(s.line, s.v + ' = ' + num(i) + ' (Durchlauf ' + (Math.round(Math.abs((i - a) / st)) + 1) + ')');
               exec(s.body);
             }
-            emit(s.line, 'Die Zählung ist über ' + num(b) + ' hinaus, die Schleife ist beendet');
+            if (st > 0 ? a > b : a < b) emit(s.line, num(a) + ' liegt schon ' + (st > 0 ? 'über' : 'unter') + ' ' + num(b) + ': Die Schleife läuft kein einziges Mal');
+            else emit(s.line, 'Die Zählung ist über ' + num(b) + ' hinaus, die Schleife ist beendet');
             break;
           }
           case 'each': {
@@ -472,7 +728,9 @@
           }
           case 'call': {
             ev(s.e, s.line);
-            emit(s.line, 'Aufruf ausgeführt');
+            // Methoden melden ihre Rückkehr selbst
+            if (s.e.k === 'call') emit(s.line, 'Aufruf ausgeführt');
+            else if (s.e.k === 'new') emit(s.line, 'Das Objekt entsteht, aber keine Variable merkt es sich');
             break;
           }
         }
@@ -480,6 +738,10 @@
     }
 
     try {
+      for (const c of klassenListe) {
+        if (c.parent && !findCls(c.parent)) throw new PErr('Die Oberklasse „' + c.parent + '“ von ' + c.name + ' gibt es nicht', c.line);
+        for (const a of c.attrs) if (a.statisch) c.st[a.name] = a.init ? ev(a.init, a.line) : null;
+      }
       exec(prog.body);
       emit(events.length ? events[events.length - 1].line : 0, 'Das Programm ist zu Ende', { end: true });
     } catch (e) {

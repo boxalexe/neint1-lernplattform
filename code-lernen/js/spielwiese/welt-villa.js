@@ -6,7 +6,7 @@
  *   bauplan { sichtbar 0..1, name, attribute: [...], methoden: [...], hl (Zeile im Kasten, -1 = keine), static: [...] }
  *   villen [{ id, x, s (Größe), name, typ: 'villa' | 'strandhaus' | 'penthouse', farbe, schild: [Zeilen], zimmer (Fenster mit Licht),
  *            raeume: [{ id, name }], abriss 0..1, blase (Sprechblase), hl 0..1, zeiger: [Variablennamen, die auf diese Villa zeigen] }]
- *   besitzer [{ id, x, name, hl, weg 0..1 }], linien [{ id, von, nach, art: 'assoz' | 'kompo' | 'aggr', text, mvon, mnach }]
+ *   besitzer [{ id, x, name, hl, weg 0..1 }], linien [{ id, von, nach, art: 'assoz' | 'kompo' | 'aggr', text, mvon, mnach, bogen (px nach oben) }]
  *   lose [{ id, x, y, name }] (Zimmer ohne Villa), zaehler { text } (Neonschild für {static}), warn, ok
  */
 (function (g) {
@@ -221,17 +221,21 @@
     if (al <= 0.01) return;
     ctx.save(); ctx.globalAlpha = al;
     ctx.strokeStyle = '#ffe66b'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    // mit Bogen, damit eine Linie zu einem weiter entfernten Ziel nicht durch die Figuren davor läuft
+    const bg = l.bogen || 0, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2 - bg * 2;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y);
+    if (bg) ctx.quadraticCurveTo(cx, cy, b.x, b.y); else ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    const ang = bg ? Math.atan2(b.y - cy, b.x - cx) : Math.atan2(b.y - a.y, b.x - a.x), ang0 = bg ? Math.atan2(cy - a.y, cx - a.x) : ang;
     if (l.art === 'kompo' || l.art === 'aggr') {
-      ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(ang);
+      ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(ang0);
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, -6); ctx.lineTo(20, 0); ctx.lineTo(10, 6); ctx.closePath();
       ctx.fillStyle = l.art === 'kompo' ? '#ffe66b' : '#16072a'; ctx.fill(); ctx.stroke(); ctx.restore();
     } else {
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang);
       ctx.beginPath(); ctx.moveTo(-12, -6); ctx.lineTo(0, 0); ctx.lineTo(-12, 6); ctx.stroke(); ctx.restore();
     }
-    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - bg;
     if (l.text) { ctx.font = '600 13px ' + MONO; const w = ctx.measureText(l.text).width + 12; ctx.fillStyle = 'rgba(14,6,30,.9)'; ctx.fillRect(mx - w / 2, my - 22, w, 18); text(ctx, l.text, mx, my - 8, '#ffe66b', 13, '600', true); }
     if (l.mvon) text(ctx, l.mvon, a.x + Math.cos(ang) * 30 - 6, a.y + Math.sin(ang) * 30 - 8, '#ffffff', 13, '700');
     if (l.mnach) text(ctx, l.mnach, b.x - Math.cos(ang) * 40 - 6, b.y - Math.sin(ang) * 40 - 8, '#ffffff', 13, '700');

@@ -16,7 +16,7 @@
 
   const SW = { welten: {}, szenen: {}, W, H };
   let CTX = { P: { sim: {} }, save() {}, changed() {}, base: '/code-lernen/', lessonUrl: () => '#' };
-  SW.init = (c) => { CTX = c; if (!CTX.P.sim) CTX.P.sim = {}; };
+  SW.init = (c) => { CTX = c; if (!CTX.P.sim) CTX.P.sim = {}; if (!CTX.P.simTeil) CTX.P.simTeil = {}; };
   SW.welt = (w) => { SW.welten[w.id] = w; };
   SW.szene = (s) => { s.id = s.welt + '-' + s.thema; SW.szenen[s.id] = s; };
   SW.ref = (t) => ({ ref: t }); // Verweis auf ein Objekt in einem vorgegebenen Ablauf, angezeigt als „→ Villa a“
@@ -35,6 +35,8 @@
   const hubUrl = (slug) => CTX.base + 'spielwiese/' + (slug ? '#/' + slug : '');
   const szenenUrl = (s) => CTX.base + 'spielwiese/#/' + weltMeta(s.welt).slug + '/' + s.thema;
   SW.bestanden = (id) => !!CTX.P.sim[id];
+  // Teile einer Szene, die einzeln bestanden werden: jede Aufgabe (a0, a1, …) und die Challenge (c)
+  SW.teile = (s) => (s.aufgaben || []).map((a, k) => 'a' + k).concat(s.challenge ? ['c'] : []);
 
   /* ---------- Hilfen ---------- */
   // Endmarke „  @3“ oder „  @3,4“ am Zeilenende: gehört zu Pseudocode-Zeile 3 (bzw. 3 und 4)
@@ -58,9 +60,19 @@
     });
   }
   // Ablauf: Pseudocode wird wirklich ausgeführt. Mit schritte (OOP, Diagramme) wird er nur angezeigt und der vorgegebene Ablauf abgespielt
-  SW.ablauf = (q) => (q.schritte ? { events: ausSchritten(q.schritte), error: null, output: '' } : Pseudo.run(q.pseudo, { inputs: q.eingaben }));
+  SW.ablauf = (q) => (q.schritte ? { events: ausSchritten(q.schritte), error: null, output: '' } : Pseudo.run(q.pseudo, { inputs: q.eingaben || [], festeEingaben: true }));
   const varsVon = (ev) => (ev ? Object.assign({}, ...ev.scopes.map((sc) => sc.vars)) : {});
-  const fmtV = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? (v.ref ? '→ ' + v.ref : v.roh !== undefined ? v.roh : JSON.stringify(v)) : Pseudo.fmt(v));
+  SW.varsVon = varsVon;
+  // Wert einer Variablen im Schritt davor (für Bewegungen: steigt oder sinkt etwas?)
+  SW.vorher = (all, i, name) => (i > 0 ? varsVon(all[i - 1])[name] : undefined);
+  // Objekte aus dem Interpreter: { obj, id, f } wird zu „→ Villa#1 (adresse: "…", zimmer: 8)“
+  const fmtV = (v) => {
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      if (v.obj !== undefined) return '→ ' + v.obj + '#' + v.id + (v.f && Object.keys(v.f).length ? ' (' + Object.entries(v.f).map(([k, x]) => k + ': ' + Pseudo.fmt(x)).join(', ') + ')' : '');
+      return v.ref ? '→ ' + v.ref : v.roh !== undefined ? v.roh : JSON.stringify(v);
+    }
+    return Pseudo.fmt(v);
+  };
   const endlos = (r) => !!(r.error && /Endlosschleife/.test(r.error.msg));
   // feste Reihenfolge je Text, damit Optionen nicht immer an derselben Stelle stehen, aber bei jedem Besuch gleich
   function mischen(arr, key) {
@@ -149,27 +161,99 @@
     if (!ev) return '<div class="scope"><div class="scope-h">Variablen</div><div class="muted small">noch keine</div></div>';
     return ev.scopes.map((sc, k) => {
       const names = Object.keys(sc.vars), pv = prev && prev.scopes[k] && prev.scopes[k].name === sc.name ? prev.scopes[k].vars : {};
-      return '<div class="scope"><div class="scope-h">' + (sc.name ? 'In der Funktion <code>' + esc(sc.name) + '()</code>' : 'Variablen') + '</div>'
+      return '<div class="scope"><div class="scope-h">' + (sc.name ? 'In <code>' + esc(sc.name) + '</code>' : 'Variablen') + '</div>'
         + (names.length ? '<table class="vars">' + names.map((n) => { const ch = !(n in pv) || JSON.stringify(pv[n]) !== JSON.stringify(sc.vars[n]); return '<tr class="' + (ch ? 'chg' : '') + '"><td>' + esc(n) + '</td><td>' + esc(fmtV(sc.vars[n])) + '</td></tr>'; }).join('') + '</table>' : '<div class="muted small">noch keine</div>') + '</div>';
     }).join('');
+  }
+  // Ein Versuch, der endlos läuft, wird nach MAX_VERSUCH Schritten mit der Fehlermeldung abgeschnitten
+  function versuchsEvents(r) {
+    let ev = r.events;
+    if (endlos(r)) { ev = ev.slice(0, MAX_VERSUCH); const l = r.events[r.events.length - 1]; ev.push(Object.assign({}, l, { msg: 'Abbruch: ' + r.error.msg, error: true })); }
+    return ev.length ? ev : [{ line: r.error ? r.error.line : 0, msg: 'Fehler: ' + (r.error ? r.error.msg : 'nichts auszuführen'), scopes: [{ name: null, vars: {} }], out: '', error: true }];
+  }
+
+  /* ---------- Editor: Textfeld mit Zeilennummern und Zeilenmarke ---------- */
+  const OFFEN = /\.\.\.|…/;
+  const ohneTexte = (l) => l.replace(/"[^"]*"/g, '""');
+  function editor(host, text) {
+    host.innerHTML = '<div class="sw-ed"><div class="sw-ed-gut" aria-hidden="true"></div><div class="sw-ed-feld"><div class="sw-ed-bar" hidden></div>'
+      + '<textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Dein Pseudocode"></textarea></div></div>';
+    const ta = $('textarea', host), gut = $('.sw-ed-gut', host), bar = $('.sw-ed-bar', host);
+    let marke = -1, fehler = false, onInput = () => {};
+    const zeilenHoehe = () => parseFloat(g.getComputedStyle(ta).lineHeight) || 22;
+    const pad = () => parseFloat(g.getComputedStyle(ta).paddingTop) || 8;
+    function nummern() {
+      const n = ta.value.split('\n').length;
+      gut.innerHTML = Array.from({ length: n }, (x, k) => '<span class="' + (k === marke ? (fehler ? 'err' : 'cur') : '') + '">' + (k + 1) + '</span>').join('');
+      ta.rows = Math.max(8, Math.min(26, n + 1));
+      lage();
+    }
+    // Die Nummernspalte ist genau so hoch wie das Textfeld und scrollt mit ihm, sonst laufen Nummern und Zeilen auseinander
+    function lage() {
+      if (ta.offsetHeight) gut.style.height = ta.offsetHeight + 'px';
+      gut.scrollTop = ta.scrollTop;
+      if (marke < 0) { bar.hidden = true; return; }
+      bar.hidden = false; bar.classList.toggle('err', fehler);
+      bar.style.transform = 'translateY(' + (pad() + marke * zeilenHoehe() - ta.scrollTop) + 'px)';
+      bar.style.height = zeilenHoehe() + 'px';
+    }
+    ta.addEventListener('input', () => { nummern(); onInput(); });
+    ta.addEventListener('scroll', lage);
+    if (g.ResizeObserver) new ResizeObserver(lage).observe(ta); // auch beim Aufziehen des Felds von Hand
+    ta.value = text; nummern();
+    return {
+      ta,
+      wert: () => ta.value,
+      setze(t) { ta.value = t; marke = -1; nummern(); },
+      beiEingabe(fn) { onInput = fn; },
+      // Zeile markieren und im Feld (nicht auf der Seite) sichtbar machen
+      markiere(zeile, istFehler) {
+        marke = zeile; fehler = !!istFehler; nummern();
+        if (zeile < 0) return;
+        const y = zeile * zeilenHoehe();
+        if (y < ta.scrollTop || y + zeilenHoehe() > ta.scrollTop + ta.clientHeight - pad() * 2) { ta.scrollTop = Math.max(0, y - ta.clientHeight / 3); lage(); }
+      },
+      // Vorschlag einsetzen: in die Zeile mit dem Cursor, wenn sie ... enthält, sonst an die erste Stelle mit ...,
+      // sonst als neue Zeile unter den Cursor. Mehrzeilige Vorschläge übernehmen die Einrückung der Zielzeile.
+      einsetzen(snippet) {
+        const v = ta.value, lines = v.split('\n');
+        const cur = v.slice(0, ta.selectionStart).split('\n').length - 1;
+        let z = OFFEN.test(ohneTexte(lines[cur] || '')) ? cur : lines.findIndex((l) => OFFEN.test(ohneTexte(l)));
+        const ziel = z >= 0 ? z : cur, ind = (lines[ziel] || '').match(/^\s*/)[0];
+        const block = snippet.split('\n').map((l, k) => (k === 0 ? '' : ind) + l);
+        let neu, endZeile;
+        if (z >= 0 && /^\s*(\.\.\.|…)\s*$/.test(lines[z])) { lines.splice(z, 1, ind + block.join('\n')); endZeile = z + block.length - 1; }
+        else if (z >= 0 && block.length === 1) { lines[z] = lines[z].replace(OFFEN, snippet); endZeile = z; }
+        else { lines.splice(ziel + 1, 0, ind + block.join('\n')); endZeile = ziel + block.length; }
+        neu = lines.join('\n');
+        ta.value = neu; nummern(); onInput();
+        const pos = neu.split('\n').slice(0, endZeile + 1).join('\n').length;
+        ta.focus(); ta.setSelectionRange(pos, pos);
+      },
+      lage
+    };
   }
 
   SW.stage = function (el, s) {
     const welt = SW.welten[s.welt], meta = weltMeta(s.welt), f = A.findLesson(s.thema), L = f && f.lesson, b = BEREICH[bereichVon(s.thema)];
     const andere = (M.themen[s.thema] || []).filter((w) => w !== s.welt);
     const faelle = s.faelle || [{ name: null }];
+    const aufgaben = s.aufgaben || [];
+    const phasen = [{ typ: 'beispiel', name: 'Beispiel' }].concat(aufgaben.map((a, k) => ({ typ: 'aufgabe', k, name: 'Aufgabe ' + (k + 1), titel: a.titel })), s.challenge ? [{ typ: 'challenge', name: 'Mini-Challenge' }] : []);
+    const teile = SW.teile(s);
     let h = '<div class="sw-stage" style="--sw-ac:' + meta.farbe + ';--sw-b:' + b.farbe + '">'
       + '<div class="crumb"><a href="' + CTX.base + '">Start</a> › <a href="' + hubUrl() + '">Spielwiese</a> › <a href="' + hubUrl(meta.slug) + '">' + esc(meta.titel) + '</a></div>'
-      + '<div class="sw-kopf"><h1>' + esc(s.titel) + '</h1><span class="sw-ok"' + (SW.bestanden(s.id) ? '' : ' hidden') + '>Bestanden</span></div>'
+      + '<div class="sw-kopf"><h1>' + esc(s.titel) + '</h1><span class="sw-ok" hidden>Bestanden</span><span class="sw-stand"></span></div>'
       + '<p class="lead">' + A.inl(s.kurz) + '</p>'
       + '<div class="sw-meta"><span class="sw-bereich">' + esc(b.kurz) + '</span>'
       + (L ? '<a href="' + CTX.lessonUrl(L.id) + '">Lektion: ' + esc(L.title) + '</a>' : '')
       + (andere.length ? '<span class="muted">Auch in: ' + andere.map((w) => { const m = weltMeta(w), z = SW.szenen[w + '-' + s.thema]; return z ? '<a href="' + szenenUrl(z) + '">' + esc(m.titel) + '</a>' : '<span>' + esc(m.titel) + ' (in Arbeit)</span>'; }).join(', ') + '</span>' : '')
       + '</div>'
+      + '<nav class="sw-phasen" aria-label="Ablauf der Szene">' + phasen.map((p, k) => '<button data-p="' + k + '"><span class="sw-pn">' + (k + 1) + '</span>' + esc(p.name) + (p.titel ? '<small>' + esc(p.titel) + '</small>' : '') + '<span class="sw-pok" aria-label="bestanden">✓</span></button>').join('') + '</nav>'
       + '<div class="sw-grid"><div class="sw-links"><div class="sw-sticky">'
       + '<section class="sw-z sw-z1" aria-label="Simulation"><div class="sw-buehne"></div><div class="sw-leiste"><div class="sw-sub" aria-live="polite"></div><div class="sw-hud"></div></div><div class="sw-versuch" hidden><span>Dein Versuch läuft auf der Bühne.</span><button data-a="vorfuehrung" class="link">Zurück zur Vorführung</button><button data-a="zuraufgabe" class="link sw-nur-eins">Zur Aufgabe ↓</button></div>'
       + '<div class="sw-ctl"><button data-a="reset" title="Zum Anfang">⏮<span class="sr"> Zum Anfang</span></button><button data-a="back" title="Schritt zurück">◀<span class="sr"> Schritt zurück</span></button><button data-a="play" class="primary">Abspielen</button><button data-a="next" title="Nächster Schritt">▶<span class="sr"> Nächster Schritt</span></button>'
-      + '<label class="sw-tempo">Tempo <input type="range" min="0.5" max="3" step="0.25" value="1" aria-label="Tempo"><output>1×</output></label>'
+      + '<label class="sw-tempo">Tempo <input type="range" min="0.15" max="3" step="0.05" value="0.5" aria-label="Tempo"><output>0,5×</output></label>'
       + (faelle.length > 1 ? '<label class="sw-fall">Fall <select>' + faelle.map((x, k) => '<option value="' + k + '">' + esc(x.name) + '</option>').join('') + '</select></label>' : '')
       + '<span class="sw-count"></span></div><div class="sw-ov" hidden></div></section>'
       + '<section class="sw-z sw-z2" aria-label="Metapher und Beruf"><div class="sw-spur"><h5>Im Bild</h5><div class="sw-bild"></div></div><div class="sw-spur sw-spur-b"><h5>Im Beruf und in der Prüfung</h5><div class="sw-beruf"></div></div>'
@@ -177,8 +261,10 @@
       + '</div></div><div class="sw-rechts">'
       + '<section class="sw-z sw-z3" aria-label="Pseudocode und echter Code"><div class="sw-pseudo"><div class="sw-zh">Pseudocode</div><div class="sw-pc"></div></div>'
       + '<div class="sw-side"><div class="sw-vars"></div><h5>Ausgabe</h5><pre class="sw-out"></pre></div>'
-      + '<div class="sw-code"><div class="sw-tabs" role="tablist"><button role="tab" data-l="java" aria-selected="true" class="on">Java</button><button role="tab" data-l="python" aria-selected="false">Python</button><span class="sw-sync muted small">läuft im Takt mit dem Pseudocode</span></div><div class="sw-cc"></div></div></section>'
-      + '<section class="sw-z sw-z4" aria-label="Mini-Challenge"><h2>Mini-Challenge</h2><div class="sw-ch"></div></section>'
+      + '<div class="sw-code"><div class="sw-tabs" role="tablist"><button role="tab" data-l="java" aria-selected="true" class="on">Java</button><button role="tab" data-l="python" aria-selected="false">Python</button><span class="sw-sync muted small">läuft im Takt mit dem Pseudocode</span></div><div class="sw-cc"></div></div>'
+      + '<div class="sw-weiter"><button data-a="weiter" class="primary"></button></div></section>'
+      + '<section class="sw-z sw-za" aria-label="Aufgabe" hidden></section>'
+      + '<section class="sw-z sw-z4" aria-label="Mini-Challenge" hidden><h2>Mini-Challenge</h2><div class="sw-ch"></div></section>'
       + '</div></div></div>';
     el.innerHTML = h;
 
@@ -186,124 +272,314 @@
     // Bühne und Doppelspur kleben, solange beide ins Fenster passen; sonst klebt nur die Bühne (die Vorschau der Challenge
     // muss sichtbar bleiben), und ist selbst die zu hoch, klebt nichts. Gemessen wird an den Zonen, .sw-sticky selbst
     // hat mit display: contents keine eigene Box.
-    const st = $('.sw-sticky', el), z1 = $('.sw-z1', el), z2 = $('.sw-z2', el);
+    const st = $('.sw-sticky', el), z1 = $('.sw-z1', el), z2 = $('.sw-z2', el), z3 = $('.sw-z3', el), za = $('.sw-za', el), z4 = $('.sw-z4', el);
     const passt = () => {
-      if (!st.isConnected) { stRo.disconnect(); g.removeEventListener('resize', passt); return; }
+      if (!st.isConnected) { stRo.disconnect(); g.removeEventListener('resize', passt); g.removeEventListener('resize', neuMessen); return; }
       const platz = g.innerHeight - 76, h1 = z1.offsetHeight, h2 = z2 ? z2.offsetHeight + 16 : 0;
       st.classList.toggle('sw-frei', h1 + h2 > platz);
       st.classList.toggle('sw-nur1', h1 + h2 > platz && h1 <= platz);
     };
     const stRo = new ResizeObserver(passt);
     stRo.observe(z1); if (z2) stRo.observe(z2); g.addEventListener('resize', passt);
-    const pc = $('.sw-pc', el), cc = $('.sw-cc', el), varsEl = $('.sw-vars', el), outEl = $('.sw-out', el), cnt = $('.sw-count', el), playBtn = $('[data-a=play]', el);
-    const hud = $('.sw-hud', el), sub = $('.sw-sub', el), ov = $('.sw-ov', el), bildEl = $('.sw-bild', el), berufEl = $('.sw-beruf', el);
-    let fall = 0, lang = 'java', R = null, i = -1, timer = null, tempo = 1, extra = {}, ovHtml = null;
+    const cnt = $('.sw-count', el), playBtn = $('[data-a=play]', el);
+    const hud = $('.sw-hud', el), sub = $('.sw-sub', el), ov = $('.sw-ov', el), bildEl = $('.sw-bild', el), berufEl = $('.sw-beruf', el), vb = $('.sw-versuch', el);
+    const fallLbl = $('.sw-fall', el);
+    // Code-Ansicht (Beispiel, Challenge) und Aufgaben-Panel haben je eigene Variablen- und Ausgabefelder; paint schreibt ins aktive
+    const ansicht = { pc: $('.sw-pc', z3), cc: $('.sw-cc', z3), varsEl: $('.sw-vars', z3), outEl: $('.sw-out', z3), ed: null };
+    let ziel = ansicht;
+    let fall = 0, lang = 'java', R = null, i = -1, timer = null, tempo = 0.5, extra = {}, ovHtml = null, phase = 0;
+
+    function notiz() {
+      // die letzte Notiz bis zum aktuellen Schritt bleibt stehen, bis eine neue kommt (nur in der Vorführung, eigener Code hat andere Zeilen)
+      if (R && !R.versuch) for (let k = i; k >= 0; k--) { const n = s.notizen && s.notizen[R.events[k].line + 1]; if (n) return n; }
+      return { bild: s.metapher, beruf: s.beruf };
+    }
+    function subHtml(ev, z) {
+      const vorschau = extra.wahl !== undefined || (extra.reihe && extra.reihe.length > 0);
+      return ev ? '<span class="' + (ev.error ? 'bad' : '') + '">' + esc(ev.msg) + '</span>'
+        : '<span>' + (R.versuch ? (R.leer ? 'Schreib deinen Pseudocode und starte ihn mit „Ausführen“.' : 'Dein Code startet.') : vorschau ? 'Vorschau deiner Auswahl' + (z && (z.warn || z.ok) ? ': ' + esc(z.warn || z.ok) : '.') : 'Bereit. „Abspielen“ oder ▶ geht Schritt für Schritt.') + '</span>';
+    }
+    function hudHtml(ev) {
+      const hudFn = R.hud || s.hud, hv = hudFn ? hudFn.call(s, varsVon(ev), ev, extra) : [];
+      return hv.map(([k, v, cls]) => '<span class="' + (cls || '') + '"><b>' + esc(k) + '</b> ' + esc(v) + '</span>').join('');
+    }
+    function bildVon(ev, k) {
+      const vars = varsVon(ev), fn = R.bild || s.bild;
+      return fn.call(s, vars, ev, k, R.events, Object.assign({ versuch: R.versuch, endlos: R.endlos, fall: R.fall || faelle[fall], aufgabe: R.aufgabe || null, quelle: R.pseudo, zeile: ev ? (R.pseudo[ev.line] || '').trim() : '' }, extra));
+    }
+    function paint(sofort) {
+      const ev = i >= 0 ? R.events[i] : null, vars = varsVon(ev);
+      const z = bildVon(ev, i);
+      B.setze(z, sofort ? 0 : Math.min(900, 900 / tempo));
+      B.beschrifte(meta.titel + ': ' + (ev ? ev.msg : s.titel));
+      // UML-Kasten oder anderes HTML der Szene, steht als eigener Block unter dem Bild
+      const o = z && z.overlay ? (z.overlay.uml ? '<div class="uml-wrap">' + UML.classDiagram(z.overlay.uml) + '</div>' : z.overlay.html || '') : '';
+      if (o !== ovHtml) { ov.innerHTML = o; ov.hidden = !o; ovHtml = o; }
+      hud.innerHTML = hudHtml(ev);
+      sub.innerHTML = subHtml(ev, z);
+      $$('tr.cur, tr.err', el).forEach((t) => t.classList.remove('cur', 'err'));
+      if (ziel.ed) ziel.ed.markiere(ev && !ev.end ? ev.line : -1, ev && ev.error);
+      if (ev && !ev.end && ziel.pc) {
+        const row = $('tr[data-n="' + ev.line + '"]', ziel.pc);
+        if (row) { row.classList.add(ev.error ? 'err' : 'cur'); zeigeZeile(ziel.pc, row); }
+        if (!R.versuch && ziel.cc) {
+          let first = null;
+          $$('tr', ziel.cc).forEach((tr) => { const l = R[lang][+tr.dataset.n]; if (l && l.z.includes(ev.line + 1)) { tr.classList.add('cur'); first = first || tr; } });
+          zeigeZeile(ziel.cc, first);
+        }
+      }
+      ziel.varsEl.innerHTML = varsHtml(ev, i > 0 ? R.events[i - 1] : null);
+      ziel.outEl.textContent = ev ? ev.out : '';
+      cnt.textContent = i < 0 ? 'Start' : 'Schritt ' + (i + 1) + ' von ' + R.events.length;
+      const n = notiz();
+      bildEl.innerHTML = md(n.bild || s.metapher || '');
+      berufEl.innerHTML = md(n.beruf || s.beruf || '');
+    }
+    // Gegen das Springen: Jede Zone, deren Inhalt sich beim Abspielen ändert, bekommt vorab die größte Höhe aller Schritte als Mindesthöhe
+    function fixiere() {
+      if (!R) return;
+      const evs = R.events.length > 300 ? R.events.filter((e, k) => k % Math.ceil(R.events.length / 300) === 0 || k === R.events.length - 1) : R.events;
+      const felder = [
+        [$('.sw-leiste', el), (ev) => { sub.innerHTML = subHtml(ev, null); hud.innerHTML = hudHtml(ev); }],
+        [ziel.varsEl, (ev, k) => { ziel.varsEl.innerHTML = varsHtml(ev, k > 0 ? evs[k - 1] : null); }],
+        [ziel.outEl, (ev) => { ziel.outEl.textContent = ev ? ev.out : ''; }]
+      ];
+      for (const [box, fuelle] of felder) {
+        if (!box || !box.offsetParent) continue;
+        box.style.minHeight = '';
+        let max = 0;
+        fuelle(null, -1); max = box.offsetHeight;
+        evs.forEach((ev, k) => { fuelle(ev, k); max = Math.max(max, box.offsetHeight); });
+        box.style.minHeight = max + 'px';
+      }
+      // Doppelspur: alle Notizen der Szene
+      if (z2) {
+        z2.style.minHeight = '';
+        const ns = [{ bild: s.metapher, beruf: s.beruf }].concat(R.versuch ? [] : Object.values(s.notizen || {}));
+        let max = 0;
+        ns.forEach((n) => { bildEl.innerHTML = md(n.bild || s.metapher || ''); berufEl.innerHTML = md(n.beruf || s.beruf || ''); max = Math.max(max, z2.offsetHeight); });
+        z2.style.minHeight = max + 'px';
+      }
+      paint(true);
+    }
+    let messTimer = 0;
+    const neuMessen = () => { clearTimeout(messTimer); messTimer = setTimeout(fixiere, 200); };
+    g.addEventListener('resize', neuMessen);
 
     // Vorführung eines Falls laden: Ablauf, Pseudocode, Java und Python
     function vorfuehrung(k) {
       const q = SW.quellen(s, faelle[k]), r = SW.ablauf(q);
       R = { q, events: r.events, versuch: false, pseudo: q.pseudo.split('\n'), java: zeilen(q.java), python: zeilen(q.python) };
       if (r.error && !s.schritte) console.warn('Spielwiese: Szene ' + s.id + ' bricht ab', r.error);
-      $('.sw-versuch', el).hidden = true; el.classList.remove('sw-im-versuch');
-      zeichneCode(); i = -1; paint(true);
-    }
-    function zeichneCode() {
-      pc.innerHTML = codeTabelle('pseudo', R.pseudo);
-      cc.innerHTML = codeTabelle(lang, R[lang]);
-    }
-    function notiz() {
-      // die letzte Notiz bis zum aktuellen Schritt bleibt stehen, bis eine neue kommt
-      for (let k = i; k >= 0; k--) { const n = s.notizen && s.notizen[R.events[k].line + 1]; if (n) return n; }
-      return { bild: s.metapher, beruf: s.beruf };
-    }
-    function paint(sofort) {
-      const ev = i >= 0 ? R.events[i] : null, vars = varsVon(ev);
-      const z = s.bild(vars, ev, i, R.events, Object.assign({ versuch: R.versuch, endlos: R.endlos, fall: faelle[fall], zeile: ev ? (R.pseudo[ev.line] || '').trim() : '' }, extra));
-      B.setze(z, sofort ? 0 : Math.min(700, 900 / tempo));
-      B.beschrifte(meta.titel + ': ' + (ev ? ev.msg : s.titel));
-      // UML-Kasten oder anderes HTML der Szene, steht als eigener Block unter dem Bild
-      const o = z && z.overlay ? (z.overlay.uml ? '<div class="uml-wrap">' + UML.classDiagram(z.overlay.uml) + '</div>' : z.overlay.html || '') : '';
-      if (o !== ovHtml) { ov.innerHTML = o; ov.hidden = !o; ovHtml = o; }
-      const vorschau = extra.wahl !== undefined || (extra.reihe && extra.reihe.length > 0);
-      const hv = s.hud ? s.hud(vars, ev, extra) : [];
-      hud.innerHTML = hv.map(([k, v, cls]) => '<span class="' + (cls || '') + '"><b>' + esc(k) + '</b> ' + esc(v) + '</span>').join('');
-      sub.innerHTML = ev ? '<span class="' + (ev.error ? 'bad' : '') + '">' + esc(ev.msg) + '</span>' : '<span>' + (R.versuch ? 'Dein Versuch startet.' : vorschau ? 'Vorschau deiner Auswahl' + (z && (z.warn || z.ok) ? ': ' + esc(z.warn || z.ok) : '.') : 'Bereit. „Abspielen“ oder ▶ geht Schritt für Schritt.') + '</span>';
-      $$('tr.cur, tr.err', el).forEach((t) => t.classList.remove('cur', 'err'));
-      if (ev && !ev.end) {
-        const row = $('tr[data-n="' + ev.line + '"]', pc);
-        if (row) { row.classList.add(ev.error ? 'err' : 'cur'); zeigeZeile(pc, row); }
-        if (!R.versuch) {
-          let first = null;
-          $$('tr', cc).forEach((tr) => { const l = R[lang][+tr.dataset.n]; if (l.z.includes(ev.line + 1)) { tr.classList.add('cur'); first = first || tr; } });
-          zeigeZeile(cc, first);
-        }
-      }
-      varsEl.innerHTML = varsHtml(ev, i > 0 ? R.events[i - 1] : null);
-      outEl.textContent = ev ? ev.out : '';
-      cnt.textContent = i < 0 ? 'Start' : 'Schritt ' + (i + 1) + ' von ' + R.events.length;
-      const n = notiz();
-      bildEl.innerHTML = md(n.bild || s.metapher || '');
-      berufEl.innerHTML = md(n.beruf || s.beruf || '');
+      vb.hidden = true; el.classList.remove('sw-im-versuch');
+      ansicht.pc.innerHTML = codeTabelle('pseudo', R.pseudo);
+      ansicht.cc.innerHTML = codeTabelle(lang, R[lang]);
+      i = -1; fixiere();
     }
     const stop = () => { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = 'Abspielen'; } };
     const go = (d) => { i = Math.max(-1, Math.min(R.events.length - 1, i + d)); paint(); if (i >= R.events.length - 1) stop(); };
-    // ein Versuch läuft mindestens doppelt so schnell, das Ergebnis steht ja schon fest
-    const takt = () => 1150 / (R && R.versuch ? Math.max(tempo, 2) : tempo);
+    const takt = () => 1150 / tempo;
     const abspielen = () => { stop(); if (i >= R.events.length - 1) i = -1; playBtn.textContent = 'Pause'; timer = setInterval(() => go(1), takt()); go(1); };
     el.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-a]'); if (!btn || !el.contains(btn)) return;
+      const btn = e.target.closest('button[data-a], button[data-p]'); if (!btn || !el.contains(btn)) return;
+      if (btn.dataset.p !== undefined) { zeigePhase(+btn.dataset.p, true); return; }
       const a = btn.dataset.a;
       if (a === 'reset') { stop(); i = -1; paint(); }
       else if (a === 'back') { stop(); go(-1); }
       else if (a === 'next') { stop(); go(1); }
       else if (a === 'play') { if (timer) stop(); else abspielen(); }
       else if (a === 'vorfuehrung') { stop(); extra = {}; vorfuehrung(fall); }
-      else if (a === 'zuraufgabe') $('.sw-z4', el).scrollIntoView({ block: 'start', behavior: RUHIG.matches ? 'auto' : 'smooth' });
+      else if (a === 'zuraufgabe') (phasen[phase].typ === 'aufgabe' ? za : z4).scrollIntoView({ block: 'start', behavior: RUHIG.matches ? 'auto' : 'smooth' });
+      else if (a === 'weiter') zeigePhase(phase + 1, true);
     });
     const tempoIn = $('.sw-tempo input', el);
     tempoIn.addEventListener('input', () => { tempo = +tempoIn.value; $('.sw-tempo output', el).textContent = String(tempo).replace('.', ',') + '×'; if (timer) { clearInterval(timer); timer = setInterval(() => go(1), takt()); } });
     const fallSel = $('.sw-fall select', el);
     if (fallSel) fallSel.addEventListener('change', () => { stop(); extra = {}; fall = +fallSel.value; vorfuehrung(fall); });
-    $$('.sw-tabs button', el).forEach((t) => t.addEventListener('click', () => {
+    $$('.sw-tabs button', z3).forEach((t) => t.addEventListener('click', () => {
       lang = t.dataset.l;
-      $$('.sw-tabs button', el).forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
-      cc.innerHTML = codeTabelle(lang, R.versuch ? zeilen(SW.quellen(s, faelle[fall])[lang]) : R[lang]);
+      $$('.sw-tabs button', z3).forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+      ansicht.cc.innerHTML = codeTabelle(lang, R.versuch ? zeilen(SW.quellen(s, faelle[fall])[lang]) : R[lang]);
       paint(true);
     }));
 
-    // Versuch aus der Challenge auf die Bühne bringen
+    // eigenen Code (Aufgabe) oder einen Versuch der Challenge auf die Bühne bringen
+    function zeigeVersuch(src, r, opt) {
+      stop();
+      const o = opt || {};
+      R = { q: null, events: versuchsEvents(r), versuch: true, endlos: endlos(r), pseudo: src.split('\n'), java: [], python: [], bild: o.bild || null, hud: o.hud || null, aufgabe: o.aufgabe || null, fall: o.fall || null, leer: !!o.leer };
+      if (ziel.pc) ziel.pc.innerHTML = codeTabelle('pseudo', R.pseudo);
+      if (o.leer) { R.events = []; vb.hidden = true; }
+      else {
+        vb.hidden = false; vb.classList.toggle('gut', o.ok === true); el.classList.add('sw-im-versuch');
+        $('span', vb).textContent = o.text || (o.ok === true ? 'Bestanden. Die Bühne spielt deinen Code ab.' : o.ok === false ? 'Noch nicht bestanden, der Grund steht unter der Aufgabe. Die Bühne zeigt, was dein Code tut.' : 'Dein Code läuft auf der Bühne.');
+      }
+      $('[data-a=vorfuehrung]', vb).hidden = phasen[phase].typ === 'aufgabe';
+      i = -1; fixiere();
+      if (!o.leer) { if (api.einspaltig()) api.zurBuehne(); abspielen(); }
+    }
+
+    /* Fortschritt: jede Aufgabe und die Challenge einzeln, die Szene zählt erst, wenn alles bestanden ist */
+    function stand() {
+      const t = CTX.P.simTeil[s.id] || {}, fertig = SW.bestanden(s.id);
+      $$('.sw-phasen button', el).forEach((btn, k) => {
+        const p = phasen[k], key = p.typ === 'aufgabe' ? 'a' + p.k : p.typ === 'challenge' ? 'c' : null;
+        btn.classList.toggle('on', k === phase); btn.setAttribute('aria-current', k === phase ? 'step' : 'false');
+        btn.classList.toggle('ok', !!(key && (t[key] || fertig)));
+      });
+      $('.sw-ok', el).hidden = !fertig;
+      const n = teile.filter((k) => t[k]).length;
+      $('.sw-stand', el).textContent = fertig ? '' : n + ' von ' + teile.length + ' bestanden';
+    }
+    function markiere(key) {
+      const P = CTX.P, t = P.simTeil[s.id] = P.simTeil[s.id] || {};
+      const neu = !t[key];
+      t[key] = true;
+      if (teile.every((k) => t[k]) && !P.sim[s.id]) P.sim[s.id] = true;
+      if (neu) { CTX.save(); CTX.changed(); }
+      stand();
+    }
+
+    /* Phasen: Beispiel, Aufgaben, Challenge */
+    const codeVon = {};
+    function zeigePhase(p, scrollen) {
+      if (p < 0 || p >= phasen.length) return;
+      stop(); extra = {}; ovHtml = null;
+      if (ziel.ed && phasen[phase].typ === 'aufgabe') codeVon[phasen[phase].k] = ziel.ed.wert();
+      phase = p;
+      const ph = phasen[p];
+      z3.hidden = ph.typ === 'aufgabe'; za.hidden = ph.typ !== 'aufgabe'; z4.hidden = ph.typ !== 'challenge';
+      if (fallLbl) fallLbl.hidden = ph.typ === 'aufgabe';
+      $('.sw-weiter', z3).hidden = ph.typ !== 'beispiel';
+      const nx = phasen[p + 1];
+      $('[data-a=weiter]', z3).textContent = nx ? 'Weiter: ' + nx.name + (nx.titel ? ' · ' + nx.titel : '') + ' →' : '';
+      stand();
+      if (ph.typ === 'aufgabe') aufgabe(ph.k);
+      else { ziel = ansicht; vorfuehrung(fall); }
+      if (scrollen) $('.sw-phasen', el).scrollIntoView({ block: 'start', behavior: RUHIG.matches ? 'auto' : 'smooth' });
+    }
+
+    function aufgabe(k) {
+      const a = aufgaben[k], fs = a.faelle || [{ name: null }];
+      const nx = phasen[phase + 1];
+      za.innerHTML = '<h2>Aufgabe ' + (k + 1) + ': ' + esc(a.titel) + '</h2><div class="sw-atext">' + md(a.text) + '</div>'
+        + (a.material ? '<div class="sw-material"><div class="sw-zh">' + esc(a.material.titel || 'Vorgegeben') + '</div><div class="sw-mc">' + codeTabelle(a.material.lang, zeilen(a.material.code)) + '</div></div>' : '')
+        + '<div class="sw-arbeit"><div class="sw-edbox"><div class="sw-zh">Dein Pseudocode</div><div class="sw-edhost"></div></div>'
+        + (a.vorschlaege && a.vorschlaege.length ? '<details class="sw-vor" open><summary>Vorschläge</summary><p class="small muted">Klick setzt den Vorschlag an die nächste Stelle mit <code>...</code>. Nicht jeder Vorschlag ist richtig.</p><div class="sw-vlist">'
+          + a.vorschlaege.map((v, n) => { const t = typeof v === 'string' ? v : v.t; return '<button data-v="' + n + '"><code>' + esc(t).replace(/\n/g, '<br>') + '</code>' + (v.d ? '<span>' + esc(v.d) + '</span>' : '') + '</button>'; }).join('') + '</div></details>' : '')
+        + '</div>'
+        + '<div class="sw-abtn">' + (fs.length > 1 ? '<label class="sw-afall">Fall <select>' + fs.map((x, n) => '<option value="' + n + '">' + esc(x.name) + '</option>').join('') + '</select></label>' : '')
+        + '<button data-t="run">▶ Ausführen</button><button data-t="pruefen" class="primary">Prüfen' + (fs.length > 1 ? ' (alle ' + fs.length + ' Fälle)' : '') + '</button>' + (a.tipp ? '<button data-t="tipp">Tipp</button>' : '') + '<button data-t="gerust">Gerüst zurück</button><button data-t="loesung" class="link">Lösung zeigen</button></div>'
+        + '<div class="sw-afb" aria-live="polite"></div>'
+        + '<div class="sw-side"><div class="sw-vars"></div><h5>Ausgabe</h5><pre class="sw-out"></pre></div>'
+        + '<div class="sw-vergleich" hidden><div class="sw-zh">Vergleich: Musterlösung</div><div class="sw-tabs" role="tablist"><button data-vl="pseudo" class="on">Pseudocode</button>' + (a.java ? '<button data-vl="java">Java</button>' : '') + (a.python ? '<button data-vl="python">Python</button>' : '') + '</div><div class="sw-vc"></div></div>'
+        + (nx ? '<div class="sw-weiter"><button data-t="weiter" class="primary">Weiter: ' + esc(nx.name) + (nx.titel ? ' · ' + esc(nx.titel) : '') + ' →</button></div>' : '');
+      const ed = editor($('.sw-edhost', za), codeVon[k] !== undefined ? codeVon[k] : a.geruest);
+      ziel = { pc: null, cc: null, ed, varsEl: $('.sw-vars', za), outEl: $('.sw-out', za) };
+      const afb = $('.sw-afb', za), vgl = $('.sw-vergleich', za), afSel = $('.sw-afall select', za);
+      const t = CTX.P.simTeil[s.id] || {};
+      const zeigeVergleich = (sprache) => {
+        vgl.hidden = false;
+        const l = sprache || 'pseudo';
+        $$('[data-vl]', vgl).forEach((x) => x.classList.toggle('on', x.dataset.vl === l));
+        $('.sw-vc', vgl).innerHTML = codeTabelle(l, l === 'pseudo' ? a.loesung.split('\n') : zeilen(a[l]));
+      };
+      if (t['a' + k] || SW.bestanden(s.id)) zeigeVergleich();
+      ed.beiEingabe(() => { if (timer) stop(); ed.markiere(-1); });
+      // leeres Bild: Startzustand des ersten Falls
+      zeigeVersuch(ed.wert(), { events: [], error: null, output: '' }, { leer: true, bild: a.bild, hud: a.hud, aufgabe: a, fall: fs[0] });
+      const melde = (cls, html) => { afb.className = 'sw-afb t-fb ' + cls; afb.innerHTML = html; };
+      za.onclick = (e) => {
+        const btn = e.target.closest('button'); if (!btn || !za.contains(btn)) return;
+        if (btn.dataset.v !== undefined) { const v = a.vorschlaege[+btn.dataset.v]; ed.einsetzen(typeof v === 'string' ? v : v.t); return; }
+        if (btn.dataset.vl) { zeigeVergleich(btn.dataset.vl); return; }
+        const act = btn.dataset.t;
+        if (act === 'weiter') { zeigePhase(phase + 1, true); return; }
+        if (act === 'tipp') { melde('', '<b>Tipp:</b> ' + A.inl(a.tipp)); return; }
+        if (act === 'gerust') { ed.setze(a.geruest); melde('', 'Das Gerüst steht wieder da.'); return; }
+        if (act === 'loesung') { ed.setze(a.loesung); melde('', '<b>Lösung eingesetzt.</b> Prüfe sie selbst, dann zählt sie.'); return; }
+        const code = ed.wert();
+        if (act === 'run') {
+          const fl = fs[afSel ? +afSel.value : 0], lauf = SW.laufeAufgabe(a, code, fl);
+          if (lauf.offen !== undefined) { melde('bad', 'Zeile ' + (lauf.offen + 1) + ' enthält noch <code>...</code>. Ersetze es durch Code (oder lösche die Zeile).'); ed.markiere(lauf.offen, true); return; }
+          if (!lauf.r) { melde('bad', A.inl(lauf.grund)); return; }
+          melde('', 'Dein Code läuft' + (fl.name ? ' mit Fall „' + esc(fl.name) + '“' : '') + '. „Prüfen“ bewertet ihn.');
+          zeigeVersuch(lauf.src, lauf.r, { bild: a.bild, hud: a.hud, aufgabe: a, fall: fl, text: 'Dein Code läuft' + (fl.name ? ': ' + fl.name : '') + '.' });
+        }
+        if (act === 'pruefen') {
+          const erg = SW.pruefeAufgabe(a, code);
+          if (erg.offen !== undefined) { melde('bad', 'Zeile ' + (erg.offen + 1) + ' enthält noch <code>...</code>. Ersetze es durch Code (oder lösche die Zeile).'); ed.markiere(erg.offen, true); return; }
+          const liste = erg.laeufe.length > 1 ? '<ul class="sw-faelle">' + erg.laeufe.map((l) => '<li class="' + (l.ok ? 'ok' : 'bad') + '">' + (l.ok ? '✓ ' : '✗ ') + esc(l.f.name || 'Lauf') + (l.ok ? '' : ': ' + A.inl(l.grund)) + '</li>').join('') + '</ul>' : '';
+          if (erg.ok) { melde('good', '<b>Bestanden.</b> ' + A.inl(a.erklaerung || '') + liste); markiere('a' + k); zeigeVergleich(); }
+          else { const l = erg.laeufe.find((x) => !x.ok); melde('bad', '<b>Noch nicht.</b> ' + (erg.laeufe.length > 1 ? '' : A.inl(l.grund)) + liste); }
+          const zeig = erg.laeufe.find((x) => !x.ok && x.r) || erg.laeufe[0];
+          if (zeig && zeig.r) zeigeVersuch(zeig.src, zeig.r, { ok: erg.ok, bild: a.bild, hud: a.hud, aufgabe: a, fall: zeig.f, text: erg.ok ? 'Bestanden. Die Bühne spielt deinen Code ab' + (zeig.f.name ? ' (' + zeig.f.name + ')' : '') + '.' : 'Noch nicht: Die Bühne zeigt' + (zeig.f.name ? ' den Fall „' + zeig.f.name + '“' : ' deinen Code') + '.' });
+        }
+      };
+    }
+
     const api = {
       szene: s,
-      versuch(src, r, ok) {
-        stop();
-        let ev = r.events;
-        const unendlich = endlos(r);
-        if (unendlich) { ev = ev.slice(0, MAX_VERSUCH); const l = r.events[r.events.length - 1]; ev.push(Object.assign({}, l, { msg: 'Abbruch: ' + r.error.msg, error: true })); }
-        R = { q: null, events: ev.length ? ev : [{ line: r.error ? r.error.line : 0, msg: 'Fehler: ' + (r.error ? r.error.msg : 'nichts auszuführen'), scopes: [{ name: null, vars: {} }], out: '', error: true }], versuch: true, endlos: unendlich, pseudo: src.split('\n'), java: R.java, python: R.python };
-        pc.innerHTML = codeTabelle('pseudo', R.pseudo);
-        const vb = $('.sw-versuch', el); vb.hidden = false; vb.classList.toggle('gut', ok === true); el.classList.add('sw-im-versuch');
-        $('span', vb).textContent = ok === true ? 'Bestanden. Die Bühne spielt deinen Versuch ab.' : ok === false ? 'Noch nicht bestanden, der Grund steht unter der Aufgabe. Die Bühne zeigt, was dein Code tut.' : 'Dein Versuch läuft auf der Bühne.';
-        if (api.einspaltig()) api.zurBuehne();
-        i = -1; paint(true);
-        abspielen();
-      },
+      versuch(src, r, ok) { zeigeVersuch(src, r, { ok }); },
       // Vorschau einer Auswahl (wahl, reihe): Banner an der Bühne, damit klar ist, dass sie nicht die Vorführung zeigt
       extra(x) {
         extra = x || {};
-        const vb = $('.sw-versuch', el), an = extra.wahl !== undefined || (extra.reihe && extra.reihe.length > 0);
+        const an = extra.wahl !== undefined || (extra.reihe && extra.reihe.length > 0);
         if (!R.versuch) { vb.hidden = !an; vb.classList.remove('gut'); if (an) $('span', vb).textContent = 'Vorschau: So sähe es mit deiner Auswahl aus.'; }
         if (!timer) paint();
       },
       einspaltig: () => g.getComputedStyle($('.sw-grid', el)).gridTemplateColumns.trim().split(/\s+/).length < 2,
-      zurBuehne: () => $('.sw-z1', el).scrollIntoView({ block: 'start', behavior: RUHIG.matches ? 'auto' : 'smooth' }),
-      bestanden() {
-        if (!CTX.P.sim[s.id]) { CTX.P.sim[s.id] = true; CTX.save(); CTX.changed(); }
-        $('.sw-ok', el).hidden = false;
-      }
+      zurBuehne: () => z1.scrollIntoView({ block: 'start', behavior: RUHIG.matches ? 'auto' : 'smooth' }),
+      bestanden() { markiere('c'); },
+      phase: (p) => zeigePhase(p, false)
     };
-    vorfuehrung(0);
     challenge($('.sw-ch', el), s, api);
+    zeigePhase(0, false);
     return api;
+  };
+
+  /* ---------- Aufgaben: eigener Pseudocode, geprüft über Fälle ---------- */
+  // Fall anwenden: Ersetzungen (andere Startwerte) brauchen ihre Ankerzeile im Code des Lernenden
+  SW.laufeAufgabe = (a, code, fall) => {
+    const lines = code.split('\n'), offen = lines.findIndex((l) => OFFEN.test(ohneTexte(l)));
+    if (offen >= 0) return { offen };
+    const f = fall || { name: null };
+    let src = code;
+    for (const [x, y] of f.ersetze || []) {
+      if (!src.includes(x)) return { f, ok: false, grund: 'Die Zeile mit `' + x + '` fehlt. Lass sie stehen, die Prüfung setzt dort andere Werte ein.', src, r: null };
+      src = src.split(x).join(y);
+    }
+    const r = Pseudo.run(src, { inputs: f.eingaben || [], festeEingaben: true });
+    return { f, src, r };
+  };
+  // Bei mehrzeiliger Ausgabe nur die erste abweichende Zeile nennen, sonst wird die Meldung unlesbar
+  function ausgabeDiff(soll, ist) {
+    const s = soll.split('\n'), i = ist ? ist.split('\n') : [];
+    if (s.length === 1 && i.length <= 1) return 'Erwartet wird die Ausgabe `' + soll + '`, dein Code gibt ' + (ist ? '`' + ist + '`' : 'nichts') + ' aus.';
+    let k = 0; while (k < s.length && s[k] === i[k]) k++;
+    const z = (t) => (t === undefined ? 'nichts mehr' : '`' + t + '`');
+    return 'Ausgabezeile ' + (k + 1) + ': erwartet ' + z(s[k]) + ', dein Code gibt ' + z(i[k]) + ' aus.';
+  }
+  SW.pruefeAufgabe = (a, code) => {
+    const fs = a.faelle || [{ name: null }];
+    const laeufe = [];
+    for (const f of fs) {
+      const l = SW.laufeAufgabe(a, code, f);
+      if (l.offen !== undefined) return { ok: false, offen: l.offen, laeufe: [] };
+      if (!l.r) { laeufe.push(l); continue; }
+      const r = l.r, last = r.events.length ? r.events[r.events.length - 1] : null;
+      const res = { error: r.error, endlos: endlos(r), output: r.output, vars: varsVon(last), events: r.events, code };
+      let z = true;
+      for (const [re, txt] of a.muss || []) if (z === true && !re.test(code)) z = txt;
+      for (const [re, txt] of a.nicht || []) if (z === true && re.test(code)) z = txt;
+      if (z === true && res.endlos) z = 'Endlosschleife: Die Bedingung wird nie FALSCH.';
+      else if (z === true && r.error && !a.fehlerErlaubt) z = 'Der Ablauf bricht ab: ' + r.error.msg;
+      // erst die eigene Prüfung der Aufgabe (genauere Begründung), dann die Ausgabe
+      if (z === true && a.ziel) z = a.ziel(res, f);
+      if (z === true && f.aus !== undefined && r.output.trim() !== f.aus) z = ausgabeDiff(f.aus, r.output.trim());
+      laeufe.push(Object.assign(l, { ok: z === true, grund: z === true ? '' : z }));
+    }
+    return { ok: laeufe.length > 0 && laeufe.every((l) => l.ok), laeufe };
   };
 
   /* ---------- Mini-Challenges ---------- */
@@ -312,10 +588,14 @@
     if (!c) { box.innerHTML = '<p class="muted">Für diese Szene gibt es noch keine Challenge.</p>'; return; }
     let h = '<div class="sw-frage">' + md(c.frage) + '</div>';
     if (c.typ === 'luecke') {
+      // Lücken: selbst tippen oder aus der Liste wählen
       h += '<pre class="sw-fill">' + c.vorlage.split(/(\{\{\w+\}\})/).map((t) => {
         const m = t.match(/^\{\{(\w+)\}\}$/);
-        return m ? '<select data-g="' + m[1] + '" aria-label="Lücke ' + m[1] + '"><option value="">?</option>' + c.luecken[m[1]].map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' : esc(t);
-      }).join('') + '</pre>';
+        if (!m) return esc(t);
+        const breit = Math.max(3, ...c.luecken[m[1]].map((o) => o.length)) + 2;
+        return '<input class="sw-gap" data-g="' + m[1] + '" list="sw-dl-' + s.id + '-' + m[1] + '" size="' + breit + '" spellcheck="false" autocomplete="off" aria-label="Lücke ' + m[1] + '" placeholder="?">'
+          + '<datalist id="sw-dl-' + s.id + '-' + m[1] + '">' + c.luecken[m[1]].map((o) => '<option value="' + esc(o) + '">').join('') + '</datalist>';
+      }).join('') + '</pre><p class="small muted">In jede Lücke kannst du selbst schreiben oder einen Vorschlag aus der Liste wählen.</p>';
     }
     if (c.typ === 'wahl') h += '<div class="sw-opts" role="radiogroup">' + mischen(c.optionen.map((o, k) => k), c.frage).map((k) => '<button class="sw-opt" role="radio" aria-checked="false" data-k="' + k + '">' + A.inl(c.optionen[k].t) + '</button>').join('') + '</div>';
     if (c.typ === 'reihe') h += '<div class="sw-pool">' + mischen(c.teile.map((t, k) => k), c.frage).map((k) => '<button class="sw-chip" data-k="' + k + '">' + A.inl(c.teile[k].t) + '</button>').join('') + '</div><ol class="sw-reihe"></ol>';
@@ -349,7 +629,7 @@
       if (a === 'tipp') { fb.className = 'sw-fb t-fb'; fb.innerHTML = '<b>Tipp:</b> ' + A.inl(c.tipp); }
       if (a === 'leeren') { reihe = []; zeigeReihe(); fb.className = 'sw-fb'; fb.innerHTML = ''; }
       if (a === 'loesung') {
-        if (c.typ === 'luecke') $$('select', box).forEach((sel) => { sel.value = c.loesung[sel.dataset.g]; });
+        if (c.typ === 'luecke') $$('.sw-gap', box).forEach((inp) => { inp.value = c.loesung[inp.dataset.g]; });
         if (c.typ === 'wahl') { const k = c.optionen.findIndex((o) => o.ok); $('.sw-opt[data-k="' + k + '"]', box).click(); }
         if (c.typ === 'reihe') { reihe = c.loesung.slice(); zeigeReihe(); }
         fb.className = 'sw-fb t-fb'; fb.innerHTML = '<b>Lösung eingesetzt.</b> Prüfe sie selbst, dann zählt sie. ' + A.inl(c.erklaerung || '');
@@ -357,8 +637,8 @@
       if (a === 'pruefen') {
         if (c.typ === 'luecke') {
           const werte = {}; let leer = false;
-          $$('select', box).forEach((sel) => { werte[sel.dataset.g] = sel.value; if (!sel.value) leer = true; });
-          if (leer) { melde(false, 'Wähle zuerst für jede Lücke etwas aus.'); return; }
+          $$('.sw-gap', box).forEach((inp) => { werte[inp.dataset.g] = inp.value.trim(); if (!inp.value.trim()) leer = true; });
+          if (leer) { melde(false, 'Fülle zuerst jede Lücke aus.'); return; }
           const ergebnis = SW.pruefeLuecke(c, werte);
           api.versuch(ergebnis.src, ergebnis.r, ergebnis.ok);
           melde(ergebnis.ok, (ergebnis.ok ? '<b>Bestanden.</b> ' + A.inl(c.erklaerung || '') : '<b>Noch nicht.</b> ' + A.inl(ergebnis.grund)) + ' <span class="muted">Die Bühne spielt deinen Versuch ab.</span>');
@@ -382,7 +662,7 @@
     const faelle = c.faelle || [{ name: null }];
     let erst = null;
     for (const f of faelle) {
-      const src = ersetze(tpl, f.ersetze), r = Pseudo.run(src, { inputs: f.eingaben || [] });
+      const src = ersetze(tpl, f.ersetze), r = Pseudo.run(src, { inputs: f.eingaben || [], festeEingaben: true });
       const ev = r.events, last = ev.length ? ev[ev.length - 1] : null;
       const res = { error: r.error, endlos: endlos(r), output: r.output, vars: varsVon(last) };
       const z = c.ziel(res, f);

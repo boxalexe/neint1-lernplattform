@@ -12,6 +12,13 @@ zeigt die 26 Themen aus FUNDAMENT (Pseudocode 12, PSS 7, OOP & UML 7) in drei an
 - **Challenges:** Auswahl in der Szene (Operator, Multiplizität, Reihenfolge) und Lücken im Pseudocode. Lückentext wird mit dem vorhandenen
   Interpreter (`js/pseudo.js`) wirklich ausgeführt, die Bühne spielt das Ergebnis ab (Flugzeug kreist endlos, Teil fällt durch). Kein freier
   Java- oder Python-Code, den der Browser nicht ausführen kann.
+- **Ablauf je Szene (zweite Runde):** Beispiel → Aufgabe 1 → Aufgabe 2 → Mini-Challenge, jeweils mit „Weiter“. In den Aufgaben schreibt
+  man selbst Pseudocode: Das Gerüst hat Lücken (`...`), alles bleibt editierbar, daneben eine aufklappbare Liste mit Vorschlägen (nicht alle
+  richtig). Pseudocode darf man immer selbst schreiben. Java und Python stehen als Musterlösung zum Vergleich da und klappen erst nach dem
+  Bestehen (oder „Lösung zeigen“) auf. Ist echter Code fester Teil einer Aufgabe, steht er als `material` über dem Pseudocode.
+- **Fortschritt (zweite Runde):** Eine Szene zählt erst, wenn beide Aufgaben und die Challenge bestanden sind. Teilstand steht in
+  `P.simTeil[szenenId] = { a0, a1, c }` und wird im Kopf der Szene angezeigt („1 von 3 bestanden“).
+- **Lesbarkeit:** Nichts überlappt (Bühne, Beschriftungen, Banner), beim Abspielen springt nichts, Tempo ab 0,15×.
 - Der Look der Villa und der Küste ist an Miami-Neon der 80er angelehnt. Der Name „Vice City“ (Marke von Rockstar) kommt nirgends vor, alle
   Grafiken sind selbst gezeichnet (Canvas), keine fremden Assets.
 
@@ -75,18 +82,67 @@ SW.szene({
   bild(vars, ev, i, alle) { return zustand; }, // Zustand für die Welt, die Welt blendet zwischen zwei Zuständen über
   notizen: { 3: { bild: '…', beruf: '…' } },   // Zone 2 je Pseudocode-Zeile (ab 1), sonst die Texte der Szene
   metapher, beruf, falle,
+  aufgaben: [Aufgabe, Aufgabe],       // zwei eigene Abläufe vor der Challenge
   challenge: { typ: 'luecke' | 'wahl' | 'reihe', … }
 })
 ```
 
+### Aufgabe
+
+```js
+{
+  titel, text,                         // text: Markdown
+  geruest: '…',                        // Pseudocode mit ... als Lücke; „Prüfen“ meldet offene Lücken mit Zeile
+  vorschlaege: ['hoehe < korridor_unten', …],  // Klick setzt in die nächste Lücke (Cursorzeile zuerst); auch { t, d }
+  faelle: [{ name, eingaben: ['900'], ersetze: [[alt, neu]], aus: 'steigen' }],
+  //  eingaben: Werte für EINGABE (Java über Scanner, Python über input()); ersetze: andere Startwerte, der Anker muss
+  //  in Pseudocode, Java und Python vorkommen; aus: erwartete Ausgabe (getrimmt, mehrzeilig mit \n)
+  ziel(res, f) { return true | 'Grund'; },     // optional, läuft vor dem Ausgabevergleich (genauere Begründung)
+  muss: [[/regex/, 'Grund']], nicht: [[/regex/, 'Grund']],  // Code muss / darf nicht enthalten
+  loesung: '…', java: [...], python: [...],    // Musterlösung; Java/Python ohne Endmarken
+  bild(vars, ev, i, alle, x), hud(vars, ev),   // optional, sonst die der Szene; x.fall, x.quelle (Zeilen des eigenen Codes)
+  tipp, erklaerung, material: { lang, titel, code: [...] }
+}
+```
+
+Allgemeine Bilder für eigenen Code: Küstenflug rechnet die Nase aus der Höhenänderung, die Villa zeichnet Objekte aus den
+Schnappschüssen des Interpreters (`objektBild`: Villa-Objekte als Villen, Zimmer in ihrer Liste als Räume, andere Objekte als Personen,
+unerreichbare Objekte werden abgerissen), die Fabrik zeichnet Sequenzdiagramme aus `ruf`/`rueck`-Ereignissen (`seqBild`, loop/opt aus
+der Blockstruktur des Codes).
+
+### OOP im Pseudocode (`js/pseudo.js`)
+
+```
+KLASSE Villa [ERBT VON Haus]
+  - adresse: Text                 - privat, # geschützt, + öffentlich, optional <- Startwert
+  STATISCH anzahl <- 0
+  KONSTRUKTOR Villa(adresse: Text)
+    DIESES.adresse <- adresse
+  ENDE KONSTRUKTOR
+  + METHODE beschreibung(): Text
+    GIB ZURÜCK adresse            Attribute auch ohne DIESES
+  ENDE METHODE
+ENDE KLASSE
+METHODE Lager.reservieren(t) … ENDE METHODE     außerhalb: hängt die Methode an die Klasse
+v <- NEU Villa("Ocean Drive 1")   v.beschreibung()   v <- NICHTS   OBERKLASSE(…)
+```
+
+Schlüsselwörter der Objekte nur in Großschreibung, Klassennamen exakt (`zimmer` ist nicht `Zimmer`). Privater Zugriff von außen,
+Aufruf an NICHTS, Klasse ohne NEU und Methode ohne Objekt haben eigene Fehlermeldungen. `FÜR i VON 1 BIS 0` läuft wie in Java und
+Python kein Mal, abwärts nur mit `ABWÄRTS` oder `SCHRITT -1`. Ereignisse tragen `ruf { von, an, methode, args, ctor, zeile }` und
+`rueck { von, an, methode, wert, ctor }`.
+
 ## Stage-Player (4 Zonen)
 
 1. **Bühne:** Canvas 960×540 (skaliert, scharf bei hoher Pixeldichte). Darunter eine Leiste mit Meldung und Live-Werten und, falls die Szene eines liefert, ein UML-Block. Nichts liegt über dem Bild.
-   Knöpfe: Zum Anfang, Zurück, Abspielen/Pause, Weiter, Tempo (0,5× bis 3×). `prefers-reduced-motion`: keine Dauerbewegung.
+   Knöpfe: Zum Anfang, Zurück, Abspielen/Pause, Weiter, Tempo (0,15× bis 3×, Start 0,5×). `prefers-reduced-motion`: keine Dauerbewegung.
+   Gegen das Springen bekommen Leiste (Meldung und HUD), Variablen, Ausgabe und Doppelspur vorab die größte Höhe aller Schritte als Mindesthöhe.
 2. **Doppelspur:** „Im Bild“ (Metapher) und „Im Beruf und in der IHK-Prüfung“ (Fachbedeutung, Alltag, Prüfungsfalle).
 3. **Code:** Pseudocode mit Zeilenmarke und Variablen, daneben Tabs Java und Python. Die zum Schritt gehörenden Zeilen leuchten mit.
-4. **Mini-Challenge:** Lücken (Auswahl) im Pseudocode oder Auswahl in der Szene. Der Versuch läuft auf der Bühne.
-   Bestanden: `P.sim[szenenId] = true` im selben Speicher wie der übrige Fortschritt (`codelernen.v1`).
+   Über den Zonen die Phasen-Leiste (Beispiel, Aufgabe 1, Aufgabe 2, Mini-Challenge, bestandene mit ✓). In den Aufgaben ersetzt das
+   Aufgaben-Panel Zone 3: Text, Editor mit Zeilennummern und Zeilenmarke, Vorschläge, Fall-Auswahl, Ausführen/Prüfen, Variablen, Ausgabe, Vergleich.
+4. **Mini-Challenge:** Lücken (eintippen oder aus der Liste wählen) im Pseudocode oder Auswahl in der Szene. Der Versuch läuft auf der Bühne.
+   Bestanden: `P.simTeil[id].c`; sind alle Teile bestanden, `P.sim[szenenId] = true` im selben Speicher wie der übrige Fortschritt (`codelernen.v1`).
 
 ## Dateien
 
@@ -104,13 +160,19 @@ node tools/code-lernen/spielwiese-check.js   # JAVAC, JAVA, PYTHON setzen
 
 Führt jede Szene aus (Pseudocode endet ohne Fehler, Endmarken zeigen auf echte Zeilen), prüft jede Challenge (Lösung besteht, jede falsche
 Auswahl fällt durch), übersetzt Java, führt Java und Python aus und vergleicht die Ausgabe mit dem Pseudocode.
+Aufgaben: Gerüst fällt durch, Lösung besteht jeden Fall und lässt sich aus Gerüst und Vorschlägen bauen, jeder Vorschlag läuft
+ohne Absturz von Prüfung und Bild, Java und Python der Musterlösung geben je Fall (stdin, Ersetzungen) dasselbe aus wie der Pseudocode.
 
 Layout-Regeln, die beim Bau weiterer Szenen gelten:
 
 - Zweispaltig erst ab 980 px Inhaltsbreite (Container-Query, nicht Fensterbreite: die Seitenleiste frisst 290 px).
 - Links kleben Bühne und Doppelspur, solange beide ins Fenster passen; sonst klebt nur die Bühne, damit die Vorschau
   einer Auswahl sichtbar bleibt. Einspaltig gibt es stattdessen „Zur Bühne ↑“ und „Zur Aufgabe ↓“.
-- Lückentext: Ergebnis sofort, die Bühne spielt den Versuch parallel mit mindestens 2× Tempo.
+- Lückentext und Aufgaben: Ergebnis sofort, die Bühne spielt den Versuch parallel im eingestellten Tempo.
+- Jede Aufgabe hat genau eine bestehende Kombination aus den Vorschlägen; falsche Vorschläge zeigen typische Fehler
+  (Grenzwert, ODER statt UND, Klasse statt Objekt, Stapel statt Warteschlange) mit eigener Begründung.
+- Bühnentexte (Banner, Beschriftungen) dürfen nichts verdecken: Sequenzdiagramme halten unten Platz für das Ergebnisbanner frei,
+  Linien zu weiter entfernten Figuren laufen im Bogen.
 
 ## Vor dem Livegang
 

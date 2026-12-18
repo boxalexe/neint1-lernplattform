@@ -119,13 +119,14 @@
     if (a.anzahl !== undefined) text(ctx, String(a.anzahl), a.x, 176, '#13202c', 14, '700', true);
     ctx.restore();
   }
-  function rahmen(ctx, t, art, zeit) {
+  function rahmen(ctx, t, art, zeit, y) {
     if (!t) return;
+    const by = y === undefined ? 120 : y;
     const blink = art === 'warn' ? 0.55 + 0.45 * Math.abs(Math.sin(zeit * 4)) : 1, col = art === 'warn' ? '230,50,70' : '30,170,90';
     ctx.strokeStyle = 'rgba(' + col + ',' + blink + ')'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
     ctx.font = '600 17px ' + MONO; const w = ctx.measureText(t).width + 28;
-    ctx.fillStyle = 'rgba(' + col + ',.94)'; ctx.fillRect(W / 2 - w / 2, 120, w, 30);
-    text(ctx, t, W / 2 - w / 2 + 14, 141, '#fff', 17, '600');
+    ctx.fillStyle = 'rgba(' + col + ',.94)'; ctx.fillRect(W / 2 - w / 2, by, w, 30);
+    text(ctx, t, W / 2 - w / 2 + 14, by + 21, '#fff', 17, '600');
   }
 
   /* ---------- Sequenzdiagramm: Stationen als Lebenslinien ---------- */
@@ -137,14 +138,15 @@
     else if (art === 'zahlung') { ctx.strokeRect(x - 12, y - 8, 24, 16); ctx.fillRect(x - 12, y - 4, 24, 4); }
     else { ctx.strokeRect(x - 12, y - 6, 16, 12); ctx.strokeRect(x + 4, y - 2, 8, 8); ctx.beginPath(); ctx.arc(x - 6, y + 9, 3, 0, Math.PI * 2); ctx.arc(x + 8, y + 9, 3, 0, Math.PI * 2); ctx.fill(); }
   }
-  function sequenz(ctx, s, t) {
+  // unten: Platz, den ein Ergebnisbanner unter dem Diagramm braucht (sonst läge es auf Pfeilen und Fragmenten)
+  function sequenz(ctx, s, t, unten) {
     ctx.fillStyle = '#f5f7fa'; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(43,111,214,.08)'; ctx.lineWidth = 1;
     for (let x = 0; x < W; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     for (let y = 0; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
     // Nachrichten, mit denen ein Fragment beginnt, bekommen Vorlauf, damit Kopf und Bedingung nicht auf der Beschriftung liegen
     const VOR = 20, start = new Set((s.fragmente || []).map((f) => f.von)), vorlauf = s.nachrichten.filter((m, k) => start.has(k)).length * VOR;
-    const n = s.teilnehmer.length, xs = {}, top = 22, kopf = 52, y0 = top + kopf + 26, dy = Math.min(34, (H - y0 - 16 - vorlauf) / Math.max(1, s.nachrichten.length));
+    const n = s.teilnehmer.length, xs = {}, top = 22, kopf = 52, y0 = top + kopf + 26, dy = Math.min(34, (H - y0 - (unten || 16) - vorlauf) / Math.max(1, s.nachrichten.length));
     s.teilnehmer.forEach((p, k) => {
       const x = 90 + k * ((W - 180) / Math.max(1, n - 1)); xs[p.id] = x;
       ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 64, top, 128, kopf); ctx.strokeStyle = '#13202c'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 64, top, 128, kopf);
@@ -191,7 +193,12 @@
 
   function zeichne(ctx, zIn, t) {
     const z = Object.assign({}, DEF, zIn);
-    if (z.ansicht === 'sequenz' && z.seq) { sequenz(ctx, z.seq, t); rahmen(ctx, z.warn, 'warn', t); if (!z.warn) rahmen(ctx, z.ok, 'ok', t); return; }
+    if (z.ansicht === 'sequenz' && z.seq) {
+      const banner = !!(z.warn || z.ok || z.seq.banner); // seq.banner: Platz immer freihalten, damit die Pfeile am Ende nicht rücken
+      sequenz(ctx, z.seq, t, banner ? 62 : 16);
+      rahmen(ctx, z.warn, 'warn', t, H - 46); if (!z.warn) rahmen(ctx, z.ok, 'ok', t, H - 46);
+      return;
+    }
     halle(ctx, t);
     for (const a of z.ablagen) ablage(ctx, a);
     band(ctx, t, z.laeuft);

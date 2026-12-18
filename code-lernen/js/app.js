@@ -18,7 +18,7 @@
 
   /* ---------- Fortschritt ---------- */
   const KEY = 'codelernen.v1';
-  let P = { done: {}, task: {}, quiz: {}, sim: {}, theme: 'dark', font: 100, last: null };
+  let P = { done: {}, task: {}, quiz: {}, sim: {}, simTeil: {}, theme: 'dark', font: 100, last: null };
   try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* ohne Speicher läuft alles trotzdem */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* egal */ } };
 
@@ -887,7 +887,7 @@
     $('#fminus').addEventListener('click', () => { P.font = Math.max(80, P.font - 10); save(); applyPrefs(); });
     $('#menu').addEventListener('click', () => drawer(!$('#side').classList.contains('open')));
     $('#shade').addEventListener('click', () => drawer(false));
-    const reset = () => { if (confirm('Wirklich den gesamten Lernfortschritt auf diesem Gerät löschen?')) { P.done = {}; P.task = {}; P.quiz = {}; P.sim = {}; P.last = null; save(); route(true); } };
+    const reset = () => { if (confirm('Wirklich den gesamten Lernfortschritt auf diesem Gerät löschen?')) { P.done = {}; P.task = {}; P.quiz = {}; P.sim = {}; P.simTeil = {}; P.last = null; save(); route(true); } };
     $('#reset').addEventListener('click', reset);
     // auf dem Handy steht der Knopf im Kursmenü (die Kopfleiste ist dort zu schmal)
     $('#nav').addEventListener('click', (e) => { if (e.target.closest('.nav-reset')) reset(); });

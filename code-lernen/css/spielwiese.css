@@ -107,7 +107,7 @@
 .sw-z4 h2 { margin: 12px 0 6px; padding: 0; border: 0; color: var(--sw-b); font-size: 1.05rem; }
 .sw-frage p { margin: .3em 0 .6em; }
 .sw-fill { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--th-line); border-radius: var(--r); background: var(--th-bg); color: var(--th-fg); font: .84rem/1.7 var(--mono); white-space: pre-wrap; overflow-x: auto; }
-.sw-fill select { padding: 0 2px; border: 1px solid var(--th-kw); border-radius: var(--r); background: var(--th-bg2); color: var(--th-kw); font: inherit; }
+.sw-fill .sw-gap { padding: 0 4px; border: 1px solid var(--th-kw); border-radius: var(--r); background: var(--th-bg2); color: var(--th-kw); font: inherit; }
 .sw-opts { display: grid; gap: 8px; margin: 8px 0; }
 .sw-opt { text-align: left; font-size: .92rem; } .sw-opt code { background: transparent; }
 .sw-opt.on { border-color: var(--sw-b); background: color-mix(in srgb, var(--sw-b) 12%, transparent); color: var(--text); }
@@ -116,6 +116,54 @@
 .sw-reihe { min-height: 2.6em; margin: 6px 0; padding: 8px 10px 8px 34px; border: 1px dashed var(--border); font: .86rem var(--mono); }
 .sw-cbtn { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
 .sw-fb:empty { display: none; }
+
+/* Phasen: Beispiel → Aufgaben → Mini-Challenge */
+.sw-stand { color: var(--muted); font: .8rem var(--mono); }
+.sw-phasen { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; scroll-margin-top: 70px; }
+.sw-phasen button { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font: .84rem var(--mono); text-align: left; }
+.sw-phasen small { color: var(--muted); font: .78rem var(--ui); }
+.sw-pn { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid currentColor; border-radius: 50%; font-size: .74rem; }
+.sw-pok { display: none; color: var(--green); }
+.sw-phasen button.ok .sw-pok { display: inline; }
+.sw-phasen button.on { border-color: var(--sw-ac); background: color-mix(in srgb, var(--sw-ac) 14%, transparent); color: var(--text); }
+.sw-phasen button.on .sw-pn { border-color: var(--sw-ac); color: var(--sw-ac); }
+.sw-weiter { display: flex; justify-content: flex-end; padding: 10px 12px; border-top: 1px solid var(--th-line); }
+.sw-za .sw-weiter { margin: 12px -16px -14px; border-top-color: var(--border); }
+
+/* Aufgabe: Text, Editor mit Vorschlägen, Ergebnis, Vergleich */
+.sw-za { padding: 2px 16px 14px; border-color: var(--sw-b); container-type: inline-size; }
+.sw-za h2 { margin: 12px 0 6px; padding: 0; border: 0; color: var(--sw-b); font-size: 1.05rem; }
+.sw-atext p { margin: .3em 0 .6em; }
+.sw-material, .sw-edbox, .sw-vergleich { overflow: hidden; border: 1px solid var(--th-line); border-radius: var(--r); background: var(--th-bg); color: var(--th-fg); }
+.sw-material { margin: 8px 0; } .sw-mc { max-height: 280px; overflow: auto; }
+.sw-material .cb-table, .sw-vergleich .cb-table { font-size: .82rem; }
+.sw-arbeit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 10px 0 4px; }
+@container (min-width: 620px) { .sw-arbeit { grid-template-columns: minmax(0, 1fr) 230px; align-items: start; } }
+.sw-ed { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.sw-ed:focus-within { box-shadow: 0 0 0 2px var(--th-kw) inset; }
+.sw-ed-gut { overflow: hidden; padding: 8px 6px 8px 10px; border-right: 1px solid var(--th-line); color: var(--th-com); font: .86rem/1.6 var(--mono); text-align: right; user-select: none; }
+.sw-ed-gut span { display: block; }
+.sw-ed-gut::after { content: ''; display: block; height: 40px; } /* Platz für die waagrechte Bildlaufleiste des Textfelds */
+.sw-ed-gut .cur { color: var(--th-kw); font-weight: 700; } .sw-ed-gut .err { color: var(--red); font-weight: 700; }
+.sw-ed-feld { position: relative; min-width: 0; }
+.sw-ed-bar { position: absolute; top: 0; right: 0; left: 0; background: var(--th-hl-strong); pointer-events: none; }
+.sw-ed-bar.err { background: rgba(232, 75, 60, .3); }
+.sw-ed textarea { position: relative; display: block; width: 100%; margin: 0; padding: 8px 10px; border: 0; border-radius: 0; background: transparent; color: var(--th-fg); font: .86rem/1.6 var(--mono); white-space: pre; tab-size: 2; resize: vertical; outline: none; overflow: auto; }
+.sw-vor { border: 1px solid var(--border); border-radius: var(--r); padding: 6px 10px 10px; background: var(--panel-2); }
+.sw-vor summary { cursor: pointer; color: var(--sw-b); font: 500 .76rem var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+.sw-vor p { margin: 6px 0; }
+.sw-vlist { display: flex; flex-direction: column; gap: 6px; }
+.sw-vlist button { padding: 5px 8px; text-align: left; font-size: .8rem; }
+.sw-vlist code { background: transparent; white-space: pre-wrap; }
+.sw-vlist span { display: block; color: var(--muted); font-size: .74rem; }
+.sw-abtn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.sw-afall { display: flex; align-items: center; gap: 6px; color: var(--muted); font: .8rem var(--mono); }
+.sw-afall select { padding: 3px 6px; border: 1px solid var(--border); border-radius: var(--r); background: var(--panel-2); color: var(--text); font: .8rem var(--mono); }
+.sw-afb:empty { display: none; }
+.sw-faelle { margin: 6px 0 0; padding-left: 1.1em; list-style: none; }
+.sw-faelle li.ok { color: var(--green); } .sw-faelle li.bad { color: #ff8f84; }
+.sw-za .sw-side { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--th-line); border-radius: var(--r); background: var(--th-bg); color: var(--th-fg); }
+.sw-vergleich { margin-top: 10px; } .sw-vc { max-height: 320px; overflow: auto; }
 
 /* schmal oder niedrig: alles untereinander, nichts klebt. Maßgeblich ist die Breite des Inhalts, nicht des Fensters (Seitenleiste) */
 .sw-stage { container-type: inline-size; }

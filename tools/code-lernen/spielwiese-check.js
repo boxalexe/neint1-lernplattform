@@ -4,6 +4,8 @@
 // - Endmarken (@3) in Java und Python zeigen auf echte Pseudocode-Zeilen, jede ausgeführte Zeile hat eine Entsprechung
 // - Java wird übersetzt und ausgeführt, Python ausgeführt; beide Ausgaben stimmen mit dem Pseudocode überein (je Fall)
 // - bild() und hud() laufen für jeden Schritt ohne Ausnahme
+// - Aufgaben: Gerüst besteht nicht, Lösung besteht alle Fälle und lässt sich aus Gerüst und Vorschlägen bauen,
+//   Java und Python der Musterlösung geben je Fall (Eingaben über stdin) dasselbe aus wie der Pseudocode
 // - Challenges: Lösung besteht, jede andere Lückenkombination fällt durch (sonst Hinweis), genau eine richtige Wahl
 // Compiler: JAVAC, JAVA, PYTHON aus der Umgebung, sonst javac, java, python aus dem PATH. Fehlt einer, steht NOT RUN da.
 const fs = require('fs'), path = require('path'), os = require('os'), vm = require('vm'), cp = require('child_process');
@@ -33,7 +35,8 @@ function lauf(cmd, args, opt) {
 }
 const JAVAC = process.env.JAVAC || 'javac', JAVA = process.env.JAVA || 'java', PY = process.env.PYTHON || 'python';
 let javaDa = true, pyDa = true;
-function java(name, lines) {
+// stdins: eine Eingabe je Fall; Ergebnis { out } bzw. { outs } bei mehreren Eingaben
+function java(name, lines, stdins) {
   if (!javaDa) return null;
   const src = SW.zeilen(lines).map((l) => l.t).join('\n') + '\n', cls = (src.match(/public class (\w+)/) || [])[1];
   if (!cls) return { fehler: 'keine public class' };
@@ -42,17 +45,94 @@ function java(name, lines) {
   const c = lauf(JAVAC, ['-encoding', 'UTF-8', '-Xlint:none', '-d', dir, path.join(dir, cls + '.java')]);
   if (c.nicht) { javaDa = false; console.log('NOT RUN Java: ' + JAVAC + ' nicht gefunden (JAVAC setzen)'); return null; }
   if (c.code !== 0) return { fehler: 'javac: ' + c.err.trim().split('\n').slice(0, 4).join(' | ') };
-  const r = lauf(JAVA, ['-Dstdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', dir, cls]);
-  if (r.nicht) { javaDa = false; console.log('NOT RUN Java: ' + JAVA + ' nicht gefunden (JAVA setzen)'); return null; }
-  return r.code === 0 ? { out: r.out } : { fehler: 'java: ' + r.err.trim().split('\n')[0] };
+  const outs = [];
+  for (const input of stdins || ['']) {
+    const r = lauf(JAVA, ['-Dstdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', dir, cls], { input });
+    if (r.nicht) { javaDa = false; console.log('NOT RUN Java: ' + JAVA + ' nicht gefunden (JAVA setzen)'); return null; }
+    if (r.code !== 0) return { fehler: 'java: ' + r.err.trim().split('\n')[0] };
+    outs.push(r.out);
+  }
+  return { out: outs[0], outs };
 }
-function python(name, lines) {
+function python(name, lines, stdins) {
   if (!pyDa) return null;
   const f = path.join(tmp, name + '.py');
   fs.writeFileSync(f, SW.zeilen(lines).map((l) => l.t).join('\n') + '\n');
-  const r = lauf(PY, ['-X', 'utf8', f], { env: Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8' }) });
-  if (r.nicht) { pyDa = false; console.log('NOT RUN Python: ' + PY + ' nicht gefunden (PYTHON setzen)'); return null; }
-  return r.code === 0 ? { out: r.out } : { fehler: 'python: ' + r.err.trim().split('\n').slice(-1)[0] };
+  const outs = [];
+  for (const input of stdins || ['']) {
+    const r = lauf(PY, ['-X', 'utf8', f], { input, env: Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8' }) });
+    if (r.nicht) { pyDa = false; console.log('NOT RUN Python: ' + PY + ' nicht gefunden (PYTHON setzen)'); return null; }
+    if (r.code !== 0) return { fehler: 'python: ' + r.err.trim().split('\n').slice(-1)[0] };
+    outs.push(r.out);
+  }
+  return { out: outs[0], outs };
+}
+
+// Bild und HUD für alle Schritte eines Laufs (eigener Code der Lernenden, darum mit versuch: true)
+function bildLaeuft(s, a, r, f, wo, src) {
+  const bild = a.bild || s.bild, hud = a.hud || s.hud;
+  const evs = r.events, ende = r.error && /Endlosschleife/.test(r.error.msg);
+  try {
+    const quelle = (src || '').split('\n'), x = (e) => ({ versuch: true, endlos: ende, fall: f, aufgabe: a, quelle, zeile: e ? (quelle[e.line] || '').trim() : '' });
+    bild.call(s, {}, null, -1, [], x());
+    hud && hud.call(s, {}, null, x());
+    evs.forEach((e, i) => { const vars = SW.varsVon(e); bild.call(s, vars, e, i, evs, x(e)); if (hud) hud.call(s, vars, e, x(e)); });
+  } catch (e) { bad(wo + ': bild/hud wirft ' + e.message); }
+}
+function pruefeAufgabe(s, a, wo) {
+  for (const k of ['titel', 'text', 'geruest', 'loesung', 'tipp', 'erklaerung']) if (!a[k]) bad(wo + ': ' + k + ' fehlt');
+  if (!a.java || !a.python) bad(wo + ': Musterlösung in Java/Python fehlt');
+  const fs_ = a.faelle || [];
+  if (!fs_.length) bad(wo + ': keine Fälle');
+  if (fs_.length && fs_.every((f) => f.aus === undefined) && !a.ziel) bad(wo + ': Fälle ohne erwartete Ausgabe und ohne ziel()');
+  const g = SW.pruefeAufgabe(a, a.geruest);
+  if (g.offen === undefined) bad(wo + ': Gerüst enthält kein ...');
+  if (g.ok) bad(wo + ': das Gerüst besteht schon');
+  const l = SW.pruefeAufgabe(a, a.loesung);
+  if (l.offen !== undefined) bad(wo + ': Lösung enthält noch ... (Zeile ' + (l.offen + 1) + ')');
+  else if (!l.ok) for (const x of l.laeufe.filter((y) => !y.ok)) bad(wo + ' [' + x.f.name + ']: Lösung besteht nicht: ' + x.grund);
+  // Lässt sich die Lösung aus Gerüst und Vorschlägen zusammensetzen? (sonst passt das Gerüst nicht zur Lösung)
+  const gz = a.geruest.split('\n'), lz = a.loesung.split('\n'), vs = (a.vorschlaege || []).map((v) => (typeof v === 'string' ? v : v.t));
+  if (vs.length) {
+    if (gz.length !== lz.length) warn(wo + ': Gerüst und Lösung haben verschieden viele Zeilen, Vorschläge nicht prüfbar');
+    else gz.forEach((z, k) => {
+      if (!z.includes('...')) { if (z !== lz[k]) warn(wo + ': Gerüstzeile ' + (k + 1) + ' weicht von der Lösung ab'); return; }
+      if (!vs.some((v) => z.replace('...', v) === lz[k] || (z.trim() === '...' && v === lz[k].trim()))) warn(wo + ': Lösungszeile ' + (k + 1) + ' „' + lz[k].trim() + '“ steht in keinem Vorschlag');
+    });
+    // jeder Vorschlag soll irgendwo einsetzbar sein, ohne dass der Code bricht (falsche Vorschläge dürfen durchfallen)
+    for (const v of vs) {
+      const k = gz.findIndex((z) => z.includes('...'));
+      if (k < 0) continue;
+      const code = lz.map((z, n) => (gz[n].includes('...') ? gz[n].replace('...', v) : z)).join('\n');
+      try { SW.pruefeAufgabe(a, code); } catch (e) { bad(wo + ': Vorschlag „' + v + '“ lässt die Prüfung abstürzen: ' + e.message); }
+      // auch falscher Code muss sich zeichnen lassen (Fehler, Endlosschleife, fremde Objekte)
+      const l0 = SW.laufeAufgabe(a, code, fs_[0]);
+      if (l0.r) bildLaeuft(s, a, l0.r, fs_[0], wo + ' mit Vorschlag „' + v + '“', l0.src);
+    }
+  }
+  // Bild und HUD mit der Lösung und mit dem Gerüst (leeres Bild)
+  for (const f of fs_) {
+    const lauf = SW.laufeAufgabe(a, a.loesung, f);
+    if (lauf.r) bildLaeuft(s, a, lauf.r, f, wo + ' [' + f.name + ']', lauf.src);
+  }
+  // Java/Python der Musterlösung gegen den Pseudocode der Lösung, je Fall mit stdin
+  if (!a.java || !a.python || l.offen !== undefined) return;
+  const soll = fs_.map((f) => { const r = SW.laufeAufgabe(a, a.loesung, f).r; return r ? norm(r.output) : ''; });
+  // Fälle mit gleichen Ersetzungen teilen sich ein übersetztes Programm, die Eingaben kommen über stdin
+  const gruppen = {};
+  fs_.forEach((f, k) => { const g = JSON.stringify(f.ersetze || []); (gruppen[g] = gruppen[g] || []).push(k); });
+  Object.entries(gruppen).forEach(([g, ks], gi) => {
+    const ers = JSON.parse(g), e = (l) => ers.reduce((t, [x, y]) => t.split(x).join(y), l);
+    for (const [x] of ers) for (const lang of ['java', 'python']) if (!a[lang].some((l) => l.includes(x))) bad(wo + ' ' + lang + ': Ersetzung „' + x + '“ findet keine Zeile');
+    const stdins = ks.map((k) => (fs_[k].eingaben || []).join('\n') + '\n');
+    const name = (s.id + '_' + wo.replace(/^.*Aufgabe /, 'a') + '_' + gi).replace(/\W/g, '_');
+    const j = java(name, a.java.map(e), stdins), p = python(name, a.python.map(e), stdins);
+    for (const [lang, r] of [['Java', j], ['Python', p]]) {
+      if (!r) continue;
+      if (r.fehler) { bad(wo + ' ' + lang + ': ' + r.fehler); continue; }
+      r.outs.forEach((o, n) => { const k = ks[n]; if (norm(o) !== soll[k]) bad(wo + ' [' + fs_[k].name + '] ' + lang + ' gibt aus:\n' + norm(o) + '\n  erwartet:\n' + soll[k]); });
+    }
+  });
 }
 
 const M = A.spielwiese, lektionen = new Set(A.tracks.flatMap((t) => A.lessons(t).map((l) => l.id)));
@@ -91,6 +171,8 @@ for (const s of Object.values(SW.szenen)) {
     if (j && j.fehler) bad(wf + ' Java: ' + j.fehler); else if (j && norm(j.out) !== soll) bad(wf + ' Java gibt aus:\n' + norm(j.out) + '\n  erwartet:\n' + soll);
     if (p && p.fehler) bad(wf + ' Python: ' + p.fehler); else if (p && norm(p.out) !== soll) bad(wf + ' Python gibt aus:\n' + norm(p.out) + '\n  erwartet:\n' + soll);
   });
+  (s.aufgaben || []).forEach((a, ak) => pruefeAufgabe(s, a, w + ' Aufgabe ' + (ak + 1)));
+  if (!(s.aufgaben || []).length) warn(w + ': keine Aufgaben');
   const c = s.challenge;
   if (!c) warn(w + ': keine Challenge');
   else if (c.typ === 'luecke') {

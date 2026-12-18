@@ -28,6 +28,8 @@ t('Verschachteltes WIEDERHOLE', 'i <- 0\nk <- 0\nWIEDERHOLE\n  j <- 0\n  WIEDERH
 t('Tabs als Einrückung', 'n <- 0\nWIEDERHOLE\n\tn <- n + 1\nSOLANGE n < 4\nAUSGABE n', '4');
 t('FÜR', 's <- 0\nFÜR i VON 1 BIS 5\n  s <- s + i\nENDE FÜR\nAUSGABE s', '15');
 t('FUER rückwärts', 'FUER i VON 3 BIS 1 SCHRITT -1\n AUSGABE i\nENDE FUER', '3\n2\n1');
+t('FÜR läuft nicht, wenn VON über BIS liegt', 'n <- 0\nFÜR i VON 1 BIS 0\n  n <- n + 1\nENDE FÜR\nAUSGABE n', '0');
+t('FÜR ABWÄRTS', 's <- ""\nFÜR i VON 3 ABWÄRTS BIS 1\n  s <- s + i\nENDE FÜR\nAUSGABE s', '321');
 t('FÜR JEDES', 'zahlen <- [4, 8, 15]\nsumme <- 0\nFÜR JEDES z IN zahlen\n  summe <- summe + z\nENDE FÜR\nAUSGABE summe, LÄNGE(zahlen)', '27 3');
 t('Liste ändern', 'l <- [1,2,3]\nl[1] <- 20\nANHÄNGEN(l, 4)\nAUSGABE l', '[1, 20, 3, 4]');
 t('Funktion', 'FUNKTION quadrat(x)\n  GIB ZURÜCK x * x\nENDE FUNKTION\nAUSGABE quadrat(7)', '49');
@@ -52,6 +54,34 @@ t('L8A Solange', 'START\nSETZE i = 1\nSOLANGE i <= 3 WIEDERHOLE\n  SCHREIBE i\n 
 t('L8A Für', 'FÜR i VON 2 BIS 10 SCHRITT 2 WIEDERHOLE\n  SCHREIBE i\nENDE FÜR', '2\n4\n6\n8\n10');
 t('L8A Methode', 'METHODE gehalt(grund, bonus)\n  WENN bonus >= 0 DANN\n    RÜCKGABE grund + bonus\n  SONST\n    RÜCKGABE grund\n  ENDE WENN\nENDE METHODE\nSCHREIBE gehalt(3000, 500)', '3500');
 t('L8A Lies', 'LIES x\nSCHREIBE x * 2', '14', { inputs: ['7'] });
+
+// Objekte: Klasse, NEU, Attribute, Methoden, Kapselung, Vererbung, statisch, NICHTS
+const VILLA = 'KLASSE Villa\n  - adresse: Text\n  - zimmer: Ganzzahl\n  KONSTRUKTOR(a, z)\n    DIESES.adresse <- a\n    DIESES.zimmer <- z\n  ENDE KONSTRUKTOR\n  METHODE beschreibung()\n    GIB ZURÜCK adresse + ": " + zimmer + " Zimmer"\n  ENDE METHODE\n  METHODE anbauen()\n    zimmer <- zimmer + 1\n  ENDE METHODE\nENDE KLASSE\n';
+t('Objekt mit Konstruktor', VILLA + 'v <- NEU Villa("Ocean Drive 1", 8)\nv.anbauen()\nAUSGABE v.beschreibung()', 'Ocean Drive 1: 9 Zimmer');
+t('Zwei Objekte, eigene Werte', VILLA + 'a <- NEU Villa("A", 2)\nb <- NEU Villa("B", 5)\na.anbauen()\nAUSGABE a.beschreibung(), b.beschreibung()', 'A: 3 Zimmer B: 5 Zimmer');
+t('Verweis statt Kopie', VILLA + 'a <- NEU Villa("A", 2)\nc <- a\nc.anbauen()\nAUSGABE a.beschreibung(), a = c', 'A: 3 Zimmer WAHR');
+t('Gleiche Werte, anderes Objekt', VILLA + 'a <- NEU Villa("A", 2)\nb <- NEU Villa("A", 2)\nAUSGABE a = b', 'FALSCH');
+t('Ohne Konstruktor der Reihe nach', 'KLASSE Punkt\n  x\n  y <- 0\nENDE KLASSE\np <- NEU Punkt(3, 4)\nq <- NEU Punkt()\nAUSGABE p.x + p.y, q.y, q.x', '7 0 NICHTS');
+t('Öffentlich von außen', 'KLASSE Punkt\n  + x\nENDE KLASSE\np <- NEU Punkt(1)\np.x <- 5\nAUSGABE p.x', '5');
+t('Privat von außen', VILLA + 'v <- NEU Villa("A", 2)\nAUSGABE v.zimmer', 'FEHLER: „zimmer“ ist in Villa privat (-). Von außen kommt man nur über eine Methode der Klasse heran (Kapselung; Java meldet das schon beim Übersetzen)');
+t('NICHTS aufrufen', VILLA + 'v <- NEU Villa("A", 2)\nv <- NICHTS\nAUSGABE v.beschreibung()', 'FEHLER: v zeigt auf NICHTS, also gibt es kein Objekt für „beschreibung()“ (in Java eine NullPointerException)');
+t('NICHTS vergleichen', VILLA + 'v <- NICHTS\nWENN v = NICHTS DANN\n  AUSGABE "leer"\nENDE WENN', 'leer');
+t('Statisch zählt alle', 'KLASSE Villa\n  STATISCH anzahl <- 0\n  - name\n  KONSTRUKTOR(n)\n    name <- n\n    anzahl <- anzahl + 1\n  ENDE KONSTRUKTOR\nENDE KLASSE\na <- NEU Villa("A")\nb <- NEU Villa("B")\nAUSGABE Villa.anzahl', '2');
+t('Vererbung und Überschreiben', 'KLASSE Haus\n  # name\n  KONSTRUKTOR(n)\n    name <- n\n  ENDE KONSTRUKTOR\n  METHODE miete()\n    GIB ZURÜCK 1000\n  ENDE METHODE\n  METHODE info()\n    GIB ZURÜCK name + " " + miete()\n  ENDE METHODE\nENDE KLASSE\nKLASSE Strandhaus ERBT VON Haus\n  KONSTRUKTOR(n)\n    OBERKLASSE(n)\n  ENDE KONSTRUKTOR\n  METHODE miete()\n    GIB ZURÜCK 2500\n  ENDE METHODE\nENDE KLASSE\nhaeuser <- [NEU Haus("H"), NEU Strandhaus("S")]\nFÜR JEDES h IN haeuser\n  AUSGABE h.info()\nENDE FÜR', 'H 1000\nS 2500');
+t('UML-Signaturen nur Deklaration', 'KLASSE Villa\n  - adresse: Text\n  + Villa(adresse: Text)\n  + beschreibung(): Text\nENDE KLASSE\nv <- NEU Villa("Bay 3")\nAUSGABE v', 'Villa#1');
+t('Methode außerhalb der Klasse', 'KLASSE Lager\n  bestand <- 2\nENDE KLASSE\nMETHODE Lager.nimm(n)\n  bestand <- bestand - n\n  GIB ZURÜCK bestand >= 0\nENDE METHODE\nl <- NEU Lager()\nAUSGABE l.nimm(1), l.nimm(5)', 'WAHR FALSCH');
+t('Variable neu bleibt Variable', 'neu <- 3\nnichts <- neu + 1\nAUSGABE nichts', '4');
+t('Klasse fehlt', 'v <- NEU Villa()', 'FEHLER: Die Klasse „Villa“ gibt es nicht. Sie muss vorher mit KLASSE Villa … ENDE KLASSE beschrieben werden');
+t('Methode fehlt', VILLA + 'v <- NEU Villa("A", 2)\nv.abreissen()', 'FEHLER: Die Klasse Villa hat keine Methode „abreissen“');
+{
+  // Aufruf- und Rückkehr-Ereignisse tragen Absender und Empfänger (fürs Sequenzdiagramm)
+  const r = P.run('KLASSE Lager\nENDE KLASSE\nMETHODE Lager.reservieren(t)\n  GIB ZURÜCK WAHR\nENDE METHODE\nKLASSE Shop\n  lager\nENDE KLASSE\nMETHODE Shop.bestellen(t)\n  GIB ZURÜCK lager.reservieren(t)\nENDE METHODE\ns <- NEU Shop(NEU Lager())\nAUSGABE s.bestellen("GPU")');
+  const rufe = r.events.filter((e) => e.ruf).map((e) => (e.ruf.von ? e.ruf.von.obj : 'Hauptprogramm') + '->' + e.ruf.an.obj + '.' + e.ruf.methode);
+  const zur = r.events.filter((e) => e.rueck).map((e) => e.rueck.von.obj + '->' + (e.rueck.an ? e.rueck.an.obj : 'Hauptprogramm') + ':' + JSON.stringify(e.rueck.wert));
+  const soll = 'Hauptprogramm->Shop.bestellen,Shop->Lager.reservieren | Lager->Shop:true,Shop->Hauptprogramm:true';
+  const ist = rufe.join(',') + ' | ' + zur.join(',');
+  if (ist !== soll || r.error) { fail++; console.log('FAIL Sequenz-Ereignisse\n  erwartet:', soll, '\n  erhalten:', ist, r.error ? r.error.msg : ''); } else console.log('ok   Sequenz-Ereignisse');
+}
 
 const r = P.run('x <- 1\nWENN x = 1 DANN\n  x <- 2\nENDE WENN');
 console.log('Ereignisse:', r.events.map((e) => e.line + ':' + e.msg).join(' | '));

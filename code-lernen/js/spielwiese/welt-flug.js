@@ -159,10 +159,12 @@
     const x = W - 58, sk = z.skala;
     ctx.fillStyle = 'rgba(10,14,30,.55)'; ctx.fillRect(x, TOP - 14, 50, GROUND - TOP + 16);
     ctx.strokeStyle = 'rgba(125,252,255,.7)'; ctx.fillStyle = '#bff8ff'; ctx.lineWidth = 1; ctx.font = '12px ' + MONO;
+    const yIst = yAlt(z.alt);
     for (let k = 0; k <= 10; k++) {
       const y = yAlt(k / 10) + 0.5;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (k % 2 ? 6 : 10), y); ctx.stroke();
-      if (k % 2 === 0) ctx.fillText(String(Math.round(sk.max * k / 10)), x + 13, y + 4);
+      // Skalenzahl nur, wenn die Anzeige der aktuellen Höhe sie nicht verdeckt
+      if (k % 2 === 0 && Math.abs(y - yIst) > 22) ctx.fillText(String(Math.round(sk.max * k / 10)), x + 13, y + 4);
     }
     if (z.soll !== null && z.soll !== undefined) { const y = yAlt(z.soll); ctx.fillStyle = '#ff3df0'; ctx.beginPath(); ctx.moveTo(x - 2, y); ctx.lineTo(x - 10, y - 5); ctx.lineTo(x - 10, y + 5); ctx.fill(); }
     const y = yAlt(z.alt);

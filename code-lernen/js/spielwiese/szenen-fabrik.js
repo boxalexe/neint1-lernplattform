@@ -4,6 +4,70 @@
   const SW = g.Spielwiese;
   const euro = (c) => (typeof c === 'number' ? (c / 100).toFixed(2).replace('.', ',') + ' €' : '–');
   const TYP = { GPU: 'gpu', RAM: 'ram', SSD: 'ssd', CPU: 'cpu' };
+  const TYPEN = ['gpu', 'ram', 'ssd', 'cpu', 'board'];
+  // Am Ende einer eigenen Lösung: Stimmt die Ausgabe mit dem Fall überein? Fehler zeigt die Bühne immer an.
+  const endkontrolle = (z, ev, x, gut) => {
+    if (ev && ev.error) { z.ok = ''; z.warn = x && x.endlos ? 'ENDLOSSCHLEIFE' : 'FEHLER IN ZEILE ' + (ev.line + 1); return; }
+    if (!ev || !ev.end || !x || !x.fall || x.fall.aus === undefined) return;
+    if ((ev.out || '').trim() === x.fall.aus) { z.warn = ''; z.ok = gut || 'AUSGABE STIMMT'; } else { z.ok = ''; z.warn = 'AUSGABE WEICHT AB'; }
+  };
+
+  /* ---------- Sequenzdiagramm aus dem echten Ablauf: Aufrufe (ruf) und Rückgaben (rueck) des Interpreters ----------
+   * Fragmente kommen aus dem Code: Ein Aufruf in einem FÜR/SOLANGE-Block liegt im loop, in einem WENN-Block im opt. */
+  const ICON = { Shop: 'shop', Lager: 'lager', Zahlung: 'zahlung', Versand: 'versand' };
+  const MAX_PFEILE = 12;
+  function bloecke(quelle) {
+    const ind = (l) => l.match(/^\s*/)[0].length, res = quelle.map(() => null);
+    quelle.forEach((l, k) => {
+      const t = l.trim(); let m, art = null, text = '';
+      if ((m = /^FÜR\s+JEDES\s+(.+?)\s+IN\s+(.+)$/i.exec(t))) { art = 'loop'; text = '[für jedes ' + m[1] + ' in ' + m[2] + ']'; }
+      else if ((m = /^FÜR\s+(\S+)\s+VON\s+(.+?)\s+(?:ABWÄRTS\s+)?BIS\s+(.+?)(?:\s+SCHRITT.*)?$/i.exec(t))) { art = 'loop'; text = '[' + m[1] + ' = ' + m[2] + ' … ' + m[3] + ']'; }
+      else if ((m = /^SOLANGE\s+(.+)$/i.exec(t))) { art = 'loop'; text = '[' + m[1] + ']'; }
+      else if (/^WIEDERHOLE$/i.test(t)) art = 'loop';
+      else if ((m = /^WENN\s+(.+?)\s+DANN$/i.exec(t))) { art = 'opt'; text = '[' + m[1] + ']'; }
+      if (!art) return;
+      const i0 = ind(l);
+      for (let j = k + 1; j < quelle.length; j++) { if (!quelle[j].trim()) continue; if (ind(quelle[j]) <= i0) break; res[j] = { kopf: k, art, text }; }
+    });
+    return res;
+  }
+  const argText = (w) => (Array.isArray(w) ? (w.length > 3 ? '[…' + w.length + ']' : '[' + w.map(argText).join(', ') + ']') : typeof w === 'string' ? '"' + w + '"' : w === true ? 'WAHR' : w === false ? 'FALSCH' : w === null || w === undefined ? 'NICHTS' : typeof w === 'object' && 'obj' in w ? w.obj + '#' + w.id : String(w));
+  function seqBild(v, ev, i, all, x, teilnehmer) {
+    const tn = (r) => (r ? r.obj + '#' + r.id : 'kunde');
+    const teil = (teilnehmer || [{ id: 'kunde', name: 'Kunde', icon: 'person' }]).map((p) => Object.assign({}, p));
+    const klasse = {}; // Lebenslinie je Objekt; vorgegebene Teilnehmer werden über den Klassennamen zugeordnet
+    const linie = (r) => {
+      if (!r) return 'kunde';
+      const key = tn(r);
+      if (klasse[key]) return klasse[key];
+      const frei = teil.find((p) => p.klasse === r.obj && !p.belegt);
+      if (frei) { frei.belegt = true; klasse[key] = frei.id; return frei.id; }
+      if (teil.length < 6) teil.push({ id: key, name: ':' + r.obj, icon: ICON[r.obj] || 'versand', belegt: true });
+      klasse[key] = teil.length < 6 ? key : teil[teil.length - 1].id;
+      return klasse[key];
+    };
+    const bl = bloecke(x.quelle || []);
+    let msgs = [];
+    for (let k = 0; k <= i && k < all.length; k++) {
+      const e = all[k];
+      if (e.ruf && !e.ruf.ctor) msgs.push({ id: 'm' + k, von: linie(e.ruf.von), an: linie(e.ruf.an), text: e.ruf.methode + '(' + e.ruf.args.map(argText).join(', ') + ')', zeile: e.ruf.zeile });
+      if (e.rueck && !e.rueck.ctor && e.rueck.wert !== null && e.rueck.wert !== undefined) msgs.push({ id: 'm' + k, von: linie(e.rueck.von), an: linie(e.rueck.an), text: argText(e.rueck.wert), antwort: true, zeile: e.line });
+    }
+    // bei langen Abläufen nur die letzten Pfeile, damit nichts übereinander liegt
+    if (msgs.length > MAX_PFEILE) msgs = msgs.slice(msgs.length - MAX_PFEILE);
+    const fragmente = [];
+    msgs.forEach((m, k) => {
+      const b = m.zeile !== undefined ? bl[m.zeile] : null, last = fragmente[fragmente.length - 1];
+      if (!b) return;
+      if (last && last.kopf === b.kopf && last.bis === k - 1) last.bis = k;
+      else fragmente.push({ id: 'f' + b.kopf + '-' + k, kopf: b.kopf, art: b.art, text: b.text, von: k, bis: k });
+    });
+    const aktiv = ev && (ev.ruf || ev.rueck) ? 'm' + i : null;
+    const z = { ansicht: 'sequenz', seq: { teilnehmer: teil, nachrichten: msgs, fragmente, aktiv, banner: true }, warn: '', ok: '' };
+    endkontrolle(z, ev, x, 'BESTELLUNG RICHTIG ABGEWICKELT');
+    return z;
+  }
+  const seqHud = (v, ev) => (ev && ev.ruf && !ev.ruf.ctor ? [['Aufruf', ev.ruf.methode + '(' + ev.ruf.args.map(argText).join(', ') + ')']] : ev && ev.rueck && !ev.rueck.ctor ? [['Antwort', ev.rueck.wert === null ? '–' : argText(ev.rueck.wert)]] : [['betrag', v.betrag !== undefined ? v.betrag + ' ct' : '–']]);
 
   /* ---------- Listen: Auftrag auf dem Band ---------- */
   SW.szene({
@@ -101,6 +165,110 @@
       11: { bild: 'Storno: Das letzte Teil fliegt vom Band in die Kiste.', beruf: '`LETZTES_ENTFERNEN` nimmt das Element heraus **und** gibt es zurück. Danach ist die Liste ein Element kürzer.' },
       13: { bild: 'Die Kasse zieht den Preis wieder ab.', beruf: 'Hin und zurück: angehängt und addiert, dann entfernt und abgezogen. Die Summe passt wieder zum Band.' }
     },
+    aufgaben: [
+      {
+        titel: 'Das teuerste Teil finden',
+        text: 'Die Kasse soll den höchsten Preis im Auftrag finden. Sie merkt sich den ersten Preis und vergleicht dann jeden weiteren damit: Ist er höher, wird er der neue Höchstpreis. Geprüft wird mit vier Listen, auch mit nur einem Teil.',
+        geruest: 'preise <- [54900, 8990, 6490, 29900]\nhoechster <- preise[0]\nFÜR i VON 1 BIS LÄNGE(preise) - 1\n  WENN ... DANN\n    hoechster <- ...\n  ENDE WENN\nENDE FÜR\nAUSGABE "Teuerstes Teil:", hoechster, "Cent"',
+        vorschlaege: ['preise[i] > hoechster', 'preise[i] < hoechster', 'preise[i] > preise[0]', 'preise[i]', 'i'],
+        faelle: [
+          { name: 'Auftrag wie oben', aus: 'Teuerstes Teil: 54900 Cent' },
+          { name: 'Teuerstes ganz hinten', ersetze: [['54900, 8990, 6490, 29900', '8990, 6490, 29900, 54900']], aus: 'Teuerstes Teil: 54900 Cent' },
+          { name: 'Teuerstes in der Mitte', ersetze: [['54900, 8990, 6490, 29900', '6490, 29900, 8990']], aus: 'Teuerstes Teil: 29900 Cent' },
+          { name: 'nur ein Teil', ersetze: [['54900, 8990, 6490, 29900', '6490']], aus: 'Teuerstes Teil: 6490 Cent' }
+        ],
+        muss: [[/^\s*WENN\b/m, 'Der Vergleich gehört in ein `WENN` innerhalb der Schleife.']],
+        loesung: 'preise <- [54900, 8990, 6490, 29900]\nhoechster <- preise[0]\nFÜR i VON 1 BIS LÄNGE(preise) - 1\n  WENN preise[i] > hoechster DANN\n    hoechster <- preise[i]\n  ENDE WENN\nENDE FÜR\nAUSGABE "Teuerstes Teil:", hoechster, "Cent"',
+        java: [
+          'public class Hoechstpreis {',
+          '    public static void main(String[] args) {',
+          '        int[] preise = {54900, 8990, 6490, 29900};',
+          '        int hoechster = preise[0];',
+          '        for (int i = 1; i <= preise.length - 1; i++) {',
+          '            if (preise[i] > hoechster) {',
+          '                hoechster = preise[i];',
+          '            }',
+          '        }',
+          '        System.out.println("Teuerstes Teil: " + hoechster + " Cent");',
+          '    }',
+          '}'
+        ],
+        python: [
+          'preise = [54900, 8990, 6490, 29900]',
+          'hoechster = preise[0]',
+          'for i in range(1, len(preise)):',
+          '    if preise[i] > hoechster:',
+          '        hoechster = preise[i]',
+          'print("Teuerstes Teil:", hoechster, "Cent")'
+        ],
+        bild(v, ev, i, all, x) {
+          const preise = Array.isArray(v.preise) ? v.preise : [], fertig = !!(ev && ev.end);
+          const schleife = typeof v.i === 'number' && !fertig && v.i < preise.length;
+          const z = {
+            laeuft: schleife ? 1 : 0.2, teile: [], warn: '', ok: '',
+            stationen: [{ id: 'kasse', x: 480, name: 'VERGLEICH', anzeige: typeof v.hoechster === 'number' ? 'MAX ' + euro(v.hoechster) : '–', led: ev && ev.error ? 'rot' : schleife ? 'gelb' : v.hoechster !== undefined ? 'gruen' : 'aus', scan: schleife ? 1 : 0 }],
+            ablagen: [{ id: 'auftrag', x: 110, name: 'AUFTRAG', anzahl: preise.length + ' Teile' }]
+          };
+          preise.forEach((p, k) => z.teile.push({
+            id: 'p' + k, typ: TYPEN[k % TYPEN.length], x: schleife ? 480 + (k - v.i) * 150 : 180 + k * 150, index: k,
+            label: (p === v.hoechster ? 'MAX ' : '') + euro(p), status: schleife && k === v.i ? 'scan' : 'ok'
+          }));
+          endkontrolle(z, ev, x, 'HÖCHSTPREIS GEFUNDEN');
+          return z;
+        },
+        hud(v) { return [['i', v.i !== undefined ? String(v.i) : '–'], ['preise[i]', Array.isArray(v.preise) && typeof v.i === 'number' && v.preise[v.i] !== undefined ? v.preise[v.i] + ' ct' : '–'], ['hoechster', v.hoechster !== undefined ? v.hoechster + ' ct' : '–']]; },
+        tipp: 'Verglichen wird jeder Preis mit dem **bisher** höchsten, nicht mit dem ersten. Und gemerkt wird der Preis, nicht seine Nummer.',
+        erklaerung: 'Das ist der Standardalgorithmus Maximum: mit dem ersten Element starten, ab Index 1 vergleichen, bei `>` übernehmen. Das Gegenstück Minimum ändert nur den Vergleich auf `<`. Wer mit `preise[0]` statt mit `hoechster` vergleicht, übernimmt am Ende einfach den letzten Preis, der größer als der erste ist.'
+      },
+      {
+        titel: 'Warteschlange am Band (FIFO)',
+        text: 'Das Band arbeitet nach dem Prinzip **First In, First Out**: Neue Teile stellen sich hinten an, die Kasse nimmt immer das vorderste. Häng die SSD hinten an und lass die Kasse das erste Teil vom Band nehmen.',
+        geruest: 'band <- ["GPU", "RAM"]\n...\nkasse <- ...\nAUSGABE "Gescannt:", kasse\nAUSGABE "Als Nächstes:", band[0], "| noch", LÄNGE(band), "Teile"',
+        vorschlaege: ['ANHÄNGEN(band, "SSD")', 'band <- ["SSD"]', 'ERSTES_ENTFERNEN(band)', 'LETZTES_ENTFERNEN(band)', 'band[0]'],
+        faelle: [
+          { name: 'GPU und RAM auf dem Band', aus: 'Gescannt: GPU\nAls Nächstes: RAM | noch 2 Teile' },
+          { name: 'nur eine CPU auf dem Band', ersetze: [['"GPU", "RAM"', '"CPU"']], aus: 'Gescannt: CPU\nAls Nächstes: SSD | noch 1 Teile' }
+        ],
+        loesung: 'band <- ["GPU", "RAM"]\nANHÄNGEN(band, "SSD")\nkasse <- ERSTES_ENTFERNEN(band)\nAUSGABE "Gescannt:", kasse\nAUSGABE "Als Nächstes:", band[0], "| noch", LÄNGE(band), "Teile"',
+        java: [
+          'import java.util.ArrayList;',
+          'import java.util.List;',
+          '',
+          'public class Warteschlange {',
+          '    public static void main(String[] args) {',
+          '        List<String> band = new ArrayList<>(List.of("GPU", "RAM"));',
+          '        band.add("SSD");                 // hinten anstellen',
+          '        String kasse = band.remove(0);   // vorne herausnehmen',
+          '        System.out.println("Gescannt: " + kasse);',
+          '        System.out.println("Als Nächstes: " + band.get(0) + " | noch " + band.size() + " Teile");',
+          '    }',
+          '}'
+        ],
+        python: [
+          'band = ["GPU", "RAM"]',
+          'band.append("SSD")   # hinten anstellen',
+          'kasse = band.pop(0)  # vorne herausnehmen',
+          'print("Gescannt:", kasse)',
+          'print("Als Nächstes:", band[0], "| noch", len(band), "Teile")'
+        ],
+        bild(v, ev, i, all, x) {
+          // vorne (Index 0) liegt rechts, direkt vor der Kasse; hinten angehängt wird links
+          const band = Array.isArray(v.band) ? v.band : [], vorne = 620;
+          const z = {
+            laeuft: 0.4, teile: [], warn: '', ok: '',
+            stationen: [{ id: 'kasse', x: 800, name: 'KASSE', anzeige: typeof v.kasse === 'string' ? v.kasse : '–', led: ev && ev.error ? 'rot' : v.kasse !== undefined ? 'gruen' : 'aus', scan: v.kasse !== undefined && !(ev && ev.end) ? 1 : 0 }],
+            ablagen: [{ id: 'band', x: 110, name: 'BAND', anzahl: band.length + ' Teile' }]
+          };
+          band.forEach((n, k) => z.teile.push({ id: 't-' + n, typ: TYP[n] || 'board', x: vorne - k * 150, index: k, label: k === 0 ? 'vorne' : k === band.length - 1 ? 'hinten' : '' }));
+          if (typeof v.kasse === 'string') z.teile.push({ id: 't-' + v.kasse, typ: TYP[v.kasse] || 'board', x: 800, hoch: 0, label: 'gescannt', status: 'scan', index: null });
+          endkontrolle(z, ev, x, 'FIFO: WER ZUERST KAM, WIRD ZUERST GESCANNT');
+          return z;
+        },
+        hud(v) { return [['band', Array.isArray(v.band) ? '[' + v.band.join(', ') + ']' : '–'], ['kasse', v.kasse !== undefined ? String(v.kasse) : '–']]; },
+        tipp: 'Anhängen kommt **hinten** dazu. Für die Kasse brauchst du das Teil, das am längsten wartet, also das vorne.',
+        erklaerung: '`ANHÄNGEN` plus `ERSTES_ENTFERNEN` ist eine **Warteschlange** (Queue, FIFO), in Java `add` und `remove(0)` bzw. `Queue` mit `offer`/`poll`, in Python `append` und `pop(0)`. Das Gegenstück `LETZTES_ENTFERNEN` macht daraus einen **Stapel** (Stack, LIFO): Das zuletzt angehängte Teil käme zuerst dran.'
+      }
+    ],
     falle: 'Off-by-one. Der letzte Index ist LÄNGE - 1. `FÜR i VON 0 BIS LÄNGE(preise)` greift einmal zu weit und bricht ab, `VON 1` vergisst das erste Teil. Java `i <= size()` ist derselbe Fehler wie `BIS LÄNGE`.',
     challenge: {
       typ: 'luecke',
@@ -118,6 +286,133 @@
     }
   });
 
+  // Code der Sequenz-Aufgaben: oben der Kunde (Hauptprogramm), dann der Shop, unten die vorgegebenen Stationen
+  const SHOP_MAIN = ['EINGABE betrag', 'shop <- NEU Shop()', 'nr <- shop.bestellen(["GPU", "RAM"], betrag)', 'AUSGABE "Sendung:", nr', ''];
+  const SHOP_KLASSE = (mitte) => [
+    'KLASSE Shop',
+    '  - lager: Lager <- NEU Lager()',
+    '  - zahlung: Zahlung <- NEU Zahlung()',
+    '  - versand: Versand <- NEU Versand()',
+    '  + METHODE bestellen(teile, betrag)',
+    '    FÜR JEDES t IN teile'
+  ].concat(mitte, ['    ENDE WENN', '    GIB ZURÜCK "abgelehnt"', '  ENDE METHODE', 'ENDE KLASSE', '']);
+  const STATIONEN = [
+    '// Ab hier vorgegeben: die anderen Stationen',
+    'METHODE Lager.reservieren(teil)',
+    '  AUSGABE "Lager:", teil, "reserviert"',
+    '  GIB ZURÜCK WAHR',
+    'ENDE METHODE',
+    'METHODE Zahlung.abbuchen(cent)',
+    '  ok <- cent <= 100000',
+    '  WENN ok DANN',
+    '    AUSGABE "Zahlung:", cent, "Cent abgebucht"',
+    '  SONST',
+    '    AUSGABE "Zahlung:", cent, "Cent abgelehnt"',
+    '  ENDE WENN',
+    '  GIB ZURÜCK ok',
+    'ENDE METHODE',
+    'METHODE Versand.verpacken(teile)',
+    '  AUSGABE "Versand:", LÄNGE(teile), "Teile verpackt"',
+    '  GIB ZURÜCK "SN-4711"',
+    'ENDE METHODE'
+  ];
+  const SHOP_LOESUNG = SHOP_MAIN.concat(SHOP_KLASSE(['      lager.reservieren(t)', '    ENDE FÜR', '    ok <- zahlung.abbuchen(betrag)', '    WENN ok DANN', '      GIB ZURÜCK versand.verpacken(teile)']), STATIONEN).join('\n');
+  const SEQ_TEIL = [
+    { id: 'kunde', name: 'Kunde', icon: 'person' }, { id: 'shop', name: ':Shop', icon: 'shop', klasse: 'Shop' }, { id: 'lager', name: ':Lager', icon: 'lager', klasse: 'Lager' },
+    { id: 'zahlung', name: ':Zahlung', icon: 'zahlung', klasse: 'Zahlung' }, { id: 'versand', name: ':Versand', icon: 'versand', klasse: 'Versand' }
+  ];
+  const SHOP_JAVA = [
+    'import java.util.List;',
+    'import java.util.Scanner;',
+    '',
+    'class Lager {',
+    '    boolean reservieren(String teil) {',
+    '        System.out.println("Lager: " + teil + " reserviert");',
+    '        return true;',
+    '    }',
+    '}',
+    '',
+    'class Zahlung {',
+    '    boolean abbuchen(int cent) {',
+    '        boolean ok = cent <= 100000;',
+    '        System.out.println("Zahlung: " + cent + " Cent " + (ok ? "abgebucht" : "abgelehnt"));',
+    '        return ok;',
+    '    }',
+    '}',
+    '',
+    'class Versand {',
+    '    String verpacken(List<String> teile) {',
+    '        System.out.println("Versand: " + teile.size() + " Teile verpackt");',
+    '        return "SN-4711";',
+    '    }',
+    '}',
+    '',
+    'class Shop {',
+    '    private final Lager lager = new Lager();',
+    '    private final Zahlung zahlung = new Zahlung();',
+    '    private final Versand versand = new Versand();',
+    '',
+    '    String bestellen(List<String> teile, int betrag) {',
+    '        for (String t : teile) {',
+    '            lager.reservieren(t);',
+    '        }',
+    '        boolean ok = zahlung.abbuchen(betrag);',
+    '        if (ok) {',
+    '            return versand.verpacken(teile);',
+    '        }',
+    '        return "abgelehnt";',
+    '    }',
+    '}',
+    '',
+    'public class Bestellen {',
+    '    public static void main(String[] args) {',
+    '        int betrag = new Scanner(System.in).nextInt();',
+    '        Shop shop = new Shop();',
+    '        String nr = shop.bestellen(List.of("GPU", "RAM"), betrag);',
+    '        System.out.println("Sendung: " + nr);',
+    '    }',
+    '}'
+  ];
+  const SHOP_PY = [
+    'class Lager:',
+    '    def reservieren(self, teil):',
+    '        print("Lager:", teil, "reserviert")',
+    '        return True',
+    '',
+    '',
+    'class Zahlung:',
+    '    def abbuchen(self, cent):',
+    '        ok = cent <= 100000',
+    '        print("Zahlung:", cent, "Cent", "abgebucht" if ok else "abgelehnt")',
+    '        return ok',
+    '',
+    '',
+    'class Versand:',
+    '    def verpacken(self, teile):',
+    '        print("Versand:", len(teile), "Teile verpackt")',
+    '        return "SN-4711"',
+    '',
+    '',
+    'class Shop:',
+    '    def __init__(self):',
+    '        self._lager = Lager()',
+    '        self._zahlung = Zahlung()',
+    '        self._versand = Versand()',
+    '',
+    '    def bestellen(self, teile, betrag):',
+    '        for t in teile:',
+    '            self._lager.reservieren(t)',
+    '        ok = self._zahlung.abbuchen(betrag)',
+    '        if ok:',
+    '            return self._versand.verpacken(teile)',
+    '        return "abgelehnt"',
+    '',
+    '',
+    'betrag = int(input())',
+    'shop = Shop()',
+    'nr = shop.bestellen(["GPU", "RAM"], betrag)',
+    'print("Sendung:", nr)'
+  ];
   /* ---------- Sequenzdiagramm: eine Bestellung quer durch die Stationen ---------- */
   const TEIL = [
     { id: 'kunde', name: 'Kunde', icon: 'person' }, { id: 'shop', name: ':Shop', icon: 'shop' }, { id: 'lager', name: ':Lager', icon: 'lager' },
@@ -291,6 +586,40 @@
       7: { bild: 'Der Versand packt und vergibt eine Sendungsnummer.', beruf: 'Die Reihenfolge der Pfeile von oben nach unten ist die Reihenfolge der Aufrufe im Code.' },
       9: { bild: 'Zahlung abgelehnt: Der Kunde bekommt eine Absage, verpackt wird nichts.' }
     },
+    aufgaben: [
+      {
+        titel: 'Die Aufrufe schreiben',
+        text: 'Oben bestellt der Kunde, darunter steht der Shop mit der Methode `bestellen`. Ergänze die beiden Aufrufe: Für jedes Teil soll der Shop am **Lager** reservieren, danach an der **Zahlung** abbuchen lassen. Die Bühne zeichnet aus deinem Code das Sequenzdiagramm. Geprüft wird mit 63890 und 163890 Cent.',
+        geruest: SHOP_MAIN.concat(SHOP_KLASSE(['      ...', '    ENDE FÜR', '    ok <- ...', '    WENN ok DANN', '      GIB ZURÜCK versand.verpacken(teile)']), STATIONEN).join('\n'),
+        vorschlaege: ['lager.reservieren(t)', 'lager.reservieren(teile)', 'zahlung.abbuchen(betrag)', 'abbuchen(betrag)', 'Zahlung.abbuchen(betrag)'],
+        faelle: [
+          { name: 'Zahlung klappt (63890 Cent)', eingaben: ['63890'], aus: 'Lager: GPU reserviert\nLager: RAM reserviert\nZahlung: 63890 Cent abgebucht\nVersand: 2 Teile verpackt\nSendung: SN-4711' },
+          { name: 'Zahlung abgelehnt (163890 Cent)', eingaben: ['163890'], aus: 'Lager: GPU reserviert\nLager: RAM reserviert\nZahlung: 163890 Cent abgelehnt\nSendung: abgelehnt' }
+        ],
+        loesung: SHOP_LOESUNG,
+        java: SHOP_JAVA, python: SHOP_PY,
+        bild(v, ev, i, all, x) { return seqBild(v, ev, i, all, x, SEQ_TEIL); },
+        hud: seqHud,
+        tipp: 'Ein Aufruf geht immer an ein **Objekt**: Der Shop kennt sein Lager als `lager` und seine Zahlung als `zahlung`. Reserviert wird je Teil `t`, nicht die ganze Liste auf einmal.',
+        erklaerung: 'Jeder Aufruf `objekt.methode(…)` wird ein durchgezogener Pfeil vom Aufrufer zur Lebenslinie dieses Objekts, die Rückgabe ein gestrichelter Pfeil zurück. Der Aufruf in der Schleife landet im **loop**-Fragment, zweimal, weil zwei Teile bestellt sind.'
+      },
+      {
+        titel: 'Nur bei Erfolg verpacken',
+        text: 'Jetzt fehlt die Entscheidung nach der Zahlung: Nur wenn die Abbuchung geklappt hat, geht die Bestellung an den Versand, und die Sendungsnummer geht an den Kunden zurück. Im Diagramm entsteht daraus ein **opt**-Fragment.',
+        geruest: SHOP_MAIN.concat(SHOP_KLASSE(['      lager.reservieren(t)', '    ENDE FÜR', '    ok <- zahlung.abbuchen(betrag)', '    WENN ... DANN', '      GIB ZURÜCK ...']), STATIONEN).join('\n'),
+        vorschlaege: ['ok', 'NICHT ok', 'betrag > 0', 'versand.verpacken(teile)', '"SN-4711"'],
+        faelle: [
+          { name: 'Zahlung klappt (63890 Cent)', eingaben: ['63890'], aus: 'Lager: GPU reserviert\nLager: RAM reserviert\nZahlung: 63890 Cent abgebucht\nVersand: 2 Teile verpackt\nSendung: SN-4711' },
+          { name: 'Zahlung abgelehnt (163890 Cent)', eingaben: ['163890'], aus: 'Lager: GPU reserviert\nLager: RAM reserviert\nZahlung: 163890 Cent abgelehnt\nSendung: abgelehnt' }
+        ],
+        loesung: SHOP_LOESUNG,
+        java: SHOP_JAVA, python: SHOP_PY,
+        bild(v, ev, i, all, x) { return seqBild(v, ev, i, all, x, SEQ_TEIL); },
+        hud: seqHud,
+        tipp: '`ok` ist schon WAHR oder FALSCH, das reicht als Bedingung. Und die Sendungsnummer vergibt der Versand, nicht der Shop.',
+        erklaerung: 'Ein Bereich, der nur unter einer Bedingung läuft, ist im Sequenzdiagramm ein **opt**-Fragment mit der Bedingung in eckigen Klammern. Bei abgelehnter Zahlung fehlt der Pfeil zum Versand ganz. Gäbe es auch einen eigenen Weg für „abgelehnt“, wäre es ein **alt**-Fragment mit zwei Bereichen.'
+      }
+    ],
     falle: 'Pfeilarten verwechseln: Aufruf durchgezogen mit gefüllter Spitze, Antwort gestrichelt mit offener Spitze. Und: Ein Pfeil zeigt auf das Objekt, dessen Methode läuft. `reservieren()` gehört also in die Klasse Lager, nicht in den Shop.',
     challenge: {
       typ: 'reihe',
