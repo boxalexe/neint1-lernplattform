@@ -234,12 +234,6 @@
       if (hatB) villen.push({ id: 'b', x: pos[1], s: 0.8, name: 'b : Villa', schild: ['adresse = "Palm Avenue 12"', 'zimmer = 5'], zimmer: 5, farbe: '#3df0ff', zeiger: ['b'], blase: line === 10 ? 'Palm Avenue 12 mit 5 Zimmern' : '', hl: line === 8 || line === 10 ? 1 : 0 });
       if (drei) villen.push({ id: 'c', x: pos[2], s: 0.8, name: 'c : Villa', schild: ['adresse = "Bayshore 3"', 'zimmer = 6'], zimmer: 6, farbe: '#ffe66b', zeiger: ['c'], hl: 1 });
       const z = { bauplan: i >= 0 || vorschau ? Object.assign({ sichtbar: 1, hl: vorschau ? -1 : HL[line] !== undefined ? HL[line] : -1 }, PLAN) : null, villen, warn: '', ok: '' };
-      if (vorschau) {
-        if (x.wahl === 0) z.ok = 'DRITTE VILLA GEBAUT';
-        if (x.wahl === 1) z.warn = 'FEHLER: KEINE KLASSE NAMENS c';
-        if (x.wahl === 2) z.warn = 'c IST DER BAUPLAN, KEINE VILLA';
-        if (x.wahl === 3) z.warn = 'KEINE NEUE VILLA: c ZEIGT AUF a';
-      }
       return z;
     },
     hud(v, ev, x) { const n = x && x.wahl === 0 ? 3 : (v.a ? 1 : 0) + (v.b ? 1 : 0); return [['Klassen', '1 (Villa)'], ['Objekte', String(n)]]; },
@@ -512,7 +506,8 @@
         if (SW.stand(all, i, 'besitzer', false)) z.linien.push({ id: 'b', von: 'villa', nach: 'kim', art: 'assoz', text: 'gehört', mvon: '0..*', mnach: '0..1' });
       }
       if (line === 7 || line === 8) z.ok = 'ABRISS: ZIMMER WEG, KIM BLEIBT';
-      if (o) { if (o.ok) z.ok = 'ABRISS: ZIMMER WEG, KIM BLEIBT'; else z.warn = o.warn; z.overlay = { uml: o.uml }; }
+      // Vorschau: zeigt, was die Antwort behauptet, ohne Banner (es würde die Lösung verraten)
+      if (o) z.overlay = { uml: o.uml };
       else z.overlay = { uml: UML_OK };
       return z;
     },

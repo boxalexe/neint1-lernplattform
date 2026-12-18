@@ -433,7 +433,6 @@
       if (x && x.wahl !== undefined) {
         const paare = [[999, 1999], [999, 999], [1999, 999], [999, undefined]][x.wahl];
         const z = { laeuft: 0, bannerY: 228, teile: [], warn: '', ok: '', stationen: [], ablagen: [{ id: 'f-a', x: 330, name: 'a', anzahl: wert(paare[0]) }, { id: 'f-b', x: 630, name: 'b', anzahl: paare[1] === undefined ? '(leer)' : wert(paare[1]) }] };
-        if (x.wahl === 0) z.ok = 'b <- a HAT DEN WERT KOPIERT'; else z.warn = x.wahl === 3 ? 'b WURDE DOCH BEFÜLLT' : 'SO STEHT ES NICHT IM REGAL';
         return z;
       }
       const xs = VAR_ORDNUNG.map((n, k) => 85 + k * 158), neu = ev ? geaendert(v, all, i) : [];
