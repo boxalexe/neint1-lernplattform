@@ -8,6 +8,12 @@ function t(name, src, expectOut, opts) {
   if (!ok) { fail++; console.log('FAIL', name, '\n  erwartet:', JSON.stringify(expectOut), '\n  erhalten:', JSON.stringify(r.error ? 'FEHLER: ' + r.error.msg : out)); }
   else console.log('ok  ', name, '(' + r.events.length + ' Schritte)');
 }
+// Fehler erwartet: die Meldung muss den Teiltext enthalten
+function tf(name, src, teil) {
+  const r = P.run(src);
+  if (r.error && r.error.msg.includes(teil)) console.log('ok  ', name);
+  else { fail++; console.log('FAIL', name, '\n  erwartet Fehler mit:', teil, '\n  erhalten:', r.error ? r.error.msg : JSON.stringify(r.output)); }
+}
 
 t('Zuweisung + Ausgabe', 'a <- 5\nb ← 7\nSETZE c AUF a + b * 2\nAUSGABE "c ist", c', 'c ist 19');
 t('Text verketten', 'name <- "Ada"\nAUSGABE "Hallo " + name + "!"', 'Hallo Ada!');
@@ -68,6 +74,16 @@ t('NICHTS aufrufen', VILLA + 'v <- NEU Villa("A", 2)\nv <- NICHTS\nAUSGABE v.bes
 t('NICHTS vergleichen', VILLA + 'v <- NICHTS\nWENN v = NICHTS DANN\n  AUSGABE "leer"\nENDE WENN', 'leer');
 t('Statisch zählt alle', 'KLASSE Villa\n  STATISCH anzahl <- 0\n  - name\n  KONSTRUKTOR(n)\n    name <- n\n    anzahl <- anzahl + 1\n  ENDE KONSTRUKTOR\nENDE KLASSE\na <- NEU Villa("A")\nb <- NEU Villa("B")\nAUSGABE Villa.anzahl', '2');
 t('Vererbung und Überschreiben', 'KLASSE Haus\n  # name\n  KONSTRUKTOR(n)\n    name <- n\n  ENDE KONSTRUKTOR\n  METHODE miete()\n    GIB ZURÜCK 1000\n  ENDE METHODE\n  METHODE info()\n    GIB ZURÜCK name + " " + miete()\n  ENDE METHODE\nENDE KLASSE\nKLASSE Strandhaus ERBT VON Haus\n  KONSTRUKTOR(n)\n    OBERKLASSE(n)\n  ENDE KONSTRUKTOR\n  METHODE miete()\n    GIB ZURÜCK 2500\n  ENDE METHODE\nENDE KLASSE\nhaeuser <- [NEU Haus("H"), NEU Strandhaus("S")]\nFÜR JEDES h IN haeuser\n  AUSGABE h.info()\nENDE FÜR', 'H 1000\nS 2500');
+const ABS = 'ABSTRAKTE KLASSE Unterkunft\n  # name: String\n  KONSTRUKTOR Unterkunft(n: String)\n    name <- n\n  ENDE KONSTRUKTOR\n  + ABSTRAKTE METHODE preis(naechte: int): int\n  + METHODE info(): String\n    GIB ZURÜCK name + " " + preis(2)\n  ENDE METHODE\nENDE KLASSE\n';
+t('Abstrakte Klasse, Unterklasse füllt aus', ABS + 'KLASSE Villa ERBT VON Unterkunft\n  KONSTRUKTOR Villa(n: String)\n    OBERKLASSE(n)\n  ENDE KONSTRUKTOR\n  + METHODE preis(naechte: int): int\n    GIB ZURÜCK naechte * 900\n  ENDE METHODE\nENDE KLASSE\nu <- NEU Villa("Ocean")\nAUSGABE u.info()', 'Ocean 1800');
+tf('Abstrakte Klasse: kein NEU', ABS + 'u <- NEU Unterkunft("X")', 'ABSTRAKTEN KLASSE Unterkunft');
+tf('Abstrakte Methode nicht ausgefüllt', ABS + 'KLASSE Villa ERBT VON Unterkunft\nENDE KLASSE\nAUSGABE 1', 'muss die Methode preis() ausfüllen');
+tf('Abstrakte Methode nur in abstrakter Klasse', 'KLASSE A\n  + ABSTRAKTE METHODE f()\nENDE KLASSE', 'nur in einer ABSTRAKTEN KLASSE');
+const SCH = 'SCHNITTSTELLE Pruefbar\n  + pruefen(): String\nENDE SCHNITTSTELLE\n';
+t('Schnittstelle implementieren, polymorph aufrufen', SCH + 'KLASSE Presse IMPLEMENTIERT Pruefbar\n  + METHODE pruefen(): String\n    GIB ZURÜCK "Druck ok"\n  ENDE METHODE\nENDE KLASSE\nKLASSE Ofen IMPLEMENTIERT Pruefbar\n  + METHODE pruefen(): String\n    GIB ZURÜCK "Hitze ok"\n  ENDE METHODE\nENDE KLASSE\nFÜR JEDES m IN [NEU Presse(), NEU Ofen()]\n  AUSGABE m.pruefen()\nENDE FÜR', 'Druck ok\nHitze ok');
+tf('Schnittstelle: kein NEU', SCH + 'p <- NEU Pruefbar()', 'ist eine SCHNITTSTELLE');
+tf('Schnittstelle: Methode fehlt', SCH + 'KLASSE Presse IMPLEMENTIERT Pruefbar\nENDE KLASSE\nAUSGABE 1', 'von der Schnittstelle Pruefbar versprochen');
+tf('Schnittstelle: nicht erben', SCH + 'KLASSE Presse ERBT VON Pruefbar\n  + METHODE pruefen(): String\n    GIB ZURÜCK "x"\n  ENDE METHODE\nENDE KLASSE\nAUSGABE 1', 'man IMPLEMENTIERT sie');
 t('UML-Signaturen nur Deklaration', 'KLASSE Villa\n  - adresse: Text\n  + Villa(adresse: Text)\n  + beschreibung(): Text\nENDE KLASSE\nv <- NEU Villa("Bay 3")\nAUSGABE v', 'Villa#1');
 t('Methode außerhalb der Klasse', 'KLASSE Lager\n  bestand <- 2\nENDE KLASSE\nMETHODE Lager.nimm(n)\n  bestand <- bestand - n\n  GIB ZURÜCK bestand >= 0\nENDE METHODE\nl <- NEU Lager()\nAUSGABE l.nimm(1), l.nimm(5)', 'WAHR FALSCH');
 t('Variable neu bleibt Variable', 'neu <- 3\nnichts <- neu + 1\nAUSGABE nichts', '4');

@@ -26,6 +26,8 @@
  *   ENDE KLASSE
  *   v <- NEU Villa("Ocean Drive 1", 8)   v.zimmer   v.zimmer <- 9   v.beschreibung()   v <- NICHTS
  *   In Methoden: DIESES.x, Attribute auch ohne DIESES, OBERKLASSE(…) ruft den Konstruktor der Oberklasse.
+ *   ABSTRAKTE KLASSE Unterkunft … + ABSTRAKTE METHODE preis(n): int … ENDE KLASSE   kein NEU, Unterklassen müssen ausfüllen
+ *   SCHNITTSTELLE Pruefbar  + pruefen(): String  ENDE SCHNITTSTELLE   KLASSE Presse IMPLEMENTIERT Pruefbar[, Weitere]
  *   METHODE Klasse.name(p) außerhalb einer KLASSE hängt die Methode an die Klasse an.
  */
 (function (g) {
@@ -208,8 +210,12 @@
     setze: /^SETZE\s+(.+?)(?:\s+AUF\s+|\s*:=\s*|\s*=\s*)(.*)$/i,
     assign: new RegExp('^(' + ID + '(?:\\s*\\.\\s*' + ID + ')*(?:\\s*\\[.*\\])?)\\s*(?:<-|←|:=)\\s*(.*)$'),
     // Objekte
-    klasse: new RegExp('^KLASSE\\s+(' + ID + ')(?:\\s+(?:ERBT\\s+VON|ERWEITERT)\\s+(' + ID + '))?\\s*$', 'i'),
+    klasse: new RegExp('^(ABSTRAKTE?\\s+)?KLASSE\\s+(' + ID + ')(?:\\s+(?:ERBT\\s+VON|ERWEITERT)\\s+(' + ID + '))?(?:\\s+IMPLEMENTIERT\\s+(' + ID + '(?:\\s*,\\s*' + ID + ')*))?\\s*$', 'i'),
     endKlasse: /^ENDE\s*KLASSE$/i,
+    schnitt: new RegExp('^SCHNITTSTELLE\\s+(' + ID + ')\\s*$', 'i'),
+    endSchnitt: /^ENDE\s*SCHNITTSTELLE$/i,
+    absMeth: new RegExp('^(?:[-+#~]\\s*)?ABSTRAKTE?\\s+METHODE\\s+(' + ID + ')\\s*\\((.*)\\)\\s*(?::.*)?$', 'i'),
+    sigName: new RegExp('^[-+#~]?\\s*(' + ID + ')\\s*\\((.*)\\)\\s*(?::.*)?$'),
     ctor: new RegExp('^KONSTRUKTOR(?:\\s+' + ID + ')?\\s*\\((.*)\\)\\s*$', 'i'),
     endCtor: /^ENDE\s*KONSTRUKTOR$/i,
     meth: new RegExp('^(?:[-+#~]\\s*)?(STATISCH\\s+)?(?:METHODE|FUNKTION)\\s+(' + ID + ')\\s*\\((.*)\\)\\s*(?::.*)?$', 'i'),
@@ -228,8 +234,8 @@
     let inKlasse = false;
     raw.forEach((l, i) => {
       const roh = l.trim();
-      if (R.klasse.test(roh)) inKlasse = true;
-      else if (R.endKlasse.test(roh)) inKlasse = false;
+      if (R.klasse.test(roh) || R.schnitt.test(roh)) inKlasse = true;
+      else if (R.endKlasse.test(roh) || R.endSchnitt.test(roh)) inKlasse = false;
       const t = inKlasse && geschuetzt.test(roh.replace(/\s*\/\/.*$/, '')) ? roh.replace(/\s*\/\/.*$/, '') : l.replace(/\s*(\/\/|#).*$/, (m, c, off) => (insideString(l, off) ? m : '')).trim();
       // Einrückung merken (Tab = 4 Leerzeichen): Sie unterscheidet das SOLANGE am Ende eines WIEDERHOLE von einer inneren Schleife
       if (t) lines.push({ n: i, t, ind: l.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length });
@@ -246,11 +252,16 @@
     // KLASSE … ENDE KLASSE: Attribute, Signaturen, KONSTRUKTOR, METHODEN
     function klasse() {
       const { n, t } = lines[pos], m = R.klasse.exec(t);
-      if (classes[m[1]]) throw new PErr('Die Klasse „' + m[1] + '“ gibt es schon', n);
-      const cls = { name: m[1], parent: m[2] || null, line: n, attrs: [], methods: {}, ctor: null, st: {} };
+      if (classes[m[2]]) throw new PErr('Die Klasse „' + m[2] + '“ gibt es schon', n);
+      const cls = { name: m[2], parent: m[3] || null, line: n, attrs: [], methods: {}, ctor: null, st: {}, abstrakt: !!m[1], abstrakte: {},
+        schnittstellen: m[4] ? m[4].split(',').map((x) => x.trim()) : [] };
       pos++;
       while (pos < lines.length && !R.endKlasse.test(lines[pos].t)) {
         const z = lines[pos]; let mm;
+        if ((mm = R.absMeth.exec(z.t))) {
+          if (!cls.abstrakt) throw new PErr('Eine ABSTRAKTE METHODE hat keinen Rumpf. Sie darf nur in einer ABSTRAKTEN KLASSE stehen, ' + cls.name + ' ist aber eine normale Klasse', z.n);
+          pos++; cls.abstrakte[mm[1].toLowerCase()] = { name: mm[1], params: params(mm[2]), line: z.n, cls }; continue;
+        }
         if ((mm = R.ctor.exec(z.t))) {
           pos++; const body = block([R.endCtor]);
           if (pos >= lines.length) throw new PErr('KONSTRUKTOR wird nicht mit ENDE KONSTRUKTOR abgeschlossen', z.n);
@@ -268,6 +279,22 @@
         throw new PErr('In einer KLASSE stehen nur Attribute, KONSTRUKTOR und METHODEN, nicht „' + z.t + '“', z.n);
       }
       if (pos >= lines.length) throw new PErr('KLASSE wird nicht mit ENDE KLASSE abgeschlossen', n);
+      pos++;
+      classes[cls.name] = cls;
+      return { k: 'nop', line: n };
+    }
+    // SCHNITTSTELLE … ENDE SCHNITTSTELLE: nur Methodenköpfe, der Vertrag ohne Bauplan
+    function schnittstelle() {
+      const { n, t } = lines[pos], m = R.schnitt.exec(t);
+      if (classes[m[1]]) throw new PErr('Die Klasse „' + m[1] + '“ gibt es schon', n);
+      const cls = { name: m[1], parent: null, line: n, attrs: [], methods: {}, ctor: null, st: {}, abstrakt: true, schnittstelle: true, abstrakte: {}, schnittstellen: [] };
+      pos++;
+      while (pos < lines.length && !R.endSchnitt.test(lines[pos].t)) {
+        const z = lines[pos], mm = R.absMeth.exec(z.t) || R.sigName.exec(z.t);
+        if (!mm) throw new PErr('In einer SCHNITTSTELLE stehen nur Methodenköpfe wie „+ pruefen(): String“, nicht „' + z.t + '“', z.n);
+        pos++; cls.abstrakte[mm[1].toLowerCase()] = { name: mm[1], params: params(mm[2]), line: z.n, cls };
+      }
+      if (pos >= lines.length) throw new PErr('SCHNITTSTELLE wird nicht mit ENDE SCHNITTSTELLE abgeschlossen', n);
       pos++;
       classes[cls.name] = cls;
       return { k: 'nop', line: n };
@@ -292,6 +319,7 @@
       let m;
       if (R.algo.test(t)) { pos++; return { k: 'nop', line: n }; }
       if (R.klasse.test(t)) return klasse();
+      if (R.schnitt.test(t)) return schnittstelle();
       if ((m = R.methAussen.exec(t))) {
         pos++;
         const body = block([R.endFn]);
@@ -460,6 +488,8 @@
     function neu(cn, args, line) {
       const cls = findCls(cn);
       if (!cls) throw new PErr('Die Klasse „' + cn + '“ gibt es nicht. Sie muss vorher mit KLASSE ' + cn + ' … ENDE KLASSE beschrieben werden', line);
+      if (cls.schnittstelle) throw new PErr(cls.name + ' ist eine SCHNITTSTELLE, nur ein Vertrag ohne Bauplan. NEU geht nur mit einer Klasse, die sie IMPLEMENTIERT', line);
+      if (cls.abstrakt) throw new PErr('Von der ABSTRAKTEN KLASSE ' + cls.name + ' kann man kein Objekt bauen, ihr fehlt noch etwas. NEU geht nur mit einer Unterklasse, die alles ausfüllt', line);
       const o = new Obj(cls, ++objN);
       for (const c of kette(cls).reverse()) for (const a of c.attrs) if (!a.statisch) o.f[a.name] = a.init ? ev(a.init, a.line) : null;
       konstruiere(cls, o, args, line);
@@ -544,7 +574,7 @@
           return o.f[e.name];
         }
         case 'mcall': {
-          if (istKlasse(e.e)) throw new PErr('Methoden ruft man an einem Objekt auf, nicht an der Klasse ' + e.e.name + ' (erst NEU ' + e.e.name + '(…))', line);
+          if (istKlasse(e.e)) { const kc = findCls(e.e.name); throw new PErr('Methoden ruft man an einem Objekt auf, nicht an der Klasse ' + e.e.name + (kc && kc.abstrakt ? ' (' + e.e.name + ' ist abstrakt: Objekte gibt es nur von ihren Unterklassen)' : ' (erst NEU ' + e.e.name + '(…))'), line); }
           const o = ev(e.e, line), args = e.args.map((x) => ev(x, line));
           if (o === null || o === undefined) throw nullFehler(bez(e.e), e.name + '()', line);
           if (!(o instanceof Obj)) throw new PErr('„.' + e.name + '()“ geht nur bei Objekten, ' + bez(e.e) + ' ist aber ' + fmt(o), line);
@@ -740,6 +770,22 @@
     try {
       for (const c of klassenListe) {
         if (c.parent && !findCls(c.parent)) throw new PErr('Die Oberklasse „' + c.parent + '“ von ' + c.name + ' gibt es nicht', c.line);
+        if (c.parent && findCls(c.parent).schnittstelle) throw new PErr(c.parent + ' ist eine SCHNITTSTELLE. Von ihr erbt man nicht, man IMPLEMENTIERT sie: KLASSE ' + c.name + ' IMPLEMENTIERT ' + c.parent, c.line);
+        for (const sn of c.schnittstellen || []) {
+          const sc = findCls(sn);
+          if (!sc) throw new PErr('Die Schnittstelle „' + sn + '“ von ' + c.name + ' gibt es nicht', c.line);
+          if (!sc.schnittstelle) throw new PErr(sn + ' ist eine Klasse, keine SCHNITTSTELLE. Von einer Klasse erbt man: KLASSE ' + c.name + ' ERBT VON ' + sn, c.line);
+        }
+        // eine konkrete Klasse muss jede abstrakte Methode ihrer Oberklassen und jede Methode ihrer Schnittstellen ausfüllen
+        if (!c.abstrakt) for (const k of kette(c)) {
+          const pflicht = Object.values(k.abstrakte || {}).map((a) => [a, 'in ' + k.name + ' abstrakt'])
+            .concat((k.schnittstellen || []).flatMap((sn) => Object.values((findCls(sn) || {}).abstrakte || {}).map((a) => [a, 'von der Schnittstelle ' + sn + ' versprochen'])));
+          for (const [a, warum] of pflicht) {
+            const m = findMethode(c, a.name);
+            if (!m) throw new PErr(c.name + ' muss die Methode ' + a.name + '() ausfüllen, sie ist ' + warum, c.line);
+            if (m.params.length !== a.params.length) throw new PErr(c.name + '.' + a.name + '() braucht ' + a.params.length + ' Parameter wie ' + (a.cls ? a.cls.name : '') + ', hat aber ' + m.params.length, m.line);
+          }
+        }
         for (const a of c.attrs) if (a.statisch) c.st[a.name] = a.init ? ev(a.init, a.line) : null;
       }
       exec(prog.body);

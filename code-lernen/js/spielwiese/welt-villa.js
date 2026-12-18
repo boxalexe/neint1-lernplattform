@@ -180,7 +180,6 @@
       for (let k = 0; k < 9; k++) { ctx.beginPath(); ctx.arc(x - 110 * s + k * 28 * s, BODEN - 20 - v.abriss * 40 - (k % 3) * 12, 14 + v.abriss * 18, 0, Math.PI * 2); ctx.fill(); }
     }
     if (a > 0.01) schild(ctx, v, a);
-    if (v.blase && a > 0.3) blase(ctx, x, y - (v.typ === 'penthouse' ? 228 : 148) * s, v.blase);
     if (v.zeiger && v.zeiger.length && a > 0.3) {
       const top = y - (v.typ === 'penthouse' ? 220 : 140) * s;
       v.zeiger.forEach((n, k) => {
@@ -190,6 +189,8 @@
         ctx.strokeStyle = '#ffe66b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, py + 12); ctx.lineTo(px, top - 6); ctx.stroke();
       });
     }
+    // die Blase liegt über der Zeigerstange, damit ihr Text lesbar bleibt
+    if (v.blase && a > 0.3) blase(ctx, x, y - (v.typ === 'penthouse' ? 228 : 148) * s, v.blase);
   }
   function fenster(ctx, liste, an, w, h) {
     liste.forEach(([fx, fy], k) => {

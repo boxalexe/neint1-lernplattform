@@ -1874,4 +1874,340 @@
       erklaerung: 'Im Kasten der Unterklasse steht nur, was **neu** oder **überschrieben** ist, dazu immer ihr eigener Konstruktor. Geerbtes zeigt der Pfeil mit hohler Spitze.'
     }
   });
+
+  /* ---------- Polymorphie und abstrakte Klasse: ein Angebot für jede Unterkunft ----------
+   * Die Bühne zeigt die Objekte der konkreten Unterklassen, der UML-Kasten darunter die Hierarchie mit der abstrakten Oberklasse.
+   * Die Variable u wandert in der Schleife von Haus zu Haus, und jedes Haus rechnet seinen Preis selbst. */
+  const UNTERKUNFT_TYP = { Villa: 'villa', Strandhaus: 'strandhaus', Penthouse: 'penthouse', Gaestehaus: 'strandhaus' };
+  const UNTERKUNFT_KLASSEN = Object.keys(UNTERKUNFT_TYP);
+  const UML_POLY = 'klasse Unterkunft abstrakt\n  # name: String\n  + preis(naechte: int): int {abstract}\n  + angebot(naechte: int): String\nklasse Villa\n  + preis(naechte: int): int\nklasse Strandhaus\n  + preis(naechte: int): int\nklasse Penthouse\n  + preis(naechte: int): int\nVilla --|> Unterkunft\nStrandhaus --|> Unterkunft\nPenthouse --|> Unterkunft';
+  function polyBild(v, ev, i, all, x, opt) {
+    const o = opt || {};
+    return objektBild(v, ev, i, all, x, { villen: UNTERKUNFT_KLASSEN, typ: UNTERKUNFT_TYP, uml: o.uml, gut: o.gut });
+  }
+  // Klasse des Objekts, an dem gerade preis() läuft (aus dem Namen des Aufrufs, z. B. „Strandhaus#2.preis(3)“)
+  const preisVon = (ev) => { const n = ev ? ev.scopes.slice(1).map((s) => s.name || '').filter((s) => /\.preis\(/.test(s)).pop() : null; return n ? n.split('.')[0].replace(/#\d+$/, '') : '–'; };
+  // Vorschau der Challenge: was nach NEU Unterkunft(...) auf dem Grundstück stünde, so wie die Antwort es behauptet
+  const DREI_HAEUSER = [['o1', 'Villa', 'Ocean Drive 1', '#ff3df0'], ['o2', 'Strandhaus', 'Bayshore 3', '#3df0ff'], ['o3', 'Penthouse', 'Skyline 40', '#ffe66b']];
+  function bausatzVorschau(w) {
+    const villen = DREI_HAEUSER.map(([id, k, n, farbe], j) => ({ id, x: 140 + j * 215, s: 0.8, name: k + '#' + (j + 1), typ: UNTERKUNFT_TYP[k], farbe, zimmer: 4, schild: ['name = "' + n + '"'] }));
+    const z = { villen, karten: [], warn: '', ok: '', overlay: { uml: UML_POLY } };
+    const neu = { id: 'o4', x: 800, s: 0.8, farbe: '#7dff9a', zimmer: 4, zeiger: ['u'] };
+    if (w === 0) z.karten.push({ id: 'k', x: 700, y: 150, w: 230, titel: 'NEU Unterkunft(…)', zeilen: ['Bausatz ohne preis()', 'kein Objekt'], hl: -1, fuss: 'Fehler schon vorher', farbe: '#ff3df0' });
+    if (w === 1) villen.push(Object.assign(neu, { name: 'u : Unterkunft', schild: ['name = "Palm Avenue 12"'], blase: 'preis(3) = 0' }));
+    if (w === 2) villen.push(Object.assign(neu, { name: 'u : Unterkunft', schild: ['name = "Palm Avenue 12"'], blase: 'preis(3)? Absturz' }));
+    if (w === 3) villen.push(Object.assign(neu, { name: 'u : Villa', typ: 'villa', schild: ['name = "Palm Avenue 12"'] }));
+    return z;
+  }
+  SW.szene({
+    welt: 'villa', thema: 'oop-poly',
+    titel: 'Ein Angebot für jede Unterkunft',
+    kurz: 'Das Anwesen vermietet eine Villa, ein Strandhaus und ein Penthouse. Jede Unterkunft rechnet ihren Preis anders, aber die Schleife fragt alle gleich: `u.angebot(3)`. Die **Unterkunft** selbst ist nur ein **Bausatz**, dem ein Teil fehlt: der Preis. Bauen kann man erst, wenn eine Unterklasse ihn ausfüllt.',
+    pseudo: [
+      'ABSTRAKTE KLASSE Unterkunft',
+      '  # name: String',
+      '  + ABSTRAKTE METHODE preis(naechte: int): int',
+      '  + METHODE angebot(naechte: int): String',
+      '    GIB ZURÜCK name + ": " + preis(naechte) + " Euro"',
+      '  ENDE METHODE',
+      'ENDE KLASSE',
+      'KLASSE Villa ERBT VON Unterkunft',
+      '  + METHODE preis(naechte: int): int',
+      '    GIB ZURÜCK naechte * 900',
+      '  ENDE METHODE',
+      'ENDE KLASSE',
+      'KLASSE Strandhaus ERBT VON Unterkunft',
+      '  + METHODE preis(naechte: int): int',
+      '    GIB ZURÜCK naechte * 500 + 150',
+      '  ENDE METHODE',
+      'ENDE KLASSE',
+      'KLASSE Penthouse ERBT VON Unterkunft',
+      '  + METHODE preis(naechte: int): int',
+      '    GIB ZURÜCK naechte * 1200',
+      '  ENDE METHODE',
+      'ENDE KLASSE',
+      'anwesen <- [NEU Villa("Ocean Drive 1"), NEU Strandhaus("Bayshore 3"), NEU Penthouse("Skyline 40")]',
+      'FÜR JEDES u IN anwesen',
+      '  AUSGABE u.angebot(3)',
+      'ENDE FÜR'
+    ].join('\n'),
+    faelle: [
+      { name: '3 Nächte' },
+      { name: '7 Nächte', ersetze: [['angebot(3)', 'angebot(7)']] }
+    ],
+    languages: {
+      java: [
+        'abstract class Unterkunft {  @1',
+        '    protected String name;  @2',
+        '',
+        '    Unterkunft(String name) {',
+        '        this.name = name;',
+        '    }',
+        '',
+        '    abstract int preis(int naechte); // kein Rumpf  @3',
+        '',
+        '    String angebot(int naechte) {  @4',
+        '        return name + ": " + preis(naechte) + " Euro";  @5',
+        '    }  @6',
+        '}  @7',
+        '',
+        'class Villa extends Unterkunft {  @8',
+        '    Villa(String name) { super(name); }',
+        '    int preis(int naechte) { return naechte * 900; }  @9,10',
+        '}  @12',
+        '',
+        'class Strandhaus extends Unterkunft {  @13',
+        '    Strandhaus(String name) { super(name); }',
+        '    int preis(int naechte) { return naechte * 500 + 150; }  @14,15',
+        '}  @17',
+        '',
+        'class Penthouse extends Unterkunft {  @18',
+        '    Penthouse(String name) { super(name); }',
+        '    int preis(int naechte) { return naechte * 1200; }  @19,20',
+        '}  @22',
+        '',
+        'public class Vermietung {',
+        '    public static void main(String[] args) {',
+        '        Unterkunft[] anwesen = { new Villa("Ocean Drive 1"), new Strandhaus("Bayshore 3"), new Penthouse("Skyline 40") };  @23',
+        '        for (Unterkunft u : anwesen) {  @24',
+        '            System.out.println(u.angebot(3));  @25',
+        '        }  @26',
+        '    }',
+        '}'
+      ],
+      python: [
+        'from abc import ABC, abstractmethod',
+        '',
+        '',
+        'class Unterkunft(ABC):  # ABC: abstrakte Klasse  @1',
+        '    def __init__(self, name):',
+        '        self._name = name  @2',
+        '',
+        '    @abstractmethod',
+        '    def preis(self, naechte):  @3',
+        '        pass',
+        '',
+        '    def angebot(self, naechte):  @4',
+        '        return f"{self._name}: {self.preis(naechte)} Euro"  @5',
+        '',
+        '',
+        'class Villa(Unterkunft):  @8',
+        '    def preis(self, naechte):  @9',
+        '        return naechte * 900  @10',
+        '',
+        '',
+        'class Strandhaus(Unterkunft):  @13',
+        '    def preis(self, naechte):  @14',
+        '        return naechte * 500 + 150  @15',
+        '',
+        '',
+        'class Penthouse(Unterkunft):  @18',
+        '    def preis(self, naechte):  @19',
+        '        return naechte * 1200  @20',
+        '',
+        '',
+        'anwesen = [Villa("Ocean Drive 1"), Strandhaus("Bayshore 3"), Penthouse("Skyline 40")]  @23',
+        'for u in anwesen:  @24',
+        '    print(u.angebot(3))  @25'
+      ]
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return bausatzVorschau(x.wahl);
+      return polyBild(v, ev, i, all, x, { uml: UML_POLY });
+    },
+    hud(v, ev, x) {
+      if (x && x.wahl !== undefined) return [['Deine Antwort', ['kein Objekt', 'Objekt, Preis 0', 'Objekt, später Absturz', 'eine Villa'][x.wahl] || '–']];
+      const u = v.u && v.u.obj;
+      return [['u ist ein(e)', u || '–'], ['preis() kommt von', preisVon(ev)]];
+    },
+    metapher: 'Die **Unterkunft** ist ein **Bausatz, dem ein Teil fehlt**: Name und Angebotsschild liegen bei, nur die Preistafel muss jede Bauart selbst beisteuern. Aus einem unvollständigen Bausatz baut niemand ein Haus. Der Vermieter geht dann von Tür zu Tür und fragt überall dasselbe: „Was kosten drei Nächte?“ Jedes Haus antwortet auf seine Art.',
+    beruf: '**Polymorphie** heißt: derselbe Aufruf (`u.angebot(3)`), verschiedene Klassen, jede reagiert auf ihre Art. Das ersetzt WENN-Ketten wie „WENN Art = Villa … SONST WENN …“. Eine **abstrakte Klasse** (UML: Name kursiv oder `{abstract}`) teilt Attribute und fertigen Code, lässt aber einzelne **abstrakte Methoden** ohne Rumpf. Von ihr gibt es kein Objekt.',
+    notizen: {
+      1: { bild: 'Der Bausatz Unterkunft: Er wird nie selbst gebaut.', beruf: '`ABSTRAKTE KLASSE` ist in Java `abstract class`, in Python eine Klasse, die von `ABC` erbt. Im UML steht der Name **kursiv** oder mit `{abstract}`.' },
+      3: { bild: 'Die Preistafel fehlt im Bausatz.', beruf: 'Eine **abstrakte Methode** hat nur den Kopf, keinen Rumpf. Jede konkrete Unterklasse **muss** sie ausfüllen, sonst meldet schon der Compiler einen Fehler.' },
+      4: { bild: 'Das Angebotsschild ist fertig dabei und fragt nach dem Preis.', beruf: 'Fertiger Code in der abstrakten Klasse darf die abstrakte Methode aufrufen. Welche Version läuft, entscheidet zur Laufzeit das Objekt.' },
+      8: { bild: 'Die Villa füllt die Preistafel aus: 900 Euro pro Nacht.' },
+      13: { bild: 'Das Strandhaus: 500 Euro pro Nacht plus 150 Euro Endreinigung.' },
+      18: { bild: 'Das Penthouse: 1200 Euro pro Nacht.' },
+      23: { bild: 'Drei Häuser verschiedener Bauart in einer Liste.', beruf: 'Die Liste ist vom Typ der Oberklasse (Java `Unterkunft[]`). Jedes Element **ist eine** Unterkunft, darum passen alle hinein.' },
+      24: { bild: 'Der Vermieter geht von Haus zu Haus, `u` zeigt auf das aktuelle.' },
+      25: { bild: 'Dieselbe Frage an jedes Haus. Die Antwort kommt aus der Preistafel genau dieses Hauses.', beruf: 'Keine WENN-Kette: Kommt morgen ein Baumhaus dazu, entsteht eine neue Klasse, und an dieser Schleife ändert sich keine Zeile.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Ein neues Haus, keine neue Zeile in der Schleife',
+        text: 'Das Anwesen bekommt ein **Gästehaus** für 350 Euro pro Nacht. Die Schleife unten bleibt, wie sie ist. Ergänze die Kopfzeile der Klasse und den Kopf der Methode, die den Bausatz vervollständigt.',
+        geruest: 'ABSTRAKTE KLASSE Unterkunft\n  # name: String\n  + ABSTRAKTE METHODE preis(naechte: int): int\n  + METHODE angebot(naechte: int): String\n    GIB ZURÜCK name + ": " + preis(naechte) + " Euro"\n  ENDE METHODE\nENDE KLASSE\nKLASSE Villa ERBT VON Unterkunft\n  + METHODE preis(naechte: int): int\n    GIB ZURÜCK naechte * 900\n  ENDE METHODE\nENDE KLASSE\n...\n  ...\n    GIB ZURÜCK naechte * 350\n  ENDE METHODE\nENDE KLASSE\nanwesen <- [NEU Villa("Ocean Drive 1"), NEU Gaestehaus("Palm Avenue 12")]\nFÜR JEDES u IN anwesen\n  AUSGABE u.angebot(3)\nENDE FÜR',
+        vorschlaege: [
+          ['KLASSE Gaestehaus ERBT VON Unterkunft', 'ABSTRAKTE KLASSE Gaestehaus ERBT VON Unterkunft', 'KLASSE Gaestehaus'],
+          ['+ METHODE preis(naechte: int): int', '+ METHODE preis(): int', '+ METHODE angebot(naechte: int): String']
+        ],
+        faelle: [
+          { name: '3 Nächte', aus: 'Ocean Drive 1: 2700 Euro\nPalm Avenue 12: 1050 Euro' },
+          { name: '7 Nächte', ersetze: [['angebot(3)', 'angebot(7)']], aus: 'Ocean Drive 1: 6300 Euro\nPalm Avenue 12: 2450 Euro' }
+        ],
+        loesung: 'ABSTRAKTE KLASSE Unterkunft\n  # name: String\n  + ABSTRAKTE METHODE preis(naechte: int): int\n  + METHODE angebot(naechte: int): String\n    GIB ZURÜCK name + ": " + preis(naechte) + " Euro"\n  ENDE METHODE\nENDE KLASSE\nKLASSE Villa ERBT VON Unterkunft\n  + METHODE preis(naechte: int): int\n    GIB ZURÜCK naechte * 900\n  ENDE METHODE\nENDE KLASSE\nKLASSE Gaestehaus ERBT VON Unterkunft\n  + METHODE preis(naechte: int): int\n    GIB ZURÜCK naechte * 350\n  ENDE METHODE\nENDE KLASSE\nanwesen <- [NEU Villa("Ocean Drive 1"), NEU Gaestehaus("Palm Avenue 12")]\nFÜR JEDES u IN anwesen\n  AUSGABE u.angebot(3)\nENDE FÜR',
+        java: [
+          'abstract class Unterkunft {',
+          '    protected String name;',
+          '',
+          '    Unterkunft(String name) {',
+          '        this.name = name;',
+          '    }',
+          '',
+          '    abstract int preis(int naechte);',
+          '',
+          '    String angebot(int naechte) {',
+          '        return name + ": " + preis(naechte) + " Euro";',
+          '    }',
+          '}',
+          '',
+          'class Villa extends Unterkunft {',
+          '    Villa(String name) { super(name); }',
+          '    int preis(int naechte) { return naechte * 900; }',
+          '}',
+          '',
+          'class Gaestehaus extends Unterkunft {',
+          '    Gaestehaus(String name) { super(name); }',
+          '    int preis(int naechte) { return naechte * 350; }',
+          '}',
+          '',
+          'public class NeuesHaus {',
+          '    public static void main(String[] args) {',
+          '        Unterkunft[] anwesen = { new Villa("Ocean Drive 1"), new Gaestehaus("Palm Avenue 12") };',
+          '        for (Unterkunft u : anwesen) {',
+          '            System.out.println(u.angebot(3));',
+          '        }',
+          '    }',
+          '}'
+        ],
+        python: [
+          'from abc import ABC, abstractmethod',
+          '',
+          '',
+          'class Unterkunft(ABC):',
+          '    def __init__(self, name):',
+          '        self._name = name',
+          '',
+          '    @abstractmethod',
+          '    def preis(self, naechte):',
+          '        pass',
+          '',
+          '    def angebot(self, naechte):',
+          '        return f"{self._name}: {self.preis(naechte)} Euro"',
+          '',
+          '',
+          'class Villa(Unterkunft):',
+          '    def preis(self, naechte):',
+          '        return naechte * 900',
+          '',
+          '',
+          'class Gaestehaus(Unterkunft):',
+          '    def preis(self, naechte):',
+          '        return naechte * 350',
+          '',
+          '',
+          'anwesen = [Villa("Ocean Drive 1"), Gaestehaus("Palm Avenue 12")]',
+          'for u in anwesen:',
+          '    print(u.angebot(3))'
+        ],
+        bild(v, ev, i, all, x) {
+          return polyBild(v, ev, i, all, x, { uml: 'klasse Unterkunft abstrakt\n  # name: String\n  + preis(naechte: int): int {abstract}\n  + angebot(naechte: int): String\nklasse Villa\n  + preis(naechte: int): int\nklasse Gaestehaus\n  + preis(naechte: int): int\nVilla --|> Unterkunft\nGaestehaus --|> Unterkunft', gut: 'GÄSTEHAUS VERMIETET, SCHLEIFE UNVERÄNDERT' });
+        },
+        hud(v, ev) { const u = v.u && v.u.obj; return [['u ist ein(e)', u || '–'], ['preis() kommt von', preisVon(ev)]]; },
+        tipp: 'Ein Gästehaus **ist eine** Unterkunft und soll gebaut werden können. Und eine Methode füllt die abstrakte nur aus, wenn **Name und Parameter** genau passen.',
+        erklaerung: '`KLASSE Gaestehaus ERBT VON Unterkunft` macht das Gästehaus zu einer konkreten Unterkunft. Als `ABSTRAKTE KLASSE` wäre es selbst wieder ein Bausatz, `NEU Gaestehaus(…)` ginge nicht. Ohne `ERBT VON` erbt es nichts, weder `name` noch `angebot()`: Schon `NEU Gaestehaus("Palm Avenue 12")` findet kein Attribut für den Namen. `+ METHODE preis(naechte: int): int` füllt die abstrakte Methode aus. `preis()` ohne Parameter passt nicht zum Bausatz, und wer stattdessen `angebot()` schreibt, lässt den Preis leer: Das meldet der Interpreter wie ein Compiler, bevor überhaupt etwas läuft.'
+      },
+      {
+        titel: 'Die Rechnung für die Gruppe',
+        text: 'Eine Gruppe bucht zwei Nächte in der Villa am Ocean Drive und zwei Nächte im Penthouse Skyline 40. Ergänze die Buchungsliste und den Betrag, den jede Unterkunft zur Summe beiträgt. Gesucht ist der Gesamtpreis.',
+        geruest: 'ABSTRAKTE KLASSE Unterkunft\n  # name: String\n  + ABSTRAKTE METHODE preis(naechte: int): int\nENDE KLASSE\nKLASSE Villa ERBT VON Unterkunft\n  + METHODE preis(naechte: int): int\n    GIB ZURÜCK naechte * 900\n  ENDE METHODE\nENDE KLASSE\nKLASSE Penthouse ERBT VON Unterkunft\n  + METHODE preis(naechte: int): int\n    GIB ZURÜCK naechte * 1200\n  ENDE METHODE\nENDE KLASSE\n...\ngesamt <- 0\nFÜR JEDES u IN buchung\n  gesamt <- gesamt + ...\nENDE FÜR\nAUSGABE "Gesamt:", gesamt, "Euro"',
+        vorschlaege: [
+          ['buchung <- [NEU Villa("Ocean Drive 1"), NEU Penthouse("Skyline 40")]', 'buchung <- [NEU Unterkunft("Ocean Drive 1"), NEU Penthouse("Skyline 40")]', 'buchung <- [NEU Villa("Ocean Drive 1"), NEU Villa("Skyline 40")]'],
+          ['u.preis(2)', 'Unterkunft.preis(2)', 'preis(u, 2)']
+        ],
+        faelle: [{ name: null, aus: 'Gesamt: 4200 Euro' }],
+        loesung: 'ABSTRAKTE KLASSE Unterkunft\n  # name: String\n  + ABSTRAKTE METHODE preis(naechte: int): int\nENDE KLASSE\nKLASSE Villa ERBT VON Unterkunft\n  + METHODE preis(naechte: int): int\n    GIB ZURÜCK naechte * 900\n  ENDE METHODE\nENDE KLASSE\nKLASSE Penthouse ERBT VON Unterkunft\n  + METHODE preis(naechte: int): int\n    GIB ZURÜCK naechte * 1200\n  ENDE METHODE\nENDE KLASSE\nbuchung <- [NEU Villa("Ocean Drive 1"), NEU Penthouse("Skyline 40")]\ngesamt <- 0\nFÜR JEDES u IN buchung\n  gesamt <- gesamt + u.preis(2)\nENDE FÜR\nAUSGABE "Gesamt:", gesamt, "Euro"',
+        java: [
+          'abstract class Unterkunft {',
+          '    protected String name;',
+          '',
+          '    Unterkunft(String name) {',
+          '        this.name = name;',
+          '    }',
+          '',
+          '    abstract int preis(int naechte);',
+          '}',
+          '',
+          'class Villa extends Unterkunft {',
+          '    Villa(String name) { super(name); }',
+          '    int preis(int naechte) { return naechte * 900; }',
+          '}',
+          '',
+          'class Penthouse extends Unterkunft {',
+          '    Penthouse(String name) { super(name); }',
+          '    int preis(int naechte) { return naechte * 1200; }',
+          '}',
+          '',
+          'public class Gruppe {',
+          '    public static void main(String[] args) {',
+          '        Unterkunft[] buchung = { new Villa("Ocean Drive 1"), new Penthouse("Skyline 40") };',
+          '        int gesamt = 0;',
+          '        for (Unterkunft u : buchung) {',
+          '            gesamt = gesamt + u.preis(2);',
+          '        }',
+          '        System.out.println("Gesamt: " + gesamt + " Euro");',
+          '    }',
+          '}'
+        ],
+        python: [
+          'from abc import ABC, abstractmethod',
+          '',
+          '',
+          'class Unterkunft(ABC):',
+          '    def __init__(self, name):',
+          '        self._name = name',
+          '',
+          '    @abstractmethod',
+          '    def preis(self, naechte):',
+          '        pass',
+          '',
+          '',
+          'class Villa(Unterkunft):',
+          '    def preis(self, naechte):',
+          '        return naechte * 900',
+          '',
+          '',
+          'class Penthouse(Unterkunft):',
+          '    def preis(self, naechte):',
+          '        return naechte * 1200',
+          '',
+          '',
+          'buchung = [Villa("Ocean Drive 1"), Penthouse("Skyline 40")]',
+          'gesamt = 0',
+          'for u in buchung:',
+          '    gesamt = gesamt + u.preis(2)',
+          'print("Gesamt:", gesamt, "Euro")'
+        ],
+        bild(v, ev, i, all, x) {
+          return polyBild(v, ev, i, all, x, { uml: 'klasse Unterkunft abstrakt\n  # name: String\n  + preis(naechte: int): int {abstract}\nklasse Villa\n  + preis(naechte: int): int\nklasse Penthouse\n  + preis(naechte: int): int\nVilla --|> Unterkunft\nPenthouse --|> Unterkunft', gut: 'RECHNUNG STIMMT' });
+        },
+        hud(v, ev) { const u = v.u && v.u.obj; return [['u ist ein(e)', u || '–'], ['gesamt', v.gesamt !== undefined ? v.gesamt + ' Euro' : '–']]; },
+        tipp: 'In die Liste gehören Häuser, die man wirklich bauen kann. Und den Preis kennt nur das einzelne Haus, also fragst du das Objekt in `u`.',
+        erklaerung: '`[NEU Villa(…), NEU Penthouse(…)]`: zwei konkrete Häuser verschiedener Bauart in einer Liste. `NEU Unterkunft(…)` scheitert, aus dem Bausatz entsteht kein Objekt. Mit zwei Villen stimmt die Rechnung nicht, das Penthouse kostet mehr. `u.preis(2)` fragt das Haus, auf das `u` gerade zeigt: 1800 + 2400 = 4200. `Unterkunft.preis(2)` fragt die Klasse statt eines Hauses, und `preis(u, 2)` ist keine Funktion, sondern eine Methode, die ein Objekt vor dem Punkt braucht.'
+      }
+    ],
+    falle: 'Weder von einer abstrakten Klasse noch von einer Schnittstelle gibt es Objekte. `NEU` braucht immer eine **konkrete** Klasse. Die Variable oder Liste darf trotzdem den Typ der Oberklasse haben (Java `Unterkunft u = new Villa(…)`): Genau das macht Polymorphie möglich.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Jemand schreibt nach dem Beispiel `u <- NEU Unterkunft("Palm Avenue 12")`. Was passiert? Beim Auswählen zeigt die Bühne das Grundstück so, wie die Antwort es behauptet.',
+      optionen: [
+        { t: 'Es entsteht kein Objekt, `NEU` auf eine abstrakte Klasse ist ein Fehler', ok: true, warum: 'Dem Bausatz fehlt `preis()`. Java meldet das schon beim Übersetzen, Python beim Erzeugen (`TypeError: Can\'t instantiate abstract class`).' },
+        { t: 'Es entsteht eine Unterkunft, `preis()` liefert einfach 0', warum: 'Eine abstrakte Methode hat keinen Rumpf, also auch keinen Ersatzwert 0. Darum verbietet die Sprache das Objekt ganz.' },
+        { t: 'Es entsteht eine Unterkunft, erst `angebot()` stürzt später ab', warum: 'So spät wird nicht gewartet. Schon `NEU` selbst ist verboten, weil der Bausatz unvollständig ist.' },
+        { t: 'Es entsteht automatisch eine Villa, die erste Unterklasse', warum: 'Die Sprache wählt nie selbst eine Unterklasse aus. Welche Bauart entsteht, steht immer ausdrücklich hinter `NEU`.' }
+      ],
+      erklaerung: 'Abstrakte Klassen und Schnittstellen sind Typen für Variablen und Listen, aber keine Baupläne für Objekte. Objekte entstehen nur aus konkreten Unterklassen.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
