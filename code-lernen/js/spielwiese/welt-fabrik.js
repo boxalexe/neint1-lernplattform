@@ -68,7 +68,12 @@
     ctx.fillStyle = '#a7b2be'; ctx.fillRect(x - 70, top, 140, 8);
     // Display
     ctx.fillStyle = '#0d1f17'; ctx.fillRect(x - 60, top + 14, 120, 30);
-    if (s.anzeige) { ctx.save(); ctx.beginPath(); ctx.rect(x - 60, top + 14, 120, 30); ctx.clip(); text(ctx, s.anzeige, x, top + 35, '#62f59a', 15, '600', true); ctx.restore(); }
+    if (s.anzeige) {
+      // lange Anzeigen werden kleiner statt abgeschnitten (bis 10 px)
+      let gr = 15; ctx.font = '600 15px ' + MONO;
+      while (gr > 10 && ctx.measureText(s.anzeige).width > 112) { gr--; ctx.font = '600 ' + gr + 'px ' + MONO; }
+      ctx.save(); ctx.beginPath(); ctx.rect(x - 60, top + 14, 120, 30); ctx.clip(); text(ctx, s.anzeige, x, top + 34 + (15 - gr) / 3, '#62f59a', gr, '600', true); ctx.restore();
+    }
     // Name und LED
     text(ctx, s.name, x - 60, top + 62, '#13202c', 12, '700');
     const led = LED[s.led || 'aus'], blink = s.led === 'rot' ? 0.4 + 0.6 * Math.abs(Math.sin(t * 5)) : 1;
@@ -294,8 +299,84 @@
     rahmen(ctx, z.warn, 'warn', t, z.bannerY); if (!z.warn) rahmen(ctx, z.ok, 'ok', t, z.bannerY);
   }
 
+  /* ---------- Greifarm beim Überblenden ----------
+     Linear gemischt flöge ein Teil dem Arm entgegen. Darum fährt der Arm erst zum Teil (hoch, rüber, runter), greift, hebt an,
+     trägt über alles hinweg, setzt ab und lässt los. Teile, die vorher und nachher auf dem Band liegen, fährt das Band: während
+     der Arm trägt, sonst bevor der Arm losfährt. Teile mit einfahren: true kommen neu von links über das Band herein. */
+  const nahe = (a, b, d) => Math.abs((a || 0) - (b || 0)) <= (d === undefined ? 4 : d);
+  const glatt = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const DECKE = 176; // höher kann der Arm nicht heben (Kopf an der Schiene)
+  function oberkante(teile, x0, x1, ohne) {
+    let top = 0;
+    for (const p of teile) if (p.id !== ohne && p.x >= Math.min(x0, x1) - 50 && p.x <= Math.max(x0, x1) + 50) top = Math.max(top, (p.hoch || 0) + (HOEHE[p.typ] || 20));
+    return top;
+  }
+  function mischeFabrik(a, b, k) {
+    const gen = SW.mische;
+    if (k >= 1 || !a || !b || !a.greifer || !b.greifer || a.ansicht === 'sequenz' || b.ansicht === 'sequenz') return gen(a, b, k);
+    const ta = a.teile || [], tb = b.teile || [], alle = ta.concat(tb);
+    const g0 = Object.assign({ hoch: 0, zu: 0 }, a.greifer), g1 = Object.assign({ hoch: 0, zu: 0 }, b.greifer);
+    const paare = tb.map((pb) => [ta.find((p) => p.id === pb.id), pb]).filter(([pa, pb]) => pa && (!nahe(pa.x, pb.x, 1) || !nahe(pa.hoch, pb.hoch, 1)));
+    const aufBand = ([pa, pb]) => nahe(pa.hoch, 0, 1) && nahe(pb.hoch, 0, 1);
+    // Auf dem Band trägt der Arm nur, wenn er das Teil am Ziel hält und dort nicht schon gewartet hat (sonst bringt es das Band)
+    const getragen = paare.find((pp) => (aufBand(pp)
+      ? nahe(g1.x, pp[1].x) && g1.zu > 0.5 && !nahe(g0.x, pp[1].x)
+      : nahe(g1.x, pp[1].x) || (nahe(g0.x, pp[0].x) && g0.zu > 0.5)));
+    const band = paare.filter((pp) => aufBand(pp) && pp !== getragen).map(([pa, pb]) => ({ id: pb.id, von: pa.x, bis: pb.x }));
+    tb.forEach((pb) => { if (pb.einfahren && !ta.some((p) => p.id === pb.id)) band.push({ id: pb.id, von: -60, bis: pb.x }); });
+    const armFaehrt = !nahe(g0.x, g1.x) || !nahe(g0.hoch, g1.hoch) || !nahe(g0.zu, g1.zu, 0.05);
+    if (!getragen && !band.length && !armFaehrt) return gen(a, b, k);
+    // Wegpunkte des Arms: x, hoch, zu, mit (das getragene Teil hängt am Arm)
+    const wp = [{ x: g0.x, h: g0.hoch, zu: g0.zu, mit: false }];
+    const letzt = () => wp[wp.length - 1];
+    const fahre = (x, h, zu, mit) => { const l = letzt(); if (!nahe(l.x, x, 0.5) || !nahe(l.h, h, 0.5) || !nahe(l.zu, zu, 0.02)) wp.push({ x, h, zu, mit }); };
+    const reise = (x, h, zu, mit) => {
+      const l = letzt();
+      if (!nahe(l.x, x, 1)) {
+        const t = Math.min(DECKE, Math.max(l.h, h, oberkante(alle, l.x, x, getragen && getragen[1].id) + 6));
+        fahre(l.x, t, l.zu, mit); fahre(x, t, l.zu, mit);
+      }
+      fahre(x, h, zu, mit);
+    };
+    let bandAb = 0, bandBis = 0;
+    if (getragen) {
+      const [pa, pb] = getragen, haelt = nahe(g0.x, pa.x) && nahe(g0.hoch, pa.hoch) && g0.zu > 0.5;
+      if (!haelt) { if (letzt().zu > 0.5) fahre(letzt().x, letzt().h, 0, false); reise(pa.x, pa.hoch || 0, 0, false); fahre(pa.x, pa.hoch || 0, 1, false); }
+      bandAb = wp.length - 1;
+      reise(pb.x, pb.hoch || 0, 1, true);
+      bandBis = wp.length - 1;
+      fahre(pb.x, pb.hoch || 0, g1.zu, false);
+      reise(g1.x, g1.hoch, g1.zu, false);
+    } else reise(g1.x, g1.hoch, g1.zu, false);
+    // Zeitplan: Gewicht je Abschnitt nach Strecke, Greifen braucht einen Moment
+    const zeit = [0];
+    for (let n = 1; n < wp.length; n++) { const p = wp[n - 1], q = wp[n]; zeit.push(zeit[n - 1] + 0.06 + (Math.abs(q.x - p.x) + Math.abs(q.h - p.h)) / 350 + Math.abs(q.zu - p.zu) * 0.15); }
+    const summe = zeit[zeit.length - 1] || 1;
+    // ohne getragenes Teil fährt erst das Band, dann der Arm
+    const armVon = !getragen && band.length ? 0.45 : 0, armK = Math.max(0, (k - armVon) / (1 - armVon)) * summe;
+    let arm = wp[wp.length - 1], mitTeil = false;
+    for (let n = 1; n < wp.length; n++) {
+      if (armK <= zeit[n]) { const p = wp[n - 1], q = wp[n], t = glatt((armK - zeit[n - 1]) / Math.max(1e-6, zeit[n] - zeit[n - 1])); arm = { x: lerp(p.x, q.x, t), h: lerp(p.h, q.h, t), zu: lerp(p.zu, q.zu, t) }; mitTeil = q.mit; break; }
+    }
+    const bk = getragen ? glatt((k * summe - zeit[bandAb]) / Math.max(1e-6, zeit[bandBis] - zeit[bandAb])) : glatt(k / 0.55);
+    const r = gen(a, b, k);
+    r.greifer = Object.assign({}, r.greifer, { x: arm.x, hoch: arm.h, zu: arm.zu });
+    r.teile = (r.teile || []).map((p) => {
+      if (getragen && p.id === getragen[1].id) {
+        const [pa, pb] = getragen, vorher = k * summe < zeit[bandAb] || (!mitTeil && armK <= zeit[bandAb]);
+        const pos = mitTeil ? { x: arm.x, hoch: arm.h } : vorher ? { x: pa.x, hoch: pa.hoch || 0 } : { x: pb.x, hoch: pb.hoch || 0 };
+        return Object.assign({}, p, pos);
+      }
+      const bw = band.find((m) => m.id === p.id);
+      if (bw) return Object.assign({}, p, { x: lerp(bw.von, bw.bis, bk), hoch: 0, _neu: undefined });
+      return p;
+    });
+    return r;
+  }
+
   SW.welt({
-    id: 'factory', zeichne,
+    id: 'factory', zeichne, mische: mischeFabrik,
     vorschau: {
       laeuft: 0.6,
       stationen: [{ id: 's', x: 480, name: 'KASSE', anzeige: 'Σ 1002,80 €', led: 'gruen', scan: 1 }],

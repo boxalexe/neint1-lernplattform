@@ -14,13 +14,14 @@
 
   /* ---------- Was ist ein Algorithmus? Montageplan für einen PC ---------- */
   const MONTAGE = [{ id: 'board', typ: 'board' }, { id: 'cpu', typ: 'cpu', label: 'CPU' }, { id: 'ram', typ: 'ram' }, { id: 'ssd', typ: 'ssd', label: 'SSD' }];
-  // Wartende Teile links der Station: Der Greifarm greift dort, ohne dass seine Stange vor dem Stationsdisplay liegt
-  const WARTE = [110, 200, 290, 380], VERBAUT = [480, 630, 740, 850], PARK = { x: 895, hoch: 120, zu: 0, name: 'GREIFER' };
+  // Das Mainboard fährt von links über das Band in die Station. Die übrigen Teile warten rechts der Station in der Zuführung;
+  // der Greifarm hebt sie dort ab und setzt sie rechts ein. So kreuzt kein Teil die Station und keins ein anderes.
+  const MONTAGE_X = 260, WARTE = [70, 420, 500, 580], VERBAUT = [MONTAGE_X, 650, 740, 830], PARK = { x: 895, hoch: 120, zu: 0, name: 'GREIFER' };
   function montageWahl(k) {
     const z = { laeuft: 0.2, teile: [], warn: '', ok: '', ablagen: [],
-      stationen: [{ id: 'montage', x: 480, name: 'MONTAGE', anzeige: 'PLAN PRÜFEN', led: 'gelb', scan: 0 }] };
+      stationen: [{ id: 'montage', x: MONTAGE_X, name: 'MONTAGE', anzeige: 'PLAN PRÜFEN', led: 'gelb', scan: 0 }] };
     if (k === 0) {
-      ['0,3 Nm', '0,9 Nm', '0,5 Nm'].forEach((l, n) => z.teile.push({ id: 'pc' + n, typ: 'board', x: 200 + n * 280, label: l, status: n === 1 ? 'defekt' : 'ok' }));
+      ['0,3 Nm', '0,9 Nm', '0,5 Nm'].forEach((l, n) => z.teile.push({ id: 'pc' + n, typ: 'board', x: 440 + n * 190, label: l, status: n === 1 ? 'defekt' : 'ok' }));
       z.stationen[0].anzeige = 'NACH GEFÜHL?'; z.stationen[0].led = 'rot'; z.warn = 'NICHT EINDEUTIG: JEDER PC WIRD ANDERS';
     } else {
       const text = ['GEHÄUSE ZU', '32 GB: 2 RIEGEL', 'TEST 1 VON 3'][k - 1];
@@ -78,7 +79,7 @@
       const n = Math.min(4, gedruckt(ev).length), test = gedruckt(ev).length >= 5, fertig = !!(ev && ev.end && !ev.error);
       const z = {
         laeuft: n && !fertig ? 0.6 : 0.1, teile: [], warn: '', ok: '',
-        stationen: [{ id: 'montage', x: 480, name: 'MONTAGE', anzeige: test ? 'TEST OK' : n ? 'SCHRITT ' + n + '/5' : 'BEREIT', led: ev && ev.error ? 'rot' : test ? 'gruen' : n ? 'gelb' : 'aus', scan: n && !test ? 1 : 0 }],
+        stationen: [{ id: 'montage', x: MONTAGE_X, name: 'MONTAGE', anzeige: test ? 'TEST OK' : n ? 'SCHRITT ' + n + '/5' : 'BEREIT', led: ev && ev.error ? 'rot' : test ? 'gruen' : n ? 'gelb' : 'aus', scan: n && !test ? 1 : 0 }],
         ablagen: [{ id: 'auftrag', x: 110, name: 'AUFTRAG', anzahl: v.ram_gb !== undefined ? v.ram_gb + ' GB RAM' : '–', akt: v.ram_gb !== undefined && n === 0 }]
       };
       MONTAGE.forEach((p, k) => {
@@ -184,7 +185,7 @@
         bild(v, ev, i, all, x) {
           const TEIL = { 'Mainboard auf das Band': 'board', 'CPU einsetzen': 'cpu', 'Kühler aufsetzen': 'kuehler', 'RAM stecken': 'ram' };
           const LISTE = ['board', 'cpu', 'kuehler', 'ram'], NAME = { board: 'Board', cpu: 'CPU', kuehler: 'Kühler', ram: 'RAM' };
-          const reihe = [], z = { laeuft: 0.3, teile: [], warn: '', ok: '', ablagen: [], stationen: [{ id: 'm', x: 480, name: 'MONTAGE', anzeige: '–', led: 'aus', scan: 0 }] };
+          const reihe = [], z = { laeuft: 0.3, teile: [], warn: '', ok: '', ablagen: [], stationen: [{ id: 'm', x: MONTAGE_X, name: 'MONTAGE', anzeige: '–', led: 'aus', scan: 0 }], greifer: PARK };
           let fehler = '', getestet = false;
           for (const l of gedruckt(ev)) {
             if (l === 'Funktionstest') { getestet = true; if (reihe.length < 4 && !fehler) fehler = 'TEST AM HALBEN PC'; continue; }
@@ -197,6 +198,9 @@
             const pos = reihe.indexOf(t);
             z.teile.push({ id: t, typ: t, x: pos >= 0 ? VERBAUT[pos] : WARTE[k], label: pos >= 0 ? NAME[t] : '', status: fehler && t === 'kuehler' && fehler === 'KÜHLER OHNE CPU' ? 'defekt' : 'ok' });
           });
+          // Zuletzt eingesetztes Teil hält der Arm noch (das Mainboard bringt das Band)
+          const zuletzt = gedruckt(ev).length ? TEIL[gedruckt(ev)[gedruckt(ev).length - 1]] : null, zpos = zuletzt ? reihe.indexOf(zuletzt) : -1;
+          if (zpos >= 1 && !getestet) { z.greifer = { x: VERBAUT[zpos], hoch: 0, zu: 1, name: 'SETZT ' + NAME[zuletzt].toUpperCase() }; z.teile.find((p) => p.id === zuletzt).labelSeite = true; }
           const st = z.stationen[0];
           st.anzeige = getestet ? (fehler ? 'TEST ROT' : 'TEST OK') : reihe.length ? reihe.length + ' VERBAUT' : '–';
           st.led = ev && ev.error ? 'rot' : fehler ? 'rot' : getestet ? 'gruen' : reihe.length ? 'gelb' : 'aus';
@@ -1000,7 +1004,8 @@
 
   /* ---------- Schleifen: der Greifarm arbeitet die Pickliste ab ---------- */
   const H = SW.fabrikHoehe || { palette: 8 };
-  const SLOT = (e) => 100 + e * 100;
+  // Förderband: Die vorderste Kiste steht am Greifpunkt, die übrigen warten dahinter und rücken nach, sobald der Arm eine abhebt
+  const PICK = 500, SLOT = (e, vorn) => PICK - (e - vorn) * 100;
   // cfg: liste, elem, typ(w, e), label(w), status(w), paletten [{ x, name(v, anzahl) }], zaehler (Variable: ändert sie sich im Durchlauf, geht das Teil auf Palette 1)
   function pickBild(cfg) {
     return function (v, ev, i, all, x) {
@@ -1020,8 +1025,9 @@
         paletten: cfg.paletten.map((p, n) => ({ id: 'pal' + n, x: p.x, name: p.name(v, 0) })), greifer: { x: 500, hoch: 150, zu: 0, name: 'GREIFER' } };
       const hoehe = cfg.paletten.map(() => H.palette), anzahl = cfg.paletten.map(() => 0);
       let zuletzt = -1;
+      const kFertig = k >= 0 && (durch || (!kopf && !prueft)), vorn = kFertig ? k + 1 : Math.max(k, 0);
       liste.forEach((w, e) => {
-        const p = { id: 'e' + e, typ: cfg.typ(w, e), x: SLOT(e), label: cfg.label(w), status: cfg.status ? cfg.status(w) : 'ok', index: e };
+        const p = { id: 'e' + e, typ: cfg.typ(w, e), x: SLOT(e, vorn), label: cfg.label(w), status: cfg.status ? cfg.status(w) : 'ok', index: e };
         const fertig = durch || e < k || (e === k && !kopf && !prueft);
         if (fertig && iter[e]) {
           const n = iter[e].treffer && cfg.paletten.length > 1 ? 1 : 0;
@@ -1203,7 +1209,7 @@
           aus.forEach((l, k) => { z.teile.push({ id: 'k' + k, typ: 'karton', x: 640, hoch: h, label: l, labelSeite: true }); h += H.karton || 40; });
           const laeuft = v.i !== undefined && !(ev && ev.end) && !/beendet/.test((ev && ev.msg) || '');
           if (zuletztDruck) z.greifer = { x: 640, hoch: h + 40, zu: 0, name: 'ETIKETT DRAUF' };
-          else if (laeuft) { z.teile.push({ id: 'k' + aus.length, typ: 'karton', x: 200, label: '' }); z.greifer = { x: 200, hoch: 0, zu: 1, name: 'i = ' + v.i }; }
+          else if (laeuft) { z.teile.push({ id: 'k' + aus.length, typ: 'karton', x: 440, label: '', einfahren: true }); z.greifer = { x: 440, hoch: 0, zu: 1, name: 'i = ' + v.i }; }
           if (gedruckt(ev).length > 4) z.warn = 'MEHR KARTONS ALS BESTELLT';
           if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
           if (!z.warn) endkontrolle(z, ev, x, 'ALLE KARTONS BESCHRIFTET');

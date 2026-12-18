@@ -164,6 +164,14 @@ Python kein Mal, abwärts nur mit `ABWÄRTS` oder `SCHRITT -1`. Ereignisse trage
   `x` und `hoch`, sein Etikett steht mit `labelSeite` daneben (über dem Teil läge es unter dem Greiferkopf). `paletten` sind Stapelplätze
   auf dem Band, `SW.fabrikHoehe` liefert die Höhe je Teiltyp zum Stapeln. Regel: Die Stange des Arms darf nie über einer Station stehen,
   darum greift er links oder rechts davon. Szenen mit Greifarm legen das Banner mit `bannerY: 44` über die Schiene.
+- Bewegungsablauf des Arms: Eine Welt darf `mische(von, nach, k)` mitbringen, die Bühne nimmt sie statt der linearen Überblendung.
+  Die Fabrik erkennt das getragene Teil (Lage ändert sich, der Arm hält es am Ziel oder hielt es am Start) und spielt nacheinander:
+  hinfahren (hoch, rüber, runter), greifen, anheben über alles auf dem Weg, tragen, absetzen, loslassen. Teile, die vorher und nachher
+  auf dem Band liegen, fährt das Band, während der Arm trägt (ohne getragenes Teil: erst das Band, dann der Arm). Ein Teil fliegt nie
+  allein zum Arm. `einfahren: true` lässt ein neues Teil von links über das Band kommen statt einzublenden.
+  Szenen beschreiben daher nur Start und Ziel; sie müssen den Weg nicht kennen. Pickliste: Förderband mit Greifpunkt x 500, die Kisten
+  rücken nach. Montage: Station bei x 260, Zuführung rechts davon, kein Teil kreuzt die Station.
+- Stationsdisplay: Lange Anzeigen werden bis 10 px verkleinert, statt abgeschnitten zu werden.
 - Fabrik-Indexmarken (`[0]`, `[1]` …) stehen auf einer hellen Plakette, weil die Bandbeine bei x 70/300/520/740/900 sonst die Schrift
   verschlucken. Lokale Variablen einer Funktion zeigen die Szenen als Fächer, die nur während des Aufrufs stehen.
 - Fabrik-Schreibtischtest: `protokollBild` schreibt aus den Ereignissen ein Prüfprotokoll auf den Zettel (Spalte je Variable,

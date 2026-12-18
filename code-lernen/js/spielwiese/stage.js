@@ -115,7 +115,7 @@
     function zeichne(now) {
       const s = groesse(), k = !von || RUHIG.matches || dauer <= 0 ? 1 : Math.min(1, (now - t0) / dauer);
       const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      jetzt = k >= 1 ? nach : mische(von, nach, e);
+      jetzt = k >= 1 ? nach : (welt.mische || mische)(von, nach, e); // Welten dürfen eigene Bewegungsabläufe haben (Greifarm)
       ctx.setTransform(s, 0, 0, s, 0, 0);
       ctx.clearRect(0, 0, W, H);
       welt.zeichne(ctx, jetzt, RUHIG.matches ? 1 : now / 1000);
