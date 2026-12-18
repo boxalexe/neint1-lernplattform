@@ -182,6 +182,9 @@ Python kein Mal, abwärts nur mit `ABWÄRTS` oder `SCHRITT -1`. Ereignisse trage
 - Küstenflug: Hindernis `typ: 'ufo'` schwebt mittig im gesperrten Höhenbereich `von`…`bis`, `label` steht darüber.
 - Küstenflug: `sollText` steht auf dunkler Platte und wird nach den Vordergrund-Palmen gezeichnet, sonst verschwindet er bei
   niedriger Sollhöhe in Wedeln und Abendrot. Flug-Variablen nutzen die Linie für den überschriebenen Wert („VORHER … M“).
+- Küstenflug-Wegpunkte: Namen stehen auf dunkler Platte (ziehende Wolken). `linie: false` lässt die Fallinie zum Boden weg, für
+  frei schwebende Marken wie die Leuchtfeuer der Texte-Szene (ein Zeichen pro Feuer, `[index] zeichen`, 99 px Abstand).
+- Der Windpfeil ist eine Bildschirmrichtung der Seitenansicht (0 = nach rechts), keine Kompassrichtung. Gegenwind beim Landen: um 180.
 - `css/spielwiese.css`
 - Stage, Welten, Szenen und CSS lädt `app.js` erst, wenn die Spielwiese geöffnet wird.
 

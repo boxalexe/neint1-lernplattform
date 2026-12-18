@@ -1041,4 +1041,202 @@
       erklaerung: 'Zuweisung heißt: Wert rechts ausrechnen, in das Fach links kopieren. Bei Zahlen und Texten entsteht keine Verbindung zwischen den Variablen.'
     }
   });
+
+  /* ---------- Texte: der Funkspruch ---------- */
+  // Jedes Zeichen der Kennung steht als Leuchtfeuer mit Platznummer rechts vor dem Flugzeug
+  // Flugzeug bei x 0.3: Bildschirm 380 px, die Feuer stehen von 146 px an in 99-px-Abständen über der ganzen Bühne
+  const FEUER_X = 0.21, FEUER_DX = 0.038, FEUER_ALT = 1650;
+  function feuer(text, gruen, extra) {
+    const w = [];
+    if (typeof text !== 'string') return w;
+    for (let k = 0; k < text.length; k++) w.push({ id: 'c' + k, x: FEUER_X + k * FEUER_DX, alt: al(FEUER_ALT), ok: gruen.includes(k), linie: false, name: '[' + k + '] ' + text[k] });
+    if (extra) w.push(extra);
+    return w;
+  }
+  function funkspruchBild(v, ev, i, all, x) {
+    const neu = ev ? geaendertIn(all, i) : [], n = typeof v.kennung === 'string' ? v.kennung.length : 0;
+    const z = { phase: 'flug', x: 0.3, alt: al(1100), gear: 0, schub: 0.7, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, warn: '', ok: '',
+      wegpunkte: feuer(v.kennung, typeof v.kurz === 'string' ? [0, n - 2, n - 1] : []), label: neu.length ? neu.map((k) => k + ' = ' + zahlText(v[k])).join('  ') : '' };
+    if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+    if (ev && ev.end) { z.ok = 'FUNKSPRUCH: ' + v.spruch.toUpperCase(); z.label = ''; }
+    return z;
+  }
+  function kennungBild(v, ev, i, all, x) {
+    const aus = zeilenAus(ev), z = { phase: 'flug', x: 0.3, alt: al(1100), gear: 0, schub: 0.7, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, warn: '', ok: '',
+      wegpunkte: feuer(v.kennung, []), label: aus.length ? aus[aus.length - 1].toUpperCase().replace(' IST ', ': ') : typeof v.kennung === 'string' ? 'LÄNGE ' + v.kennung.length : '' };
+    endkontrolle(z, ev, x, 'KENNUNG RICHTIG GEPRÜFT');
+    if (z.ok) z.label = '';
+    return z;
+  }
+  function pisteBild(v, ev, i, all, x) {
+    const z = { phase: 'landung', x: 0.45, alt: al(800), gear: 1, schub: 0.4, pitch: -4, skala: { max: MAX, einheit: 'm' }, wind: { dir: 190, kt: 14 }, warn: '', ok: '', // Gegenwind: In der Seitenansicht zeigt der Pfeil gegen die Flugrichtung
+      label: typeof v.schild === 'string' ? 'PISTE ' + v.schild : typeof v.nummer === 'number' ? 'nummer = ' + v.nummer : typeof v.wind === 'number' ? 'WIND AUS ' + v.wind + '°' : '' };
+    endkontrolle(z, ev, x, 'PISTE RICHTIG ANGESAGT');
+    return z;
+  }
+  // Vorschau der Challenge: Welchen Platz die gewählte Antwort lesen würde
+  function indexVorschau(k) {
+    const z = { phase: 'flug', x: 0.3, alt: al(1100), gear: 0, schub: 0.7, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, warn: '', ok: '',
+      wegpunkte: feuer('D-NEON', [[], [5], [0], []][k], k === 0 ? { id: 'c6', x: FEUER_X + 6 * FEUER_DX, alt: al(FEUER_ALT), ok: false, linie: false, name: '[6] ?' } : null),
+      label: ['kennung[6] = ?', 'letzter = "N"', 'letzter = "D"', ''][k] };
+    return z;
+  }
+  SW.szene({
+    welt: 'plane', thema: 'pseudo-texte',
+    titel: 'Der Funkspruch',
+    kurz: 'Im Funk nennt der Tower nicht die ganze Kennung, sondern ein Kurzrufzeichen: erster Buchstabe und die letzten zwei. Aus `D-NEON` wird `D-ON`. Jedes Zeichen der Kennung steht als Leuchtfeuer am Himmel, mit seiner Platznummer davor. Der Bordcomputer greift über diese Nummer, den **Index**, auf einzelne Zeichen zu.',
+    pseudo: [
+      'ALGORITHMUS Funkspruch',
+      'kennung <- "D-NEON"',
+      'hoehe <- 1200',
+      'n <- LÄNGE(kennung)',
+      'kurz <- kennung[0] + "-" + kennung[n - 2] + kennung[n - 1]',
+      'spruch <- kurz + ", steigen auf " + TEXT(hoehe) + " m"',
+      'AUSGABE spruch',
+      'AUSGABE LÄNGE(spruch), "Zeichen"',
+      'ENDE'
+    ].join('\n'),
+    faelle: [{ name: 'D-NEON auf 1200 m' }, { name: 'D-ELUX auf 900 m', ersetze: [['"D-NEON"', '"D-ELUX"'], ['1200', '900']] }],
+    languages: {
+      java: [
+        'public class Funkspruch {  @1',
+        '    public static void main(String[] args) {',
+        '        String kennung = "D-NEON";  @2',
+        '        int hoehe = 1200;  @3',
+        '        int n = kennung.length();  @4',
+        '        String kurz = kennung.charAt(0) + "-" + kennung.charAt(n - 2) + kennung.charAt(n - 1);  @5',
+        '        String spruch = kurz + ", steigen auf " + hoehe + " m";  @6',
+        '        System.out.println(spruch);  @7',
+        '        System.out.println(spruch.length() + " Zeichen");  @8',
+        '    }',
+        '}  @9'
+      ],
+      python: [
+        'kennung = "D-NEON"  @2',
+        'hoehe = 1200  @3',
+        'n = len(kennung)  @4',
+        'kurz = kennung[0] + "-" + kennung[n - 2] + kennung[n - 1]  @5',
+        'spruch = kurz + ", steigen auf " + str(hoehe) + " m"  @6',
+        'print(spruch)  @7',
+        'print(len(spruch), "Zeichen")  @8'
+      ]
+    },
+    bild(v, ev, i, all, x) { return x && x.wahl !== undefined ? indexVorschau(x.wahl) : funkspruchBild(v, ev, i, all, x); },
+    hud(v) { return [['kennung', zahlText(v.kennung)], ['n', zahlText(v.n)], ['kurz', zahlText(v.kurz)]]; },
+    metapher: 'Ein Text ist eine **Reihe von Leuchtfeuern**: Jedes trägt ein Zeichen und eine Platznummer. Gezählt wird ab 0. Das letzte Feuer hat darum die Nummer Länge minus eins.',
+    beruf: 'Index, Länge und das Verketten von Texten kommen in fast jeder Programmieraufgabe vor: Kürzel bilden, Eingaben prüfen, Ausgaben zusammensetzen. Wichtig ist der Rand: Der letzte gültige Index ist immer `LÄNGE - 1`.',
+    notizen: {
+      1: { bild: 'Der Funkcomputer startet.' },
+      2: { bild: 'Die Kennung erscheint als Reihe von Leuchtfeuern, jedes mit Platznummer.', beruf: 'Ein Text (**String**) ist eine Folge von Zeichen. Das erste Zeichen hat den Index 0.' },
+      3: { bild: 'Die freigegebene Höhe ist eine Zahl, kein Text.' },
+      4: { bild: 'Sechs Feuer, also sechs Zeichen.', beruf: '`LÄNGE` zählt die Zeichen. Java: `length()`, Python: `len()`. Die Plätze gehen von 0 bis 5.' },
+      5: { bild: 'Erstes Feuer und die letzten zwei leuchten grün: Sie bilden das Kurzrufzeichen.', beruf: 'Die letzten Zeichen holt man über die Länge: `n - 1` ist der letzte Platz, `n - 2` der vorletzte. So passt es für jede Kennung. Python kann auch `kennung[-1]`. In Java liefert `charAt` ein einzelnes Zeichen (`char`); hier klappt das `+`, weil `"-"` ein Text ist.' },
+      6: { bild: 'Der Funkspruch entsteht aus Texten und der umgewandelten Höhe.', beruf: '`TEXT(hoehe)` macht aus der Zahl 1200 den Text „1200“. Java wandelt beim `+` mit einem Text von selbst um, Python verlangt `str()`, sonst gibt es einen Fehler.' },
+      7: { bild: 'Der Spruch geht raus.' },
+      8: { bild: 'Wie lang ist der Funkspruch?', beruf: 'Auch Leerzeichen und Satzzeichen sind Zeichen und zählen mit.' },
+      9: { bild: 'Fertig.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Ist die Kennung deutsch?',
+        text: 'Deutsche Flugzeuge tragen Kennungen wie `D-NEON`: vorn ein `D`, an zweiter Stelle ein Bindestrich, insgesamt sechs Zeichen. Jede Teilprüfung landet als WAHR oder FALSCH in einer eigenen Variable. Ergänze den Platz des Bindestrichs und die Längenprüfung. Geprüft wird auch mit `DX-NEO` und `D-NEONS`.',
+        geruest: 'kennung <- "D-NEON"\nstrich <- kennung[...] = "-"\nsechs <- LÄNGE(kennung) ...\nWENN kennung[0] = "D" UND strich UND sechs DANN\n  AUSGABE kennung, "ist eine deutsche Kennung"\nSONST\n  AUSGABE kennung, "ist keine deutsche Kennung"\nENDE WENN',
+        vorschlaege: [
+          ['1', '2', '0'],
+          ['= 6', '= 5', '> 6']
+        ],
+        faelle: [
+          { name: 'D-NEON', aus: 'D-NEON ist eine deutsche Kennung' },
+          { name: 'DX-NEO', ersetze: [['"D-NEON"', '"DX-NEO"']], aus: 'DX-NEO ist keine deutsche Kennung' },
+          { name: 'D-NEONS', ersetze: [['"D-NEON"', '"D-NEONS"']], aus: 'D-NEONS ist keine deutsche Kennung' }
+        ],
+        loesung: 'kennung <- "D-NEON"\nstrich <- kennung[1] = "-"\nsechs <- LÄNGE(kennung) = 6\nWENN kennung[0] = "D" UND strich UND sechs DANN\n  AUSGABE kennung, "ist eine deutsche Kennung"\nSONST\n  AUSGABE kennung, "ist keine deutsche Kennung"\nENDE WENN',
+        java: [
+          'public class Kennung {',
+          '    public static void main(String[] args) {',
+          '        String kennung = "D-NEON";',
+          '        boolean strich = kennung.charAt(1) == \'-\';',
+          '        boolean sechs = kennung.length() == 6;',
+          '        if (kennung.charAt(0) == \'D\' && strich && sechs) {',
+          '            System.out.println(kennung + " ist eine deutsche Kennung");',
+          '        } else {',
+          '            System.out.println(kennung + " ist keine deutsche Kennung");',
+          '        }',
+          '    }',
+          '}'
+        ],
+        python: [
+          'kennung = "D-NEON"',
+          'strich = kennung[1] == "-"',
+          'sechs = len(kennung) == 6',
+          'if kennung[0] == "D" and strich and sechs:',
+          '    print(kennung, "ist eine deutsche Kennung")',
+          'else:',
+          '    print(kennung, "ist keine deutsche Kennung")'
+        ],
+        bild: kennungBild,
+        hud(v) { return [['kennung', zahlText(v.kennung)], ['strich', v.strich === undefined ? '–' : v.strich ? 'WAHR' : 'FALSCH'], ['sechs', v.sechs === undefined ? '–' : v.sechs ? 'WAHR' : 'FALSCH']]; },
+        tipp: 'Zähl die Leuchtfeuer ab 0: Auf welchem Platz steht der Bindestrich? Und `D-NEON` hat genau so viele Zeichen, wie die Regel verlangt.',
+        erklaerung: 'Der Bindestrich steht an zweiter Stelle, also auf Index 1. `LÄNGE(kennung) = 6` lässt genau sechs Zeichen durch. Ein Vergleich liefert WAHR oder FALSCH, das kann man speichern und später in der Bedingung verwenden. `DX-NEO` scheitert am Bindestrich, `D-NEONS` an der Länge. In Java werden einzelne Zeichen mit `\'-\'` in einfachen Anführungszeichen verglichen.'
+      },
+      {
+        titel: 'Das Pistenschild',
+        text: 'Gelandet wird gegen den Wind. Die Piste heißt nach ihrer Richtung in Zehnergrad: Wind aus 270° heißt Piste `27`. Unter 10 bekommt die Nummer eine führende Null: Wind aus 90° heißt Piste `09`. Ergänze die Bedingung und den Text mit der Null. Geprüft wird mit 90°, 270° und 100°.',
+        geruest: 'EINGABE wind\nnummer <- wind DIV 10\nWENN ... DANN\n  schild <- ...\nSONST\n  schild <- TEXT(nummer)\nENDE WENN\nAUSGABE "Landung auf Piste", schild',
+        vorschlaege: [
+          ['nummer < 10', 'nummer <= 10', 'nummer > 10'],
+          ['"0" + TEXT(nummer)', 'TEXT(nummer) + "0"', 'TEXT(0 + nummer)']
+        ],
+        faelle: [
+          { name: 'Wind aus 90°', eingaben: ['90'], aus: 'Landung auf Piste 09' },
+          { name: 'Wind aus 270°', eingaben: ['270'], aus: 'Landung auf Piste 27' },
+          { name: 'Wind aus 100°', eingaben: ['100'], aus: 'Landung auf Piste 10' }
+        ],
+        loesung: 'EINGABE wind\nnummer <- wind DIV 10\nWENN nummer < 10 DANN\n  schild <- "0" + TEXT(nummer)\nSONST\n  schild <- TEXT(nummer)\nENDE WENN\nAUSGABE "Landung auf Piste", schild',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Piste {',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int wind = sc.nextInt();',
+          '        int nummer = wind / 10;',
+          '        String schild;',
+          '        if (nummer < 10) {',
+          '            schild = "0" + nummer;',
+          '        } else {',
+          '            schild = String.valueOf(nummer);',
+          '        }',
+          '        System.out.println("Landung auf Piste " + schild);   // kurz: String.format("%02d", nummer)',
+          '    }',
+          '}'
+        ],
+        python: [
+          'wind = int(input())',
+          'nummer = wind // 10',
+          'if nummer < 10:',
+          '    schild = "0" + str(nummer)',
+          'else:',
+          '    schild = str(nummer)',
+          'print("Landung auf Piste", schild)   # kurz: str(nummer).zfill(2)'
+        ],
+        bild: pisteBild,
+        hud(v) { return [['wind', v.wind !== undefined ? v.wind + '°' : '–'], ['nummer', zahlText(v.nummer)], ['schild', zahlText(v.schild)]]; },
+        tipp: 'Welche Nummern sind einstellig? Und die Null gehört **vor** die Ziffer. Die Zahl muss erst Text werden, damit `+` aneinanderhängt statt rechnet.',
+        erklaerung: '`nummer < 10` trifft genau die einstelligen Nummern 1 bis 9. Mit `<= 10` bekäme Piste 10 ein „010“. `"0" + TEXT(nummer)` hängt die Null vorn an. `TEXT(nummer) + "0"` macht aus 9 eine 90, und `TEXT(0 + nummer)` rechnet erst 0 + 9 = 9, die Null ist weg. Das Schild ist ein Text, keine Zahl: Als Zahl gäbe es keine führende Null.'
+      }
+    ],
+    falle: 'Der letzte Platz eines Textes hat den Index `LÄNGE - 1`, nicht `LÄNGE`. Und in Java ist `\'D\' + \'-\'` kein Text, sondern die Summe zweier Zeichencodes: 68 + 45 = 113.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Ein Kollege will den letzten Buchstaben der Kennung `D-NEON` und schreibt:\n\n`letzter <- kennung[LÄNGE(kennung)]`\n\nWas passiert? Beim Auswählen zeigt die Bühne, welches Leuchtfeuer die Antwort meint.',
+      optionen: [
+        { t: 'Laufzeitfehler: Index 6 gibt es nicht, die Plätze gehen von 0 bis 5', ok: true, warum: '`LÄNGE(kennung)` ist 6. Weil ab 0 gezählt wird, ist 5 der letzte Platz. Der Zugriff auf Platz 6 bricht beim Ausführen ab.' },
+        { t: '"N", der letzte Buchstabe', warum: 'Das wäre `kennung[LÄNGE(kennung) - 1]`. Ohne `- 1` zeigt der Index ein Feuer hinter das Ende.' },
+        { t: '"D", die Zählung fängt hinten wieder vorne an', warum: 'Texte sind kein Ring. Ein Index hinter dem Ende springt nicht zurück, er ist ungültig.' },
+        { t: 'Syntaxfehler: In eckigen Klammern darf keine Funktion stehen', warum: 'Im Index darf jeder Ausdruck stehen, der eine ganze Zahl ergibt. Die Zeile ist korrekt geschrieben, der Fehler zeigt sich erst beim Ausführen.' }
+      ],
+      erklaerung: 'Bei n Zeichen gehen die Plätze von 0 bis n - 1. Ein Index von n ist der klassische Off-by-one-Fehler: Er fällt nicht beim Schreiben auf, sondern erst, wenn der Ablauf an dieser Stelle ankommt.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

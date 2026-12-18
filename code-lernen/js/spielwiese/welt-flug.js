@@ -257,9 +257,13 @@
     for (const wp of z.wegpunkte) {
       const wx = wp.x * LEN, wy = yAlt(wp.alt);
       ctx.strokeStyle = wp.ok ? '#3ddc84' : '#ffe86b'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(wx, wy + 10); ctx.lineTo(wx, GROUND); ctx.stroke(); ctx.setLineDash([]);
+      if (wp.linie !== false) { ctx.beginPath(); ctx.moveTo(wx, wy + 10); ctx.lineTo(wx, GROUND); ctx.stroke(); } ctx.setLineDash([]); // linie: false für frei schwebende Marken
       ctx.fillStyle = wp.ok ? '#3ddc84' : '#ffe86b'; ctx.beginPath(); ctx.moveTo(wx, wy - 10); ctx.lineTo(wx + 9, wy); ctx.lineTo(wx, wy + 10); ctx.lineTo(wx - 9, wy); ctx.fill();
-      if (wp.name) { ctx.font = '600 13px ' + MONO; ctx.fillText(wp.name, wx - ctx.measureText(wp.name).width / 2, wy - 16); }
+      if (wp.name) { // dunkle Platte, damit ziehende Wolken und Hochhäuser die Schrift nicht schlucken
+        ctx.font = '600 13px ' + MONO; const nw = ctx.measureText(wp.name).width;
+        ctx.fillStyle = 'rgba(10,14,30,.72)'; ctx.fillRect(wx - nw / 2 - 4, wy - 30, nw + 8, 18);
+        ctx.fillStyle = wp.ok ? '#3ddc84' : '#ffe86b'; ctx.fillText(wp.name, wx - nw / 2, wy - 16);
+      }
     }
     ctx.restore();
     // Korridore und Sollhöhe quer über die Bühne
