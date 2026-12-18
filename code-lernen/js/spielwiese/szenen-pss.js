@@ -1490,4 +1490,217 @@
       erklaerung: 'Eine Regel, eine Stelle: Das ist der Kern von Modularität und KISS. Wer die Regel ändern muss, findet sie sofort, und kein Teil des Shops rechnet mit einer alten Grenze.'
     }
   });
+
+  /* =====================================================================================================
+   * Neon-Villa · 3-Schicht-Architektur: Die Agentur ist ein Haus mit drei Etagen. Oben die Präsentation (Angebot zeigen),
+   * in der Mitte die Geschäftslogik (Preis und Rabatt), unten die Datenhaltung (Preis pro Nacht). Jede Etage ruft nur
+   * die darunter auf, Werte wandern nach oben zurück. Der Bauplan zeigt, welche Etage gerade arbeitet.
+   * ===================================================================================================== */
+  const DS_PSEUDO = [
+    'FUNKTION ladeVilla(name)',
+    '  WENN name = "Palmhaus" DANN',
+    '    GIB ZURÜCK 42000',
+    '  ENDE WENN',
+    '  GIB ZURÜCK 35000',
+    'ENDE FUNKTION',
+    'FUNKTION preisMitRabatt(name, naechte)',
+    '  preis <- ladeVilla(name) * naechte',
+    '  WENN naechte >= 7 DANN',
+    '    preis <- preis - preis / 10',
+    '  ENDE WENN',
+    '  GIB ZURÜCK preis',
+    'ENDE FUNKTION',
+    'FUNKTION zeigeAngebot(name, naechte)',
+    '  AUSGABE name, naechte, "Nächte:", preisMitRabatt(name, naechte) / 100, "€"',
+    'ENDE FUNKTION',
+    'zeigeAngebot("Palmhaus", 7)',
+    'zeigeAngebot("Strandvilla", 3)'
+  ];
+  const DS_JAVA = (name) => [
+    'public class ' + name + ' {',
+    '    // Etage 1: Datenhaltung',
+    '    static int ladeVilla(String name) {  @1',
+    '        if (name.equals("Palmhaus")) {  @2',
+    '            return 42000;  @3',
+    '        }  @4',
+    '        return 35000;  @5',
+    '    }  @6',
+    '',
+    '    // Etage 2: Geschäftslogik',
+    '    static int preisMitRabatt(String name, int naechte) {  @7',
+    '        int preis = ladeVilla(name) * naechte;  @8',
+    '        if (naechte >= 7) {  @9',
+    '            preis = preis - preis / 10;  @10',
+    '        }  @11',
+    '        return preis;  @12',
+    '    }  @13',
+    '',
+    '    // Etage 3: Präsentation',
+    '    static void zeigeAngebot(String name, int naechte) {  @14',
+    '        System.out.println(name + " " + naechte + " Nächte: " + preisMitRabatt(name, naechte) / 100 + " €");  @15',
+    '    }  @16',
+    '',
+    '    public static void main(String[] args) {',
+    '        zeigeAngebot("Palmhaus", 7);  @17',
+    '        zeigeAngebot("Strandvilla", 3);  @18',
+    '    }',
+    '}'
+  ];
+  const DS_PY = [
+    '# Etage 1: Datenhaltung',
+    'def lade_villa(name):  @1',
+    '    if name == "Palmhaus":  @2',
+    '        return 42000  @3',
+    '    return 35000  @5',
+    '',
+    '',
+    '# Etage 2: Geschäftslogik',
+    'def preis_mit_rabatt(name, naechte):  @7',
+    '    preis = lade_villa(name) * naechte  @8',
+    '    if naechte >= 7:  @9',
+    '        preis = preis - preis // 10  @10',
+    '    return preis  @12',
+    '',
+    '',
+    '# Etage 3: Präsentation',
+    'def zeige_angebot(name, naechte):  @14',
+    '    print(name, naechte, "Nächte:", preis_mit_rabatt(name, naechte) // 100, "€")  @15',
+    '',
+    '',
+    'zeige_angebot("Palmhaus", 7)  @17',
+    'zeige_angebot("Strandvilla", 3)  @18'
+  ];
+  const DS_ETAGE = { zeigeAngebot: 'p', preisMitRabatt: 'l', ladeVilla: 'd' };
+  const DS_FAELLE = (mitAus) => [
+    Object.assign({ name: '7 und 3 Nächte' }, mitAus ? { aus: 'Palmhaus 7 Nächte: 2646 €\nStrandvilla 3 Nächte: 1050 €' } : {}),
+    Object.assign({ name: 'Strandvilla 14 Nächte', ersetze: [['"Strandvilla", 3', '"Strandvilla", 14']] }, mitAus ? { aus: 'Palmhaus 7 Nächte: 2646 €\nStrandvilla 14 Nächte: 4410 €' } : {}),
+    Object.assign({ name: 'Palmhaus 6 Nächte', ersetze: [['"Palmhaus", 7', '"Palmhaus", 6']] }, mitAus ? { aus: 'Palmhaus 6 Nächte: 2520 €\nStrandvilla 3 Nächte: 1050 €' } : {})
+  ];
+  function dsBasis() {
+    const etage = (id, y, titel, fn, was) => [
+      { id, art: 'system', x: 0, y, w: 600, h: 94, gr: 12, text: titel },
+      { id: 'f' + id, art: 'box', x: 12, y: y + 26, w: 300, h: 58, gr: 11, text: fn + '\n' + was }
+    ];
+    const knoten = [].concat(
+      etage('p', 0, 'Etage 3 · Präsentation (Oberfläche)', 'zeigeAngebot(name, naechte)', 'zeigt das Angebot, rechnet nichts'),
+      etage('l', 104, 'Etage 2 · Geschäftslogik', 'preisMitRabatt(name, naechte)', 'Preis × Nächte, ab 7 Nächten −10 %'),
+      etage('d', 208, 'Etage 1 · Datenhaltung', 'ladeVilla(name)', 'liefert den Preis pro Nacht (Cent)')
+    );
+    const kanten = [
+      { id: 'pl', von: 'fp', nach: 'fl', art: 'pfeil', punkte: [[250, 84], [250, 130]] },
+      { id: 'lp', von: 'fl', nach: 'fp', art: 'gestrichelt', punkte: [[290, 130], [290, 84]] },
+      { id: 'ld', von: 'fl', nach: 'fd', art: 'pfeil', punkte: [[250, 188], [250, 234]] },
+      { id: 'dl', von: 'fd', nach: 'fl', art: 'gestrichelt', punkte: [[290, 234], [290, 188]] }
+    ];
+    return { id: 'tafel', x: 24, y: 54, w: 600, h: 330, titel: 'BAUPLAN · DIE AGENTUR IN DREI ETAGEN', knoten, kanten };
+  }
+  const dsFn = (sc) => { const m = sc && sc.name && /^(\w+)\(/.exec(sc.name); return m ? m[1] : null; };
+  function dsBild(v, ev, i, all, x, gut) {
+    const t = dsBasis(), k = (id) => t.knoten.find((n) => n.id === id), e = (id) => t.kanten.find((n) => n.id === id);
+    const stapel = ev ? ev.scopes.slice(1) : [], innen = dsFn(stapel[stapel.length - 1]), et = DS_ETAGE[innen];
+    // Etagen im Aufrufstapel: lokale Variablen als Zettel daneben
+    ['p', 'l', 'd'].forEach((id) => {
+      const sc = stapel.find((s) => DS_ETAGE[dsFn(s)] === id);
+      const vars = sc ? Object.keys(sc.vars || {}).map((n) => n + ' = ' + fmt(sc.vars[n])).join('\n') : '';
+      t.knoten.push({ id: 'v' + id, art: 'notiz', x: 330, y: k(id).y + 26, w: 258, h: 58, gr: 11, text: vars || 'gerade nicht im Einsatz' });
+    });
+    if (et && ev && !ev.end) {
+      k(et).hl = 0.35; k('f' + et).hl = 1;
+      const zl = (zeile(x, ev.line + 1, DS_PSEUDO[ev.line] || '') || '').trim();
+      const oben = { l: 'p', d: 'l' }[et];
+      if (/^GIB ZURÜCK/.test(zl) && oben) e(et + oben).hl = 1; // Wert wandert eine Etage nach oben
+      else if (/^Aufruf:/.test(ev.msg || '') && oben) e(oben + et).hl = 1; // Aufruf kommt von oben
+    }
+    // Die Villa des laufenden Angebots, ihr Schild zeigt die fertige Ausgabe
+    const zeilen = ev && ev.out ? ev.out.replace(/\n$/, '').split('\n').filter((l) => l) : [];
+    const aktName = (stapel[0] && stapel[0].vars && stapel[0].vars.name) || (zeilen.length ? zeilen[zeilen.length - 1].split(' ')[0] : null);
+    const villen = [];
+    if (aktName) {
+      const fertig = zeilen.filter((l) => l.split(' ')[0] === aktName).pop();
+      villen.push({ id: 'v-' + aktName, x: 790, s: 1, name: aktName, typ: aktName === 'Palmhaus' ? 'villa' : 'strandhaus', farbe: aktName === 'Palmhaus' ? '#ff3df0' : '#3df0ff',
+        schild: fertig ? [fertig.replace(aktName + ' ', '')] : ['Angebot wird berechnet'], hl: et === 'p' ? 1 : 0, zimmer: 4 });
+    }
+    const z = { tafel: t, villen, warn: '', ok: '' };
+    if (x && x.versuch) ende(z, ev, x, gut);
+    return z;
+  }
+  // Challenge: wohin die Antwort die neue Kurtaxe baut
+  function dsVorschau(w) {
+    const t = dsBasis();
+    const neu = (et, j) => t.knoten.push({ id: 'k' + et + j, art: 'box', x: 330, y: t.knoten.find((n) => n.id === et).y + 26, w: 258, h: 58, gr: 11, text: 'kurtaxe(naechte)\n300 Cent pro Nacht', hl: 1 });
+    [['l'], ['p'], ['d'], ['p', 'l', 'd']][w].forEach(neu);
+    return { tafel: t, villen: [], warn: '', ok: '' };
+  }
+  SW.szene({
+    welt: 'villa', thema: 'pss-planen',
+    titel: 'Die Agentur in drei Etagen',
+    kurz: 'Der Bauplan zeigt die Villenagentur als Haus mit **drei Etagen**: oben die **Präsentation**, die das Angebot zeigt, in der Mitte die **Geschäftslogik** mit Preis und Rabatt, unten die **Datenhaltung**, die nur den Preis pro Nacht kennt. Jede Etage ruft nur die darunter auf, die Werte wandern nach oben zurück. Rechts steht die Villa, deren Angebot gerade gerechnet wird.',
+    pseudo: DS_PSEUDO.join('\n'),
+    faelle: DS_FAELLE(false),
+    languages: { java: DS_JAVA('Agentur'), python: DS_PY },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return dsVorschau(x.wahl);
+      return dsBild(v, ev, i, all, x);
+    },
+    hud(v, ev) {
+      const sc = ev ? ev.scopes[ev.scopes.length - 1] : null, et = DS_ETAGE[dsFn(sc)];
+      return [['Etage', et ? { p: '3 · Präsentation', l: '2 · Logik', d: '1 · Daten' }[et] : 'Hauptprogramm']];
+    },
+    metapher: 'Die Agentur ist ein **Haus mit Etagen und Treppe**. Oben am Empfang spricht man mit dem Gast, rechnet aber nichts. In der Mitte sitzt die Buchhaltung mit den Regeln. Unten im Archiv liegen die Preislisten. Wer oben etwas braucht, geht eine Treppe runter und fragt, niemand springt am Archiv vorbei an den Empfang.',
+    beruf: 'Die **3-Schicht-Architektur** trennt Präsentation, Geschäftslogik und Datenhaltung (Separation of Concerns). Ein neues Design betrifft nur die oberste Schicht, eine neue Datenbank nur die unterste, und alle Regeln stehen an einer Stelle in der Mitte, wo man sie testen kann. Prüfungsfrage: Versandkosten, Rabatte und Sperren gehören in die **Logikschicht**.',
+    notizen: {
+      1: { bild: 'Etage 1: Daten. Liefert den Preis pro Nacht in Cent, sonst nichts.' },
+      7: { bild: 'Etage 2: Logik. Hier stehen die Regeln.' },
+      8: { bild: 'Die Logik fragt eine Etage tiefer nach dem Preis.' },
+      10: { bild: 'Ab 7 Nächten 10 % Rabatt.' },
+      14: { bild: 'Etage 3: Präsentation. Zeigt nur an.', beruf: 'Die Oberfläche rechnet nichts selbst. Sie fragt die Logik und formatiert das Ergebnis (Cent in Euro).' },
+      17: { bild: 'Ein Gast fragt nach dem Palmhaus für 7 Nächte.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Immer eine Treppe runter',
+        text: 'Verbinde die Etagen: Die Logik holt den Preis pro Nacht aus der Datenhaltung, die Präsentation holt den fertigen Preis aus der Logik und zeigt ihn in Euro. Keine Etage wird übersprungen.',
+        geruest: DS_PSEUDO.slice(0, 7).concat(['  preis <- ... * naechte'], DS_PSEUDO.slice(8, 14), ['  AUSGABE name, naechte, "Nächte:", ..., "€"'], DS_PSEUDO.slice(15)).join('\n'),
+        vorschlaege: [
+          ['ladeVilla(name)', 'zeigeAngebot(name, naechte)', 'ladeVilla(naechte)'],
+          ['preisMitRabatt(name, naechte) / 100', 'ladeVilla(name) / 100', 'preisMitRabatt(name, naechte)']
+        ],
+        faelle: DS_FAELLE(true),
+        loesung: DS_PSEUDO.join('\n'),
+        java: ohneMarken(DS_JAVA('Etagen')), python: ohneMarken(DS_PY),
+        bild(v, ev, i, all, x) { return dsBild(v, ev, i, all, x, 'JEDE ETAGE FRAGT DIE DARUNTER'); },
+        hud(v, ev) { const sc = ev ? ev.scopes[ev.scopes.length - 1] : null; return [['läuft gerade', dsFn(sc) || 'Hauptprogramm']]; },
+        tipp: 'Nach unten wird gefragt, nach oben wird geliefert. Und die Datenhaltung kennt die Villen nur beim Namen.',
+        erklaerung: '`ladeVilla(name)` fragt eine Etage tiefer nach dem Preis pro Nacht. `zeigeAngebot` würde nach **oben** rufen, das ruft wieder die Logik auf, und so weiter ohne Ende. `ladeVilla(naechte)` schickt die Zahl der Nächte, wo ein Name erwartet wird: Das Archiv erkennt das Palmhaus nicht und liefert den falschen Preis. Oben liefert `preisMitRabatt(name, naechte) / 100` den fertigen Preis in Euro. `ladeVilla(name) / 100` springt an der Logik vorbei und zeigt einen Nachtpreis ohne Nächte und Rabatt, ohne `/ 100` stehen Cent auf dem Angebot.'
+      },
+      {
+        titel: 'Das Archiv liefert Zahlen',
+        text: 'Ergänze die Datenhaltung: Das Palmhaus kostet 420 € pro Nacht, jede andere Villa 350 €. Das Archiv liefert rohe Zahlen in Cent, gerechnet und formatiert wird weiter oben.',
+        geruest: DS_PSEUDO.slice(0, 1).concat(['  WENN ... DANN'], DS_PSEUDO.slice(2, 4), ['  GIB ZURÜCK ...'], DS_PSEUDO.slice(5)).join('\n'),
+        vorschlaege: [
+          ['name = "Palmhaus"', 'name = Palmhaus', 'name = "Strandvilla"'],
+          ['35000', '"35000 Cent"', '350']
+        ],
+        faelle: DS_FAELLE(true),
+        loesung: DS_PSEUDO.join('\n'),
+        java: ohneMarken(DS_JAVA('Archiv')), python: ohneMarken(DS_PY),
+        bild(v, ev, i, all, x) { return dsBild(v, ev, i, all, x, 'DAS ARCHIV LIEFERT CENT'); },
+        hud(v, ev) { const sc = ev ? ev.scopes[ev.scopes.length - 1] : null; return [['läuft gerade', dsFn(sc) || 'Hauptprogramm']]; },
+        tipp: 'Ein Name ist ein Text und steht in Anführungszeichen. Die Etagen darüber rechnen mit dem Preis, also muss er eine Zahl in Cent sein.',
+        erklaerung: '`name = "Palmhaus"` vergleicht mit dem Text. Ohne Anführungszeichen sucht der Computer eine Variable `Palmhaus`, die es nicht gibt. `"Strandvilla"` vertauscht die Preise. `35000` sind 350 € in Cent. `"35000 Cent"` ist ein fertiger Text, mit dem die Logik nicht rechnen kann, und `350` sind 3,50 €.'
+      }
+    ],
+    falle: 'Eine Abkürzung von oben direkt ins Archiv (Präsentation ruft Datenhaltung) spart heute eine Zeile und umgeht morgen jede Regel der Logik: Rabatte fehlen, und niemand merkt es, bis ein Gast falsch bezahlt.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Neu: 3 € Kurtaxe pro Nacht kommen auf jedes Angebot. In welche Etage gehört die Berechnung? Beim Auswählen zeigt der Bauplan, wo die Antwort sie einbaut.',
+      optionen: [
+        { t: 'Etage 2, Geschäftslogik', ok: true, warum: 'Die Kurtaxe ist eine Regel, wie der Rabatt. Regeln stehen an einer Stelle in der Logik und lassen sich dort testen.' },
+        { t: 'Etage 3, Präsentation', warum: 'Dann rechnet die Oberfläche. Eine zweite Oberfläche (App) müsste die Regel kopieren.' },
+        { t: 'Etage 1, Datenhaltung', warum: 'Die Datenhaltung speichert und liefert Daten. Eine Rechenregel mit Nächten gehört nicht ins Archiv.' },
+        { t: 'In alle drei Etagen, damit jede Bescheid weiß', warum: 'Drei Kopien derselben Regel laufen irgendwann auseinander. Eine Regel, eine Stelle.' }
+      ],
+      erklaerung: 'Präsentation zeigt, Logik entscheidet und rechnet, Datenhaltung speichert. Neue Regeln wie Kurtaxe, Rabatt oder Versand landen in der Logikschicht.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
