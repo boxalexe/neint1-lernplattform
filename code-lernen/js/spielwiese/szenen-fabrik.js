@@ -11,6 +11,7 @@
     if (!ev || !ev.end || !x || !x.fall || x.fall.aus === undefined) return;
     if ((ev.out || '').trim() === x.fall.aus) { z.warn = ''; z.ok = gut || 'AUSGABE STIMMT'; } else { z.ok = ''; z.warn = 'AUSGABE WEICHT AB'; }
   };
+  SW.fabrik = { euro, endkontrolle, TYP, TYPEN }; // gemeinsam mit szenen-fabrik-pseudo.js
 
   /* ---------- Sequenzdiagramm aus dem echten Ablauf: Aufrufe (ruf) und Rückgaben (rueck) des Interpreters ----------
    * Fragmente kommen aus dem Code: Ein Aufruf in einem FÜR/SOLANGE-Block liegt im loop, in einem WENN-Block im opt. */

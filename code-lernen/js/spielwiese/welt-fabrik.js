@@ -4,16 +4,18 @@
  *
  * Zustand:
  *   ansicht 'band' | 'sequenz'
- *   teile [{ id, typ: 'gpu' | 'ram' | 'ssd' | 'cpu' | 'board', x, hoch (Abheben, Pixel), label, index, status: 'ok' | 'defekt' | 'scan' }]
+ *   teile [{ id, typ: 'gpu' | 'ram' | 'ssd' | 'cpu' | 'kuehler' | 'board' | 'karton', x, hoch (Abheben, Pixel), label, index, status: 'ok' | 'defekt' | 'scan' }]
  *   stationen [{ id, x, name, anzeige, led: 'gruen' | 'gelb' | 'rot' | 'aus', scan 0..1 (Lichtvorhang) }]
- *   ablagen [{ id, x, name, anzahl }], laeuft 0..1 (Band bewegt sich), warn, ok
+ *   ablagen [{ id, x, name, anzahl, akt (gerade beschrieben: Rahmen) }], laeuft 0..1 (Band bewegt sich), warn, ok
+ *   zettel { x, y, w, titel, zeilen: [Text], neu (Index der zuletzt gedruckten Zeile) }: Ausdruck des Etikettendruckers
+ *   bannerY: Höhe des Ergebnisbanners (Standard 120; tiefer, wenn Regalfächer über die ganze Breite stehen)
  *   seq { teilnehmer: [{ id, name, icon }], nachrichten: [{ id, von, an, text, antwort, neu }], fragmente: [{ id, art, text, von, bis }], aktiv: id }
  */
 (function (g) {
   'use strict';
   const SW = g.Spielwiese, W = SW.W, H = SW.H;
   const BAND = 352, MONO = '"DM Mono", Consolas, monospace';
-  const DEF = { ansicht: 'band', teile: [], stationen: [], ablagen: [], laeuft: 0, warn: '', ok: '', seq: null };
+  const DEF = { ansicht: 'band', teile: [], stationen: [], ablagen: [], laeuft: 0, warn: '', ok: '', seq: null, zettel: null };
   const alpha = (o) => (o._weg !== undefined ? 1 - o._weg : o._neu !== undefined ? o._neu : 1);
   function text(ctx, t, x, y, farbe, groesse, gewicht, mitte) {
     ctx.font = (gewicht || '500') + ' ' + groesse + 'px ' + MONO; ctx.fillStyle = farbe;
@@ -96,6 +98,16 @@
       ctx.fillStyle = '#1a8f4e'; ctx.fillRect(-18, -6, 36, 6);
       ctx.fillStyle = '#cfd5dc'; ctx.fillRect(-14, -24, 28, 18);
       ctx.strokeStyle = '#9aa4ae'; ctx.strokeRect(-14, -24, 28, 18);
+    } else if (p.typ === 'kuehler') {
+      ctx.fillStyle = '#9aa4ae'; ctx.fillRect(-26, -8, 52, 8);
+      ctx.fillStyle = '#b9c2cb'; for (let k = 0; k < 7; k++) ctx.fillRect(-24 + k * 7, -34, 4, 26);
+      ctx.fillStyle = '#26323e'; ctx.beginPath(); ctx.arc(0, -21, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#5c6a78'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, -21, 7, 0, Math.PI * 2); ctx.stroke();
+    } else if (p.typ === 'karton') {
+      ctx.fillStyle = '#c8955a'; ctx.fillRect(-38, -40, 76, 40);
+      ctx.fillStyle = '#b07d45'; ctx.fillRect(-38, -40, 76, 7);
+      ctx.fillStyle = '#e9d3a8'; ctx.fillRect(-6, -40, 12, 40);
+      ctx.strokeStyle = '#8a5f30'; ctx.lineWidth = 1.5; ctx.strokeRect(-38, -40, 76, 40);
     } else {
       ctx.fillStyle = '#1d7a45'; ctx.fillRect(-40, -12, 80, 12);
       ctx.fillStyle = '#c9ced6'; ctx.fillRect(-30, -20, 14, 8); ctx.fillStyle = '#141a20'; ctx.fillRect(-6, -18, 18, 6); ctx.fillRect(18, -16, 10, 4);
@@ -111,12 +123,33 @@
     if (p.index !== undefined && p.index !== null) text(ctx, '[' + p.index + ']', 0, 36, '#2b6fd6', 14, '700', true);
     ctx.restore();
   }
+  // Fach im Regal: wächst mit langen Namen (Variablennamen), akt = gerade beschrieben
   function ablage(ctx, a) {
     ctx.save(); ctx.globalAlpha = alpha(a);
-    ctx.fillStyle = '#4c6a8a'; ctx.fillRect(a.x - 46, 120, 92, 40);
-    ctx.fillStyle = '#5d7ea2'; ctx.fillRect(a.x - 46, 120, 92, 8);
+    ctx.font = '700 12px ' + MONO; const hw = Math.max(46, ctx.measureText(a.name).width / 2 + 9);
+    ctx.fillStyle = '#4c6a8a'; ctx.fillRect(a.x - hw, 120, hw * 2, 40);
+    ctx.fillStyle = '#5d7ea2'; ctx.fillRect(a.x - hw, 120, hw * 2, 8);
+    if (a.akt) { ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3; ctx.strokeRect(a.x - hw - 2, 118, hw * 2 + 4, 44); }
     text(ctx, a.name, a.x, 146, '#ffffff', 12, '700', true);
-    if (a.anzahl !== undefined) text(ctx, String(a.anzahl), a.x, 176, '#13202c', 14, '700', true);
+    if (a.anzahl !== undefined) text(ctx, String(a.anzahl), a.x, 180, a.akt ? '#0b7285' : '#13202c', 14, '700', true);
+    ctx.restore();
+  }
+  // Ausdruck: weißer Zettel, jede AUSGABE eine Zeile, die neueste markiert
+  function zettel(ctx, z) {
+    const zl = z.zeilen || [], w = z.w || 330, lh = 21, h = 34 + Math.max(1, zl.length) * lh + 8;
+    ctx.save();
+    ctx.fillStyle = 'rgba(19,32,44,.18)'; ctx.fillRect(z.x + 4, z.y + 4, w, h);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(z.x, z.y, w, h);
+    ctx.strokeStyle = '#13202c'; ctx.lineWidth = 1.5; ctx.strokeRect(z.x, z.y, w, h);
+    ctx.fillStyle = '#13202c'; ctx.fillRect(z.x, z.y, w, 24);
+    text(ctx, z.titel || 'AUSGABE', z.x + 10, z.y + 17, '#ffffff', 12, '700');
+    ctx.beginPath(); ctx.rect(z.x + 4, z.y + 24, w - 8, h - 24); ctx.clip();
+    zl.forEach((t, k) => {
+      const y = z.y + 34 + k * lh;
+      if (k === z.neu) { ctx.fillStyle = 'rgba(34,211,238,.25)'; ctx.fillRect(z.x + 4, y - 2, w - 8, lh); }
+      text(ctx, t, z.x + 10, y + 14, '#13202c', 14, k === z.neu ? '700' : '500');
+    });
+    if (!zl.length) text(ctx, '(noch leer)', z.x + 10, z.y + 48, '#7d8a97', 13, '500');
     ctx.restore();
   }
   function rahmen(ctx, t, art, zeit, y) {
@@ -203,8 +236,9 @@
     for (const a of z.ablagen) ablage(ctx, a);
     band(ctx, t, z.laeuft);
     for (const s of z.stationen) station(ctx, s, t);
+    if (z.zettel) zettel(ctx, z.zettel);
     for (const p of z.teile) bauteil(ctx, p);
-    rahmen(ctx, z.warn, 'warn', t); if (!z.warn) rahmen(ctx, z.ok, 'ok', t);
+    rahmen(ctx, z.warn, 'warn', t, z.bannerY); if (!z.warn) rahmen(ctx, z.ok, 'ok', t, z.bannerY);
   }
 
   SW.welt({

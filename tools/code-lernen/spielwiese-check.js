@@ -172,13 +172,19 @@ for (const s of Object.values(SW.szenen)) {
       s.bild({}, null, -1, r.events, { fall: f, zeile: '' });
     } catch (e) { bad(wf + ': bild/hud wirft ' + e.message); }
     const name = s.id.replace(/\W/g, '_') + '_' + fi;
-    const j = java(name, q.java), p = python(name, q.python);
+    const stdin = [(q.eingaben || []).join('\n') + '\n'];
+    const j = java(name, q.java, stdin), p = python(name, q.python, stdin);
     if (j && j.fehler) bad(wf + ' Java: ' + j.fehler); else if (j && norm(j.out) !== soll) bad(wf + ' Java gibt aus:\n' + norm(j.out) + '\n  erwartet:\n' + soll);
     if (p && p.fehler) bad(wf + ' Python: ' + p.fehler); else if (p && norm(p.out) !== soll) bad(wf + ' Python gibt aus:\n' + norm(p.out) + '\n  erwartet:\n' + soll);
   });
   (s.aufgaben || []).forEach((a, ak) => pruefeAufgabe(s, a, w + ' Aufgabe ' + (ak + 1)));
   if (!(s.aufgaben || []).length) warn(w + ': keine Aufgaben');
   const c = s.challenge;
+  // Vorschau der Auswahl-Challenges: Die Bühne zeichnet jede Option und jede Teilreihe
+  try {
+    if (c && c.typ === 'wahl') c.optionen.forEach((o, k) => s.bild({}, null, -1, [], { wahl: k, zeile: '' }));
+    if (c && c.typ === 'reihe') { const alle = c.teile.map((t, k) => k); for (let n = 0; n <= alle.length; n++) s.bild({}, null, -1, [], { reihe: alle.slice(0, n), zeile: '' }); s.bild({}, null, -1, [], { reihe: c.loesung, zeile: '' }); }
+  } catch (e) { bad(w + ': Challenge-Vorschau wirft ' + e.message); }
   if (!c) warn(w + ': keine Challenge');
   else if (c.typ === 'luecke') {
     const keys = Object.keys(c.luecken), lsg = SW.pruefeLuecke(c, c.loesung);

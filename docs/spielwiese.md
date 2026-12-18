@@ -154,7 +154,10 @@ Python kein Mal, abwärts nur mit `ABWÄRTS` oder `SCHRITT -1`. Ereignisse trage
 
 - `js/content/spielwiese.js`: Welten, Matrix (wird immer geladen, klein)
 - `js/spielwiese/stage.js`: Register, Stage-Player, Hub, Challenges
-- `js/spielwiese/welt-*.js`: Zeichnen der Welten; `js/spielwiese/szenen-*.js`: Szenen je Welt
+- `js/spielwiese/welt-*.js`: Zeichnen der Welten; `js/spielwiese/szenen-*.js`: Szenen je Welt. Die Pseudocode-Szenen der Fabrik
+  stehen in `szenen-fabrik-pseudo.js` (lädt nach `szenen-fabrik.js`, Helfer über `SW.fabrik`). Neue Dateien in `SW_DATEIEN` (`app.js`) eintragen.
+- Fabrik-Bühne: Teile `gpu`, `ram`, `ssd`, `cpu`, `kuehler`, `board`, `karton`; Regalfächer (`ablagen`) wachsen mit dem Namen und
+  leuchten mit `akt`; `zettel` zeigt Ausgaben als Ausdruck; `bannerY` legt das Ergebnisbanner tiefer, wenn Fächer die ganze Breite belegen.
 - `css/spielwiese.css`
 - Stage, Welten, Szenen und CSS lädt `app.js` erst, wenn die Spielwiese geöffnet wird.
 
@@ -182,6 +185,8 @@ Layout-Regeln, die beim Bau weiterer Szenen gelten:
   (Grenzwert, ODER statt UND, Klasse statt Objekt, Stapel statt Warteschlange) mit eigener Begründung.
 - Bühnentexte (Banner, Beschriftungen) dürfen nichts verdecken: Sequenzdiagramme halten unten Platz für das Ergebnisbanner frei,
   Linien zu weiter entfernten Figuren laufen im Bogen.
+- Ausgaben, die Java und Python vergleichen, enthalten keine Wahrheitswerte (Java `true`, Pseudocode `WAHR`). Beispielszenen mit
+  `EINGABE` bekommen ihre Werte über `faelle[].eingaben`, die Prüfung reicht sie als stdin an Java und Python weiter.
 
 ## Vor dem Livegang
 
