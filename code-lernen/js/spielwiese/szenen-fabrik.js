@@ -642,4 +642,319 @@
       erklaerung: 'Bei `ok = FALSCH` wird der Bereich [ok] übersprungen. Nach der Zahlung kommt direkt die Rückgabe "abgelehnt".'
     }
   });
+
+  /* ---------- Polymorphie und Schnittstelle: ein Prüfstecker für alle Teile ----------
+   * Die Teile einer Liste warten links auf dem Band, fahren einzeln in den Prüfstand und stehen danach rechts, grün oder rot.
+   * Der Prüfstand kennt nur die Schnittstelle; was gemessen wird, entscheidet die Klasse des Teils. Darunter das UML mit ..|>. */
+  const PRUEF_TYP = { Grafikkarte: 'gpu', Ram: 'ram', Ssd: 'ssd', Kuehler: 'kuehler' };
+  const KURZ_PRUEF = { Grafikkarte: 'GPU', Ram: 'RAM', Ssd: 'SSD', Kuehler: 'KÜHLER' };
+  const PRUEF_X = 480, WARTEN_X = 60, FERTIG_X = 600, ABSTAND = 100;
+  const PRUEF_METHODEN = ['pruefen', 'inordnung'];
+  const istTeil = (w) => !!w && typeof w === 'object' && 'obj' in w && 'id' in w && PRUEF_TYP[w.obj];
+  // alle Prüfteile in der Reihenfolge, in der sie im Ablauf zum ersten Mal auftauchen
+  function pruefTeile(all) {
+    const r = [], gesehen = {};
+    const lauf = (w) => { if (Array.isArray(w)) w.forEach(lauf); else if (istTeil(w) && !gesehen[w.id]) { gesehen[w.id] = 1; r.push(w); } };
+    for (const e of all) for (const sc of e.scopes) for (const n in sc.vars) lauf(sc.vars[n]);
+    return r;
+  }
+  const istPruefung = (m) => PRUEF_METHODEN.includes(String(m || '').toLowerCase());
+  const pruefText = (w) => (w === true ? 'IN ORDNUNG' : w === false ? 'AUSSCHUSS' : typeof w === 'string' ? w.toUpperCase() : '');
+  const pruefGut = (w) => w === true || (typeof w === 'string' && / ok$/.test(w));
+  function pruefBild(v, ev, i, all, x, opt) {
+    const o = opt || {}, teile = pruefTeile(all), ergebnis = {};
+    for (let k = 0; k <= i; k++) { const e = all[k]; if (e && e.rueck && istPruefung(e.rueck.methode) && e.rueck.von) ergebnis[e.rueck.von.id] = e.rueck.wert; }
+    const da = {}; if (ev) for (const sc of ev.scopes) for (const n in sc.vars) { const w = sc.vars[n]; (Array.isArray(w) ? w : [w]).forEach((t) => { if (istTeil(t)) da[t.id] = 1; }); }
+    // im Prüfstand: das Teil, dessen Prüfmethode gerade läuft, sonst das Teil in t, solange es noch nicht geprüft ist
+    const laeuft = ev ? ev.scopes.slice(1).reverse().find((sc) => sc.self && istTeil(sc.self) && /\.(pruefen|inOrdnung)\(/i.test(sc.name || '')) : null;
+    const tVar = ev ? ev.scopes.map((sc) => sc.vars.t).reverse().find(istTeil) : null;
+    const jetzt = laeuft ? laeuft.self : tVar && !(tVar.id in ergebnis) ? tVar : null;
+    const frisch = ev && ev.rueck && istPruefung(ev.rueck.methode) ? ev.rueck : null;
+    const z = { laeuft: 0.3, teile: [], ablagen: [], bannerY: 44, warn: '', ok: '', overlay: { uml: o.uml } };
+    teile.forEach((t, k) => {
+      if (!da[t.id] && !(t.id in ergebnis)) return;
+      const f = (t.f || {}), fertig = t.id in ergebnis && !(jetzt && jetzt.id === t.id && !frisch);
+      const xPos = fertig ? FERTIG_X + k * ABSTAND : jetzt && jetzt.id === t.id ? PRUEF_X : WARTEN_X + k * ABSTAND;
+      z.teile.push({ id: 'p' + t.id, typ: PRUEF_TYP[t.obj], x: frisch && frisch.von.id === t.id ? PRUEF_X : xPos, label: o.label ? o.label(t.obj, f) : t.obj, einfahren: true,
+        status: jetzt && jetzt.id === t.id && !frisch ? 'scan' : t.id in ergebnis ? (pruefGut(ergebnis[t.id]) ? 'ok' : 'defekt') : undefined });
+    });
+    const st = { id: 'stand', x: PRUEF_X, name: 'PRÜFSTAND', anzeige: 'BEREIT', led: 'aus', scan: 0 };
+    if (frisch) { st.anzeige = pruefText(frisch.wert); st.led = pruefGut(frisch.wert) ? 'gruen' : 'rot'; }
+    else if (laeuft) { st.anzeige = 'PRÜFE ' + KURZ_PRUEF[laeuft.self.obj]; st.led = 'gelb'; st.scan = 1; }
+    else if (jetzt) { st.anzeige = KURZ_PRUEF[jetzt.obj] + ' STECKT'; st.led = 'gelb'; }
+    z.stationen = [st];
+    const zl = ev && ev.out ? ev.out.replace(/\n$/, '').split('\n').filter((l) => l) : [];
+    if (zl.length || o.protokoll) z.zettel = { x: 610, y: 128, w: 300, titel: 'PRÜFPROTOKOLL', zeilen: zl, neu: ev && /^Ausgabe/.test(ev.msg || '') ? zl.length - 1 : -1 };
+    endkontrolle(z, ev, x, o.gut);
+    return z;
+  }
+  const pruefHud = (v, ev) => {
+    const t = ev ? ev.scopes.map((sc) => sc.vars.t).reverse().find(istTeil) : null;
+    const l = ev ? ev.scopes.slice(1).map((s) => s.name || '').filter((s) => /\.(pruefen|inOrdnung)\(/i.test(s)).pop() : null;
+    return [['t ist ein(e)', t ? t.obj : '–'], ['Prüfung von', l ? l.split('.')[0].replace(/#\d+$/, '') : '–']];
+  };
+  const LABEL_PRUEF = (k, f) => (k === 'Grafikkarte' ? f.temperatur + ' °C' : k === 'Ram' ? f.fehler + ' Fehler' : k === 'Ssd' ? f.lesenMBs + ' MB/s' : k === 'Kuehler' ? f.drehzahl + ' U/min' : k);
+  const UML_PRUEF = (pfeil) => 'schnittstelle Pruefbar\n  + pruefen(): String\nklasse Grafikkarte\n  - temperatur: int\n  + pruefen(): String\nklasse Ram\n  - fehler: int\n  + pruefen(): String\nklasse Ssd\n  - lesenMBs: int\n  + pruefen(): String\n' +
+    ['Grafikkarte', 'Ram', 'Ssd'].map((k) => k + ' ' + (pfeil || '..|>') + ' Pruefbar').join('\n');
+  // Vorschau der Challenge: Band nach dem Lauf, das UML mit dem Pfeil, den die Antwort nennt
+  const PFEILE = ['..|>', '--|>', '..>', '*--'];
+  function pfeilVorschau(w) {
+    const teile = [['gpu', '72 °C', 'ok'], ['ram', '0 Fehler', 'ok'], ['ssd', '2100 MB/s', 'defekt']].map(([typ, label, status], k) => ({ id: 'v' + k, typ, x: FERTIG_X + k * ABSTAND, label, status }));
+    return { laeuft: 0.1, teile, ablagen: [], bannerY: 44, warn: '', ok: '', stationen: [{ id: 'stand', x: PRUEF_X, name: 'PRÜFSTAND', anzeige: 'BEREIT', led: 'aus', scan: 0 }],
+      overlay: { uml: UML_PRUEF(PFEILE[w] || PFEILE[0]) } };
+  }
+  const KLASSE_PRUEF = (name, attr, bedingung, gut, schlecht) => [
+    'KLASSE ' + name + ' IMPLEMENTIERT Pruefbar',
+    '  - ' + attr + ': int',
+    '  + METHODE pruefen(): String',
+    '    WENN ' + bedingung + ' DANN',
+    '      GIB ZURÜCK "' + gut + '"',
+    '    ENDE WENN',
+    '    GIB ZURÜCK "' + schlecht + '"',
+    '  ENDE METHODE',
+    'ENDE KLASSE'
+  ];
+  const JAVA_PRUEF = (name, attr, bedingung, gut, schlecht) => [
+    'class ' + name + ' implements Pruefbar {',
+    '    private int ' + attr + ';',
+    '    ' + name + '(int ' + attr + ') { this.' + attr + ' = ' + attr + '; }',
+    '    public String pruefen() {',
+    '        if (' + bedingung + ') {',
+    '            return "' + gut + '";',
+    '        }',
+    '        return "' + schlecht + '";',
+    '    }',
+    '}'
+  ];
+  const PY_PRUEF = (name, attr, py, bedingung, gut, schlecht) => [
+    'class ' + name + '(Pruefbar):',
+    '    def __init__(self, ' + py + '):',
+    '        self._' + py + ' = ' + py,
+    '',
+    '    def pruefen(self):',
+    '        if self._' + bedingung + ':',
+    '            return "' + gut + '"',
+    '        return "' + schlecht + '"'
+  ];
+  SW.szene({
+    welt: 'factory', thema: 'oop-poly',
+    titel: 'Ein Prüfstecker für alle Teile',
+    kurz: 'Am Prüfstand hängt **ein** genormter Prüfstecker. Grafikkarte, RAM und SSD passen alle hinein, weil sie dieselbe **Schnittstelle** erfüllen: `pruefen()`. Was dabei gemessen wird, weiß nur das Teil selbst. Der Prüfstand fragt jedes Teil gleich, ohne WENN-Kette nach der Teileart.',
+    pseudo: [
+      'SCHNITTSTELLE Pruefbar',
+      '  + pruefen(): String',
+      'ENDE SCHNITTSTELLE'
+    ].concat(KLASSE_PRUEF('Grafikkarte', 'temperatur', 'temperatur < 85', 'GPU ok', 'GPU zu heiß'),
+      KLASSE_PRUEF('Ram', 'fehler', 'fehler = 0', 'RAM ok', 'RAM defekt'),
+      KLASSE_PRUEF('Ssd', 'lesenMBs', 'lesenMBs >= 3000', 'SSD ok', 'SSD zu langsam'), [
+      'band <- [NEU Grafikkarte(72), NEU Ram(0), NEU Ssd(2100)]',
+      'FÜR JEDES t IN band',
+      '  AUSGABE t.pruefen()',
+      'ENDE FÜR'
+    ]).join('\n'),
+    faelle: [
+      { name: 'SSD zu langsam' },
+      { name: 'GPU zu heiß, SSD schnell', ersetze: [['Grafikkarte(72)', 'Grafikkarte(91)'], ['Ssd(2100)', 'Ssd(3500)']] }
+    ],
+    languages: {
+      java: [
+        'interface Pruefbar {  @1',
+        '    String pruefen(); // nur der Kopf: der Vertrag  @2',
+        '}  @3',
+        ''
+      ].concat(JAVA_PRUEF('Grafikkarte', 'temperatur', 'temperatur < 85', 'GPU ok', 'GPU zu heiß').map((l, k) => l + ['  @4', '  @5', '', '  @6', '  @7', '  @8', '  @9', '  @10', '  @11', '  @12'][k]), [''],
+        JAVA_PRUEF('Ram', 'fehler', 'fehler == 0', 'RAM ok', 'RAM defekt').map((l, k) => l + ['  @13', '  @14', '', '  @15', '  @16', '  @17', '  @18', '  @19', '  @20', '  @21'][k]), [''],
+        JAVA_PRUEF('Ssd', 'lesenMBs', 'lesenMBs >= 3000', 'SSD ok', 'SSD zu langsam').map((l, k) => l + ['  @22', '  @23', '', '  @24', '  @25', '  @26', '  @27', '  @28', '  @29', '  @30'][k]), [
+        '',
+        'public class Pruefstand {',
+        '    public static void main(String[] args) {',
+        '        Pruefbar[] band = { new Grafikkarte(72), new Ram(0), new Ssd(2100) };  @31',
+        '        for (Pruefbar t : band) {  @32',
+        '            System.out.println(t.pruefen());  @33',
+        '        }  @34',
+        '    }',
+        '}'
+      ]),
+      python: [
+        'from abc import ABC, abstractmethod',
+        '',
+        '',
+        'class Pruefbar(ABC):  # Python hat kein interface: abstrakte Basisklasse  @1',
+        '    @abstractmethod',
+        '    def pruefen(self):  @2',
+        '        pass',
+        '',
+        ''
+      ].concat(PY_PRUEF('Grafikkarte', 'temperatur', 'temperatur', 'temperatur < 85', 'GPU ok', 'GPU zu heiß').map((l, k) => l + ['  @4', '', '  @5', '', '  @6', '  @7', '  @8', '  @10'][k]), ['', ''],
+        PY_PRUEF('Ram', 'fehler', 'fehler', 'fehler == 0', 'RAM ok', 'RAM defekt').map((l, k) => l + ['  @13', '', '  @14', '', '  @15', '  @16', '  @17', '  @19'][k]), ['', ''],
+        PY_PRUEF('Ssd', 'lesenMBs', 'lesen_mbs', 'lesen_mbs >= 3000', 'SSD ok', 'SSD zu langsam').map((l, k) => l + ['  @22', '', '  @23', '', '  @24', '  @25', '  @26', '  @28'][k]), ['', '',
+        'band = [Grafikkarte(72), Ram(0), Ssd(2100)]  @31',
+        'for t in band:  @32',
+        '    print(t.pruefen())  @33'
+      ])
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return pfeilVorschau(x.wahl);
+      return pruefBild(v, ev, i, all, x, { uml: UML_PRUEF(), label: LABEL_PRUEF, protokoll: true });
+    },
+    hud(v, ev, x) {
+      if (x && x.wahl !== undefined) return [['Pfeil im UML', PFEILE[x.wahl] || '–']];
+      return pruefHud(v, ev);
+    },
+    metapher: 'Die **Schnittstelle** ist die **Steckernorm** am Prüfstand. Sie legt fest, dass jedes Teil `pruefen()` anbietet, aber nicht, wie. Die Grafikkarte misst ihre Temperatur, der RAM zählt Fehler, die SSD stoppt ihr Lesetempo. Kommt morgen ein neues Teil, bekommt es den genormten Stecker, und am Prüfstand ändert niemand eine Schraube.',
+    beruf: 'Eine **Schnittstelle** (Interface, UML `«interface»`) ist ein reiner Vertrag: nur Methodenköpfe, keine Attribute, kein Rumpf. Klassen **realisieren** sie (Java `implements`, UML gestrichelte Linie mit hohlem Dreieck `..|>`). Eine Klasse kann mehrere Schnittstellen erfüllen, aber nur von einer Klasse erben. Wer nur die Schnittstelle kennt, hängt nicht an den einzelnen Klassen: **Polymorphie**.',
+    notizen: {
+      1: { bild: 'Die Steckernorm des Prüfstands.', beruf: '`SCHNITTSTELLE` ist Java `interface`. Im UML steht `«interface»` über dem Namen.' },
+      2: { bild: 'Die Norm verlangt nur einen Anschluss: pruefen().', beruf: 'In einer Schnittstelle steht nur der Kopf. In Java ist jede solche Methode automatisch `public` und `abstract`.' },
+      4: { bild: 'Die Grafikkarte erfüllt die Norm.', beruf: '`IMPLEMENTIERT` ist Java `implements`, im UML die gestrichelte Linie mit hohlem Dreieck zur Schnittstelle.' },
+      6: { bild: 'Ihr eigener Test: die Temperatur.', beruf: 'Die Klasse **muss** jede Methode der Schnittstelle mit Rumpf ausfüllen, sonst meldet der Compiler einen Fehler.' },
+      15: { bild: 'Der RAM testet anders: Er zählt Fehler.' },
+      24: { bild: 'Die SSD misst ihr Lesetempo.' },
+      31: { bild: 'Drei verschiedene Teile auf einem Band.', beruf: 'Die Liste hat den Typ der Schnittstelle (Java `Pruefbar[]`). Objekte entstehen trotzdem nur aus Klassen, nie aus der Schnittstelle selbst.' },
+      32: { bild: 'Ein Teil nach dem anderen fährt in den Prüfstand.' },
+      33: { bild: 'Der Prüfstand steckt den Stecker an und fragt pruefen(). Die Antwort kommt aus der Klasse des Teils.', beruf: 'Polymorphie: Welche Methode läuft, entscheidet das Objekt zur Laufzeit. Der Prüfstand braucht keine WENN-Kette nach der Teileart.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Der Kühler bekommt den Stecker',
+        text: 'Ab heute laufen auch **Kühler** über den Prüfstand. Ein Kühler ist in Ordnung, wenn sein Lüfter dreht (Drehzahl über 0). Die Schleife bleibt, wie sie ist. Ergänze die Kopfzeile der Klasse und den Kopf der Methode.',
+        geruest: ['SCHNITTSTELLE Pruefbar', '  + pruefen(): String', 'ENDE SCHNITTSTELLE'].concat(KLASSE_PRUEF('Grafikkarte', 'temperatur', 'temperatur < 85', 'GPU ok', 'GPU zu heiß'), [
+          '...', '  - drehzahl: int', '  ...', '    WENN drehzahl > 0 DANN', '      GIB ZURÜCK "Kühler ok"', '    ENDE WENN', '    GIB ZURÜCK "Kühler steht"', '  ENDE METHODE', 'ENDE KLASSE',
+          'band <- [NEU Grafikkarte(72), NEU Kuehler(1800)]', 'FÜR JEDES t IN band', '  AUSGABE t.pruefen()', 'ENDE FÜR']).join('\n'),
+        vorschlaege: [
+          ['KLASSE Kuehler IMPLEMENTIERT Pruefbar', 'KLASSE Kuehler ERBT VON Pruefbar', 'SCHNITTSTELLE Kuehler'],
+          ['+ METHODE pruefen(): String', '+ METHODE testen(): String', '+ pruefen(): String']
+        ],
+        faelle: [
+          { name: 'Lüfter dreht', aus: 'GPU ok\nKühler ok' },
+          { name: 'Lüfter steht', ersetze: [['Kuehler(1800)', 'Kuehler(0)']], aus: 'GPU ok\nKühler steht' }
+        ],
+        loesung: ['SCHNITTSTELLE Pruefbar', '  + pruefen(): String', 'ENDE SCHNITTSTELLE'].concat(KLASSE_PRUEF('Grafikkarte', 'temperatur', 'temperatur < 85', 'GPU ok', 'GPU zu heiß'),
+          KLASSE_PRUEF('Kuehler', 'drehzahl', 'drehzahl > 0', 'Kühler ok', 'Kühler steht'), ['band <- [NEU Grafikkarte(72), NEU Kuehler(1800)]', 'FÜR JEDES t IN band', '  AUSGABE t.pruefen()', 'ENDE FÜR']).join('\n'),
+        java: ['interface Pruefbar {', '    String pruefen();', '}', ''].concat(JAVA_PRUEF('Grafikkarte', 'temperatur', 'temperatur < 85', 'GPU ok', 'GPU zu heiß'), [''],
+          JAVA_PRUEF('Kuehler', 'drehzahl', 'drehzahl > 0', 'Kühler ok', 'Kühler steht'), ['', 'public class NeuesTeil {', '    public static void main(String[] args) {',
+            '        Pruefbar[] band = { new Grafikkarte(72), new Kuehler(1800) };', '        for (Pruefbar t : band) {', '            System.out.println(t.pruefen());', '        }', '    }', '}']),
+        python: ['from abc import ABC, abstractmethod', '', '', 'class Pruefbar(ABC):', '    @abstractmethod', '    def pruefen(self):', '        pass', '', ''].concat(
+          PY_PRUEF('Grafikkarte', 'temperatur', 'temperatur', 'temperatur < 85', 'GPU ok', 'GPU zu heiß'), ['', ''],
+          PY_PRUEF('Kuehler', 'drehzahl', 'drehzahl', 'drehzahl > 0', 'Kühler ok', 'Kühler steht'), ['', '', 'band = [Grafikkarte(72), Kuehler(1800)]', 'for t in band:', '    print(t.pruefen())']),
+        bild(v, ev, i, all, x) {
+          return pruefBild(v, ev, i, all, x, { uml: 'schnittstelle Pruefbar\n  + pruefen(): String\nklasse Grafikkarte\n  - temperatur: int\n  + pruefen(): String\nklasse Kuehler\n  - drehzahl: int\n  + pruefen(): String\nGrafikkarte ..|> Pruefbar\nKuehler ..|> Pruefbar', label: LABEL_PRUEF, protokoll: true, gut: 'KÜHLER STECKT, PRÜFSTAND UNVERÄNDERT' });
+        },
+        hud(v, ev) { return pruefHud(v, ev); },
+        tipp: 'Von einer Schnittstelle erbt man nicht, man **erfüllt** sie. Und die Methode muss genau so heißen wie in der Norm, und sie braucht einen Rumpf.',
+        erklaerung: '`KLASSE Kuehler IMPLEMENTIERT Pruefbar` verspricht, die Norm zu erfüllen. `ERBT VON` gilt nur für Klassen, bei einer Schnittstelle meldet der Interpreter (wie Java bei `extends`) einen Fehler. Als `SCHNITTSTELLE` dürfte der Kühler weder ein Attribut noch einen Rumpf haben. `+ METHODE pruefen(): String` erfüllt das Versprechen. `testen()` heißt anders, dann fehlt `pruefen()`, und `+ pruefen(): String` ohne `METHODE` ist nur ein Kopf wie in der Schnittstelle: Der Rumpf darunter gehört zu keiner Methode.'
+      },
+      {
+        titel: 'Der Prüfstand zählt Ausschuss',
+        text: 'Der Prüfstand bekommt eine eigene Klasse. Sie kennt **nur die Schnittstelle** und zählt, wie viele Teile einer Charge durchfallen. Die Norm heißt hier `inOrdnung()` und liefert WAHR oder FALSCH. Ergänze die Bedingung für ein Ausschussteil und den Aufruf am Ende.',
+        geruest: 'SCHNITTSTELLE Pruefbar\n  + inOrdnung(): boolean\nENDE SCHNITTSTELLE\nKLASSE Grafikkarte IMPLEMENTIERT Pruefbar\n  - temperatur: int\n  + METHODE inOrdnung(): boolean\n    GIB ZURÜCK temperatur < 85\n  ENDE METHODE\nENDE KLASSE\nKLASSE Ssd IMPLEMENTIERT Pruefbar\n  - lesenMBs: int\n  + METHODE inOrdnung(): boolean\n    GIB ZURÜCK lesenMBs >= 3000\n  ENDE METHODE\nENDE KLASSE\nKLASSE Pruefstand\n  + METHODE ausschuss(teile: Pruefbar[]): int\n    anzahl <- 0\n    FÜR JEDES t IN teile\n      WENN ... DANN\n        anzahl <- anzahl + 1\n      ENDE WENN\n    ENDE FÜR\n    GIB ZURÜCK anzahl\n  ENDE METHODE\nENDE KLASSE\nstand <- NEU Pruefstand()\ncharge <- [NEU Grafikkarte(72), NEU Ssd(2100), NEU Grafikkarte(91), NEU Ssd(1800)]\nAUSGABE "Ausschuss:", ...',
+        vorschlaege: [
+          ['NICHT t.inOrdnung()', 't.inOrdnung()', 'NICHT Pruefbar.inOrdnung()'],
+          ['stand.ausschuss(charge)', 'Pruefstand.ausschuss(charge)', 'stand.ausschuss(t)']
+        ],
+        faelle: [
+          { name: 'drei fallen durch', aus: 'Ausschuss: 3' },
+          { name: 'zwei fallen durch', ersetze: [['Grafikkarte(91)', 'Grafikkarte(80)']], aus: 'Ausschuss: 2' }
+        ],
+        loesung: 'SCHNITTSTELLE Pruefbar\n  + inOrdnung(): boolean\nENDE SCHNITTSTELLE\nKLASSE Grafikkarte IMPLEMENTIERT Pruefbar\n  - temperatur: int\n  + METHODE inOrdnung(): boolean\n    GIB ZURÜCK temperatur < 85\n  ENDE METHODE\nENDE KLASSE\nKLASSE Ssd IMPLEMENTIERT Pruefbar\n  - lesenMBs: int\n  + METHODE inOrdnung(): boolean\n    GIB ZURÜCK lesenMBs >= 3000\n  ENDE METHODE\nENDE KLASSE\nKLASSE Pruefstand\n  + METHODE ausschuss(teile: Pruefbar[]): int\n    anzahl <- 0\n    FÜR JEDES t IN teile\n      WENN NICHT t.inOrdnung() DANN\n        anzahl <- anzahl + 1\n      ENDE WENN\n    ENDE FÜR\n    GIB ZURÜCK anzahl\n  ENDE METHODE\nENDE KLASSE\nstand <- NEU Pruefstand()\ncharge <- [NEU Grafikkarte(72), NEU Ssd(2100), NEU Grafikkarte(91), NEU Ssd(1800)]\nAUSGABE "Ausschuss:", stand.ausschuss(charge)',
+        java: [
+          'interface Pruefbar {',
+          '    boolean inOrdnung();',
+          '}',
+          '',
+          'class Grafikkarte implements Pruefbar {',
+          '    private int temperatur;',
+          '    Grafikkarte(int temperatur) { this.temperatur = temperatur; }',
+          '    public boolean inOrdnung() { return temperatur < 85; }',
+          '}',
+          '',
+          'class Ssd implements Pruefbar {',
+          '    private int lesenMBs;',
+          '    Ssd(int lesenMBs) { this.lesenMBs = lesenMBs; }',
+          '    public boolean inOrdnung() { return lesenMBs >= 3000; }',
+          '}',
+          '',
+          'class Pruefstand { // kennt nur die Schnittstelle',
+          '    int ausschuss(Pruefbar[] teile) {',
+          '        int anzahl = 0;',
+          '        for (Pruefbar t : teile) {',
+          '            if (!t.inOrdnung()) {',
+          '                anzahl = anzahl + 1;',
+          '            }',
+          '        }',
+          '        return anzahl;',
+          '    }',
+          '}',
+          '',
+          'public class Ausschuss {',
+          '    public static void main(String[] args) {',
+          '        Pruefstand stand = new Pruefstand();',
+          '        Pruefbar[] charge = { new Grafikkarte(72), new Ssd(2100), new Grafikkarte(91), new Ssd(1800) };',
+          '        System.out.println("Ausschuss: " + stand.ausschuss(charge));',
+          '    }',
+          '}'
+        ],
+        python: [
+          'from abc import ABC, abstractmethod',
+          '',
+          '',
+          'class Pruefbar(ABC):',
+          '    @abstractmethod',
+          '    def in_ordnung(self):',
+          '        pass',
+          '',
+          '',
+          'class Grafikkarte(Pruefbar):',
+          '    def __init__(self, temperatur):',
+          '        self._temperatur = temperatur',
+          '',
+          '    def in_ordnung(self):',
+          '        return self._temperatur < 85',
+          '',
+          '',
+          'class Ssd(Pruefbar):',
+          '    def __init__(self, lesen_mbs):',
+          '        self._lesen_mbs = lesen_mbs',
+          '',
+          '    def in_ordnung(self):',
+          '        return self._lesen_mbs >= 3000',
+          '',
+          '',
+          'class Pruefstand:  # kennt nur die Schnittstelle',
+          '    def ausschuss(self, teile):',
+          '        anzahl = 0',
+          '        for t in teile:',
+          '            if not t.in_ordnung():',
+          '                anzahl = anzahl + 1',
+          '        return anzahl',
+          '',
+          '',
+          'stand = Pruefstand()',
+          'charge = [Grafikkarte(72), Ssd(2100), Grafikkarte(91), Ssd(1800)]',
+          'print("Ausschuss:", stand.ausschuss(charge))'
+        ],
+        bild(v, ev, i, all, x) {
+          return pruefBild(v, ev, i, all, x, { uml: 'schnittstelle Pruefbar\n  + inOrdnung(): boolean\nklasse Grafikkarte\n  + inOrdnung(): boolean\nklasse Ssd\n  + inOrdnung(): boolean\nklasse Pruefstand\n  + ausschuss(teile: Pruefbar[]): int\nGrafikkarte ..|> Pruefbar\nSsd ..|> Pruefbar\nPruefstand ..> Pruefbar', label: LABEL_PRUEF, gut: 'AUSSCHUSS RICHTIG GEZÄHLT' });
+        },
+        hud(v, ev) {
+          const lok = ev && ev.scopes.length > 1 ? ev.scopes.find((sc) => sc.name && /ausschuss\(/.test(sc.name)) : null;
+          return pruefHud(v, ev).slice(0, 1).concat([['anzahl', lok && lok.vars.anzahl !== undefined ? String(lok.vars.anzahl) : '–']]);
+        },
+        tipp: 'Gezählt werden die Teile, die **nicht** in Ordnung sind. Und die Methode `ausschuss` gehört einem Objekt, dem Prüfstand, und braucht die ganze Charge.',
+        erklaerung: '`NICHT t.inOrdnung()` ist WAHR für jedes Teil, das durchfällt. Ohne `NICHT` zählst du die guten Teile, und `Pruefbar.inOrdnung()` fragt die Norm statt eines Teils. `stand.ausschuss(charge)` ruft die Methode am Prüfstand mit der ganzen Liste auf. `Pruefstand.ausschuss(…)` fragt die Klasse statt des Objekts, und `t` gibt es außerhalb der Methode gar nicht. Der Prüfstand hängt nur an `Pruefbar`: Im UML ist das die gestrichelte **Abhängigkeit** `..>`.'
+      }
+    ],
+    falle: 'Eine Schnittstelle hat keinen Bauplan: `NEU Pruefbar()` ist ein Fehler, genau wie bei einer abstrakten Klasse. Und Klassen **erben** nicht von einer Schnittstelle, sie **implementieren** sie. Im UML ist der Unterschied nur die Linie: durchgezogen heißt erben (`--|>`), gestrichelt heißt realisieren (`..|>`).',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Wie zeichnest du im Klassendiagramm, dass `Ssd` die Schnittstelle `Pruefbar` erfüllt? Beim Auswählen zeichnet der Kasten unter der Bühne die Linie, die die Antwort nennt.',
+      optionen: [
+        { t: 'Gestrichelte Linie mit hohlem Dreieck zur Schnittstelle (`..|>`)', ok: true, warum: 'Das ist die **Realisierung**: Die Klasse erfüllt den Vertrag. Java `implements`.' },
+        { t: 'Durchgezogene Linie mit hohlem Dreieck (`--|>`)', warum: 'Das ist **Vererbung** zwischen Klassen (`extends`). Von einer Schnittstelle erbt man nicht.' },
+        { t: 'Gestrichelter offener Pfeil (`..>`)', warum: 'Das ist eine **Abhängigkeit**: „benutzt“, wie der Prüfstand, der die Schnittstelle nur als Parameter kennt. Die SSD erfüllt sie aber.' },
+        { t: 'Durchgezogene Linie mit gefüllter Raute (`*--`)', warum: 'Das ist eine **Komposition**, ein Ganzes mit seinen Teilen. Eine SSD besteht nicht aus einer Prüfnorm.' }
+      ],
+      erklaerung: 'Gestrichelt plus hohles Dreieck: realisiert eine Schnittstelle. Durchgezogen plus hohles Dreieck: erbt von einer Klasse. Gestrichelt plus offene Spitze: hängt ab von.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

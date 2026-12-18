@@ -574,7 +574,7 @@
           return o.f[e.name];
         }
         case 'mcall': {
-          if (istKlasse(e.e)) { const kc = findCls(e.e.name); throw new PErr('Methoden ruft man an einem Objekt auf, nicht an der Klasse ' + e.e.name + (kc && kc.abstrakt ? ' (' + e.e.name + ' ist abstrakt: Objekte gibt es nur von ihren Unterklassen)' : ' (erst NEU ' + e.e.name + '(…))'), line); }
+          if (istKlasse(e.e)) { const kc = findCls(e.e.name); throw new PErr('Methoden ruft man an einem Objekt auf, nicht an der Klasse ' + e.e.name + (kc && kc.schnittstelle ? ' (' + e.e.name + ' ist eine Schnittstelle: Objekte gibt es nur von Klassen, die sie implementieren)' : kc && kc.abstrakt ? ' (' + e.e.name + ' ist abstrakt: Objekte gibt es nur von ihren Unterklassen)' : ' (erst NEU ' + e.e.name + '(…))'), line); }
           const o = ev(e.e, line), args = e.args.map((x) => ev(x, line));
           if (o === null || o === undefined) throw nullFehler(bez(e.e), e.name + '()', line);
           if (!(o instanceof Obj)) throw new PErr('„.' + e.name + '()“ geht nur bei Objekten, ' + bez(e.e) + ' ist aber ' + fmt(o), line);
