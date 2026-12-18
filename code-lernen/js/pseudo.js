@@ -484,7 +484,7 @@
       let v = null;
       try { exec(m.body); } catch (r) { if (r instanceof Ret) v = r.v; else throw r; }
       frames.pop();
-      emit(line, istCtor ? 'Das Objekt ' + fmt(o) + ' ist fertig gebaut' : 'Zurück aus ' + m.name + '()' + (v === null ? '' : ', Ergebnis: ' + fmt(v)),
+      emit(line, istCtor ? (o.cls === m.cls ? 'Das Objekt ' + fmt(o) + ' ist fertig gebaut' : 'Der ' + m.cls.name + '-Teil von ' + fmt(o) + ' ist fertig, weiter im Konstruktor von ' + o.cls.name) : 'Zurück aus ' + m.name + '()' + (v === null ? '' : ', Ergebnis: ' + fmt(v)),
         { rueck: { von: ref(o), an: ref(von), methode: mname, wert: snapV(v, 1), ctor: !!istCtor } });
       return v;
     }

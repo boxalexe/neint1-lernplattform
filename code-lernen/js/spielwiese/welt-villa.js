@@ -3,7 +3,8 @@
  * Links liegt der Bauplan (Klasse als UML-Kasten auf Blaupause), rechts stehen die gebauten Villen (Objekte).
  *
  * Zustand:
- *   bauplan { sichtbar 0..1, name, attribute: [...], methoden: [...], hl (Zeile im Kasten, -1 = keine), static: [...] }
+ *   bauplan { sichtbar 0..1, name, attribute: [...], methoden: [...], hl (Zeile im Kasten, -1 = keine), static: [...], breite,
+ *             unter: { name, attribute, methoden, hl } }: unter ist eine Unterklasse, darunter mit Vererbungspfeil (hohle Spitze nach oben)
  *   villen [{ id, x, s (Größe), name, typ: 'villa' | 'strandhaus' | 'penthouse', farbe, schild: [Zeilen], zimmer (Fenster mit Licht),
  *            raeume: [{ id, name, hl, leer }], abriss 0..1, blase (Sprechblase), hl 0..1, zeiger: [Variablennamen, die auf diese Villa zeigen] }]
  *   besitzer [{ id, x, name, hl, weg 0..1 }], linien [{ id, von, nach, art: 'assoz' | 'kompo' | 'aggr', text, mvon, mnach, bogen (px nach oben) }]
@@ -73,12 +74,13 @@
   /* ---------- Bauplan: Klasse als UML-Kasten auf Blaupause ---------- */
   function bauplan(ctx, b) {
     if (!b || b.sichtbar <= 0.01) return;
-    const x = 20, y = 60, w = 262, zeilen = b.attribute.length + b.methoden.length + (b.static ? b.static.length : 0), h = 92 + zeilen * 22;
+    const x = 20, y = 60, w = b.breite || 262, zeilen = b.attribute.length + b.methoden.length + (b.static ? b.static.length : 0), h = 92 + zeilen * 22;
+    const u = b.unter, hu = u ? 48 + Math.max(0, u.attribute.length * 22 - 8) + u.methoden.length * 22 : 0, ph = u ? h + 32 + hu : h;
     ctx.save(); ctx.globalAlpha = b.sichtbar;
-    ctx.fillStyle = '#123a7a'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#123a7a'; ctx.fillRect(x, y, w, ph);
     ctx.strokeStyle = 'rgba(160,200,255,.18)'; ctx.lineWidth = 1;
-    for (let gx = x; gx < x + w; gx += 14) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke(); }
-    for (let gy = y; gy < y + h; gy += 14) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke(); }
+    for (let gx = x; gx < x + w; gx += 14) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + ph); ctx.stroke(); }
+    for (let gy = y; gy < y + ph; gy += 14) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke(); }
     text(ctx, 'BAUPLAN · KLASSE', x + 10, y + 16, 'rgba(200,225,255,.8)', 11, '500');
     const bx = x + 12, by = y + 26, bw = w - 24;
     ctx.strokeStyle = '#e8f2ff'; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, h - 38);
@@ -97,6 +99,26 @@
     b.attribute.forEach((t) => zeile(t));
     yy += 8; ctx.strokeStyle = '#e8f2ff'; ctx.beginPath(); ctx.moveTo(bx, yy - 2); ctx.lineTo(bx + bw, yy - 2); ctx.stroke(); yy -= 4;
     b.methoden.forEach((t) => zeile(t));
+    if (u) {
+      // Unterklasse: eigener Kasten darunter, nur Neues und Überschriebenes; Pfeil vom Speziellen zum Allgemeinen
+      const oben = by + h - 38, uy = oben + 44;
+      ctx.strokeStyle = '#e8f2ff'; ctx.lineWidth = 1.5; ctx.strokeRect(bx, uy, bw, hu);
+      const mx = bx + bw / 2;
+      ctx.beginPath(); ctx.moveTo(mx, uy); ctx.lineTo(mx, oben + 14); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx, oben); ctx.lineTo(mx - 9, oben + 14); ctx.lineTo(mx + 9, oben + 14); ctx.closePath();
+      ctx.fillStyle = '#123a7a'; ctx.fill(); ctx.stroke();
+      text(ctx, u.name, mx, uy + 20, '#ffffff', 15, '700', true);
+      yy = uy + 30; ctx.beginPath(); ctx.moveTo(bx, yy); ctx.lineTo(bx + bw, yy); ctx.stroke();
+      const uz = (t, k) => {
+        yy += 22;
+        if (u.hl === k) { ctx.fillStyle = 'rgba(255,230,107,.28)'; ctx.fillRect(bx + 1, yy - 15, bw - 2, 20); }
+        text(ctx, t, bx + 8, yy, u.hl === k ? '#ffe66b' : '#e8f2ff', 13, '500');
+      };
+      u.attribute.forEach((t, k) => uz(t, k));
+      if (!u.attribute.length) yy -= 14;
+      yy += 8; ctx.strokeStyle = '#e8f2ff'; ctx.beginPath(); ctx.moveTo(bx, yy - 2); ctx.lineTo(bx + bw, yy - 2); ctx.stroke(); yy -= 4;
+      u.methoden.forEach((t, k) => uz(t, u.attribute.length + k));
+    }
     ctx.restore();
   }
 
@@ -180,7 +202,7 @@
     const zeilen = [v.name].concat(v.schild || []);
     ctx.save(); ctx.globalAlpha = a;
     ctx.font = '500 13px ' + MONO;
-    const w = Math.max(...zeilen.map((z) => ctx.measureText(z).width)) + 18, h = 8 + zeilen.length * 18, x = v.x - w / 2, y = BODEN + 24;
+    const w = Math.max(...zeilen.map((z) => ctx.measureText(z).width)) + 18, h = 8 + zeilen.length * 18, x = v.x - w / 2, y = Math.min(BODEN + 24, H - 4 - h); // viele Zeilen: nach oben ausweichen statt abschneiden
     ctx.fillStyle = 'rgba(14,6,30,.88)'; ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = v.farbe || '#ff3df0'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
     zeilen.forEach((z, k) => text(ctx, z, x + 9, y + 18 + k * 18, k ? '#e8f2ff' : (v.farbe || '#ff3df0'), 13, k ? '500' : '700'));

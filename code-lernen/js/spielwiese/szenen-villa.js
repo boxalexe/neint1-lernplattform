@@ -50,13 +50,15 @@
     }
     const seit = {}; for (let k = 0; k <= i; k++) for (const id in objekteIn(all[k])) seit[id] = true;
     const selbst = ev && ev.scopes.length > 1 ? ev.scopes[ev.scopes.length - 1].self : null;
-    const villaIds = Object.values(alle).filter((a) => a.obj === 'Villa').map((a) => a.id);
+    // opt.villen: weitere Klassen, die als Villa gezeichnet werden (Unterklassen), opt.typ: Bauart je Klasse, opt.ohne: nicht zeichnen
+    const istVilla = (a) => a.obj === 'Villa' || (o.villen || []).includes(a.obj), ohne = o.ohne || [];
+    const villaIds = Object.values(alle).filter(istVilla).map((a) => a.id);
     const teil = {}; // Zimmer-Objekte, die in einer Liste einer Villa stecken
     for (const id of villaIds) { const vo = jetzt[id]; if (vo && vo.f) for (const w of Object.values(vo.f)) if (Array.isArray(w)) w.filter(istObj).forEach((z) => { teil[z.id] = id; }); }
-    const personIds = Object.values(alle).filter((a) => a.obj !== 'Villa' && !(a.obj === 'Zimmer')).map((a) => a.id);
+    const personIds = Object.values(alle).filter((a) => !istVilla(a) && a.obj !== 'Zimmer' && !ohne.includes(a.obj)).map((a) => a.id);
     const schildVon = (vo) => (vo && vo.f ? Object.entries(vo.f).map(([k, w]) => k + ' = ' + wertText(w)) : []);
     // Platz planen: erst volle Schilder, sonst kleiner, sonst nur Namen
-    const links = o.plan ? 318 : 40, rechts = 930;
+    const links = o.plan ? 56 + (o.plan.breite || 262) : 40, rechts = 930;
     let s = 0.8, nurName = false, xs = {};
     for (const stufe of [[0.8, false], [0.66, false], [0.66, true], [0.55, true]]) {
       [s, nurName] = stufe; xs = {};
@@ -77,12 +79,12 @@
       const vo = jetzt[id];
       if (!vo && !seit[id]) return; // noch nicht gebaut
       const f = (vo && vo.f) || {}, liste = Object.values(f).find((w) => Array.isArray(w) && w.some(istObj));
-      const name = vo && vo.zeiger.length ? vo.zeiger[0] + ' : Villa' : 'Villa#' + id;
+      const name = vo && vo.zeiger.length ? vo.zeiger[0] + ' : ' + alle[id].obj : alle[id].obj + '#' + id;
       let blase = '';
       if (ev && ev.rueck && ev.rueck.von && ev.rueck.von.id === id && !ev.rueck.ctor && typeof ev.rueck.wert === 'string') blase = kurzText(ev.rueck.wert, 34);
       else if (ev && ev.ruf && ev.ruf.an && ev.ruf.an.id === id) blase = ev.ruf.ctor ? 'wird gebaut …' : ev.ruf.methode + '()';
       z.villen.push({
-        id: 'o' + id, x: xs[id], s, name, schild: nurName ? [] : schildVon(vo), farbe: FARBEN[k % FARBEN.length],
+        id: 'o' + id, x: xs[id], s, name, typ: (o.typ || {})[alle[id].obj], schild: nurName ? [] : schildVon(vo), farbe: FARBEN[k % FARBEN.length],
         zimmer: typeof f.zimmer === 'number' ? f.zimmer : liste ? liste.length * 2 : 4,
         zeiger: vo ? vo.zeiger : [], blase, hl: selbst && selbst.id === id ? 1 : 0, abriss: vo ? 0 : 1,
         raeume: vo && liste ? liste.filter(istObj).map((r) => ({ id: 'o' + r.id, name: r.f && typeof r.f.name === 'string' ? r.f.name : r.obj + '#' + r.id })) : []
@@ -1501,6 +1503,375 @@
         { t: '`Villa.anzahl` bleibt 2, weil `c` noch keine Methode aufgerufen hat', warum: 'Gezählt wird im Konstruktor, und der läuft bei `NEU` sofort.' }
       ],
       erklaerung: 'Instanzattribut: ein Fach pro Objekt. Klassenattribut `{static}`: ein Fach pro Klasse, im UML unterstrichen, in Java `static`, in Python direkt in der Klasse.'
+    }
+  });
+
+  /* ---------- Vererbung: Die Strandvilla ist eine Villa ----------
+   * Bauplan mit Ober- und Unterklasse (Vererbungspfeil), Objekte der Unterklasse stehen als Strandhaus da.
+   * Die Markierung wandert zwischen beiden Kästen: geerbtes info() oben, überschriebenes reinigung() unten. */
+  const PLAN_ERB = {
+    name: 'Villa', breite: 280, attribute: ['# adresse: String', '# zimmer: int'], methoden: ['+ Villa(adresse, zimmer)', '+ reinigung(): int', '+ info(): String'],
+    unter: { name: 'StrandVilla', attribute: [], methoden: ['+ StrandVilla(adresse, zimmer)', '+ reinigung(): int'] }
+  };
+  // Zeile im Pseudocode (1-basiert) -> [Zeile im Kasten Villa, Zeile im Kasten StrandVilla]
+  const HL_ERB = { 2: [0], 3: [1], 4: [2], 5: [0], 6: [1], 8: [3], 9: [3], 11: [4], 12: [4], 16: [-1, 0], 17: [2, 0], 19: [-1, 1], 20: [-1, 1] };
+  function erbBild(v, ev, i, all, x, opt) {
+    const o = opt || {}, plan = JSON.parse(JSON.stringify(o.plan));
+    const z = objektBild(v, ev, i, all, x, { plan, gut: o.gut, villen: o.villen, typ: o.typ, ohne: o.ohne });
+    if (z.bauplan) {
+      const h = o.hl && ev ? o.hl[ev.line + 1] : null;
+      z.bauplan.hl = h ? h[0] : -1;
+      if (z.bauplan.unter) z.bauplan.unter.hl = h && h[1] !== undefined ? h[1] : -1;
+    }
+    return z;
+  }
+  // Vorschau der Challenge: der Kasten StrandVilla so, wie die Antwort ihn füllt
+  const KASTEN_ERB = [
+    { attribute: [], methoden: ['+ StrandVilla(adresse, zimmer)', '+ reinigung(): int'] },
+    { attribute: ['# adresse: String', '# zimmer: int'], methoden: ['+ StrandVilla(adresse, zimmer)', '+ reinigung(): int', '+ info(): String'] },
+    { attribute: [], methoden: ['+ reinigung(): int'] },
+    { attribute: [], methoden: [] }
+  ];
+  function kastenVorschau(w) {
+    const k = KASTEN_ERB[w] || KASTEN_ERB[0];
+    return {
+      bauplan: Object.assign({ sichtbar: 1, hl: -1 }, PLAN_ERB, { unter: { name: 'StrandVilla', attribute: k.attribute, methoden: k.methoden, hl: -1 } }),
+      villen: [
+        { id: 'o1', x: 450, s: 0.8, name: 'a : Villa', farbe: '#ff3df0', zimmer: 4, zeiger: ['a'], schild: ['adresse = "Ocean Drive 1"', 'zimmer = 4'] },
+        { id: 'o2', x: 700, s: 0.8, name: 'b : StrandVilla', typ: 'strandhaus', farbe: '#3df0ff', zimmer: 4, zeiger: ['b'], schild: ['adresse = "Bayshore 3"', 'zimmer = 4'] }
+      ],
+      warn: '', ok: ''
+    };
+  }
+  SW.szene({
+    welt: 'villa', thema: 'oop-vererbung',
+    titel: 'Die Strandvilla ist eine Villa',
+    kurz: 'Am Strand entsteht eine neue Bauart. Statt den Bauplan der Villa abzuschreiben, **erbt** die Strandvilla ihn: Adresse, Zimmer und `info()` übernimmt sie, nur die Reinigung macht sie anders, denn am Strand kommt Sand dazu. Der Test vor jedem Erben: Eine Strandvilla **ist eine** Villa.',
+    pseudo: [
+      'KLASSE Villa',
+      '  # adresse: String',
+      '  # zimmer: int',
+      '  KONSTRUKTOR Villa(adresse: String, zimmer: int)',
+      '    DIESES.adresse <- adresse',
+      '    DIESES.zimmer <- zimmer',
+      '  ENDE KONSTRUKTOR',
+      '  + METHODE reinigung(): int',
+      '    GIB ZURÜCK zimmer * 40',
+      '  ENDE METHODE',
+      '  + METHODE info(): String',
+      '    GIB ZURÜCK adresse + ": Reinigung " + reinigung() + " Euro"',
+      '  ENDE METHODE',
+      'ENDE KLASSE',
+      'KLASSE StrandVilla ERBT VON Villa',
+      '  KONSTRUKTOR StrandVilla(adresse: String, zimmer: int)',
+      '    OBERKLASSE(adresse, zimmer)',
+      '  ENDE KONSTRUKTOR',
+      '  + METHODE reinigung(): int',
+      '    GIB ZURÜCK zimmer * 40 + 60',
+      '  ENDE METHODE',
+      'ENDE KLASSE',
+      'a <- NEU Villa("Ocean Drive 1", 4)',
+      'b <- NEU StrandVilla("Bayshore 3", 4)',
+      'AUSGABE a.info()',
+      'AUSGABE b.info()'
+    ].join('\n'),
+    faelle: [
+      { name: 'Strandvilla mit 4 Zimmern' },
+      { name: 'Strandvilla mit 8 Zimmern', ersetze: [['"Bayshore 3", 4', '"Bayshore 3", 8']] }
+    ],
+    languages: {
+      java: [
+        'class Villa {  @1',
+        '    protected String adresse; // # im UML = protected  @2',
+        '    protected int zimmer;  @3',
+        '',
+        '    Villa(String adresse, int zimmer) {  @4',
+        '        this.adresse = adresse;  @5',
+        '        this.zimmer = zimmer;  @6',
+        '    }  @7',
+        '',
+        '    int reinigung() {  @8',
+        '        return zimmer * 40;  @9',
+        '    }  @10',
+        '',
+        '    String info() {  @11',
+        '        return adresse + ": Reinigung " + reinigung() + " Euro";  @12',
+        '    }  @13',
+        '}  @14',
+        '',
+        'class StrandVilla extends Villa { // extends = Pfeil im UML  @15',
+        '    StrandVilla(String adresse, int zimmer) {  @16',
+        '        super(adresse, zimmer);  @17',
+        '    }  @18',
+        '',
+        '    @Override',
+        '    int reinigung() {  @19',
+        '        return zimmer * 40 + 60;  @20',
+        '    }  @21',
+        '}  @22',
+        '',
+        'public class Strand {',
+        '    public static void main(String[] args) {',
+        '        Villa a = new Villa("Ocean Drive 1", 4);  @23',
+        '        StrandVilla b = new StrandVilla("Bayshore 3", 4);  @24',
+        '        System.out.println(a.info());  @25',
+        '        System.out.println(b.info());  @26',
+        '    }',
+        '}'
+      ],
+      python: [
+        'class Villa:  @1',
+        '    def __init__(self, adresse, zimmer):  @4',
+        '        self._adresse = adresse  # _ heißt: nur für die Klasse und ihre Erben  @2,5',
+        '        self._zimmer = zimmer  @3,6',
+        '',
+        '    def reinigung(self):  @8',
+        '        return self._zimmer * 40  @9',
+        '',
+        '    def info(self):  @11',
+        '        return f"{self._adresse}: Reinigung {self.reinigung()} Euro"  @12',
+        '',
+        '',
+        'class StrandVilla(Villa):  # Oberklasse in Klammern  @15',
+        '    def __init__(self, adresse, zimmer):  @16',
+        '        super().__init__(adresse, zimmer)  @17',
+        '',
+        '    def reinigung(self):  # überschreibt reinigung() der Villa  @19',
+        '        return self._zimmer * 40 + 60  @20',
+        '',
+        '',
+        'a = Villa("Ocean Drive 1", 4)  @23',
+        'b = StrandVilla("Bayshore 3", 4)  @24',
+        'print(a.info())  @25',
+        'print(b.info())  @26'
+      ]
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return kastenVorschau(x.wahl);
+      return erbBild(v, ev, i, all, x, { plan: PLAN_ERB, hl: HL_ERB, villen: ['StrandVilla'], typ: { StrandVilla: 'strandhaus' } });
+    },
+    hud(v, ev, x) {
+      if (x && x.wahl !== undefined) { const k = KASTEN_ERB[x.wahl] || KASTEN_ERB[0]; return [['Kasten StrandVilla', (k.attribute.length + k.methoden.length) + ' Zeilen']]; }
+      const auf = ev ? ev.scopes.slice(1).map((s) => s.name).filter((n) => / *\.reinigung\(/.test(n)).pop() : null;
+      return objektHud(v, ev).slice(0, 1).concat([['reinigung() von', auf ? auf.split('.')[0].replace(/#\d+$/, '') : '–']]);
+    },
+    metapher: 'Der Architekt zeichnet die **Villa** einmal. Für die **Strandvilla** legt er nur ein Zusatzblatt dazu: „wie Villa, aber die Reinigung kostet 60 Euro mehr, wegen Sand“. Alles andere gilt weiter. Das Zusatzblatt zeigt mit einem Pfeil auf den Hauptplan, denn jede Strandvilla ist eine Villa, aber nicht jede Villa steht am Strand.',
+    beruf: '**Vererbung** modelliert „ist-ein“: Die **Unterklasse** übernimmt Attribute und Methoden der **Oberklasse** und ergänzt oder **überschreibt** nur, was anders ist. Im UML zeigt eine durchgezogene Linie mit **hohler Dreiecksspitze** von der Unter- zur Oberklasse. Konstruktoren werden nicht vererbt: Die Unterklasse ruft den der Oberklasse auf (`OBERKLASSE(…)`, Java `super(…)`).',
+    notizen: {
+      1: { bild: 'Der Hauptplan: die Klasse Villa.' },
+      2: { bild: 'Die Adresse, mit `#` geschützt.', beruf: '`#` heißt **protected**: von außen gesperrt, aber die eigenen Unterklassen dürfen zugreifen. Java `protected`, Python schreibt dafür `_adresse`.' },
+      4: { bild: 'Der Bautrupp für jede Villa.' },
+      8: { bild: 'Reinigung einer Villa: 40 Euro pro Zimmer.' },
+      11: { bild: '`info()` fragt nach der Reinigung und baut einen Satz daraus.' },
+      15: { bild: 'Das Zusatzblatt: StrandVilla, mit Pfeil zum Hauptplan.', beruf: '`ERBT VON` ist der Vererbungspfeil im UML, in Java `extends`, in Python die Oberklasse in Klammern. Vorher immer der Test: Ist eine StrandVilla eine Villa? Ja, also passt Vererbung.' },
+      16: { bild: 'Die Strandvilla bekommt einen eigenen Konstruktor.', beruf: '**Konstruktoren werden nicht vererbt.** Darum steht `+ StrandVilla(adresse, zimmer)` im UML-Kasten der Unterklasse, obwohl die Villa schon einen hat.' },
+      17: { bild: 'Der Villa-Bautrupp baut den geerbten Teil: Adresse und Zimmer.', beruf: '`OBERKLASSE(…)` bzw. `super(…)` ruft den Konstruktor der Oberklasse. So setzt eine Stelle die gemeinsamen Attribute, nicht zwei.' },
+      19: { bild: 'Nur das steht neu auf dem Zusatzblatt: eine eigene Reinigung.', beruf: '**Überschreiben**: gleicher Name, gleiche Parameter, neuer Inhalt. Java markiert das mit `@Override`. Im UML steht die Methode deshalb in der Unterklasse noch einmal, `info()` dagegen nicht.' },
+      20: { bild: 'Strand: 40 Euro pro Zimmer plus 60 Euro für den Sand.' },
+      23: { bild: 'Eine normale Villa am Ocean Drive.' },
+      24: { bild: 'Eine Strandvilla an der Bayshore. Erst baut die Villa ihren Teil, dann ist die Strandvilla fertig.' },
+      25: { bild: '`info()` der Villa fragt `reinigung()` der Villa: 160 Euro.' },
+      26: { bild: 'Die Strandvilla hat kein eigenes `info()`, sie nutzt das geerbte. Aber `reinigung()` kommt aus ihrem Zusatzblatt: 220 Euro.', beruf: 'Welche Methode läuft, entscheidet das **Objekt**, nicht die Stelle im Code. Auch das geerbte `info()` landet bei der überschriebenen `reinigung()`. Mehr dazu bei der Polymorphie.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Der Konstruktor der Unterklasse',
+        text: 'Die Strandvilla bekommt zusätzlich einen **Bootssteg** mit seiner Länge in Metern. Adresse und Zimmer setzt der Bautrupp der Villa, um den Steg kümmert sich die Strandvilla selbst. Ergänze die beiden Zeilen im Konstruktor. Geprüft wird mit einem 25-Meter-Steg und einem 40-Meter-Steg.',
+        geruest: 'KLASSE Villa\n  # adresse: String\n  # zimmer: int\n  KONSTRUKTOR Villa(adresse: String, zimmer: int)\n    DIESES.adresse <- adresse\n    DIESES.zimmer <- zimmer\n  ENDE KONSTRUKTOR\nENDE KLASSE\nKLASSE StrandVilla ERBT VON Villa\n  - steg: int\n  KONSTRUKTOR StrandVilla(adresse: String, zimmer: int, steg: int)\n    ...\n    ...\n  ENDE KONSTRUKTOR\n  + METHODE info(): String\n    GIB ZURÜCK adresse + ", " + zimmer + " Zimmer, Steg " + steg + " m"\n  ENDE METHODE\nENDE KLASSE\nb <- NEU StrandVilla("Bayshore 3", 4, 25)\nAUSGABE b.info()',
+        vorschlaege: [
+          ['OBERKLASSE(adresse, zimmer)', 'NEU Villa(adresse, zimmer)', 'OBERKLASSE(zimmer, adresse)'],
+          ['DIESES.steg <- steg', 'steg <- steg', 'DIESES.zimmer <- steg']
+        ],
+        faelle: [
+          { name: 'Steg 25 m', aus: 'Bayshore 3, 4 Zimmer, Steg 25 m' },
+          { name: 'Steg 40 m', ersetze: [['4, 25', '6, 40']], aus: 'Bayshore 3, 6 Zimmer, Steg 40 m' }
+        ],
+        loesung: 'KLASSE Villa\n  # adresse: String\n  # zimmer: int\n  KONSTRUKTOR Villa(adresse: String, zimmer: int)\n    DIESES.adresse <- adresse\n    DIESES.zimmer <- zimmer\n  ENDE KONSTRUKTOR\nENDE KLASSE\nKLASSE StrandVilla ERBT VON Villa\n  - steg: int\n  KONSTRUKTOR StrandVilla(adresse: String, zimmer: int, steg: int)\n    OBERKLASSE(adresse, zimmer)\n    DIESES.steg <- steg\n  ENDE KONSTRUKTOR\n  + METHODE info(): String\n    GIB ZURÜCK adresse + ", " + zimmer + " Zimmer, Steg " + steg + " m"\n  ENDE METHODE\nENDE KLASSE\nb <- NEU StrandVilla("Bayshore 3", 4, 25)\nAUSGABE b.info()',
+        java: [
+          'class Villa {',
+          '    protected String adresse;',
+          '    protected int zimmer;',
+          '',
+          '    Villa(String adresse, int zimmer) {',
+          '        this.adresse = adresse;',
+          '        this.zimmer = zimmer;',
+          '    }',
+          '}',
+          '',
+          'class StrandVilla extends Villa {',
+          '    private int steg;',
+          '',
+          '    StrandVilla(String adresse, int zimmer, int steg) {',
+          '        super(adresse, zimmer); // muss in Java die erste Zeile sein',
+          '        this.steg = steg;',
+          '    }',
+          '',
+          '    String info() {',
+          '        return adresse + ", " + zimmer + " Zimmer, Steg " + steg + " m";',
+          '    }',
+          '}',
+          '',
+          'public class Bootssteg {',
+          '    public static void main(String[] args) {',
+          '        StrandVilla b = new StrandVilla("Bayshore 3", 4, 25);',
+          '        System.out.println(b.info());',
+          '    }',
+          '}'
+        ],
+        python: [
+          'class Villa:',
+          '    def __init__(self, adresse, zimmer):',
+          '        self._adresse = adresse',
+          '        self._zimmer = zimmer',
+          '',
+          '',
+          'class StrandVilla(Villa):',
+          '    def __init__(self, adresse, zimmer, steg):',
+          '        super().__init__(adresse, zimmer)',
+          '        self._steg = steg',
+          '',
+          '    def info(self):',
+          '        return f"{self._adresse}, {self._zimmer} Zimmer, Steg {self._steg} m"',
+          '',
+          '',
+          'b = StrandVilla("Bayshore 3", 4, 25)',
+          'print(b.info())'
+        ],
+        bild(v, ev, i, all, x) {
+          return erbBild(v, ev, i, all, x, {
+            plan: { name: 'Villa', breite: 316, attribute: ['# adresse: String', '# zimmer: int'], methoden: ['+ Villa(adresse, zimmer)'], unter: { name: 'StrandVilla', attribute: ['- steg: int'], methoden: ['+ StrandVilla(adresse, zimmer, steg)', '+ info(): String'] } },
+            hl: { 2: [0], 3: [1], 4: [2], 5: [0], 6: [1], 10: [-1, 0], 11: [-1, 1], 12: [2, 1], 13: [-1, 0], 15: [-1, 2], 16: [-1, 2] },
+            villen: ['StrandVilla'], typ: { StrandVilla: 'strandhaus' }, gut: 'STRANDVILLA MIT STEG STEHT'
+          });
+        },
+        hud(v) { const b = v.b && v.b.f; return [['steg von b', b && b.steg !== undefined && b.steg !== null ? b.steg + ' m' : '–'], ['zimmer von b', b && b.zimmer !== undefined && b.zimmer !== null ? String(b.zimmer) : '–']]; },
+        tipp: 'Der geerbte Teil wird vom Konstruktor der **Oberklasse** gebaut, in derselben Reihenfolge wie dort die Parameter stehen. Den eigenen Teil schreibt die Strandvilla in **ihr** Attribut, also mit `DIESES.`.',
+        erklaerung: '`OBERKLASSE(adresse, zimmer)` lässt den Villa-Konstruktor Adresse und Zimmer **dieses** Objekts setzen. `NEU Villa(…)` baut dagegen eine zweite, fremde Villa, die sofort wieder verschwindet; die Strandvilla selbst bliebe ohne Adresse. `OBERKLASSE(zimmer, adresse)` vertauscht die Werte. `DIESES.steg <- steg` schreibt den Parameter ins Attribut. `steg <- steg` weist den Parameter sich selbst zu, das Attribut bleibt leer, und `DIESES.zimmer <- steg` überschreibt die Zimmerzahl mit der Steglänge.'
+      },
+      {
+        titel: 'Ist ein oder hat ein?',
+        text: 'Die PoolVilla hat einen großen Pool mit eigener Reinigung (5 Euro pro Meter Länge). Ergänze die Kopfzeile der Klasse und die Methode, die in der PoolVilla die Reinigung **überschreibt**: Zimmer wie bei jeder Villa, plus der Pool. Vorher der Test: Was **ist** die PoolVilla, und was **hat** sie?',
+        geruest: 'KLASSE Pool\n  - laenge: int\n  KONSTRUKTOR Pool(laenge: int)\n    DIESES.laenge <- laenge\n  ENDE KONSTRUKTOR\n  + METHODE reinigung(): int\n    GIB ZURÜCK laenge * 5\n  ENDE METHODE\nENDE KLASSE\nKLASSE Villa\n  # adresse: String\n  # zimmer: int\n  KONSTRUKTOR Villa(adresse: String, zimmer: int)\n    DIESES.adresse <- adresse\n    DIESES.zimmer <- zimmer\n  ENDE KONSTRUKTOR\n  + METHODE reinigung(): int\n    GIB ZURÜCK zimmer * 40\n  ENDE METHODE\n  + METHODE info(): String\n    GIB ZURÜCK adresse + ": Reinigung " + reinigung() + " Euro"\n  ENDE METHODE\nENDE KLASSE\n...\n  - pool: Pool\n  KONSTRUKTOR PoolVilla(adresse: String, zimmer: int, laenge: int)\n    OBERKLASSE(adresse, zimmer)\n    pool <- NEU Pool(laenge)\n  ENDE KONSTRUKTOR\n  ...\n    GIB ZURÜCK zimmer * 40 + pool.reinigung()\n  ENDE METHODE\nENDE KLASSE\np <- NEU PoolVilla("Bayshore 3", 4, 12)\nAUSGABE p.info()',
+        vorschlaege: [
+          ['KLASSE PoolVilla ERBT VON Villa', 'KLASSE PoolVilla ERBT VON Pool', 'KLASSE PoolVilla'],
+          ['+ METHODE reinigung(): int', '+ METHODE poolReinigung(): int', '+ METHODE info(): String']
+        ],
+        faelle: [
+          { name: '4 Zimmer, Pool 12 m', aus: 'Bayshore 3: Reinigung 220 Euro' },
+          { name: '6 Zimmer, Pool 20 m', ersetze: [['4, 12', '6, 20']], aus: 'Bayshore 3: Reinigung 340 Euro' }
+        ],
+        loesung: 'KLASSE Pool\n  - laenge: int\n  KONSTRUKTOR Pool(laenge: int)\n    DIESES.laenge <- laenge\n  ENDE KONSTRUKTOR\n  + METHODE reinigung(): int\n    GIB ZURÜCK laenge * 5\n  ENDE METHODE\nENDE KLASSE\nKLASSE Villa\n  # adresse: String\n  # zimmer: int\n  KONSTRUKTOR Villa(adresse: String, zimmer: int)\n    DIESES.adresse <- adresse\n    DIESES.zimmer <- zimmer\n  ENDE KONSTRUKTOR\n  + METHODE reinigung(): int\n    GIB ZURÜCK zimmer * 40\n  ENDE METHODE\n  + METHODE info(): String\n    GIB ZURÜCK adresse + ": Reinigung " + reinigung() + " Euro"\n  ENDE METHODE\nENDE KLASSE\nKLASSE PoolVilla ERBT VON Villa\n  - pool: Pool\n  KONSTRUKTOR PoolVilla(adresse: String, zimmer: int, laenge: int)\n    OBERKLASSE(adresse, zimmer)\n    pool <- NEU Pool(laenge)\n  ENDE KONSTRUKTOR\n  + METHODE reinigung(): int\n    GIB ZURÜCK zimmer * 40 + pool.reinigung()\n  ENDE METHODE\nENDE KLASSE\np <- NEU PoolVilla("Bayshore 3", 4, 12)\nAUSGABE p.info()',
+        java: [
+          'class Pool {',
+          '    private int laenge;',
+          '',
+          '    Pool(int laenge) {',
+          '        this.laenge = laenge;',
+          '    }',
+          '',
+          '    int reinigung() {',
+          '        return laenge * 5;',
+          '    }',
+          '}',
+          '',
+          'class Villa {',
+          '    protected String adresse;',
+          '    protected int zimmer;',
+          '',
+          '    Villa(String adresse, int zimmer) {',
+          '        this.adresse = adresse;',
+          '        this.zimmer = zimmer;',
+          '    }',
+          '',
+          '    int reinigung() {',
+          '        return zimmer * 40;',
+          '    }',
+          '',
+          '    String info() {',
+          '        return adresse + ": Reinigung " + reinigung() + " Euro";',
+          '    }',
+          '}',
+          '',
+          'class PoolVilla extends Villa { // ist eine Villa',
+          '    private Pool pool;          // hat einen Pool',
+          '',
+          '    PoolVilla(String adresse, int zimmer, int laenge) {',
+          '        super(adresse, zimmer);',
+          '        pool = new Pool(laenge);',
+          '    }',
+          '',
+          '    @Override',
+          '    int reinigung() {',
+          '        return zimmer * 40 + pool.reinigung();',
+          '    }',
+          '}',
+          '',
+          'public class PoolReinigung {',
+          '    public static void main(String[] args) {',
+          '        PoolVilla p = new PoolVilla("Bayshore 3", 4, 12);',
+          '        System.out.println(p.info());',
+          '    }',
+          '}'
+        ],
+        python: [
+          'class Pool:',
+          '    def __init__(self, laenge):',
+          '        self._laenge = laenge',
+          '',
+          '    def reinigung(self):',
+          '        return self._laenge * 5',
+          '',
+          '',
+          'class Villa:',
+          '    def __init__(self, adresse, zimmer):',
+          '        self._adresse = adresse',
+          '        self._zimmer = zimmer',
+          '',
+          '    def reinigung(self):',
+          '        return self._zimmer * 40',
+          '',
+          '    def info(self):',
+          '        return f"{self._adresse}: Reinigung {self.reinigung()} Euro"',
+          '',
+          '',
+          'class PoolVilla(Villa):  # ist eine Villa',
+          '    def __init__(self, adresse, zimmer, laenge):',
+          '        super().__init__(adresse, zimmer)',
+          '        self._pool = Pool(laenge)  # hat einen Pool',
+          '',
+          '    def reinigung(self):',
+          '        return self._zimmer * 40 + self._pool.reinigung()',
+          '',
+          '',
+          'p = PoolVilla("Bayshore 3", 4, 12)',
+          'print(p.info())'
+        ],
+        bild(v, ev, i, all, x) {
+          return erbBild(v, ev, i, all, x, {
+            plan: { name: 'Villa', breite: 316, attribute: ['# adresse: String', '# zimmer: int'], methoden: ['+ Villa(adresse, zimmer)', '+ reinigung(): int', '+ info(): String'], unter: { name: 'PoolVilla', attribute: ['- pool: Pool'], methoden: ['+ PoolVilla(adresse, zimmer, laenge)', '+ reinigung(): int'] } },
+            hl: { 11: [0], 12: [1], 13: [2], 14: [0], 15: [1], 17: [3], 18: [3], 20: [4], 21: [4], 25: [-1, 0], 26: [-1, 1], 27: [2, 1], 28: [-1, 0], 30: [-1, 2], 31: [-1, 2] },
+            villen: ['PoolVilla'], ohne: ['Pool'], gut: 'IST EINE VILLA, HAT EINEN POOL'
+          });
+        },
+        hud(v, ev) {
+          const p = v.p && v.p.f, pool = p && p.pool && p.pool.f;
+          return [['zimmer von p', p && p.zimmer !== null && p.zimmer !== undefined ? String(p.zimmer) : '–'], ['Pool-Länge', pool ? pool.laenge + ' m' : '–']];
+        },
+        tipp: 'Lies die Kopfzeile laut: „Eine PoolVilla **ist ein** …“. Und eine Methode überschreibt nur, wenn sie **genau so heißt** wie die geerbte. `info()` fragt `reinigung()`, nicht irgendeine andere Methode.',
+        erklaerung: '`KLASSE PoolVilla ERBT VON Villa`: Eine PoolVilla ist eine Villa, also erbt sie. Einen Pool **hat** sie nur, darum ist er ein Attribut (`- pool: Pool`), keine Oberklasse. Mit `ERBT VON Pool` ruft `OBERKLASSE(adresse, zimmer)` den Konstruktor des Pools mit zwei statt einem Wert auf, ohne `ERBT VON` gibt es gar keine Oberklasse. `+ METHODE reinigung(): int` überschreibt die geerbte Reinigung, und das geerbte `info()` landet dort. `poolReinigung()` wäre eine neue Methode, die niemand aufruft: Es blieben 160 Euro. Wer `info()` überschreibt, gibt nur noch die Zahl aus, der Satz fehlt.'
+      }
+    ],
+    falle: 'Erbe nie nur, um Schreibarbeit zu sparen. Die PoolVilla braucht die `reinigung()` des Pools, trotzdem **ist** sie kein Pool. Stimmt „ist-ein“ nicht, ist es eine Beziehung („hat-ein“). Und der Pfeil zeigt immer von der Unterklasse **hinauf** zur Oberklasse, nie umgekehrt.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Die StrandVilla aus dem Beispiel erbt alles von der Villa und überschreibt nur `reinigung()`. Was steht in ihrem UML-Kasten? Beim Auswählen zeigt der Bauplan den Kasten so, wie die Antwort ihn füllt.',
+      optionen: [
+        { t: 'Ihr Konstruktor und `reinigung()`, sonst nichts', ok: true, warum: 'Der Konstruktor wird nicht vererbt, also steht er da. `reinigung()` ist überschrieben, also steht sie da. Alles Geerbte und Unveränderte gilt über den Pfeil.' },
+        { t: 'Alle Attribute und Methoden der Villa noch einmal, dazu ihr Konstruktor', warum: 'Geerbte Attribute und unveränderte Methoden wiederholt man nicht. Der Pfeil sagt schon, dass sie da sind.' },
+        { t: 'Nur `reinigung()`, denn den Konstruktor erbt sie von der Villa', warum: 'Konstruktoren werden **nicht** vererbt. Die StrandVilla hat ihren eigenen, der `OBERKLASSE(…)` aufruft, und der gehört in ihren Kasten.' },
+        { t: 'Gar nichts, alles steht schon im Kasten der Villa', warum: 'Die überschriebene `reinigung()` macht etwas anderes als die der Villa. Was neu oder anders ist, gehört in den Kasten der Unterklasse.' }
+      ],
+      erklaerung: 'Im Kasten der Unterklasse steht nur, was **neu** oder **überschrieben** ist, dazu immer ihr eigener Konstruktor. Geerbtes zeigt der Pfeil mit hohler Spitze.'
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);
