@@ -43,6 +43,11 @@
   }
   function objektBild(v, ev, i, all, x, opt) {
     const o = opt || {}, jetzt = objekteIn(ev), alle = reihenfolge(all);
+    // Gerade fertig gebaut, aber noch keiner Variable zugewiesen: steht schon da, ist nicht abgerissen
+    if (ev && ev.rueck && ev.rueck.ctor && ev.rueck.von && !jetzt[ev.rueck.von.id] && i > 0) {
+      const fertig = objekteIn(all[i - 1])[ev.rueck.von.id];
+      if (fertig) jetzt[fertig.id] = Object.assign({}, fertig, { zeiger: [] });
+    }
     const seit = {}; for (let k = 0; k <= i; k++) for (const id in objekteIn(all[k])) seit[id] = true;
     const selbst = ev && ev.scopes.length > 1 ? ev.scopes[ev.scopes.length - 1].self : null;
     const villaIds = Object.values(alle).filter((a) => a.obj === 'Villa').map((a) => a.id);
@@ -1229,6 +1234,273 @@
         { t: '`print(zimmer.get(len(zimmer) - 1))`', warum: '`get` gibt es bei Java-Listen, nicht in Python. Python meldet einen `AttributeError`.' }
       ],
       erklaerung: 'In Pseudocode und Java ist das letzte Element immer `Länge - 1`. Python erlaubt zusätzlich die Kurzform `[-1]`. In der Prüfung ist die ausführliche Form mit der Länge die sichere Wahl.'
+    }
+  });
+
+  /* ---------- Kapselung und {static}: Alarmanlage und Anwesen-Zähler ----------
+   * Bild aus dem echten Ablauf (objektBild), dazu: private Werte, die geheim bleiben, als „(privat)“, und das Klassenattribut
+   * als ein einziges Neonschild für alle Villen. */
+  const statikWert = (ev, cls, n) => (ev && ev.statik && ev.statik[cls] && ev.statik[cls][n] !== undefined ? ev.statik[cls][n] : undefined);
+  function kapselBild(v, ev, i, all, x, opt) {
+    const o = opt || {}, z = objektBild(v, ev, i, all, x, { plan: o.plan, gut: o.gut });
+    z.villen.forEach((vi) => { vi.schild = vi.schild.map((l) => { const k = l.split(' = ')[0]; return (o.geheim || []).includes(k) ? k + ' = (privat)' : l; }); });
+    const n = statikWert(ev, 'Villa', 'anzahl');
+    if (n !== undefined) z.zaehler = { text: 'Villa.anzahl = ' + n, x: 640, y: 64 };
+    if (o.hl && z.bauplan && ev) { const h = o.hl[ev.line + 1]; z.bauplan.hl = h === undefined ? -1 : h; }
+    return z;
+  }
+  const PLAN_KAPSEL = { name: 'Villa', static: ['anzahl: int = 0'], attribute: ['- adresse: String', '- alarmCode: String'], methoden: ['+ Villa(adresse, code)', '+ entsperren(eingabe): String'] };
+  const HL_KAPSEL = { 2: 0, 3: 1, 4: 2, 5: 3, 6: 1, 7: 2, 8: 0, 10: 4, 11: 4, 12: 4, 14: 4 };
+  // Vorschau der Challenge: was im Zähler stünde, je nach Antwort
+  const DREI = [['a', 'Ocean Drive 1', '#ff3df0'], ['b', 'Palm Avenue 12', '#3df0ff'], ['c', 'Bayshore 3', '#ffe66b']];
+  function zaehlerVorschau(w) {
+    const proVilla = w === 1 ? [1, 1, 1] : w === 2 ? [1, 2, 3] : null;
+    return {
+      bauplan: Object.assign({ sichtbar: 1, hl: -1 }, PLAN_KAPSEL),
+      villen: DREI.map(([id, adr, farbe], k) => ({ id, x: 400 + k * 200, s: 0.62, name: id + ' : Villa', farbe, zimmer: 4, zeiger: [id], schild: ['"' + adr + '"'].concat(proVilla ? ['eigener Zähler: ' + proVilla[k]] : []) })),
+      zaehler: proVilla ? null : { text: 'Villa.anzahl = ' + (w === 0 ? 3 : 2), x: 640, y: 64 }, warn: '', ok: ''
+    };
+  }
+  SW.szene({
+    welt: 'villa', thema: 'oop-kapselung',
+    titel: 'Alarmanlage und Anwesen-Zähler',
+    kurz: 'Jede Villa hat einen **privaten** Alarmcode: Von außen kommt niemand heran, man kann nur an der Tür klingeln, also eine öffentliche Methode aufrufen. Und über dem Anwesen hängt **ein** Neonschild, das alle gebauten Villen zählt: ein Klassenattribut, `{static}`.',
+    pseudo: [
+      'KLASSE Villa',
+      '  STATISCH anzahl <- 0',
+      '  - adresse: String',
+      '  - alarmCode: String',
+      '  KONSTRUKTOR Villa(adresse: String, code: String)',
+      '    DIESES.adresse <- adresse',
+      '    alarmCode <- code',
+      '    Villa.anzahl <- Villa.anzahl + 1',
+      '  ENDE KONSTRUKTOR',
+      '  + METHODE entsperren(eingabe: String): String',
+      '    WENN eingabe = alarmCode DANN',
+      '      GIB ZURÜCK "Tür offen"',
+      '    ENDE WENN',
+      '    GIB ZURÜCK "Alarm!"',
+      '  ENDE METHODE',
+      'ENDE KLASSE',
+      'a <- NEU Villa("Ocean Drive 1", "4711")',
+      'b <- NEU Villa("Palm Avenue 12", "0815")',
+      'AUSGABE a.entsperren("1234")',
+      'AUSGABE a.entsperren("4711")',
+      'AUSGABE "Villen im Anwesen:", Villa.anzahl'
+    ].join('\n'),
+    languages: {
+      java: [
+        'class Villa {  @1',
+        '    static int anzahl = 0; // Klassenattribut: einmal für alle Villen  @2',
+        '    private String adresse;  @3',
+        '    private String alarmCode;  @4',
+        '',
+        '    Villa(String adresse, String code) {  @5',
+        '        this.adresse = adresse;  @6',
+        '        this.alarmCode = code;  @7',
+        '        Villa.anzahl = Villa.anzahl + 1;  @8',
+        '    }  @9',
+        '',
+        '    String entsperren(String eingabe) {  @10',
+        '        if (eingabe.equals(alarmCode)) {  @11',
+        '            return "Tür offen";  @12',
+        '        }  @13',
+        '        return "Alarm!";  @14',
+        '    }  @15',
+        '}  @16',
+        '',
+        'public class Anwesen {',
+        '    public static void main(String[] args) {',
+        '        Villa a = new Villa("Ocean Drive 1", "4711");  @17',
+        '        Villa b = new Villa("Palm Avenue 12", "0815");  @18',
+        '        System.out.println(a.entsperren("1234"));  @19',
+        '        System.out.println(a.entsperren("4711"));  @20',
+        '        System.out.println("Villen im Anwesen: " + Villa.anzahl);  @21',
+        '    }',
+        '}'
+      ],
+      python: [
+        'class Villa:  @1',
+        '    anzahl = 0  # Klassenattribut: einmal für alle Villen  @2',
+        '',
+        '    def __init__(self, adresse, code):  @5',
+        '        self._adresse = adresse  @3,6',
+        '        self._alarm_code = code  # _ heißt: nur für die Klasse selbst  @4,7',
+        '        Villa.anzahl = Villa.anzahl + 1  @8',
+        '',
+        '    def entsperren(self, eingabe):  @10',
+        '        if eingabe == self._alarm_code:  @11',
+        '            return "Tür offen"  @12',
+        '        return "Alarm!"  @14',
+        '',
+        '',
+        'a = Villa("Ocean Drive 1", "4711")  @17',
+        'b = Villa("Palm Avenue 12", "0815")  @18',
+        'print(a.entsperren("1234"))  @19',
+        'print(a.entsperren("4711"))  @20',
+        'print("Villen im Anwesen:", Villa.anzahl)  @21'
+      ]
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return zaehlerVorschau(x.wahl);
+      return kapselBild(v, ev, i, all, x, { plan: PLAN_KAPSEL, hl: HL_KAPSEL, geheim: ['alarmCode'] });
+    },
+    hud(v, ev, x) {
+      if (x && x.wahl !== undefined) return [['Villen', '3'], ['Zähler', x.wahl === 1 || x.wahl === 2 ? 'einer je Villa' : 'einer für alle']];
+      const n = statikWert(ev, 'Villa', 'anzahl');
+      return [['Villa.anzahl', n === undefined ? '–' : String(n)]].concat(objektHud(v, ev).slice(0, 1));
+    },
+    metapher: 'Der **Alarmcode** steckt im Tresor der Villa (`-`, privat). Von außen gibt es nur die Klingel mit Zahlenfeld, die öffentliche Methode `entsperren`. Sie prüft jede Eingabe, darum kann niemand die Anlage umgehen. Das **Neonschild** über dem Anwesen gehört keiner einzelnen Villa: Es gibt es genau einmal, und jede neue Villa zählt dort eins hoch.',
+    beruf: '**Kapselung** (Geheimnisprinzip): Daten sind privat, von außen geht es nur über die **Schnittstelle**, die öffentlichen Methoden. So gilt eine Regel an genau einer Stelle. **Klassenattribute** (`{static}`, im UML unterstrichen) gibt es einmal pro Klasse, **Instanzattribute** einmal pro Objekt.',
+    notizen: {
+      1: { bild: 'Der Bauplan wird beschrieben: die Klasse Villa.' },
+      2: { bild: 'Das Neonschild über dem Anwesen: Es gibt es nur einmal.', beruf: '`STATISCH` bzw. `{static}`: Das Attribut gehört der **Klasse**, nicht dem Objekt. Im UML-Kasten steht es **unterstrichen**. Java `static int anzahl`, Python ein Attribut direkt in der Klasse.' },
+      3: { bild: 'Jede Villa wird eine eigene Adresse haben.', beruf: '`-` heißt **private**: nur Methoden der eigenen Klasse dürfen lesen und schreiben.' },
+      4: { bild: 'Der Alarmcode: im Tresor, von außen unsichtbar.', beruf: 'Ein Geheimnis gehört immer in ein privates Attribut. Java prüft `private` schon beim Übersetzen. Python kennt kein echtes `private`, der Unterstrich `_alarm_code` ist eine feste Abmachung: Finger weg von außen.' },
+      5: { bild: 'Der Bautrupp richtet eine neue Villa ein.', beruf: 'Der **Konstruktor** darf private Attribute setzen, er gehört ja zur Klasse.' },
+      7: { bild: 'Der Code kommt in den Tresor.' },
+      8: { bild: 'Das Neonschild zählt eins hoch, für das ganze Anwesen.', beruf: 'Alle Objekte teilen sich dieses eine Attribut. Darum schreibt man es mit dem Klassennamen: `Villa.anzahl`.' },
+      10: { bild: 'Jemand klingelt und tippt einen Code.', beruf: '`+ entsperren(...)` ist die **Schnittstelle** nach außen. Sie liest den privaten Code, verrät ihn aber nicht: Zurück kommt nur „Tür offen“ oder „Alarm!“.' },
+      11: { bild: 'Die Anlage vergleicht die Eingabe mit dem Code im Tresor.', beruf: 'Texte vergleicht Java mit `equals`, Python und Pseudocode mit `==` bzw. `=`.' },
+      14: { bild: 'Falscher Code: Alarm.' },
+      17: { bild: 'Die erste Villa entsteht, das Schild zeigt 1.' },
+      18: { bild: 'Zweite Villa, das Schild zeigt 2. Es ist dasselbe Schild.' },
+      19: { bild: 'Falscher Code an Villa a.' },
+      20: { bild: 'Richtiger Code: Die Tür geht auf.' },
+      21: { bild: 'Das Anwesen zählt zwei Villen.', beruf: 'Ein Klassenattribut liest man ohne Objekt, über den Klassennamen. Typische Anwendung: Zähler, gemeinsame Einstellungen, Konstanten wie `MAX_VERSUCHE`.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Der Setter mit Türsteher',
+        text: 'Von außen darf niemand direkt in `zimmer` schreiben, das Attribut ist privat. Stattdessen gibt es den **Setter** `setzeZimmer(n)`, und der arbeitet wie ein **Türsteher**: Nur sinnvolle Werte kommen hinein, alles andere wird abgewiesen. Eine Villa braucht mindestens ein Zimmer. Ergänze Prüfung und Zuweisung. Geprüft wird mit -3, 12 und 0 Zimmern.',
+        geruest: 'KLASSE Villa\n  - adresse: String\n  - zimmer: int\n  KONSTRUKTOR Villa(adresse: String, zimmer: int)\n    DIESES.adresse <- adresse\n    DIESES.zimmer <- zimmer\n  ENDE KONSTRUKTOR\n  + METHODE setzeZimmer(n: int)\n    WENN ... DANN\n      ...\n    SONST\n      AUSGABE "Abgelehnt:", n, "Zimmer"\n    ENDE WENN\n  ENDE METHODE\n  + METHODE beschreibung(): String\n    GIB ZURÜCK adresse + " mit " + zimmer + " Zimmern"\n  ENDE METHODE\nENDE KLASSE\na <- NEU Villa("Ocean Drive 1", 8)\na.setzeZimmer(-3)\nAUSGABE a.beschreibung()',
+        vorschlaege: [
+          ['n > 0', 'n >= 0', 'zimmer > 0'],
+          ['zimmer <- n', 'n <- zimmer', 'zimmer <- zimmer + n']
+        ],
+        faelle: [
+          { name: '-3 Zimmer', aus: 'Abgelehnt: -3 Zimmer\nOcean Drive 1 mit 8 Zimmern' },
+          { name: '12 Zimmer', ersetze: [['(-3)', '(12)']], aus: 'Ocean Drive 1 mit 12 Zimmern' },
+          { name: '0 Zimmer', ersetze: [['(-3)', '(0)']], aus: 'Abgelehnt: 0 Zimmer\nOcean Drive 1 mit 8 Zimmern' }
+        ],
+        loesung: 'KLASSE Villa\n  - adresse: String\n  - zimmer: int\n  KONSTRUKTOR Villa(adresse: String, zimmer: int)\n    DIESES.adresse <- adresse\n    DIESES.zimmer <- zimmer\n  ENDE KONSTRUKTOR\n  + METHODE setzeZimmer(n: int)\n    WENN n > 0 DANN\n      zimmer <- n\n    SONST\n      AUSGABE "Abgelehnt:", n, "Zimmer"\n    ENDE WENN\n  ENDE METHODE\n  + METHODE beschreibung(): String\n    GIB ZURÜCK adresse + " mit " + zimmer + " Zimmern"\n  ENDE METHODE\nENDE KLASSE\na <- NEU Villa("Ocean Drive 1", 8)\na.setzeZimmer(-3)\nAUSGABE a.beschreibung()',
+        java: [
+          'class Villa {',
+          '    private String adresse;',
+          '    private int zimmer;',
+          '',
+          '    Villa(String adresse, int zimmer) {',
+          '        this.adresse = adresse;',
+          '        this.zimmer = zimmer;',
+          '    }',
+          '',
+          '    void setzeZimmer(int n) {',
+          '        if (n > 0) {',
+          '            zimmer = n;',
+          '        } else {',
+          '            System.out.println("Abgelehnt: " + n + " Zimmer");',
+          '        }',
+          '    }',
+          '',
+          '    String beschreibung() {',
+          '        return adresse + " mit " + zimmer + " Zimmern";',
+          '    }',
+          '}',
+          '',
+          'public class Tuersteher {',
+          '    public static void main(String[] args) {',
+          '        Villa a = new Villa("Ocean Drive 1", 8);',
+          '        a.setzeZimmer(-3);',
+          '        System.out.println(a.beschreibung());',
+          '    }',
+          '}'
+        ],
+        python: [
+          'class Villa:',
+          '    def __init__(self, adresse, zimmer):',
+          '        self._adresse = adresse',
+          '        self._zimmer = zimmer',
+          '',
+          '    def setze_zimmer(self, n):',
+          '        if n > 0:',
+          '            self._zimmer = n',
+          '        else:',
+          '            print("Abgelehnt:", n, "Zimmer")',
+          '',
+          '    def beschreibung(self):',
+          '        return f"{self._adresse} mit {self._zimmer} Zimmern"',
+          '',
+          '',
+          'a = Villa("Ocean Drive 1", 8)',
+          'a.setze_zimmer(-3)',
+          'print(a.beschreibung())'
+        ],
+        bild(v, ev, i, all, x) { return kapselBild(v, ev, i, all, x, { plan: { name: 'Villa', attribute: ['- adresse: String', '- zimmer: int'], methoden: ['+ setzeZimmer(n: int)', '+ beschreibung(): String'] }, gut: 'NUR GÜLTIGE WERTE KOMMEN HINEIN' }); },
+        hud(v) { const a = v.a && v.a.f; return [['Zimmer von a', a ? String(a.zimmer) : '–']]; },
+        tipp: 'Der Türsteher prüft, was **hereinkommen** will, also den Parameter `n`, nicht den alten Wert. Und bei `<-` ändert sich immer das, was links steht.',
+        erklaerung: '`WENN n > 0 DANN zimmer <- n`: Der Setter prüft den neuen Wert, bevor er ihn einträgt. 0 Zimmer weist er ab, `>=` würde sie durchlassen. `zimmer > 0` prüft den alten Wert, der ist immer gültig, also käme auch -3 durch. `n <- zimmer` überschreibt nur den Parameter, `zimmer + n` baut an, statt die Zahl zu setzen. Genau das ist der Gewinn der Kapselung: Weil `zimmer` privat ist, gibt es keinen Weg an dieser Prüfung vorbei.'
+      },
+      {
+        titel: 'Ein Schild für alle',
+        text: 'Über dem Anwesen soll **ein** Neonschild zählen, wie viele Villen gebaut wurden. Jede Villa zählt beim Bauen eins hoch. Ergänze die Deklaration des Zählers so, dass es ihn nur **einmal für die ganze Klasse** gibt, und lies ihn am Ende über den Klassennamen aus.',
+        geruest: 'KLASSE Villa\n  ...\n  - adresse: String\n  KONSTRUKTOR Villa(adresse: String)\n    DIESES.adresse <- adresse\n    anzahl <- anzahl + 1\n  ENDE KONSTRUKTOR\nENDE KLASSE\na <- NEU Villa("Ocean Drive 1")\nb <- NEU Villa("Palm Avenue 12")\nc <- NEU Villa("Bayshore 3")\nAUSGABE "Villen im Anwesen:", ...',
+        vorschlaege: [
+          ['STATISCH anzahl <- 0', '- anzahl: int <- 0', '+ anzahl: int <- 0'],
+          ['Villa.anzahl', 'anzahl', 'Villa.adresse']
+        ],
+        faelle: [{ name: null, aus: 'Villen im Anwesen: 3' }],
+        loesung: 'KLASSE Villa\n  STATISCH anzahl <- 0\n  - adresse: String\n  KONSTRUKTOR Villa(adresse: String)\n    DIESES.adresse <- adresse\n    anzahl <- anzahl + 1\n  ENDE KONSTRUKTOR\nENDE KLASSE\na <- NEU Villa("Ocean Drive 1")\nb <- NEU Villa("Palm Avenue 12")\nc <- NEU Villa("Bayshore 3")\nAUSGABE "Villen im Anwesen:", Villa.anzahl',
+        java: [
+          'class Villa {',
+          '    static int anzahl = 0;',
+          '    private String adresse;',
+          '',
+          '    Villa(String adresse) {',
+          '        this.adresse = adresse;',
+          '        anzahl = anzahl + 1;',
+          '    }',
+          '}',
+          '',
+          'public class Zaehler {',
+          '    public static void main(String[] args) {',
+          '        Villa a = new Villa("Ocean Drive 1");',
+          '        Villa b = new Villa("Palm Avenue 12");',
+          '        Villa c = new Villa("Bayshore 3");',
+          '        System.out.println("Villen im Anwesen: " + Villa.anzahl);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'class Villa:',
+          '    anzahl = 0',
+          '',
+          '    def __init__(self, adresse):',
+          '        self._adresse = adresse',
+          '        Villa.anzahl = Villa.anzahl + 1',
+          '',
+          '',
+          'a = Villa("Ocean Drive 1")',
+          'b = Villa("Palm Avenue 12")',
+          'c = Villa("Bayshore 3")',
+          'print("Villen im Anwesen:", Villa.anzahl)'
+        ],
+        bild(v, ev, i, all, x) { return kapselBild(v, ev, i, all, x, { plan: { name: 'Villa', static: ['anzahl: int = 0'], attribute: ['- adresse: String'], methoden: ['+ Villa(adresse)'] }, gut: 'EIN SCHILD, DREI VILLEN' }); },
+        hud(v, ev) { const n = statikWert(ev, 'Villa', 'anzahl'); return [['Villa.anzahl', n === undefined ? '–' : String(n)]].concat(objektHud(v, ev).slice(0, 1)); },
+        tipp: 'Ein Attribut mit `-` oder `+` bekommt **jede** Villa für sich. Schau auf die Schilder unter den Villen: Zählt da jede nur sich selbst?',
+        erklaerung: '`STATISCH anzahl <- 0` legt den Zähler **einmal für die Klasse** an, alle Villen schreiben in dasselbe Fach. Als Instanzattribut (`- anzahl` oder `+ anzahl`) hätte jede Villa ihren eigenen Zähler, und jeder stünde nach dem Bauen auf 1. `Villa.anzahl` liest das Klassenattribut über den Klassennamen. `anzahl` allein gibt es außerhalb der Klasse nicht, und `adresse` ist kein Klassenattribut.'
+      }
+    ],
+    falle: 'Ein Zähler als normales Attribut zählt nicht: Jede Villa bekommt ihr eigenes Fach und zählt nur sich selbst bis 1. Was für alle Objekte gemeinsam gilt, gehört als `{static}` in die Klasse. Im UML ist es **unterstrichen**.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Nach dem Beispiel kommt `c <- NEU Villa("Bayshore 3", "2222")` dazu. Was gilt danach für den Zähler? Beim Auswählen zeigt die Bühne das Anwesen so, wie die Antwort es behauptet.',
+      optionen: [
+        { t: '`Villa.anzahl` ist 3, und es gibt nur diesen einen Zähler', ok: true, warum: 'Der Konstruktor von `c` erhöht das Klassenattribut von 2 auf 3. Alle drei Villen sehen dasselbe Fach.' },
+        { t: 'Jede Villa hat ihren eigenen Zähler, und jeder steht auf 1', warum: 'So wäre es bei einem Instanzattribut. `STATISCH` macht daraus ein Klassenattribut, das es nur einmal gibt.' },
+        { t: '`a` hat 1 gespeichert, `b` 2 und `c` 3', warum: 'Ein Klassenattribut wird nicht in die Objekte kopiert. Es gibt ein Fach, das alle lesen.' },
+        { t: '`Villa.anzahl` bleibt 2, weil `c` noch keine Methode aufgerufen hat', warum: 'Gezählt wird im Konstruktor, und der läuft bei `NEU` sofort.' }
+      ],
+      erklaerung: 'Instanzattribut: ein Fach pro Objekt. Klassenattribut `{static}`: ein Fach pro Klasse, im UML unterstrichen, in Java `static`, in Python direkt in der Klasse.'
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

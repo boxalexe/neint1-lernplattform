@@ -7,7 +7,7 @@
  *   villen [{ id, x, s (Größe), name, typ: 'villa' | 'strandhaus' | 'penthouse', farbe, schild: [Zeilen], zimmer (Fenster mit Licht),
  *            raeume: [{ id, name, hl, leer }], abriss 0..1, blase (Sprechblase), hl 0..1, zeiger: [Variablennamen, die auf diese Villa zeigen] }]
  *   besitzer [{ id, x, name, hl, weg 0..1 }], linien [{ id, von, nach, art: 'assoz' | 'kompo' | 'aggr', text, mvon, mnach, bogen (px nach oben) }]
- *   lose [{ id, x, y, name }] (Zimmer ohne Villa), zaehler { text } (Neonschild für {static}), warn, ok
+ *   lose [{ id, x, y, name }] (Zimmer ohne Villa), zaehler { text, x, y } (Neonschild für {static}, Mitte x, Oberkante y), warn, ok
  *   karten [{ id, x, y, w, titel, zeilen: [...], hl (Zeile, -1 = keine), fuss, kopf, farbe }]: Notizzettel auf dunkler Platte,
  *     z. B. ein Aufruf mit seinen lokalen Variablen (kopf: kleine Überschrift darüber, fuss: Rückgabe in Gelb)
  */
@@ -278,10 +278,12 @@
     himmel(ctx, t); gitter(ctx, t);
     palme(ctx, 30, BODEN + 40, 1.3, t, 1, '#0b0418'); palme(ctx, W - 26, BODEN + 50, 1.4, t, 2, '#0b0418');
     if (z.zaehler) {
-      const zt = z.zaehler.text; ctx.font = '700 20px ' + MONO; const w = ctx.measureText(zt).width + 32, x = W / 2 + 90 - w / 2;
-      ctx.fillStyle = 'rgba(14,6,30,.85)'; ctx.fillRect(x, 16, w, 38);
-      neon(ctx, '#3df0ff', 2, () => ctx.strokeRect(x, 16, w, 38));
-      ctx.save(); ctx.shadowColor = '#3df0ff'; ctx.shadowBlur = 10; text(ctx, zt, x + 16, 42, '#bff8ff', 20, '700'); ctx.restore();
+      // y: Oberkante (Standard 16); Szenen mit Ergebnisbanner legen das Schild tiefer, das Banner steht bei 14 bis 44
+      const zt = z.zaehler.text, zy = z.zaehler.y || 16; ctx.font = '700 20px ' + MONO; const w = ctx.measureText(zt).width + 32, x = (z.zaehler.x || W / 2 + 90) - w / 2;
+      ctx.save(); ctx.globalAlpha = alpha(z.zaehler);
+      ctx.fillStyle = 'rgba(14,6,30,.85)'; ctx.fillRect(x, zy, w, 38);
+      neon(ctx, '#3df0ff', 2, () => ctx.strokeRect(x, zy, w, 38));
+      ctx.shadowColor = '#3df0ff'; ctx.shadowBlur = 10; text(ctx, zt, x + 16, zy + 26, '#bff8ff', 20, '700'); ctx.restore();
     }
     bauplan(ctx, z.bauplan);
     // Ankerpunkte für Linien: Villen (Dachmitte), Personen (Brust), Zimmer
