@@ -1868,4 +1868,284 @@
       erklaerung: 'KISS: die einfachste klare Lösung. Benannte Konstanten machen sie lesbar und an einer Stelle änderbar. Sonderfall-Ketten, nackte Zahlen und Ballast sind das Gegenteil.'
     }
   });
+
+  /* =====================================================================================================
+   * IT-Fabrik · Anwendungsfalldiagramm: Jeder Anwendungsfall ist eine Funktion. «include» wird immer aufgerufen,
+   * «extend» nur unter seiner Bedingung. Das Oval des Falls, der gerade läuft, leuchtet, dazu der Akteur, der ihn auslöst.
+   * ===================================================================================================== */
+  const UC_KOPF = [
+    'FUNKTION artikelSuchen(begriff)',
+    '  AUSGABE "Suche:", begriff',
+    'ENDE FUNKTION',
+    'FUNKTION anmeldestatusPruefen(kunde)',
+    '  AUSGABE "Status geprüft:", kunde',
+    'ENDE FUNKTION',
+    'FUNKTION rabattcodeEinloesen(code)',
+    '  AUSGABE "Rabattcode", code, "eingelöst"',
+    'ENDE FUNKTION'
+  ];
+  const UC_PSEUDO = UC_KOPF.concat([
+    'FUNKTION bestellungAufgeben(kunde, code)',
+    '  anmeldestatusPruefen(kunde)',
+    '  WENN LÄNGE(code) > 0 DANN',
+    '    rabattcodeEinloesen(code)',
+    '  ENDE WENN',
+    '  AUSGABE "Bestellung von", kunde, "aufgegeben"',
+    'ENDE FUNKTION',
+    'artikelSuchen("Maus")',
+    'bestellungAufgeben("Kim", "NEON10")',
+    'bestellungAufgeben("Ali", "")'
+  ]);
+  const UC_G_PSEUDO = UC_KOPF.concat([
+    'FUNKTION geschenkVerpacken(kunde)',
+    '  AUSGABE "Geschenkverpackung für", kunde',
+    'ENDE FUNKTION',
+    'FUNKTION bestellungAufgeben(kunde, code, geschenk)',
+    '  anmeldestatusPruefen(kunde)',
+    '  WENN LÄNGE(code) > 0 DANN',
+    '    rabattcodeEinloesen(code)',
+    '  ENDE WENN',
+    '  WENN geschenk = "ja" DANN',
+    '    geschenkVerpacken(kunde)',
+    '  ENDE WENN',
+    '  AUSGABE "Bestellung von", kunde, "aufgegeben"',
+    'ENDE FUNKTION',
+    'artikelSuchen("Maus")',
+    'bestellungAufgeben("Kim", "NEON10", "nein")',
+    'bestellungAufgeben("Ali", "", "ja")'
+  ]);
+  const UC_JAVA_KOPF = (name) => [
+    'public class ' + name + ' {',
+    '    static void artikelSuchen(String begriff) {  @1',
+    '        System.out.println("Suche: " + begriff);  @2',
+    '    }  @3',
+    '',
+    '    static void anmeldestatusPruefen(String kunde) {  @4',
+    '        System.out.println("Status geprüft: " + kunde);  @5',
+    '    }  @6',
+    '',
+    '    static void rabattcodeEinloesen(String code) {  @7',
+    '        System.out.println("Rabattcode " + code + " eingelöst");  @8',
+    '    }  @9',
+    ''
+  ];
+  const UC_JAVA = (name) => UC_JAVA_KOPF(name).concat([
+    '    static void bestellungAufgeben(String kunde, String code) {  @10',
+    '        anmeldestatusPruefen(kunde);  @11',
+    '        if (code.length() > 0) {  @12',
+    '            rabattcodeEinloesen(code);  @13',
+    '        }  @14',
+    '        System.out.println("Bestellung von " + kunde + " aufgegeben");  @15',
+    '    }  @16',
+    '',
+    '    public static void main(String[] args) {',
+    '        artikelSuchen("Maus");  @17',
+    '        bestellungAufgeben("Kim", "NEON10");  @18',
+    '        bestellungAufgeben("Ali", "");  @19',
+    '    }',
+    '}'
+  ]);
+  const UC_G_JAVA = (name) => ohneMarken(UC_JAVA_KOPF(name)).concat([
+    '    static void geschenkVerpacken(String kunde) {',
+    '        System.out.println("Geschenkverpackung für " + kunde);',
+    '    }',
+    '',
+    '    static void bestellungAufgeben(String kunde, String code, String geschenk) {',
+    '        anmeldestatusPruefen(kunde);',
+    '        if (code.length() > 0) {',
+    '            rabattcodeEinloesen(code);',
+    '        }',
+    '        if (geschenk.equals("ja")) {',
+    '            geschenkVerpacken(kunde);',
+    '        }',
+    '        System.out.println("Bestellung von " + kunde + " aufgegeben");',
+    '    }',
+    '',
+    '    public static void main(String[] args) {',
+    '        artikelSuchen("Maus");',
+    '        bestellungAufgeben("Kim", "NEON10", "nein");',
+    '        bestellungAufgeben("Ali", "", "ja");',
+    '    }',
+    '}'
+  ]);
+  const UC_PY_KOPF = [
+    'def artikel_suchen(begriff):  @1',
+    '    print("Suche:", begriff)  @2',
+    '',
+    '',
+    'def anmeldestatus_pruefen(kunde):  @4',
+    '    print("Status geprüft:", kunde)  @5',
+    '',
+    '',
+    'def rabattcode_einloesen(code):  @7',
+    '    print("Rabattcode", code, "eingelöst")  @8',
+    '',
+    ''
+  ];
+  const UC_PY = UC_PY_KOPF.concat([
+    'def bestellung_aufgeben(kunde, code):  @10',
+    '    anmeldestatus_pruefen(kunde)  @11',
+    '    if len(code) > 0:  @12',
+    '        rabattcode_einloesen(code)  @13',
+    '    print("Bestellung von", kunde, "aufgegeben")  @15',
+    '',
+    '',
+    'artikel_suchen("Maus")  @17',
+    'bestellung_aufgeben("Kim", "NEON10")  @18',
+    'bestellung_aufgeben("Ali", "")  @19'
+  ]);
+  const UC_G_PY = ohneMarken(UC_PY_KOPF).concat([
+    'def geschenk_verpacken(kunde):',
+    '    print("Geschenkverpackung für", kunde)',
+    '',
+    '',
+    'def bestellung_aufgeben(kunde, code, geschenk):',
+    '    anmeldestatus_pruefen(kunde)',
+    '    if len(code) > 0:',
+    '        rabattcode_einloesen(code)',
+    '    if geschenk == "ja":',
+    '        geschenk_verpacken(kunde)',
+    '    print("Bestellung von", kunde, "aufgegeben")',
+    '',
+    '',
+    'artikel_suchen("Maus")',
+    'bestellung_aufgeben("Kim", "NEON10", "nein")',
+    'bestellung_aufgeben("Ali", "", "ja")'
+  ]);
+  const UC_FALL = { artikelSuchen: 'suchen', bestellungAufgeben: 'bestellen', anmeldestatusPruefen: 'status', rabattcodeEinloesen: 'rabatt', geschenkVerpacken: 'geschenk' };
+  function ucBasis(mitGeschenk) {
+    const knoten = [
+      { id: 'sys', art: 'system', x: 140, y: 4, w: 560, h: 268, gr: 12, text: 'Onlineshop' },
+      { id: 'gast', art: 'akteur', x: 30, y: 14, w: 50, h: 84, gr: 12, text: 'Gast' },
+      { id: 'kunde', art: 'akteur', x: 30, y: 150, w: 50, h: 84, gr: 12, text: 'Kunde' },
+      { id: 'suchen', art: 'oval', x: 180, y: 28, w: 210, h: 44, gr: 12, text: 'Artikel suchen' },
+      { id: 'bestellen', art: 'oval', x: 180, y: 128, w: 210, h: 44, gr: 12, text: 'Bestellung aufgeben' },
+      { id: 'status', art: 'oval', x: 460, y: 28, w: 220, h: 44, gr: 12, text: 'Anmeldestatus prüfen' },
+      { id: 'rabatt', art: 'oval', x: 180, y: 220, w: 210, h: 44, gr: 12, text: 'Rabattcode einlösen' },
+      { id: 'bed', art: 'notiz', x: 460, y: 112, w: 220, h: mitGeschenk ? 62 : 46, gr: 11, text: 'Bedingung «extend»:\nRabatt: Code vorhanden' + (mitGeschenk ? '\nGeschenk: gewünscht' : '') }
+    ];
+    const kanten = [
+      { id: 'gen', von: 'kunde', nach: 'gast', art: 'erbt' },
+      { id: 'a1', von: 'gast', nach: 'suchen', art: 'linie' },
+      { id: 'a2', von: 'kunde', nach: 'bestellen', art: 'linie' },
+      { id: 'inc', von: 'bestellen', nach: 'status', art: 'gestrichelt', text: '«include»', gr: 11, dy: -8 },
+      { id: 'ext', von: 'rabatt', nach: 'bestellen', art: 'gestrichelt', text: '«extend»', gr: 11, dx: 44 }
+    ];
+    if (mitGeschenk) {
+      knoten.push({ id: 'geschenk', art: 'oval', x: 460, y: 220, w: 220, h: 44, gr: 12, text: 'Geschenk verpacken' });
+      kanten.push({ id: 'ext2', von: 'geschenk', nach: 'bestellen', art: 'gestrichelt', text: '«extend»', gr: 11, dy: 10 });
+    }
+    return { id: 'tafel', x: 16, y: 34, w: 928, h: 302, titel: 'LEITSTAND · ANWENDUNGSFÄLLE ONLINESHOP', knoten, kanten };
+  }
+  const ucFn = (sc) => { const m = sc && sc.name && /^(\w+)\(/.exec(sc.name); return m ? m[1] : null; };
+  function ucBild(v, ev, i, all, x, gut, mitGeschenk) {
+    const t = ucBasis(mitGeschenk), k = (id) => t.knoten.find((n) => n.id === id), e = (id) => t.kanten.find((n) => n.id === id);
+    const stapel = ev && !ev.end ? ev.scopes.slice(1).map(ucFn) : [], innen = stapel[stapel.length - 1];
+    const fall = UC_FALL[innen];
+    if (fall) k(fall).hl = 1;
+    if (stapel[0] === 'artikelSuchen') { k('gast').hl = 1; e('a1').hl = 1; }
+    if (stapel[0] === 'bestellungAufgeben') { k('kunde').hl = 1; e('a2').hl = 1; }
+    if (innen === 'anmeldestatusPruefen') e('inc').hl = 1;
+    if (innen === 'rabattcodeEinloesen') { e('ext').hl = 1; k('bed').hl = 1; }
+    if (innen === 'geschenkVerpacken') { e('ext2').hl = 1; k('bed').hl = 1; }
+    // Die Prüfung der Bedingung selbst: im Basisfall, an der WENN-Zeile
+    if (innen === 'bestellungAufgeben' && /Ergebnis: (WAHR|FALSCH)/.test(ev.msg || '')) k('bed').hl = 1;
+    t.knoten.push(Object.assign(ausNotiz(ev, { x: 716, y: 8, w: 204, h: 262 }, 12), { gr: 10 }));
+    const z = { teile: [], stationen: [], ablagen: [], laeuft: 0, bannerY: 346, warn: '', ok: '', tafel: t };
+    if (x && x.versuch) ende(z, ev, x, gut);
+    return z;
+  }
+  // Challenge: die Pfeilrichtungen von «include» und «extend», wie die Antwort sie zeichnet
+  function ucVorschau(w) {
+    const t = ucBasis(false), e = (id) => t.kanten.find((n) => n.id === id);
+    const [inc, ext] = [[['bestellen', 'status'], ['rabatt', 'bestellen']], [['bestellen', 'status'], ['bestellen', 'rabatt']],
+      [['status', 'bestellen'], ['rabatt', 'bestellen']], [['status', 'bestellen'], ['bestellen', 'rabatt']]][w];
+    Object.assign(e('inc'), { von: inc[0], nach: inc[1], hl: 1 });
+    Object.assign(e('ext'), { von: ext[0], nach: ext[1], hl: 1 });
+    t.knoten.push({ id: 'claim', art: 'text', x: 716, y: 8, w: 204, h: 60, gr: 11, farbe: 'leise', text: 'Pfeile so, wie die\nAntwort sie zeichnet.' });
+    return { teile: [], stationen: [], ablagen: [], laeuft: 0, bannerY: 346, warn: '', ok: '', tafel: t };
+  }
+  const UC_A = (zl) => zl.join('\n');
+  SW.szene({
+    welt: 'factory', thema: 'pss-usecase',
+    titel: 'Anwendungsfälle am Leitstand',
+    kurz: 'Am Leitstand hängt das **Anwendungsfalldiagramm** des Onlineshops: Akteure außen, Anwendungsfälle als Ovale in der **Systemgrenze**. Der Kunde ist ein Gast mit Extras (**Generalisierung**). **«include»** läuft immer mit, **«extend»** nur unter seiner Bedingung. Im Code ist jeder Anwendungsfall eine Funktion, und die Tafel zeigt, welcher gerade läuft.',
+    pseudo: UC_A(UC_PSEUDO),
+    faelle: [
+      { name: 'Kim mit Code, Ali ohne' },
+      { name: 'Ali auch mit Code', ersetze: [['"Ali", ""', '"Ali", "SOMMER5"']] },
+      { name: 'Beide ohne Code', ersetze: [['"Kim", "NEON10"', '"Kim", ""']] }
+    ],
+    languages: { java: UC_JAVA('Onlineshop'), python: UC_PY },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return ucVorschau(x.wahl);
+      return ucBild(v, ev, i, all, x, null, false);
+    },
+    hud(v, ev) { const sc = ev ? ev.scopes[ev.scopes.length - 1] : null; return [['Anwendungsfall', ucFn(sc) || '–']]; },
+    metapher: 'Das Diagramm ist die **Speisekarte** des Shops: Sie zeigt, was man bestellen kann und wer bestellen darf, aber nicht, in welcher Reihenfolge in der Küche gekocht wird. «include» ist die Beilage, die immer dabei ist. «extend» ist das Extra, das nur kommt, wenn man es ausdrücklich will.',
+    beruf: 'Prüfungsregeln: Akteure stehen **außerhalb** der Systemgrenze, Anwendungsfälle heißen **Substantiv + Verb**. «include» zeigt **vom Basisfall zum Pflichtfall**, «extend» **vom Zusatz zurück zum Basisfall**, die Bedingung steht in einer Notiz. Und das Diagramm zeigt **keine Reihenfolge**: Abläufe gehören ins Aktivitätsdiagramm.',
+    notizen: {
+      1: { bild: 'Anwendungsfall „Artikel suchen“: Das darf schon der Gast.' },
+      4: { bild: 'Pflichtfall: läuft bei jeder Bestellung mit («include»).' },
+      7: { bild: 'Zusatzfall: nur, wenn ein Code da ist («extend»).' },
+      10: { bild: 'Basisfall „Bestellung aufgeben“: nur für Kunden.' },
+      11: { bild: '«include»: ohne Bedingung, immer.' },
+      12: { bild: 'Die Bedingung aus der Notiz am «extend».' },
+      18: { bild: 'Der Kunde Kim bestellt mit Rabattcode.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Immer oder nur mit Code',
+        text: 'Setze die beiden Beziehungen des Basisfalls um: Die Statusprüfung gehört als «include» zu jeder Bestellung, den Rabattcode gibt es als «extend» nur, wenn einer angegeben wurde.',
+        geruest: UC_A(UC_PSEUDO.slice(0, 10).concat(['  ...', '  WENN ... DANN'], UC_PSEUDO.slice(12))),
+        vorschlaege: [
+          ['anmeldestatusPruefen(kunde)', 'rabattcodeEinloesen(code)', 'anmeldestatusPruefen(code)'],
+          ['LÄNGE(code) > 0', 'LÄNGE(code) = 0', 'LÄNGE(kunde) > 0']
+        ],
+        faelle: [
+          { name: 'Kim mit Code, Ali ohne', aus: 'Suche: Maus\nStatus geprüft: Kim\nRabattcode NEON10 eingelöst\nBestellung von Kim aufgegeben\nStatus geprüft: Ali\nBestellung von Ali aufgegeben' },
+          { name: 'Ali auch mit Code', ersetze: [['"Ali", ""', '"Ali", "SOMMER5"']], aus: 'Suche: Maus\nStatus geprüft: Kim\nRabattcode NEON10 eingelöst\nBestellung von Kim aufgegeben\nStatus geprüft: Ali\nRabattcode SOMMER5 eingelöst\nBestellung von Ali aufgegeben' },
+          { name: 'Beide ohne Code', ersetze: [['"Kim", "NEON10"', '"Kim", ""']], aus: 'Suche: Maus\nStatus geprüft: Kim\nBestellung von Kim aufgegeben\nStatus geprüft: Ali\nBestellung von Ali aufgegeben' }
+        ],
+        loesung: UC_A(UC_PSEUDO),
+        java: ohneMarken(UC_JAVA('IncludeExtend')), python: ohneMarken(UC_PY),
+        bild(v, ev, i, all, x) { return ucBild(v, ev, i, all, x, 'INCLUDE IMMER, EXTEND MIT CODE', false); },
+        hud(v, ev) { const sc = ev ? ev.scopes[ev.scopes.length - 1] : null; return [['Anwendungsfall', ucFn(sc) || '–']]; },
+        tipp: 'Der Pflichtfall bekommt den Kunden, ohne jede Bedingung. Das Extra hängt nur am Code.',
+        erklaerung: '`anmeldestatusPruefen(kunde)` ist das «include»: Es läuft bei jeder Bestellung, ohne Bedingung. `rabattcodeEinloesen(code)` an dieser Stelle macht das Extra zur Pflicht, `anmeldestatusPruefen(code)` prüft den Code statt des Kunden. `LÄNGE(code) > 0` ist die Bedingung des «extend». `= 0` löst den Code genau dann ein, wenn keiner da ist, und `LÄNGE(kunde) > 0` ist immer wahr, damit wäre das Extra wieder Pflicht.'
+      },
+      {
+        titel: 'Ein zweites Extra',
+        text: 'Neuer Zusatzfall: „Geschenk verpacken“ erweitert die Bestellung, aber nur, wenn der Kunde es wünscht („ja“). Ergänze Bedingung und Aufruf, der Rabattcode bleibt, wie er ist.',
+        geruest: UC_A(UC_G_PSEUDO.slice(0, 17).concat(['  WENN ... DANN', '    ...'], UC_G_PSEUDO.slice(19))),
+        vorschlaege: [
+          ['geschenk = "ja"', 'LÄNGE(geschenk) > 0', 'LÄNGE(code) = 0'],
+          ['geschenkVerpacken(kunde)', 'geschenkVerpacken(code)', 'rabattcodeEinloesen(code)']
+        ],
+        faelle: [
+          { name: 'Ali will Geschenk', aus: 'Suche: Maus\nStatus geprüft: Kim\nRabattcode NEON10 eingelöst\nBestellung von Kim aufgegeben\nStatus geprüft: Ali\nGeschenkverpackung für Ali\nBestellung von Ali aufgegeben' },
+          { name: 'Kim auch', ersetze: [['"NEON10", "nein"', '"NEON10", "ja"']], aus: 'Suche: Maus\nStatus geprüft: Kim\nRabattcode NEON10 eingelöst\nGeschenkverpackung für Kim\nBestellung von Kim aufgegeben\nStatus geprüft: Ali\nGeschenkverpackung für Ali\nBestellung von Ali aufgegeben' },
+          { name: 'Keiner', ersetze: [['"Ali", "", "ja"', '"Ali", "", "nein"']], aus: 'Suche: Maus\nStatus geprüft: Kim\nRabattcode NEON10 eingelöst\nBestellung von Kim aufgegeben\nStatus geprüft: Ali\nBestellung von Ali aufgegeben' }
+        ],
+        loesung: UC_A(UC_G_PSEUDO),
+        java: UC_G_JAVA('Geschenk'), python: UC_G_PY,
+        bild(v, ev, i, all, x) { return ucBild(v, ev, i, all, x, 'ZWEITES EXTRA ANGEDOCKT', true); },
+        hud(v, ev) { const sc = ev ? ev.scopes[ev.scopes.length - 1] : null; return [['Anwendungsfall', ucFn(sc) || '–']]; },
+        tipp: 'Jedes «extend» hat seine eigene Bedingung. Und verpackt wird für den Kunden, nicht für seinen Code.',
+        erklaerung: '`geschenk = "ja"` ist die Bedingung des neuen «extend». `LÄNGE(geschenk) > 0` ist auch bei „nein“ wahr, dann wird immer verpackt. `LÄNGE(code) = 0` hängt das Geschenk an den Rabattcode, zwei Extras vermischt. `geschenkVerpacken(kunde)` verpackt für den Kunden, mit `code` stünde der Rabattcode auf dem Paket, und `rabattcodeEinloesen` ruft das falsche Extra auf.'
+      }
+    ],
+    falle: 'Ein Use-Case-Diagramm ist **kein Ablaufplan**. Pfeile von „Artikel suchen“ nach „Bestellung aufgeben“, um eine Reihenfolge zu zeigen, sind falsch. Pfeile gibt es nur für «include», «extend» und die Generalisierung.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'In welche Richtung zeigen die gestrichelten Pfeile von «include» und «extend»? Beim Auswählen zeichnet die Tafel die Pfeile so, wie die Antwort es sagt.',
+      optionen: [
+        { t: '«include» vom Basisfall zum Pflichtfall, «extend» vom Zusatzfall zum Basisfall', ok: true, warum: 'Bestellen schließt die Statusprüfung ein. Der Rabattcode dockt an der Bestellung an.' },
+        { t: 'Beide vom Basisfall weg zum anderen Fall', warum: 'Beim «extend» zeigt der Pfeil zurück: Der Zusatz kennt den Basisfall, nicht umgekehrt.' },
+        { t: 'Beide zum Basisfall hin', warum: 'Beim «include» zeigt der Pfeil vom Basisfall zum Pflichtfall, den er einschließt.' },
+        { t: '«include» zum Basisfall hin, «extend» vom Basisfall weg', warum: 'Genau verkehrt herum. Merksatz: Bestellen schließt ein, Rabatt dockt an.' }
+      ],
+      erklaerung: '«include»: Basisfall → Pflichtfall, läuft immer mit. «extend»: Zusatzfall → Basisfall, nur unter der Bedingung aus der Notiz.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
