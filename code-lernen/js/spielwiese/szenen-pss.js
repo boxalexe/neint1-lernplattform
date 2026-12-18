@@ -1148,4 +1148,175 @@
       erklaerung: 'RAM: schnell, flüchtig, für das laufende Programm. SSD: langsamer, dauerhaft, für Katalog und Bestellungen. Darum speichert ein Shop eine Bestellung sofort in der Datenbank auf dem Massenspeicher.'
     }
   });
+
+  /* =====================================================================================================
+   * Küstenflug · Vom Quelltext zum laufenden Programm: Fehlerarten (Syntax, Laufzeit, Logik) und Interpreter gegen
+   * Compiler. Das Klemmbrett zeigt, welche Zeilen der Interpreter schon ausgeführt hat und welche Fehlerart vorliegt.
+   * ===================================================================================================== */
+  const FZ_PSEUDO = [
+    'tanks <- [3000, 2400]',
+    'verbrauch <- 1200',
+    'reserve <- 600',
+    'tank <- tanks[0] + tanks[1]',
+    'stunden <- (tank - reserve) / verbrauch',
+    'WENN stunden >= 4 DANN',
+    '  AUSGABE "Flugzeit:", stunden, "h, Start frei"',
+    'SONST',
+    '  AUSGABE "Flugzeit:", stunden, "h, erst tanken"',
+    'ENDE WENN'
+  ];
+  const FZ_JAVA = (name) => [
+    'public class ' + name + ' {',
+    '    public static void main(String[] args) {',
+    '        int[] tanks = {3000, 2400};  @1',
+    '        int verbrauch = 1200;  @2',
+    '        int reserve = 600;  @3',
+    '        int tank = tanks[0] + tanks[1];  @4',
+    '        int stunden = (tank - reserve) / verbrauch;  @5',
+    '        if (stunden >= 4) {  @6',
+    '            System.out.println("Flugzeit: " + stunden + " h, Start frei");  @7',
+    '        } else {  @8',
+    '            System.out.println("Flugzeit: " + stunden + " h, erst tanken");  @9',
+    '        }  @10',
+    '    }',
+    '}'
+  ];
+  const FZ_PY = [
+    'tanks = [3000, 2400]  @1',
+    'verbrauch = 1200  @2',
+    'reserve = 600  @3',
+    'tank = tanks[0] + tanks[1]  @4',
+    'stunden = (tank - reserve) // verbrauch  @5',
+    'if stunden >= 4:  @6',
+    '    print("Flugzeit:", stunden, "h, Start frei")  @7',
+    'else:  @8',
+    '    print("Flugzeit:", stunden, "h, erst tanken")  @9'
+  ];
+  const FZ_FAELLE = (mitAus) => [
+    Object.assign({ name: 'Verbrauch 1200 kg/h' }, mitAus ? { aus: 'Flugzeit: 4 h, Start frei' } : {}),
+    Object.assign({ name: 'Verbrauch 1600 kg/h', ersetze: [['1200', '1600']] }, mitAus ? { aus: 'Flugzeit: 3 h, erst tanken' } : {}),
+    Object.assign({ name: 'Verbrauch 960 kg/h', ersetze: [['1200', '960']] }, mitAus ? { aus: 'Flugzeit: 5 h, Start frei' } : {})
+  ];
+  function fzBasis() {
+    const knoten = [
+      { id: 'kopf', art: 'text', x: 0, y: 0, w: 204, h: 20, gr: 11, text: 'Interpreter: Zeile für Zeile' },
+      { id: 'syn', art: 'box', x: 220, y: 0, w: 284, h: 54, gr: 11, text: 'Syntaxfehler\nfällt vor dem Start auf,\nkeine Zeile läuft' },
+      { id: 'lauf', art: 'box', x: 220, y: 62, w: 284, h: 54, gr: 11, text: 'Laufzeitfehler\nbricht mitten im Lauf ab,\nZeilen davor sind gelaufen' },
+      { id: 'logik', art: 'box', x: 220, y: 124, w: 284, h: 54, gr: 11, text: 'Logischer Fehler\nläuft durch,\naber das Ergebnis ist falsch' },
+      { id: 'comp', art: 'notiz', x: 220, y: 188, w: 284, h: 56, gr: 11, text: 'Compiler (Java): übersetzt vorher\nalles in Bytecode, den die JVM an\nBord ausführt' }
+    ];
+    return { id: 'tafel', x: 436, y: 90, w: 504, h: 336, titel: 'KLEMMBRETT · VORFLUGKONTROLLE', knoten, kanten: [] };
+  }
+  function fzBild(v, ev, i, all, x, gut) {
+    const t = fzBasis(), k = (id) => t.knoten.find((n) => n.id === id);
+    const quelle = x && x.quelle ? x.quelle : FZ_PSEUDO, anz = Math.min(10, quelle.length);
+    const gelaufen = new Set();
+    for (let j = 0; all && j <= i && j < all.length; j++) if (!all[j].end && !all[j].error) gelaufen.add(all[j].line + 1);
+    const fehler = ev && ev.error ? ev.line + 1 : 0, jetzt = ev && !ev.end && !ev.error ? ev.line + 1 : 0;
+    for (let n = 1; n <= anz; n++) {
+      const st = n === fehler ? (ev.vorStart ? 'Syntaxfehler' : 'Fehler') : n === jetzt ? 'läuft' : gelaufen.has(n) ? 'gelaufen' : /^ENDE\b/.test((quelle[n - 1] || '').trim()) ? 'Blockende' : '–';
+      t.knoten.push({ id: 'z' + n, art: 'box', x: 0, y: 22 + (n - 1) * 28, w: 204, h: 24, gr: 11, text: 'Zeile ' + n + ': ' + st, hl: n === jetzt || n === fehler ? 1 : 0 });
+    }
+    const aus = (ev && ev.out) || '', fall = x && x.fall;
+    let art = '';
+    if (ev && ev.error && !(x && x.endlos)) art = ev.vorStart ? 'syn' : 'lauf';
+    else if (x && x.versuch && ev && ev.end && fall && fall.aus !== undefined && aus.trim() !== fall.aus) art = 'logik';
+    if (art) k(art).hl = 1;
+    t.knoten.push(Object.assign(ausNotiz(ev, { x: 220, y: 254, w: 284, h: 52 }, 2), { gr: 11 }));
+    // Das Flugzeug: am Gate, solange gerechnet wird; Start erst mit freigegebener Flugzeit
+    const p = { phase: 'start', x: 0.05, alt: 0, gear: 1, schub: 0.2, pitch: 0, skala: { max: 2000, einheit: 'm' }, label: '', warn: '', ok: '', tafel: t };
+    const n = ev ? ev.line + 1 : 0;
+    if (ev && ev.vorStart) p.label = 'AM GATE';
+    else if (ev && ev.error) Object.assign(p, { x: 0.05 + 0.02 * n, label: 'ABBRUCH' });
+    else if (/Start frei/.test(aus)) Object.assign(p, { phase: 'flug', x: 0.3, alt: 0.4, gear: 0, schub: 0.9, pitch: 8, label: 'FLUGZEIT ' + (v && v.stunden !== undefined ? v.stunden : '?') + ' h' });
+    else if (/erst tanken/.test(aus)) Object.assign(p, { x: 0.08, label: 'ERST TANKEN' });
+    else if (n >= 5 && v && typeof v.stunden === 'number') Object.assign(p, { x: 0.12, schub: 0.5, label: 'FLUGZEIT ' + v.stunden + ' h?' });
+    else if (n >= 4) Object.assign(p, { x: 0.08, label: 'TANKS PRÜFEN' });
+    if (x && x.versuch) ende(p, ev, x, gut, true);
+    return p;
+  }
+  // Challenge: der Weg vom Java-Quelltext an Bord, wie ihn die Antwort beschreibt
+  function fzVorschau(w) {
+    const t = { id: 'tafel', x: 436, y: 90, w: 504, h: 336, titel: 'KLEMMBRETT · VOM QUELLTEXT AN BORD', knoten: [], kanten: [] };
+    const kette = [
+      ['Flugzeit.java\nQuelltext', 'javac (Compiler)\nübersetzt alles vorher', 'Flugzeit.class\nBytecode', 'JVM an Bord\nführt den Bytecode aus'],
+      ['Flugzeit.java\nQuelltext', 'JVM an Bord\nliest den Quelltext Zeile\nfür Zeile, ohne Übersetzung'],
+      ['Flugzeit.java\nQuelltext', 'javac (Compiler)\nübersetzt alles vorher', 'Maschinencode\nnur für diesen Prozessor'],
+      ['Flugzeit.java\nQuelltext', 'Linker\nübersetzt den Quelltext', 'Compiler\nverbindet die Teile']
+    ][w];
+    kette.forEach((txt, j) => {
+      t.knoten.push({ id: 'k' + j, art: 'box', x: 102, y: 6 + j * 76, w: 300, h: 52, gr: 12, text: txt, hl: 1 });
+      if (j) t.kanten.push({ id: 'e' + j, von: 'k' + (j - 1), nach: 'k' + j, art: 'pfeil', hl: 1 });
+    });
+    t.knoten.push({ id: 'claim', art: 'text', x: 102, y: 6 + kette.length * 76, w: 300, h: 20, gr: 11, farbe: 'leise', text: 'So beschreibt es die Antwort.' });
+    return { phase: 'start', x: 0.05, alt: 0, gear: 1, schub: 0.2, warn: '', ok: '', tafel: t };
+  }
+  SW.szene({
+    welt: 'plane', thema: 'pss-rechner',
+    titel: 'Vorflugkontrolle: Fehlerarten',
+    kurz: 'Vor dem Start rechnet der Bordcomputer die **Flugzeit** aus den Tanks aus. Das Klemmbrett zeigt, wie ein **Interpreter** arbeitet: Zeile für Zeile, jede gelaufene Zeile ist abgehakt. Rechts stehen die drei **Fehlerarten**. Ein Syntaxfehler hält das Flugzeug am Gate, ein Laufzeitfehler bricht mitten im Rollen ab, ein logischer Fehler startet mit einer falschen Flugzeit.',
+    pseudo: FZ_PSEUDO.join('\n'),
+    faelle: FZ_FAELLE(false),
+    languages: { java: FZ_JAVA('Flugzeit'), python: FZ_PY },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return fzVorschau(x.wahl);
+      return fzBild(v, ev, i, all, x);
+    },
+    hud(v) { return [['Tank', v && v.tank !== undefined ? v.tank + ' kg' : '–'], ['Flugzeit', v && v.stunden !== undefined ? v.stunden + ' h' : '–']]; },
+    metapher: 'Die drei Fehlerarten sind drei Arten, nicht anzukommen. **Syntaxfehler**: Der Flugplan ist unleserlich, der Tower gibt den Start gar nicht erst frei. **Laufzeitfehler**: Beim Rollen fehlt plötzlich etwas, das es nicht gibt (ein dritter Tank), es wird abgebrochen. **Logischer Fehler**: Alles läuft glatt, aber die Rechnung stimmt nicht, und das Flugzeug startet mit zu wenig Sprit.',
+    beruf: 'Prüfungsklassiker: Fehlerart zuordnen. Syntaxfehler findet der Compiler oder der Interpreter **vor** dem Lauf (fehlende Klammer, fehlendes Komma). Laufzeitfehler treten **während** des Laufs auf (Index außerhalb, Division durch null, Text statt Zahl). Logische Fehler findet nur ein **Test**, der das Ergebnis mit dem erwarteten vergleicht.',
+    notizen: {
+      1: { bild: 'Zwei Tanks: Stelle 0 und Stelle 1. Eine Stelle 2 gibt es nicht.' },
+      4: { bild: 'Beide Tanks zusammen.', beruf: '`tanks[2]` wäre ein Laufzeitfehler: Der Code ist korrekt geschrieben, scheitert aber beim Ausführen.' },
+      5: { bild: 'Erst die Reserve abziehen, dann durch den Verbrauch teilen.', beruf: 'Ohne Klammer rechnet `/` vor `-`. Das Programm läuft trotzdem: ein logischer Fehler.' },
+      6: { bild: 'Mindestens 4 Stunden, dann ist der Start frei.' },
+      9: { bild: 'Zu wenig: erst tanken.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Tank und Flugzeit',
+        text: 'Ergänze die Rechnung: Der Tank ist die Summe beider Tanks. Die Flugzeit ist das, was nach Abzug der Reserve bleibt, geteilt durch den Verbrauch. Jede falsche Wahl zeigt eine andere Fehlerart.',
+        geruest: FZ_PSEUDO.slice(0, 3).concat(['tank <- ...', 'stunden <- ...'], FZ_PSEUDO.slice(5)).join('\n'),
+        vorschlaege: [
+          ['tanks[0] + tanks[1]', 'tanks[1] + tanks[2]', 'tanks[0] * 2'],
+          ['(tank - reserve) / verbrauch', '(tank - reserve / verbrauch', 'tank - reserve / verbrauch']
+        ],
+        faelle: FZ_FAELLE(true),
+        loesung: FZ_PSEUDO.join('\n'),
+        java: ohneMarken(FZ_JAVA('Tankrechnung')), python: ohneMarken(FZ_PY),
+        bild(v, ev, i, all, x) { return fzBild(v, ev, i, all, x, 'FLUGZEIT RICHTIG BERECHNET'); },
+        hud(v) { return [['tank', fmt(v && v.tank)], ['stunden', fmt(v && v.stunden)]]; },
+        tipp: 'Die Zählung der Tanks beginnt bei 0. Und Punkt- vor Strichrechnung gilt auch im Bordcomputer.',
+        erklaerung: '`tanks[0] + tanks[1]` addiert beide Tanks. `tanks[1] + tanks[2]` ist ein **Laufzeitfehler**: Die Zeilen davor laufen, dann bricht der Lauf an Stelle 2 ab. `tanks[0] * 2` ist ein **logischer Fehler**: Es läuft durch, aber der zweite Tank ist nicht so voll wie der erste. `(tank - reserve / verbrauch` ist ein **Syntaxfehler**, die Klammer schließt nie, keine Zeile läuft. `tank - reserve / verbrauch` ist wieder **logisch** falsch: Ohne Klammer wird nur die Reserve geteilt.'
+      },
+      {
+        titel: 'Start frei ab 4 Stunden',
+        text: 'Ergänze die Startfreigabe: Ab 4 Stunden Flugzeit ist der Start frei, darunter muss getankt werden. Achte auf die Schreibweise, sonst startet gar nichts.',
+        geruest: FZ_PSEUDO.slice(0, 5).concat(['WENN ... DANN'], FZ_PSEUDO.slice(6, 8), ['  ...'], FZ_PSEUDO.slice(9)).join('\n'),
+        vorschlaege: [
+          ['stunden >= 4', 'stunden > 4', 'stunden => 4'],
+          ['AUSGABE "Flugzeit:", stunden, "h, erst tanken"', 'AUSGABE "Flugzeit:", stunden, "h, Start frei"', 'AUSGABE "Flugzeit:" stunden, "h, erst tanken"']
+        ],
+        faelle: FZ_FAELLE(true),
+        loesung: FZ_PSEUDO.join('\n'),
+        java: ohneMarken(FZ_JAVA('Startfreigabe')), python: ohneMarken(FZ_PY),
+        bild(v, ev, i, all, x) { return fzBild(v, ev, i, all, x, 'START RICHTIG FREIGEGEBEN'); },
+        hud(v) { return [['stunden', fmt(v && v.stunden)]]; },
+        tipp: '„Ab 4 Stunden“ schließt genau 4 ein. Das Zeichen dafür ist `>=`, nicht umgekehrt. Und zwischen den Teilen einer Ausgabe steht immer ein Komma.',
+        erklaerung: '`stunden >= 4` gibt bei genau 4 Stunden frei, `stunden > 4` nicht: ein **logischer Fehler**. `stunden => 4` ist kein Vergleich, das ist ein **Syntaxfehler**. Im Nein-Zweig gehört „erst tanken“ hin, „Start frei“ wäre **logisch** falsch. Fehlt das Komma nach `"Flugzeit:"`, ist das ein **Syntaxfehler**, und der fällt sogar dann auf, wenn diese Zeile gar nicht laufen würde: Der Interpreter prüft das ganze Programm vor dem Start.'
+      }
+    ],
+    falle: 'Auch ein **Interpreter** prüft die Schreibweise des ganzen Programms, bevor er die erste Zeile ausführt. Ein Syntaxfehler in Zeile 9 verhindert darum auch Zeile 1. Ein Laufzeitfehler dagegen kommt erst, wenn die Zeile dran ist, und alles davor ist schon gelaufen.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Der Bordcomputer bekommt die Java-Fassung der Flugzeit-Rechnung. Wie kommt sie zum Laufen? Beim Auswählen zeigt das Klemmbrett den Weg, den die Antwort beschreibt.',
+      optionen: [
+        { t: 'javac übersetzt den Quelltext vorher in Bytecode, die JVM an Bord führt den Bytecode aus', ok: true, warum: 'Genau: Compiler und virtuelle Maschine. Derselbe Bytecode läuft auf jedem Gerät mit einer JVM.' },
+        { t: 'Die JVM liest den Java-Quelltext Zeile für Zeile, ohne dass vorher etwas übersetzt wird', warum: 'Die JVM führt Bytecode aus, keinen Quelltext. Vorher übersetzt javac das ganze Programm.' },
+        { t: 'javac übersetzt direkt in Maschinencode, der nur auf genau diesem Prozessor läuft', warum: 'So arbeitet ein C-Compiler. javac erzeugt Bytecode, der überall läuft, wo es eine JVM gibt.' },
+        { t: 'Der Linker übersetzt den Quelltext, danach verbindet der Compiler die Teile', warum: 'Die Rollen sind vertauscht: Der Compiler übersetzt, der Linker verbindet übersetzte Teile (bei C und C++).' }
+      ],
+      erklaerung: 'Java: Quelltext → javac → Bytecode (.class) → JVM. Python und dieser Pseudocode: Der Interpreter prüft die Schreibweise und führt dann Zeile für Zeile aus. C: Compiler → Maschinencode → Linker → fertige Datei für genau eine Plattform.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
