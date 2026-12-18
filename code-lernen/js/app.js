@@ -769,7 +769,7 @@
 
   /* ---------- Spielwiese ----------
      Bühne, Welten, Szenen und CSS (js/spielwiese/, css/spielwiese.css) werden erst geladen, wenn jemand die Spielwiese öffnet. */
-  const SW_V = '?v=1', SW_DATEIEN = ['stage.js', 'welt-flug.js', 'welt-villa.js', 'welt-fabrik.js', 'szenen-flug.js', 'szenen-villa.js', 'szenen-fabrik.js', 'szenen-fabrik-pseudo.js'];
+  const SW_V = '?v=1', SW_DATEIEN = ['stage.js', 'welt-flug.js', 'welt-villa.js', 'welt-fabrik.js', 'szenen-flug.js', 'szenen-villa.js', 'szenen-fabrik.js', 'szenen-fabrik-pseudo.js', 'szenen-pss.js'];
   let SW_LADEN = null;
   function ladeSpielwiese() {
     if (!SW_LADEN) SW_LADEN = new Promise((ok, fail) => {

@@ -108,6 +108,9 @@
    *   knoten { id, art, x, y, w, h, text ('\n' = neue Zeile), hl 0..1, aus 0..1 (ausgegraut), gr (Schriftgröße), name/attribute/methoden/nA (art 'klasse', Zeilen auch als { t, hl }) }
    *     art: 'box' | 'aktion' (abgerundet) | 'raute' | 'start' | 'ende' | 'oval' | 'io' (Parallelogramm) | 'akteur' | 'klasse'
    *          | 'balken' | 'system' (Rahmen mit Titel oben) | 'notiz' | 'text' | 'marke' (Textmarker hinter Text)
+   *          | 'pende' (Pfadende, Kreis mit X) | 'upro' (Unterprogramm, doppelte Seitenlinien)
+   *          | 'nswenn' (Struktogramm-Verzweigung: Bedingung im Dreieck, ja links, nein rechts; teil: Höhe des Kopfs)
+   *          | 'nsschleife' (Struktogramm-Schleife: Bedingung im Kopf, Rand links; unten: true = fußgesteuert; teil: Höhe des Kopfs)
  *          | 'satz' (segs: [{ t, m: 'k' | 'a' | 'v' | 'n', an 0..1, hl }]: Satz mit farbig markierten Wörtern)
    *   kanten { id, von, nach, art: 'pfeil' | 'assoz' (offene Spitze) | 'gestrichelt' | 'linie' | 'erbt' | 'kompo' | 'aggr', text, punkte: [[x, y], …] (Knicke), hl, mvon, mnach }
    *     Ohne punkte führt die Kante von Rand zu Rand der beiden Knoten. Mit punkte startet sie am ersten Punkt in Richtung des Knotens. */
@@ -160,6 +163,29 @@
       case 'start': ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, w / 2, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill(); break;
       case 'ende': ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, w / 2, 0, Math.PI * 2); ctx.fillStyle = s.fuell; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, w / 2 - 5, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill(); break;
       case 'balken': ctx.fillStyle = ink; ctx.fillRect(x, y, w, h); break;
+      case 'pende': { const cx = x + w / 2, cy = y + h / 2, r = w / 2, d = r * 0.7; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); fuell(); ctx.beginPath(); ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d); ctx.moveTo(cx + d, cy - d); ctx.lineTo(cx - d, cy + d); ctx.stroke(); break; }
+      case 'upro': ctx.beginPath(); ctx.rect(x, y, w, h); fuell(); ctx.beginPath(); ctx.moveTo(x + 8, y); ctx.lineTo(x + 8, y + h); ctx.moveTo(x + w - 8, y); ctx.lineTo(x + w - 8, y + h); ctx.stroke(); mitteText(y + h / 2); break;
+      case 'nswenn': {
+        // Kopf mit Dreieck: Bedingung oben in der Mitte, „ja“ links und „nein“ rechts unter den Schrägen
+        const kh = k.teil || 40;
+        ctx.beginPath(); ctx.rect(x, y, w, kh); fuell();
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w / 2, y + kh); ctx.lineTo(x + w, y); ctx.stroke();
+        tText(ctx, zeilen[0], x + w / 2, y + gr + 3, ink, gr, hl > 0.5 ? '700' : '600', true);
+        tText(ctx, k.ja || 'ja', x + 8, y + kh - 6, ink, gr - 1, '600');
+        ctx.font = '600 ' + (gr - 1) + 'px ' + TAFEL_MONO; const nw = ctx.measureText(k.nein || 'nein').width;
+        tText(ctx, k.nein || 'nein', x + w - 8 - nw, y + kh - 6, ink, gr - 1, '600');
+        break;
+      }
+      case 'nsschleife': {
+        // Rahmen mit Bedingung im Kopf (kopfgesteuert) oder im Fuß (fußgesteuert) und Rand links; der Rumpf sind eigene Knoten
+        const kh = k.teil || 26, rand = k.rand || 22;
+        ctx.beginPath();
+        if (k.unten) { ctx.moveTo(x, y); ctx.lineTo(x + rand, y); ctx.lineTo(x + rand, y + h - kh); ctx.lineTo(x + w, y + h - kh); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); }
+        else { ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + kh); ctx.lineTo(x + rand, y + kh); ctx.lineTo(x + rand, y + h); ctx.lineTo(x, y + h); }
+        ctx.closePath(); fuell();
+        tText(ctx, zeilen[0], x + 8, k.unten ? y + h - kh / 2 + gr * 0.36 : y + kh / 2 + gr * 0.36, ink, gr, hl > 0.5 ? '700' : '600');
+        break;
+      }
       case 'raute': ctx.beginPath(); ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w, y + h / 2); ctx.lineTo(x + w / 2, y + h); ctx.lineTo(x, y + h / 2); ctx.closePath(); fuell(); mitteText(y + h / 2); break;
       case 'oval': ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); fuell(); mitteText(y + h / 2); break;
       case 'io': ctx.beginPath(); ctx.moveTo(x + 12, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w - 12, y + h); ctx.lineTo(x, y + h); ctx.closePath(); fuell(); mitteText(y + h / 2); break;
@@ -333,7 +359,8 @@
   function versuchsEvents(r) {
     let ev = r.events;
     if (endlos(r)) { ev = ev.slice(0, MAX_VERSUCH); const l = r.events[r.events.length - 1]; ev.push(Object.assign({}, l, { msg: 'Abbruch: ' + r.error.msg, error: true })); }
-    return ev.length ? ev : [{ line: r.error ? r.error.line : 0, msg: 'Fehler: ' + (r.error ? r.error.msg : 'nichts auszuführen'), scopes: [{ name: null, vars: {} }], out: '', error: true }];
+    // Ohne ein einziges Ereignis ist der Code schon beim Übersetzen gescheitert (Syntaxfehler): vorStart markiert das für die Bühne
+    return ev.length ? ev : [{ line: r.error ? r.error.line : 0, msg: 'Fehler: ' + (r.error ? r.error.msg : 'nichts auszuführen'), scopes: [{ name: null, vars: {} }], out: '', error: true, vorStart: true }];
   }
 
   /* ---------- Editor: Textfeld mit Farben (Tokyo Hack), Zeilennummern, Zeilenmarke und Auswahlmenü an jeder Lücke ---------- */
