@@ -1240,4 +1240,379 @@
       erklaerung: 'Parallele Listen hängen nur über die Position zusammen. Ein Objekt bündelt, was zusammengehört, darum sortiert man Objekte als Ganzes, etwa nach `lager`, und nichts reißt auseinander.'
     }
   });
+  /* ---------- Kapselung: Lötstation mit Sperre ----------
+   * Die Station ist das Objekt: Ihr Zählwerk (privat) sieht man nur auf dem Display. Die Platinen kommen aus den
+   * pruefe()-Aufrufen des ganzen Laufs: wartend links, in der Station, fertig rechts (verbaut grün, Ausschuss rot).
+   * Abgewiesene Platinen (gesperrt) bleiben vor der Station liegen, das Band steht. */
+  const istStation = (w) => !!w && typeof w === 'object' && w.obj === 'Loetstation' && 'id' in w;
+  const LOET_X = 480, LOET_WARTEN = 330, LOET_FERTIG = 630, LOET_ABSTAND = 100;
+  function loetBild(v, ev, i, all, x, opt) {
+    const o = opt || {};
+    const z = { laeuft: 0.3, teile: [], ablagen: [], stationen: [], bannerY: 44, warn: '', ok: '', overlay: { uml: o.uml } };
+    // letzter bekannter Stand jeder Station (auch während ihr Konstruktor noch läuft)
+    const st = {}, reihe = [];
+    const merke = (w) => { if (istStation(w)) { if (!st[w.id]) reihe.push(w.id); st[w.id] = w; } };
+    for (let j = 0; j <= i && j < all.length; j++) { const e = all[j]; if (e) for (const sc of e.scopes) { for (const n in sc.vars) merke(sc.vars[n]); merke(sc.self); } }
+    const ctorVon = ev ? ev.scopes.slice(1).reverse().find((sc) => /^KONSTRUKTOR/.test(sc.name || '') && istStation(sc.self)) : null;
+    const zl = ev && ev.out ? ev.out.replace(/\n$/, '').split('\n').filter((l) => l) : [];
+    if (o.typenschild) {
+      // A2: jede Station zeigt ihre Nummer auf dem Display
+      reihe.forEach((id, k) => {
+        const f = st[id].f || {}, bau = ctorVon && ctorVon.self.id === id;
+        z.stationen.push({ id: 's' + id, x: 380 + k * 320, name: 'LÖTSTATION', anzeige: bau ? 'EINRICHTEN' : f.nummer === null || f.nummer === undefined ? 'OHNE NUMMER' : 'NR. ' + f.nummer,
+          led: bau ? 'gelb' : f.nummer === null || f.nummer === undefined ? 'rot' : 'gruen', scan: bau ? 1 : 0 });
+      });
+      z.laeuft = 0;
+      if (zl.length) z.zettel = { x: 40, y: 128, w: 250, titel: 'TYPENSCHILDER', zeilen: zl, neu: ev && /^Ausgabe/.test(ev.msg || '') ? zl.length - 1 : -1 };
+      endkontrolle(z, ev, x, o.gut);
+      return z;
+    }
+    // alle Prüfungen des ganzen Laufs: Platine, Beginn, Ende, Ergebnis
+    const rufe = [];
+    all.forEach((e, j) => {
+      if (!e) return;
+      if (e.ruf && e.ruf.methode === 'pruefe') rufe.push({ p: e.ruf.args[0], von: j, bis: Infinity, w: null });
+      if (e.rueck && e.rueck.methode === 'pruefe') for (let k = rufe.length - 1; k >= 0; k--) if (rufe[k].bis === Infinity) { rufe[k].bis = j; rufe[k].w = e.rueck.wert; break; }
+    });
+    const statusVon = (w) => (w === 'verbaut' ? 'ok' : /^Ausschuss/.test(String(w)) ? 'defekt' : undefined);
+    const warten = [], fertig = [];
+    let jetzt = null, frisch = null;
+    rufe.forEach((r, k) => {
+      if (r.von > i) warten.push(k);
+      else if (r.bis > i) jetzt = k;
+      else if (r.bis === i) frisch = k;
+      else if (r.w === 'gesperrt') warten.unshift(k);
+      else fertig.push(k);
+    });
+    // abgewiesene zuerst (sie liegen schon vor der Station), dann die noch kommenden
+    const abgewiesen = warten.filter((k) => rufe[k].bis < i), kommend = warten.filter((k) => !(rufe[k].bis < i));
+    const da = reihe.length > 0;
+    abgewiesen.concat(kommend).forEach((k, n) => { if (da && n < 3) z.teile.push({ id: 'p' + k, typ: 'board', x: LOET_WARTEN - n * LOET_ABSTAND, label: String(rufe[k].p), einfahren: true }); });
+    fertig.forEach((k, n) => { const pos = fertig.length - 1 - n; if (pos < 3) z.teile.push({ id: 'p' + k, typ: 'board', x: LOET_FERTIG + pos * LOET_ABSTAND, label: String(rufe[k].p), status: statusVon(rufe[k].w), einfahren: true }); });
+    if (jetzt !== null) z.teile.push({ id: 'p' + jetzt, typ: 'board', x: LOET_X, label: String(rufe[jetzt].p), status: 'scan', einfahren: true });
+    if (frisch !== null) z.teile.push({ id: 'p' + frisch, typ: 'board', x: LOET_X, label: String(rufe[frisch].p), status: statusVon(rufe[frisch].w), einfahren: true });
+    // Display: das private Zählwerk zeigt sich nur hier
+    const s = da ? st[reihe[0]] : null, n = s && s.f && typeof s.f.fehlerInFolge === 'number' ? s.f.fehlerInFolge : 0;
+    const MAX = ev && ev.statik && ev.statik.Loetstation && typeof ev.statik.Loetstation.MAX_IN_FOLGE === 'number' ? ev.statik.Loetstation.MAX_IN_FOLGE : 3;
+    const station = { id: 'loet', x: LOET_X, name: 'LÖTSTATION', anzeige: da ? 'BEREIT' : '', led: da ? 'gruen' : 'aus', scan: 0 };
+    if (frisch !== null) { const w = rufe[frisch].w; station.anzeige = String(w).toUpperCase(); station.led = w === 'verbaut' ? 'gruen' : 'rot'; }
+    else if (da && n >= MAX) { station.anzeige = 'GESPERRT'; station.led = 'rot'; }
+    else if (jetzt !== null) { station.anzeige = 'PRÜFE'; station.led = 'gelb'; station.scan = 1; }
+    else if (n > 0) { station.anzeige = 'FEHLER ' + n + '/' + MAX; station.led = 'gelb'; }
+    z.stationen = [station];
+    if (da && n >= MAX) z.laeuft = 0;
+    if (zl.length) z.zettel = { x: 610, y: 112, w: 300, titel: 'PRÜFPROTOKOLL', zeilen: zl, neu: ev && /^Ausgabe/.test(ev.msg || '') ? zl.length - 1 : -1 };
+    endkontrolle(z, ev, x, o.gut);
+    return z;
+  }
+  const loetHud = (v, ev) => {
+    const s = ev ? ev.scopes.map((sc) => (istStation(sc.self) ? sc.self : sc.vars.s)).filter(istStation).pop() : null;
+    const MAX = ev && ev.statik && ev.statik.Loetstation ? ev.statik.Loetstation.MAX_IN_FOLGE : 3;
+    const n = s && s.f ? s.f.fehlerInFolge : null;
+    return [['Platine', v && typeof v.p === 'string' ? v.p : '–'], ['Station', n === null || n === undefined ? '–' : n >= MAX ? 'gesperrt' : 'frei']];
+  };
+  const LOET_ATTR = ['+ MAX_IN_FOLGE: int {final} = 3', '- fehlerInFolge: int'];
+  const UML_LOET = (extra) => 'klasse Loetstation\n  ' + LOET_ATTR.concat(['+ pruefe(platine: String): String', '+ istGesperrt(): boolean'], extra || []).join('\n  ');
+  const KLASSE_LOET = [
+    'KLASSE Loetstation',
+    '  + STATISCH MAX_IN_FOLGE: int {final} <- 3',
+    '  - fehlerInFolge: int <- 0',
+    '  + METHODE pruefe(platine: String): String',
+    '    WENN istGesperrt() DANN',
+    '      GIB ZURÜCK "gesperrt"',
+    '    ENDE WENN',
+    '    WENN platine = "ok" DANN',
+    '      fehlerInFolge <- 0',
+    '      GIB ZURÜCK "verbaut"',
+    '    ENDE WENN',
+    '    fehlerInFolge <- fehlerInFolge + 1',
+    '    GIB ZURÜCK "Ausschuss " + fehlerInFolge + "/" + MAX_IN_FOLGE',
+    '  ENDE METHODE',
+    '  + METHODE istGesperrt(): boolean',
+    '    GIB ZURÜCK fehlerInFolge >= MAX_IN_FOLGE',
+    '  ENDE METHODE',
+    'ENDE KLASSE'
+  ];
+  const JAVA_LOET = [
+    'class Loetstation {',
+    '    public static final int MAX_IN_FOLGE = 3; // Konstante',
+    '    private int fehlerInFolge = 0;',
+    '',
+    '    public String pruefe(String platine) {',
+    '        if (istGesperrt()) {',
+    '            return "gesperrt";',
+    '        }',
+    '        if (platine.equals("ok")) {',
+    '            fehlerInFolge = 0;',
+    '            return "verbaut";',
+    '        }',
+    '        fehlerInFolge = fehlerInFolge + 1;',
+    '        return "Ausschuss " + fehlerInFolge + "/" + MAX_IN_FOLGE;',
+    '    }',
+    '',
+    '    public boolean istGesperrt() {',
+    '        return fehlerInFolge >= MAX_IN_FOLGE;',
+    '    }',
+    '}'
+  ];
+  const PY_LOET = [
+    'class Loetstation:',
+    '    MAX_IN_FOLGE = 3  # Konstante: GROSS geschrieben, Python erzwingt es nicht',
+    '',
+    '    def __init__(self):',
+    '        self._fehler_in_folge = 0',
+    '',
+    '    def pruefe(self, platine):',
+    '        if self.ist_gesperrt():',
+    '            return "gesperrt"',
+    '        if platine == "ok":',
+    '            self._fehler_in_folge = 0',
+    '            return "verbaut"',
+    '        self._fehler_in_folge = self._fehler_in_folge + 1',
+    '        return f"Ausschuss {self._fehler_in_folge}/{Loetstation.MAX_IN_FOLGE}"',
+    '',
+    '    def ist_gesperrt(self):',
+    '        return self._fehler_in_folge >= Loetstation.MAX_IN_FOLGE'
+  ];
+  // Vorschau der Challenge: gesperrte Station nach drei kalten Lötstellen, der UML-Kasten mit der Zeile aus der Antwort
+  const LOET_EXTRA = ['+ setFehlerInFolge(n: int)', '+ getFehlerInFolge(): int', '- letzterFehler: String', '- anzahlStationen: int {static}'];
+  function loetVorschau(w) {
+    const teile = [{ id: 'w', typ: 'board', x: LOET_WARTEN, label: 'ok' }].concat([0, 1, 2].map((k) => ({ id: 'f' + k, typ: 'board', x: LOET_FERTIG + k * LOET_ABSTAND, label: 'kalt', status: 'defekt' })));
+    return { laeuft: 0, teile, ablagen: [], bannerY: 44, warn: '', ok: '', stationen: [{ id: 'loet', x: LOET_X, name: 'LÖTSTATION', anzeige: 'GESPERRT', led: 'rot', scan: 0 }],
+      overlay: { uml: UML_LOET([LOET_EXTRA[w] || LOET_EXTRA[0]]) } };
+  }
+  SW.szene({
+    welt: 'factory', thema: 'oop-kapselung',
+    titel: 'Lötstation mit Sperre',
+    kurz: 'Die Lötstation zählt kalte Lötstellen **in Folge**. Ab drei steht sie still. Das Zählwerk ist **privat** (`-`): Kein Programmteil kann es heimlich auf 0 drehen. Die Grenze 3 ist eine **Konstante** (`{final}`): Sie steht fest und lässt sich zur Laufzeit nicht hochsetzen.',
+    pseudo: KLASSE_LOET.concat([
+      's <- NEU Loetstation()',
+      'platinen <- ["kalt", "ok", "kalt", "kalt", "kalt", "ok"]',
+      'FÜR JEDES p IN platinen',
+      '  AUSGABE p, "->", s.pruefe(p)',
+      'ENDE FÜR'
+    ]).join('\n'),
+    faelle: [
+      { name: 'Drei kalte in Folge' },
+      { name: 'Gute dazwischen', ersetze: [['"kalt", "kalt", "kalt", "ok"', '"kalt", "ok", "kalt", "ok"']] }
+    ],
+    languages: {
+      java: JAVA_LOET.map((l, k) => l + (['  @1', '  @2', '  @3', '', '  @4', '  @5', '  @6', '  @7', '  @8', '  @9', '  @10', '  @11', '  @12', '  @13', '  @14', '', '  @15', '  @16', '  @17', '  @18'][k] || '')).concat([
+        '',
+        'public class Loetlinie {',
+        '    public static void main(String[] args) {',
+        '        Loetstation s = new Loetstation();  @19',
+        '        String[] platinen = {"kalt", "ok", "kalt", "kalt", "kalt", "ok"};  @20',
+        '        for (String p : platinen) {  @21',
+        '            System.out.println(p + " -> " + s.pruefe(p));  @22',
+        '        }  @23',
+        '    }',
+        '}'
+      ]),
+      python: PY_LOET.map((l, k) => l + (['  @1', '  @2', '', '', '  @3', '', '  @4', '  @5', '  @6', '  @8', '  @9', '  @10', '  @12', '  @13', '', '  @15', '  @16'][k] || '')).concat([
+        '',
+        '',
+        's = Loetstation()  @19',
+        'platinen = ["kalt", "ok", "kalt", "kalt", "kalt", "ok"]  @20',
+        'for p in platinen:  @21',
+        '    print(p, "->", s.pruefe(p))  @22'
+      ])
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return loetVorschau(x.wahl);
+      return loetBild(v, ev, i, all, x, { uml: UML_LOET() });
+    },
+    hud(v, ev, x) {
+      if (x && x.wahl !== undefined) return [['zusätzliche Zeile', LOET_EXTRA[x.wahl] || '–']];
+      return loetHud(v, ev);
+    },
+    metapher: 'Die Station ist ein **verplombtes Gerät**. Das Zählwerk sitzt im Gehäuse, von außen gibt es nur den Einschub für die Platine (`pruefe`) und die Kontrolllampe (`istGesperrt`). Die Grenze 3 ist ins Typenschild **eingeprägt**: Niemand kann sie umschreiben, auch nicht der Schichtleiter, der gerade Stückzahl braucht.',
+    beruf: '**Kapselung** (Geheimnisprinzip): Veränderliche Attribute sind privat (`-`), von außen geht es nur über öffentliche Methoden (`+`). Eine fachliche Methode wie `pruefe()` hält bei jeder Änderung die Regeln ein, ein offener Setter würde sie umgehen. `{final}` im UML ist eine **Konstante**, in Java `static final`, in Python per Absprache GROSS geschrieben. `istGesperrt()` ist ein **berechnetes Attribut**: Der Wert wird jedes Mal aus `fehlerInFolge` ermittelt statt doppelt gespeichert.',
+    notizen: {
+      1: { bild: 'Der Bauplan der Lötstation.' },
+      2: { bild: 'Die Grenze 3 ist ins Typenschild eingeprägt.', beruf: '`{final}`: Konstante. Im UML `+ MAX_IN_FOLGE: int {final} = 3`, in Java `public static final int MAX_IN_FOLGE = 3`. Öffentlich ist hier unbedenklich, denn ändern kann sie niemand.' },
+      3: { bild: 'Das Zählwerk sitzt im Gehäuse, von außen sieht man nur das Display.', beruf: '`-` heißt privat: Nur Methoden der eigenen Klasse dürfen es lesen und schreiben.' },
+      4: { bild: 'Eine Platine fährt in die Station.', beruf: 'Fachliche Methode statt Setter: Sie ändert den Zähler nur nach den Regeln der Station.' },
+      5: { bild: 'Zuerst die Sperre: Ist die Station gesperrt, wird gar nichts geprüft.' },
+      8: { bild: 'Gute Lötstelle: Die Platine wird verbaut.' },
+      9: { bild: 'Das Zählwerk springt auf 0, denn es zählt nur Fehler in Folge.' },
+      12: { bild: 'Kalte Lötstelle: Ausschuss, das Zählwerk zählt eins weiter.' },
+      15: { bild: 'Die Kontrolllampe fragt das Zählwerk.', beruf: '**Berechnetes Attribut**: `istGesperrt()` speichert nichts, sondern rechnet jedes Mal aus `fehlerInFolge`.' },
+      19: { bild: 'Die Station wird aufgestellt, das Zählwerk steht auf 0.' },
+      20: { bild: 'Sechs Platinen warten auf dem Band.' },
+      22: { bild: 'Jede Platine geht durch die Station, das Ergebnis kommt ins Prüfprotokoll.', beruf: 'Das Hauptprogramm kennt die Sperrregel gar nicht. Es ruft nur `pruefe()` auf und bekommt die Antwort.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Wartung statt Hintertür',
+        text: 'Nach drei kalten Lötstellen steht die Station. Der Meister tauscht die Lötspitze und soll sie danach wieder freigeben, ohne die Kapselung zu umgehen. Ergänze die Methode `wartung()` und ihren Aufruf im Hauptprogramm. Geprüft wird mit drei und mit vier kalten Platinen.',
+        geruest: KLASSE_LOET.slice(0, 17).concat([
+          '  + METHODE wartung()',
+          '    ...',
+          '  ENDE METHODE',
+          'ENDE KLASSE',
+          's <- NEU Loetstation()',
+          'FÜR JEDES p IN ["kalt", "kalt", "kalt"]',
+          '  AUSGABE s.pruefe(p)',
+          'ENDE FÜR',
+          '...',
+          'AUSGABE s.pruefe("ok")'
+        ]).join('\n'),
+        vorschlaege: [
+          ['fehlerInFolge <- 0', 'MAX_IN_FOLGE <- 99', 'GIB ZURÜCK 0'],
+          ['s.wartung()', 's.fehlerInFolge <- 0', 'Loetstation.MAX_IN_FOLGE <- 4', 'wartung()']
+        ],
+        faelle: [
+          { name: 'Drei kalte', aus: 'Ausschuss 1/3\nAusschuss 2/3\nAusschuss 3/3\nverbaut' },
+          { name: 'Vier kalte', ersetze: [['"kalt", "kalt", "kalt"', '"kalt", "kalt", "kalt", "kalt"']], aus: 'Ausschuss 1/3\nAusschuss 2/3\nAusschuss 3/3\ngesperrt\nverbaut' }
+        ],
+        loesung: KLASSE_LOET.slice(0, 17).concat([
+          '  + METHODE wartung()',
+          '    fehlerInFolge <- 0',
+          '  ENDE METHODE',
+          'ENDE KLASSE',
+          's <- NEU Loetstation()',
+          'FÜR JEDES p IN ["kalt", "kalt", "kalt"]',
+          '  AUSGABE s.pruefe(p)',
+          'ENDE FÜR',
+          's.wartung()',
+          'AUSGABE s.pruefe("ok")'
+        ]).join('\n'),
+        java: JAVA_LOET.slice(0, 19).concat([
+          '',
+          '    public void wartung() {',
+          '        fehlerInFolge = 0;',
+          '    }',
+          '}',
+          '',
+          'public class Wartung {',
+          '    public static void main(String[] args) {',
+          '        Loetstation s = new Loetstation();',
+          '        String[] platinen = {"kalt", "kalt", "kalt"};',
+          '        for (String p : platinen) {',
+          '            System.out.println(s.pruefe(p));',
+          '        }',
+          '        s.wartung();',
+          '        System.out.println(s.pruefe("ok"));',
+          '    }',
+          '}'
+        ]),
+        python: PY_LOET.concat([
+          '',
+          '    def wartung(self):',
+          '        self._fehler_in_folge = 0',
+          '',
+          '',
+          's = Loetstation()',
+          'for p in ["kalt", "kalt", "kalt"]:',
+          '    print(s.pruefe(p))',
+          's.wartung()',
+          'print(s.pruefe("ok"))'
+        ]),
+        bild(v, ev, i, all, x) { return loetBild(v, ev, i, all, x, { uml: UML_LOET(['+ wartung()']), gut: 'FREIGABE NUR ÜBER WARTUNG' }); },
+        hud(v, ev) { return loetHud(v, ev); },
+        tipp: 'Innerhalb der Klasse darf die Station ihr eigenes Zählwerk zurückstellen. Von außen geht es nur über eine öffentliche Methode, und zwar an der Station `s`.',
+        erklaerung: '`wartung()` stellt das private Zählwerk auf 0, und das darf nur die Klasse selbst. Das Hauptprogramm ruft `s.wartung()` auf, danach wird die gute Platine verbaut. `MAX_IN_FOLGE <- 99` will eine Konstante ändern, das verbieten `{final}` und Java schon beim Übersetzen. `GIB ZURÜCK 0` beendet die Methode, ohne etwas zurückzustellen, die Station bleibt gesperrt. `s.fehlerInFolge <- 0` greift von außen auf ein privates Attribut zu, `Loetstation.MAX_IN_FOLGE <- 4` will wieder die Konstante ändern, und `wartung()` ohne `s.` ruft eine Methode wie eine Funktion auf.'
+      },
+      {
+        titel: 'Die Nummer bleibt',
+        text: 'Die Linie bekommt zwei Lötstationen. Jede erhält beim Aufstellen ihre Nummer, und die bleibt für immer (`{final}`). Ergänze den Konstruktor und die Ausgabe der beiden Nummern.',
+        geruest: [
+          'KLASSE Loetstation',
+          '  + STATISCH MAX_IN_FOLGE: int {final} <- 3',
+          '  - nummer: String {final}',
+          '  - fehlerInFolge: int <- 0',
+          '  KONSTRUKTOR Loetstation(nummer: String)',
+          '    ...',
+          '  ENDE KONSTRUKTOR',
+          '  + METHODE getNummer(): String',
+          '    GIB ZURÜCK nummer',
+          '  ENDE METHODE',
+          'ENDE KLASSE',
+          'a <- NEU Loetstation("L1")',
+          'b <- NEU Loetstation("L2")',
+          '...'
+        ].join('\n'),
+        vorschlaege: [
+          ['DIESES.nummer <- nummer', 'nummer <- nummer', 'MAX_IN_FOLGE <- 3'],
+          ['AUSGABE a.getNummer(), b.getNummer()', 'AUSGABE a.nummer, b.nummer', 'AUSGABE Loetstation.getNummer()']
+        ],
+        faelle: [
+          { name: 'L1 und L2', aus: 'L1 L2' },
+          { name: 'L1 und L9', ersetze: [['"L2"', '"L9"']], aus: 'L1 L9' }
+        ],
+        loesung: [
+          'KLASSE Loetstation',
+          '  + STATISCH MAX_IN_FOLGE: int {final} <- 3',
+          '  - nummer: String {final}',
+          '  - fehlerInFolge: int <- 0',
+          '  KONSTRUKTOR Loetstation(nummer: String)',
+          '    DIESES.nummer <- nummer',
+          '  ENDE KONSTRUKTOR',
+          '  + METHODE getNummer(): String',
+          '    GIB ZURÜCK nummer',
+          '  ENDE METHODE',
+          'ENDE KLASSE',
+          'a <- NEU Loetstation("L1")',
+          'b <- NEU Loetstation("L2")',
+          'AUSGABE a.getNummer(), b.getNummer()'
+        ].join('\n'),
+        java: [
+          'class Loetstation {',
+          '    public static final int MAX_IN_FOLGE = 3;',
+          '    private final String nummer;',
+          '    private int fehlerInFolge = 0;',
+          '',
+          '    public Loetstation(String nummer) {',
+          '        this.nummer = nummer;',
+          '    }',
+          '',
+          '    public String getNummer() {',
+          '        return nummer;',
+          '    }',
+          '}',
+          '',
+          'public class Typenschild {',
+          '    public static void main(String[] args) {',
+          '        Loetstation a = new Loetstation("L1");',
+          '        Loetstation b = new Loetstation("L2");',
+          '        System.out.println(a.getNummer() + " " + b.getNummer());',
+          '    }',
+          '}'
+        ],
+        python: [
+          'class Loetstation:',
+          '    MAX_IN_FOLGE = 3',
+          '',
+          '    def __init__(self, nummer):',
+          '        self._nummer = nummer',
+          '        self._fehler_in_folge = 0',
+          '',
+          '    def get_nummer(self):',
+          '        return self._nummer',
+          '',
+          '',
+          'a = Loetstation("L1")',
+          'b = Loetstation("L2")',
+          'print(a.get_nummer(), b.get_nummer())'
+        ],
+        bild(v, ev, i, all, x) { return loetBild(v, ev, i, all, x, { typenschild: true, uml: 'klasse Loetstation\n  + MAX_IN_FOLGE: int {final} = 3\n  - nummer: String {final}\n  - fehlerInFolge: int\n  + Loetstation(nummer: String)\n  + getNummer(): String', gut: 'JEDE STATION IHRE NUMMER' }); },
+        hud(v) { const nr = (w) => (w && w.f ? (w.f.nummer === null || w.f.nummer === undefined ? 'keine' : w.f.nummer) : '–'); return [['Nummer von a', nr(v.a)], ['Nummer von b', nr(v.b)]]; },
+        tipp: 'Im Konstruktor heißen Parameter und Attribut beide `nummer`. Mit `DIESES` ist das Attribut der neuen Station gemeint. Von außen liest man ein privates Attribut nur über eine öffentliche Methode einer bestimmten Station.',
+        erklaerung: '`DIESES.nummer <- nummer` schreibt den Parameter in das Attribut der neuen Station, genau einmal, wie es `{final}` verlangt. `nummer <- nummer` weist dem Parameter seinen eigenen Wert zu, das Attribut bleibt leer (Java meldet sogar, dass die Konstante nie gesetzt wird). `MAX_IN_FOLGE <- 3` setzt eine Konstante neu, und das ist auch mit demselben Wert verboten. `a.getNummer()` liest über den Getter, `a.nummer` greift von außen auf ein privates Attribut zu, und `Loetstation.getNummer()` fragt den Bauplan statt einer Station.'
+      }
+    ],
+    falle: 'Kapselung heißt **nicht**, zu jedem Attribut einen Getter und einen Setter zu schreiben. Ein `setFehlerInFolge(0)` wäre eine offene Hintertür: Die Sperre stünde im Code, aber jeder könnte sie zurückdrehen. Und `final` ist nicht dasselbe wie `private`: Eine Konstante darf öffentlich sein, ein veränderlicher Zähler nicht.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Die Sperre soll halten: Nach drei kalten Lötstellen in Folge darf kein Programmteil die Station einfach weiterlaufen lassen. Welche zusätzliche Zeile im UML-Kasten würde die Sperre wirkungslos machen? Beim Auswählen zeigt der UML-Kasten die Klasse mit dieser Zeile.',
+      optionen: [
+        { t: '`+ setFehlerInFolge(n: int)`', ok: true, warum: 'Ein öffentlicher Setter erlaubt jedem Programmteil `s.setFehlerInFolge(0)`. Die Station zählt zwar weiter, aber jeder kann den Zähler ohne Wartung zurückdrehen.' },
+        { t: '`+ getFehlerInFolge(): int`', warum: 'Ein Getter liest den Zähler nur. Ändern kann man damit nichts, die Sperre bleibt.' },
+        { t: '`- letzterFehler: String`', warum: 'Ein weiteres privates Attribut. Von außen kommt niemand heran, an der Sperre ändert es nichts.' },
+        { t: '`- anzahlStationen: int {static}`', warum: 'Ein privates Klassenattribut zählt die Stationen. Mit dem Zählwerk einer einzelnen Station hat es nichts zu tun.' }
+      ],
+      erklaerung: 'Gefährlich ist ein öffentlicher Weg, den Zustand **beliebig** zu setzen. Getter, private Attribute und Klassenattribute lassen das Zählwerk in Ruhe. Darum gibt es für `fehlerInFolge` keinen Setter, sondern nur fachliche Methoden wie `pruefe()` und `wartung()`.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

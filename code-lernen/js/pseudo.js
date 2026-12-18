@@ -20,6 +20,7 @@
  *   KLASSE Villa [ERBT VON Haus]
  *     - adresse: String          Attribut, - privat, # geschützt, + öffentlich; optional <- Startwert
  *     STATISCH anzahl <- 0       Klassenattribut (auch {static}), von außen Villa.anzahl
+ *     + STATISCH MAX: int {final} <- 3   Konstante: nie neu setzen; {final} ohne Startwert genau einmal im KONSTRUKTOR
  *     + beschreibung(): String   UML-Signatur ohne Rumpf: nur Deklaration
  *     KONSTRUKTOR(a, z) ... ENDE KONSTRUKTOR      ohne Konstruktor setzt NEU die Attribute der Reihe nach
  *     METHODE name(p) ... GIB ZURÜCK ... ENDE METHODE
@@ -274,7 +275,7 @@
         }
         if (R.sig.test(z.t)) { pos++; continue; }
         if ((mm = R.attr.exec(z.t))) {
-          pos++; cls.attrs.push({ name: mm[3], vis: mm[1] || '', statisch: !!mm[2], init: mm[5] !== undefined && mm[5].trim() ? parseExpr(mm[5], z.n) : null, line: z.n }); continue;
+          pos++; cls.attrs.push({ name: mm[3], vis: mm[1] || '', statisch: !!mm[2], final: /\{final\}/i.test(mm[4] || ''), init: mm[5] !== undefined && mm[5].trim() ? parseExpr(mm[5], z.n) : null, line: z.n }); continue;
         }
         throw new PErr('In einer KLASSE stehen nur Attribute, KONSTRUKTOR und METHODEN, nicht „' + z.t + '“', z.n);
       }
@@ -477,12 +478,21 @@
       throw new PErr('Die Variable „' + name + '“ hat noch keinen Wert. Sie muss vorher mit ← gesetzt werden', line);
     }
     // in Methoden gilt wie in Java: lokale Variable, sonst Attribut, sonst Klassenattribut, sonst neue lokale Variable
-    function setzeVar(name, v) {
+    // Konstante ({final}): nie neu setzen; ohne Startwert genau einmal im eigenen KONSTRUKTOR (wie Java)
+    function finalCheck(cls, name, o, line) {
+      let info = null;
+      for (const c of kette(cls)) { const a = c.attrs.find((x) => x.name === name); if (a) { info = { a, c }; break; } }
+      if (!info || !info.a.final) return;
+      const f = fr();
+      if (!info.a.statisch && !info.a.init && o && f.ctor && f.self === o && f.cls === info.c && o.f[name] === null) return;
+      throw new PErr('„' + name + '“ ist in ' + info.c.name + ' eine Konstante ({final}). Ihr Wert steht fest und darf nicht mehr geändert werden (Java meldet das schon beim Übersetzen)', line);
+    }
+    function setzeVar(name, v, line) {
       const f = fr();
       if (name in f.vars) { f.vars[name] = v; return name; }
-      if (f.self && name in f.self.f) { f.self.f[name] = v; return 'DIESES.' + name; }
+      if (f.self && name in f.self.f) { finalCheck(f.self.cls, name, f.self, line); f.self.f[name] = v; return 'DIESES.' + name; }
       const st = statikVon(f.cls, name);
-      if (st) { st.st[name] = v; return st.name + '.' + name; }
+      if (st) { finalCheck(st, name, null, line); st.st[name] = v; return st.name + '.' + name; }
       f.vars[name] = v; return name;
     }
     function neu(cn, args, line) {
@@ -508,7 +518,7 @@
       const vars = {};
       m.params.forEach((p, i) => { vars[p] = copy(args[i]); });
       const von = fr().self, liste = args.map((a) => fmt(a)).join(', '), mname = istCtor ? m.cls.name : m.name;
-      frames.push({ name: (istCtor ? 'KONSTRUKTOR ' + m.cls.name : fmt(o) + '.' + m.name) + '(' + liste + ')', vars, self: o, cls: m.cls });
+      frames.push({ name: (istCtor ? 'KONSTRUKTOR ' + m.cls.name : fmt(o) + '.' + m.name) + '(' + liste + ')', vars, self: o, cls: m.cls, ctor: !!istCtor });
       emit(m.line, (istCtor ? 'Der Konstruktor von ' + m.cls.name + ' läuft für das neue Objekt ' + fmt(o) : 'Aufruf: ' + m.name + '(' + liste + ') am Objekt ' + fmt(o)) + '. Die Parameter bekommen ihre Werte',
         { call: true, ruf: { von: ref(von), an: ref(o), methode: mname, args: args.map((a) => snapV(a, 1)), ctor: !!istCtor, zeile: line } });
       let v = null;
@@ -652,7 +662,7 @@
           case 'nop': break;
           case 'set': {
             const v = ev(s.e, s.line), t = s.target;
-            if (t.k === 'var') { emit(s.line, setzeVar(t.name, v) + ' bekommt den Wert ' + fmt(v)); break; }
+            if (t.k === 'var') { emit(s.line, setzeVar(t.name, v, s.line) + ' bekommt den Wert ' + fmt(v)); break; }
             if (t.k === 'idx') {
               const l = ev(t.e, s.line), i = ev(t.i, s.line);
               if (!Array.isArray(l)) throw new PErr('„' + bez(t.e) + '“ ist keine Liste', s.line);
@@ -666,6 +676,7 @@
               const cls = findCls(t.e.name), st = statikVon(cls, t.name);
               if (!st) throw new PErr('Die Klasse ' + cls.name + ' hat kein statisches Attribut „' + t.name + '“', s.line);
               darf(cls, t.name, s.line);
+              finalCheck(st, t.name, null, s.line);
               st.st[t.name] = v;
               emit(s.line, st.name + '.' + t.name + ' bekommt den Wert ' + fmt(v));
               break;
@@ -676,11 +687,13 @@
             if (!(t.name in o.f)) {
               const st = statikVon(o.cls, t.name);
               if (!st) throw new PErr('Ein Objekt der Klasse ' + o.cls.name + ' hat kein Attribut „' + t.name + '“. Attribute stehen in der KLASSE', s.line);
+              finalCheck(st, t.name, null, s.line);
               st.st[t.name] = v;
               emit(s.line, st.name + '.' + t.name + ' bekommt den Wert ' + fmt(v));
               break;
             }
             darf(o.cls, t.name, s.line);
+            finalCheck(o.cls, t.name, o, s.line);
             o.f[t.name] = v;
             emit(s.line, bez(t.e) + '.' + t.name + ' bekommt den Wert ' + fmt(v));
             break;

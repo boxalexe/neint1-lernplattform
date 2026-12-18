@@ -84,6 +84,10 @@ t('Schnittstelle implementieren, polymorph aufrufen', SCH + 'KLASSE Presse IMPLE
 tf('Schnittstelle: kein NEU', SCH + 'p <- NEU Pruefbar()', 'ist eine SCHNITTSTELLE');
 tf('Schnittstelle: Methode fehlt', SCH + 'KLASSE Presse IMPLEMENTIERT Pruefbar\nENDE KLASSE\nAUSGABE 1', 'von der Schnittstelle Pruefbar versprochen');
 tf('Schnittstelle: nicht erben', SCH + 'KLASSE Presse ERBT VON Pruefbar\n  + METHODE pruefen(): String\n    GIB ZURÜCK "x"\n  ENDE METHODE\nENDE KLASSE\nAUSGABE 1', 'man IMPLEMENTIERT sie');
+const FIN = 'KLASSE Stand\n  + STATISCH MAX: int {final} <- 3\n  - nr: int {final}\n  - fehler: int <- 0\n  KONSTRUKTOR Stand(n: int)\n    nr <- n\n  ENDE KONSTRUKTOR\n  + METHODE melde(): String\n    fehler <- fehler + 1\n    GIB ZURÜCK nr + ":" + fehler + "/" + Stand.MAX\n  ENDE METHODE\nENDE KLASSE\n';
+t('Konstante lesen, {final} im Konstruktor setzen', FIN + 's <- NEU Stand(7)\nAUSGABE s.melde()', '7:1/3');
+tf('Konstante: Klasse.MAX nicht änderbar', FIN + 'Stand.MAX <- 9', 'Konstante ({final})');
+tf('Konstante: {final}-Attribut nicht neu setzen', FIN + 'KLASSE Neu ERBT VON Stand\n  KONSTRUKTOR Neu(n: int)\n    OBERKLASSE(n)\n  ENDE KONSTRUKTOR\n  + METHODE um(): String\n    MAX <- 5\n    GIB ZURÜCK "x"\n  ENDE METHODE\nENDE KLASSE\nn <- NEU Neu(1)\nAUSGABE n.um()', 'Konstante ({final})');
 t('UML-Signaturen nur Deklaration', 'KLASSE Villa\n  - adresse: Text\n  + Villa(adresse: Text)\n  + beschreibung(): Text\nENDE KLASSE\nv <- NEU Villa("Bay 3")\nAUSGABE v', 'Villa#1');
 t('Methode außerhalb der Klasse', 'KLASSE Lager\n  bestand <- 2\nENDE KLASSE\nMETHODE Lager.nimm(n)\n  bestand <- bestand - n\n  GIB ZURÜCK bestand >= 0\nENDE METHODE\nl <- NEU Lager()\nAUSGABE l.nimm(1), l.nimm(5)', 'WAHR FALSCH');
 t('Variable neu bleibt Variable', 'neu <- 3\nnichts <- neu + 1\nAUSGABE nichts', '4');
