@@ -11,12 +11,13 @@
  *   lose [{ id, x, y, name }] (Zimmer ohne Villa), zaehler { text, x, y } (Neonschild für {static}, Mitte x, Oberkante y), warn, ok
  *   karten [{ id, x, y, w, titel, zeilen: [...], hl (Zeile, -1 = keine), fuss, kopf, farbe }]: Notizzettel auf dunkler Platte,
  *     z. B. ein Aufruf mit seinen lokalen Variablen (kopf: kleine Überschrift darüber, fuss: Rückgabe in Gelb)
+ *   seq: Sequenzdiagramm als Neon-Tafel über dem Anwesen (Aufbau bei sequenzTafel); ist es gesetzt, zeichnet die Welt nur die Tafel
  */
 (function (g) {
   'use strict';
   const SW = g.Spielwiese, W = SW.W, H = SW.H;
   const HORIZONT = 300, BODEN = 438, MONO = '"DM Mono", Consolas, monospace';
-  const DEF = { bauplan: null, villen: [], besitzer: [], linien: [], lose: [], karten: [], zaehler: null, warn: '', ok: '' };
+  const DEF = { bauplan: null, villen: [], besitzer: [], linien: [], lose: [], karten: [], zaehler: null, seq: null, warn: '', ok: '' };
   const alpha = (o) => (o._weg !== undefined ? 1 - o._weg : o._neu !== undefined ? o._neu : 1);
 
   function himmel(ctx, t) {
@@ -296,10 +297,104 @@
     text(ctx, t, W / 2 - w / 2 + 14, 35, '#fff', 17, '600');
   }
 
+  /* ---------- Sequenzdiagramm als Neon-Tafel über dem Anwesen ----------
+   * seq { teilnehmer: [{ id, name, icon: 'person' | 'concierge' | 'villa' | 'butler' }], aktiv (id der gerade laufenden Nachricht),
+   *       nachrichten: [{ id, von, an, text, antwort }]   von = an: Selbstaufruf (Schleife an der eigenen Lebenslinie),
+   *       fragmente: [{ id, art: 'alt' | 'opt' | 'loop', text, von, bis, sonst, sonstText }] }   von/bis/sonst: Index der Nachricht;
+   *       sonst: erste Nachricht des [else]-Teils eines alt (gestrichelte Trennlinie davor),
+ *       platz { n, extra }: Nachrichten und Zusatzhöhe des ganzen Ablaufs (fester Zeilenabstand von Anfang an) */
+  function seqIcon(ctx, art, x, y) {
+    ctx.save(); ctx.strokeStyle = '#3df0ff'; ctx.fillStyle = '#3df0ff'; ctx.lineWidth = 2; ctx.shadowColor = '#3df0ff'; ctx.shadowBlur = 6;
+    if (art === 'person') { ctx.beginPath(); ctx.arc(x, y - 8, 6, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y - 2); ctx.lineTo(x, y + 10); ctx.moveTo(x - 8, y + 2); ctx.lineTo(x + 8, y + 2); ctx.moveTo(x, y + 10); ctx.lineTo(x - 6, y + 18); ctx.moveTo(x, y + 10); ctx.lineTo(x + 6, y + 18); ctx.stroke(); }
+    else if (art === 'concierge') { ctx.beginPath(); ctx.arc(x, y + 6, 11, Math.PI, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 15, y + 7); ctx.lineTo(x + 15, y + 7); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y - 8, 2.5, 0, Math.PI * 2); ctx.fill(); }
+    else if (art === 'butler') { ctx.strokeRect(x - 11, y - 6, 22, 16); ctx.beginPath(); ctx.moveTo(x - 5, y - 6); ctx.lineTo(x - 5, y - 11); ctx.lineTo(x + 5, y - 11); ctx.lineTo(x + 5, y - 6); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(x - 13, y + 10); ctx.lineTo(x - 13, y - 2); ctx.lineTo(x, y - 12); ctx.lineTo(x + 13, y - 2); ctx.lineTo(x + 13, y + 10); ctx.closePath(); ctx.stroke(); ctx.fillRect(x - 4, y + 2, 8, 8); }
+    ctx.restore();
+  }
+  function sequenzTafel(ctx, s) {
+    const PX = 16, PY = 52, PW = W - 32, PH = H - PY - 10;
+    ctx.save();
+    ctx.fillStyle = 'rgba(14,6,30,.9)'; ctx.fillRect(PX, PY, PW, PH);
+    neon(ctx, '#ff3df0', 2, () => ctx.strokeRect(PX, PY, PW, PH));
+    const nach = s.nachrichten || [], frags = s.fragmente || [];
+    // Vorlauf: Rahmenkopf über der ersten Nachricht eines Fragments, [else]-Zeile über dem zweiten Teil, Selbstaufrufe brauchen Höhe
+    const VOR = 22, start = new Set(frags.map((f) => f.von)), sonst = new Set(frags.filter((f) => f.sonst !== undefined).map((f) => f.sonst));
+    // platz { n, extra }: Bedarf des ganzen Ablaufs, damit beim Abspielen nichts rückt
+    const extra = Math.max(s.platz ? s.platz.extra : 0, nach.reduce((a, m, k) => a + (start.has(k) ? VOR : 0) + (sonst.has(k) ? 16 : 0) + (m.von === m.an ? 10 : 0), 0));
+    const n = s.teilnehmer.length, xs = {}, top = PY + 12, kopf = 50, y0 = top + kopf + 30;
+    const dy = Math.min(36, (PY + PH - 16 - y0 - extra) / Math.max(1, nach.length, s.platz ? s.platz.n : 0));
+    s.teilnehmer.forEach((p, k) => {
+      const x = 110 + k * ((W - 220) / Math.max(1, n - 1)); xs[p.id] = x;
+      ctx.fillStyle = 'rgba(40,14,70,.95)'; ctx.fillRect(x - 70, top, 140, kopf);
+      neon(ctx, '#3df0ff', 1.5, () => ctx.strokeRect(x - 70, top, 140, kopf));
+      seqIcon(ctx, p.icon, x, top + 17);
+      text(ctx, p.name, x, top + 44, '#ffffff', 14, '700', true);
+      ctx.strokeStyle = 'rgba(191,248,255,.45)'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(x, top + kopf); ctx.lineTo(x, PY + PH - 8); ctx.stroke(); ctx.setLineDash([]);
+    });
+    const ys = []; let acc = 0;
+    nach.forEach((m, k) => { if (start.has(k)) acc += VOR; if (sonst.has(k)) acc += 16; ys[k] = y0 + k * dy + acc; if (m.von === m.an) acc += 10; });
+    ctx.font = '500 14px ' + MONO;
+    const breite = (m) => ctx.measureText(m.text).width;
+    // Rahmen hinter den Pfeilen
+    for (const f of frags) {
+      if (ys[f.von] === undefined) continue;
+      const teil = nach.slice(f.von, f.bis + 1), a = alpha(f);
+      const xsF = teil.flatMap((m) => [xs[m.von], xs[m.an]]).filter((v) => v !== undefined);
+      if (!xsF.length) continue;
+      let x0 = Math.min(...xsF) - 56, x1 = Math.max(...xsF) + 56;
+      teil.forEach((m) => { if (m.von === m.an && xs[m.von] !== undefined) x1 = Math.max(x1, xs[m.von] + 54 + breite(m) + 12); });
+      x1 = Math.min(x1, PX + PW - 6); x0 = Math.max(x0, PX + 6);
+      const yA = ys[f.von] - 34, yE = ys[Math.min(f.bis, ys.length - 1)] + (nach[f.bis] && nach[f.bis].von === nach[f.bis].an ? 24 : 12);
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.strokeStyle = '#ffe66b'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, yA, x1 - x0, yE - yA);
+      ctx.font = '700 12px ' + MONO; const lw = ctx.measureText(f.art).width + 14;
+      ctx.fillStyle = 'rgba(255,230,107,.22)'; ctx.beginPath(); ctx.moveTo(x0, yA); ctx.lineTo(x0 + lw, yA); ctx.lineTo(x0 + lw, yA + 12); ctx.lineTo(x0 + lw - 6, yA + 18); ctx.lineTo(x0, yA + 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+      text(ctx, f.art, x0 + 6, yA + 13, '#ffe66b', 12, '700');
+      if (f.text) text(ctx, f.text, x0 + lw + 8, yA + 14, '#ffe66b', 13, '600');
+      if (f.sonst !== undefined && ys[f.sonst] !== undefined) {
+        const yS = ys[f.sonst] - 30;
+        ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(x0, yS); ctx.lineTo(x1, yS); ctx.stroke(); ctx.setLineDash([]);
+        text(ctx, f.sonstText || '[else]', x0 + 8, yS + 14, '#ffe66b', 13, '600');
+      }
+      ctx.restore();
+    }
+    nach.forEach((m, k) => {
+      const a = alpha(m), xa = xs[m.von], xb = xs[m.an];
+      if (xa === undefined || xb === undefined || a <= 0.01) return;
+      const y = ys[k] + 6, akt = s.aktiv === m.id, farbe = akt ? '#ff3df0' : '#bff8ff';
+      ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = farbe; ctx.fillStyle = farbe; ctx.lineWidth = akt ? 2.5 : 1.6;
+      if (akt) { ctx.shadowColor = farbe; ctx.shadowBlur = 10; }
+      if (m.antwort) ctx.setLineDash([6, 4]);
+      if (xa === xb) {
+        // Selbstaufruf: Schleife nach rechts an der eigenen Lebenslinie
+        ctx.beginPath(); ctx.moveTo(xa, y - 6); ctx.lineTo(xa + 40, y - 6); ctx.lineTo(xa + 40, y + 10); ctx.lineTo(xa + 3, y + 10); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(xa + 2, y + 10); ctx.lineTo(xa + 13, y + 4); if (m.antwort) ctx.moveTo(xa + 2, y + 10); ctx.lineTo(xa + 13, y + 16);
+        if (m.antwort) ctx.stroke(); else { ctx.closePath(); ctx.fill(); }
+        ctx.shadowBlur = 0;
+        ctx.font = (akt ? '700' : '500') + ' 14px ' + MONO; const tw = ctx.measureText(m.text).width;
+        ctx.fillStyle = 'rgba(14,6,30,.92)'; ctx.fillRect(xa + 48, y - 8, tw + 8, 18);
+        text(ctx, m.text, xa + 52, y + 6, farbe, 14, akt ? '700' : '500');
+        ctx.restore(); return;
+      }
+      const dir = Math.sign(xb - xa);
+      ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xb, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(xb, y); ctx.lineTo(xb - dir * 11, y - 6); if (m.antwort) ctx.moveTo(xb, y); ctx.lineTo(xb - dir * 11, y + 6);
+      if (m.antwort) ctx.stroke(); else { ctx.closePath(); ctx.fill(); }
+      ctx.shadowBlur = 0;
+      ctx.font = (akt ? '700' : '500') + ' 14px ' + MONO; const tw = ctx.measureText(m.text).width, tx = (xa + xb) / 2 - tw / 2;
+      ctx.fillStyle = 'rgba(14,6,30,.92)'; ctx.fillRect(tx - 4, y - 21, tw + 8, 18);
+      text(ctx, m.text, tx, y - 7, farbe, 14, akt ? '700' : '500');
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
   function zeichne(ctx, zIn, t) {
     const z = Object.assign({}, DEF, zIn);
     himmel(ctx, t); gitter(ctx, t);
     palme(ctx, 30, BODEN + 40, 1.3, t, 1, '#0b0418'); palme(ctx, W - 26, BODEN + 50, 1.4, t, 2, '#0b0418');
+    if (z.seq) { sequenzTafel(ctx, z.seq); rahmen(ctx, z.warn, 'warn', t); if (!z.warn) rahmen(ctx, z.ok, 'ok', t); return; }
     if (z.zaehler) {
       // y: Oberkante (Standard 16); Szenen mit Ergebnisbanner legen das Schild tiefer, das Banner steht bei 14 bis 44
       const zt = z.zaehler.text, zy = z.zaehler.y || 16; ctx.font = '700 20px ' + MONO; const w = ctx.measureText(zt).width + 32, x = (z.zaehler.x || W / 2 + 90) - w / 2;

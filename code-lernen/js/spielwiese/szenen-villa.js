@@ -2210,4 +2210,441 @@
       erklaerung: 'Abstrakte Klassen und Schnittstellen sind Typen für Variablen und Listen, aber keine Baupläne für Objekte. Objekte entstehen nur aus konkreten Unterklassen.'
     }
   });
+  /* ---------- Sequenzdiagramm: Check-in an der Rezeption ----------
+   * Die Tafel entsteht aus den echten Aufrufen (ruf) und Rückgaben (rueck) des Interpreters. Ein Aufruf in einem WENN-Zweig
+   * liegt im Rahmen alt [Bedingung], im SONST-Zweig im Rahmen alt [else], in einer FÜR-Schleife im loop. Die Rückgabe gehört
+   * in den Rahmen ihres Aufrufs. Die Antwort an den Aufrufer der Methode mit dem WENN steht danach außerhalb. */
+  const SEQ_ICON = { Concierge: 'concierge', Villa: 'villa', Butler: 'butler' };
+  const SEQ_MAX = 12;
+  function seqRahmen(quelle) {
+    const ind = (l) => l.match(/^\s*/)[0].length, res = quelle.map(() => null);
+    quelle.forEach((l, k) => {
+      const t = l.trim(); let m, art = null, text = '';
+      if ((m = /^FÜR\s+JEDES\s+(.+?)\s+IN\s+(.+)$/i.exec(t))) { art = 'loop'; text = '[für jedes ' + m[1] + ' in ' + m[2] + ']'; }
+      else if ((m = /^WENN\s+(.+?)\s+DANN$/i.exec(t))) { art = 'alt'; text = '[' + m[1] + ']'; }
+      if (!art) return;
+      const i0 = ind(l); let teil = 'dann';
+      for (let j = k + 1; j < quelle.length; j++) {
+        const tj = quelle[j].trim(); if (!tj) continue;
+        if (ind(quelle[j]) <= i0) { if (art === 'alt' && /^SONST$/i.test(tj) && ind(quelle[j]) === i0) { teil = 'sonst'; continue; } break; }
+        res[j] = { kopf: k, art, text: teil === 'sonst' ? '[else]' : text, teil };
+      }
+    });
+    return res;
+  }
+  const seqWert = (w) => (typeof w === 'string' ? '"' + w + '"' : typeof w === 'boolean' ? (w ? 'WAHR' : 'FALSCH') : Array.isArray(w) ? '[' + w.map(seqWert).join(', ') + ']' : w && w.obj ? ':' + w.obj : String(w));
+  // Platzbedarf des ganzen Ablaufs (so viele Zeilen und Rahmenköpfe wie am Ende), je Ablauf einmal berechnet
+  const seqPlatzCache = new WeakMap();
+  function seqPlatz(all, x) {
+    if (seqPlatzCache.has(all)) return seqPlatzCache.get(all);
+    const ende = seqBild(null, all[all.length - 1], all.length - 1, all, x, '', true).seq;
+    const start = new Set(ende.fragmente.map((f) => f.von));
+    const p = { n: ende.nachrichten.length, extra: ende.nachrichten.reduce((a, m, k) => a + (start.has(k) ? 22 : 0) + (m.von === m.an ? 10 : 0), 0) };
+    seqPlatzCache.set(all, p);
+    return p;
+  }
+  function seqBild(v, ev, i, all, x, gut, ohnePlatz) {
+    const teil = [{ id: 'gast', name: 'Gast', icon: 'person' }], linie = {};
+    const lebenslinie = (r) => {
+      if (!r) return 'gast';
+      const key = r.obj + '#' + r.id;
+      if (!linie[key]) { linie[key] = key; teil.push({ id: key, name: ':' + r.obj, icon: SEQ_ICON[r.obj] || 'villa' }); }
+      return linie[key];
+    };
+    // Reihenfolge der Lebenslinien aus dem ganzen Ablauf, damit beim Abspielen nichts rückt
+    all.forEach((e) => { if (e && e.ruf && !e.ruf.ctor) { lebenslinie(e.ruf.von); lebenslinie(e.ruf.an); } });
+    const bl = seqRahmen(x.quelle || []), offen = [];
+    let msgs = [];
+    for (let k = 0; k <= i && k < all.length; k++) {
+      const e = all[k];
+      if (e.ruf && !e.ruf.ctor) {
+        const b = e.ruf.zeile !== undefined ? bl[e.ruf.zeile] : null;
+        offen.push(b);
+        msgs.push({ id: 'm' + k, von: lebenslinie(e.ruf.von), an: lebenslinie(e.ruf.an), text: e.ruf.methode + '(' + e.ruf.args.map(seqWert).join(', ') + ')', b });
+      }
+      if (e.rueck && !e.rueck.ctor) {
+        const b = offen.pop() || null;
+        if (e.rueck.wert !== null && e.rueck.wert !== undefined) msgs.push({ id: 'm' + k, von: lebenslinie(e.rueck.von), an: lebenslinie(e.rueck.an), text: seqWert(e.rueck.wert), antwort: true, b });
+      }
+    }
+    if (msgs.length > SEQ_MAX) msgs = msgs.slice(msgs.length - SEQ_MAX);
+    const fragmente = [];
+    msgs.forEach((m, k) => {
+      const last = fragmente[fragmente.length - 1];
+      if (!m.b) return;
+      if (last && last.kopf === m.b.kopf && last.teil === m.b.teil && last.bis === k - 1) last.bis = k;
+      else fragmente.push({ id: 'f' + m.id, kopf: m.b.kopf, teil: m.b.teil, art: m.b.art, text: m.b.text, von: k, bis: k });
+    });
+    const z = { seq: { teilnehmer: teil, nachrichten: msgs.map((m) => ({ id: m.id, von: m.von, an: m.an, text: m.text, antwort: !!m.antwort })), fragmente, aktiv: ev && (ev.ruf || ev.rueck) ? 'm' + i : null }, warn: '', ok: '' };
+    if (!ohnePlatz && all.length) z.seq.platz = seqPlatz(all, x);
+    if (ev && ev.error) z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1);
+    else if (ev && ev.end && x && x.fall && x.fall.aus !== undefined) { if ((ev.out || '').trim() === x.fall.aus) z.ok = gut || 'AUSGABE STIMMT'; else z.warn = 'AUSGABE WEICHT AB'; }
+    return z;
+  }
+  const seqHud = (v, ev) => (ev && ev.ruf && !ev.ruf.ctor ? [['Aufruf', ev.ruf.methode + '(' + ev.ruf.args.map(seqWert).join(', ') + ')'], ['an', ':' + ev.ruf.an.obj]]
+    : ev && ev.rueck && !ev.rueck.ctor ? [['Antwort', ev.rueck.wert === null ? '–' : seqWert(ev.rueck.wert)], ['an', ev.rueck.an ? ':' + ev.rueck.an.obj : 'Gast']] : [['Aufruf', '–'], ['an', '–']]);
+  // Vorschau der Challenge: Leos und Mias Weg zusammen, der Rahmen so, wie die Antwort ihn zeichnet
+  const SEQ_TEIL = [{ id: 'gast', name: 'Gast', icon: 'person' }, { id: 'c', name: ':Concierge', icon: 'concierge' }, { id: 'v', name: ':Villa', icon: 'villa' }];
+  const SEQ_VOR = [
+    { id: 'v0', von: 'gast', an: 'c', text: 'einchecken(name)' }, { id: 'v1', von: 'c', an: 'v', text: 'istFrei()' }, { id: 'v2', von: 'v', an: 'c', text: 'frei?', antwort: true },
+    { id: 'v3', von: 'c', an: 'v', text: 'belegen(name)' }, { id: 'v4', von: 'v', an: 'c', text: '"Schlüssel für …"', antwort: true },
+    { id: 'v5', von: 'c', an: 'c', text: 'vormerken(name)' }, { id: 'v6', von: 'c', an: 'c', text: '"… wartet auf Platz …"', antwort: true },
+    { id: 'v7', von: 'c', an: 'gast', text: 'Antwort', antwort: true }
+  ];
+  const SEQ_RAHMEN = [
+    { id: 'r', art: 'alt', text: '[villa.istFrei()]', von: 3, bis: 6, sonst: 5, sonstText: '[else]' },
+    { id: 'r', art: 'opt', text: '[villa.istFrei()]', von: 3, bis: 4 },
+    { id: 'r', art: 'loop', text: '[villa.istFrei()]', von: 3, bis: 6 },
+    { id: 'r', art: 'opt', text: '[NICHT villa.istFrei()]', von: 5, bis: 6 }
+  ];
+  const VILLA_SEQ = [
+    'KLASSE Villa',
+    '  - freieZimmer: int',
+    '  + METHODE istFrei(): boolean',
+    '    GIB ZURÜCK freieZimmer > 0',
+    '  ENDE METHODE',
+    '  + METHODE belegen(name: String): String',
+    '    freieZimmer <- freieZimmer - 1',
+    '    GIB ZURÜCK "Schlüssel für " + name',
+    '  ENDE METHODE',
+    'ENDE KLASSE'
+  ];
+  const VILLA_SEQ_JAVA = [
+    'class Villa {',
+    '    private int freieZimmer;',
+    '',
+    '    Villa(int freieZimmer) {',
+    '        this.freieZimmer = freieZimmer;',
+    '    }',
+    '',
+    '    boolean istFrei() {',
+    '        return freieZimmer > 0;',
+    '    }',
+    '',
+    '    String belegen(String name) {',
+    '        freieZimmer = freieZimmer - 1;',
+    '        return "Schlüssel für " + name;',
+    '    }',
+    '}'
+  ];
+  const VILLA_SEQ_PY = [
+    'class Villa:',
+    '    def __init__(self, freie_zimmer):',
+    '        self._freie_zimmer = freie_zimmer',
+    '',
+    '    def ist_frei(self):',
+    '        return self._freie_zimmer > 0',
+    '',
+    '    def belegen(self, name):',
+    '        self._freie_zimmer = self._freie_zimmer - 1',
+    '        return "Schlüssel für " + name'
+  ];
+  SW.szene({
+    welt: 'villa', thema: 'oop-sequenz',
+    titel: 'Check-in an der Rezeption',
+    kurz: 'Ein Gast checkt ein. Der Concierge fragt die Villa, ob ein Zimmer frei ist. Je nach Antwort belegt er es oder setzt den Gast auf die Warteliste. Auf der Neon-Tafel entsteht dabei das Sequenzdiagramm: jeder Aufruf ein Pfeil, jede Antwort ein gestrichelter Pfeil zurück, die Verzweigung ein **alt**-Rahmen.',
+    pseudo: VILLA_SEQ.concat([
+      'KLASSE Concierge',
+      '  - villa: Villa',
+      '  - wartende: int',
+      '  + METHODE einchecken(name: String): String',
+      '    WENN villa.istFrei() DANN',
+      '      GIB ZURÜCK villa.belegen(name)',
+      '    SONST',
+      '      GIB ZURÜCK vormerken(name)',
+      '    ENDE WENN',
+      '  ENDE METHODE',
+      '  - METHODE vormerken(name: String): String',
+      '    wartende <- wartende + 1',
+      '    GIB ZURÜCK name + " wartet auf Platz " + wartende',
+      '  ENDE METHODE',
+      'ENDE KLASSE',
+      'c <- NEU Concierge(NEU Villa(1), 0)',
+      'AUSGABE c.einchecken("Mia")',
+      'AUSGABE c.einchecken("Leo")'
+    ]).join('\n'),
+    faelle: [
+      { name: 'Ein Zimmer frei' },
+      { name: 'Zwei Zimmer frei', ersetze: [['Villa(1)', 'Villa(2)']] }
+    ],
+    languages: {
+      java: VILLA_SEQ_JAVA.map((l, k) => l + (['  @1', '  @2', '', '  @26', '  @26', '', '', '  @3', '  @4', '  @5', '', '  @6', '  @7', '  @8', '  @9', '  @10'][k] || '')).concat([
+        '',
+        'class Concierge {  @11',
+        '    private Villa villa;  @12',
+        '    private int wartende;  @13',
+        '',
+        '    Concierge(Villa villa, int wartende) {  @26',
+        '        this.villa = villa;  @26',
+        '        this.wartende = wartende;  @26',
+        '    }',
+        '',
+        '    String einchecken(String name) {  @14',
+        '        if (villa.istFrei()) {  @15',
+        '            return villa.belegen(name);  @16',
+        '        } else {  @17',
+        '            return vormerken(name);  @18',
+        '        }  @19',
+        '    }  @20',
+        '',
+        '    private String vormerken(String name) {  @21',
+        '        wartende = wartende + 1;  @22',
+        '        return name + " wartet auf Platz " + wartende;  @23',
+        '    }  @24',
+        '}  @25',
+        '',
+        'public class Rezeption {',
+        '    public static void main(String[] args) {',
+        '        Concierge c = new Concierge(new Villa(1), 0);  @26',
+        '        System.out.println(c.einchecken("Mia"));  @27',
+        '        System.out.println(c.einchecken("Leo"));  @28',
+        '    }',
+        '}'
+      ]),
+      python: VILLA_SEQ_PY.map((l, k) => l + (['  @1', '  @26', '  @2,26', '', '  @3', '  @4', '', '  @6', '  @7', '  @8'][k] || '')).concat([
+        '',
+        '',
+        'class Concierge:  @11',
+        '    def __init__(self, villa, wartende):  @26',
+        '        self._villa = villa  @12',
+        '        self._wartende = wartende  @13',
+        '',
+        '    def einchecken(self, name):  @14',
+        '        if self._villa.ist_frei():  @15',
+        '            return self._villa.belegen(name)  @16',
+        '        else:  @17',
+        '            return self._vormerken(name)  @18',
+        '',
+        '    def _vormerken(self, name):  @21',
+        '        self._wartende = self._wartende + 1  @22',
+        '        return name + " wartet auf Platz " + str(self._wartende)  @23',
+        '',
+        '',
+        'c = Concierge(Villa(1), 0)  @26',
+        'print(c.einchecken("Mia"))  @27',
+        'print(c.einchecken("Leo"))  @28'
+      ])
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return { seq: { teilnehmer: SEQ_TEIL, nachrichten: SEQ_VOR, fragmente: [SEQ_RAHMEN[x.wahl] || SEQ_RAHMEN[0]], aktiv: null }, warn: '', ok: '' };
+      return seqBild(v, ev, i, all, x, 'BEIDE ZWEIGE IM DIAGRAMM');
+    },
+    hud(v, ev, x) {
+      if (x && x.wahl !== undefined) return [['Rahmen', (SEQ_RAHMEN[x.wahl] || SEQ_RAHMEN[0]).art], ['Bedingung', (SEQ_RAHMEN[x.wahl] || SEQ_RAHMEN[0]).text]];
+      return seqHud(v, ev);
+    },
+    metapher: 'Die Neon-Tafel an der Rezeption ist das **Drehbuch** des Check-ins. Oben stehen die Mitspieler, darunter läuft für jeden eine gestrichelte **Lebenslinie** nach unten: Die Zeit läuft von oben nach unten. Jede Frage ist ein Pfeil hin, jede Antwort ein gestrichelter Pfeil zurück. Wo der Concierge je nach Lage anders handelt, steht ein Rahmen mit zwei Fächern: **alt**.',
+    beruf: 'Ein **Sequenzdiagramm** zeigt den zeitlichen Ablauf zwischen Objekten (`:Villa` = ein Objekt der Klasse Villa). Synchroner Aufruf: durchgezogene Linie mit gefüllter Spitze, der Aufrufer wartet. Rückgabe: gestrichelte Linie. Ein **Selbstaufruf** (`vormerken`) ist ein Pfeil zurück auf die eigene Lebenslinie. Rahmen: `alt` = `if/else` (zwei Fächer, getrennt durch eine gestrichelte Linie), `opt` = `if` ohne `else`, `loop` = Schleife.',
+    notizen: {
+      1: { bild: 'Die Villa kennt ihre freien Zimmer.' },
+      3: { bild: 'istFrei() antwortet mit WAHR oder FALSCH.' },
+      6: { bild: 'belegen() zieht ein Zimmer ab und gibt den Schlüssel heraus.' },
+      11: { bild: 'Der Concierge kennt seine Villa: eine Assoziation, über die er Nachrichten schicken kann.' },
+      14: { bild: 'Der Gast ruft einchecken() auf und wartet auf die Antwort.', beruf: 'Der erste Pfeil kommt vom Akteur links. Der Aufrufer wartet, bis die gestrichelte Antwort zurückkommt.' },
+      15: { bild: 'Pfeil zur Villa: istFrei(). Die Antwort entscheidet, welches Fach des alt-Rahmens läuft.', beruf: 'Die Bedingung des `WENN` steht im Diagramm als Wächter in eckigen Klammern: `[villa.istFrei()]`.' },
+      16: { bild: 'Oberes Fach des alt-Rahmens: Pfeil zur Villa, belegen().' },
+      18: { bild: 'Unteres Fach [else]: Der Concierge ruft seine eigene Methode auf, ein Pfeil auf die eigene Lebenslinie.', beruf: 'Selbstaufruf: Pfeil, der an derselben Lebenslinie startet und endet. Private Hilfsmethoden erscheinen genau so.' },
+      22: { bild: 'Die Warteliste zählt eins weiter.' },
+      26: { bild: 'Eine Villa mit einem freien Zimmer, ein Concierge ohne Wartende.' },
+      27: { bild: 'Mia bekommt das letzte Zimmer.' },
+      28: { bild: 'Für Leo ist nichts mehr frei: Jetzt läuft das [else]-Fach.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Erst das Gepäck, dann der Schlüssel',
+        text: 'An der Rezeption hängt jetzt dieses Diagramm: **1:** `einchecken("Mia")` vom Gast an den Concierge, **2:** `tragen("Mia")` vom Concierge an den Butler, **3:** `belegen("Mia")` vom Concierge an die Villa, **4:** Antwort `"Schlüssel für Mia"` von der Villa, **5:** dieselbe Antwort an den Gast. Ergänze `einchecken()` so, dass der Code genau diesem Diagramm folgt.',
+        geruest: VILLA_SEQ.concat([
+          'KLASSE Butler',
+          '  + METHODE tragen(name: String)',
+          '    AUSGABE "Butler trägt das Gepäck von " + name',
+          '  ENDE METHODE',
+          'ENDE KLASSE',
+          'KLASSE Concierge',
+          '  - villa: Villa',
+          '  - butler: Butler',
+          '  + METHODE einchecken(name: String): String',
+          '    ...',
+          '    GIB ZURÜCK ...',
+          '  ENDE METHODE',
+          'ENDE KLASSE',
+          'c <- NEU Concierge(NEU Villa(2), NEU Butler())',
+          'AUSGABE c.einchecken("Mia")'
+        ]).join('\n'),
+        vorschlaege: [
+          ['butler.tragen(name)', 'villa.tragen(name)', 'tragen(name)'],
+          ['villa.belegen(name)', 'butler.belegen(name)', 'villa.belegen("Gast")']
+        ],
+        faelle: [
+          { name: 'Mia', aus: 'Butler trägt das Gepäck von Mia\nSchlüssel für Mia' },
+          { name: 'Ada', ersetze: [['"Mia"', '"Ada"']], aus: 'Butler trägt das Gepäck von Ada\nSchlüssel für Ada' }
+        ],
+        loesung: VILLA_SEQ.concat([
+          'KLASSE Butler',
+          '  + METHODE tragen(name: String)',
+          '    AUSGABE "Butler trägt das Gepäck von " + name',
+          '  ENDE METHODE',
+          'ENDE KLASSE',
+          'KLASSE Concierge',
+          '  - villa: Villa',
+          '  - butler: Butler',
+          '  + METHODE einchecken(name: String): String',
+          '    butler.tragen(name)',
+          '    GIB ZURÜCK villa.belegen(name)',
+          '  ENDE METHODE',
+          'ENDE KLASSE',
+          'c <- NEU Concierge(NEU Villa(2), NEU Butler())',
+          'AUSGABE c.einchecken("Mia")'
+        ]).join('\n'),
+        java: VILLA_SEQ_JAVA.concat([
+          '',
+          'class Butler {',
+          '    void tragen(String name) {',
+          '        System.out.println("Butler trägt das Gepäck von " + name);',
+          '    }',
+          '}',
+          '',
+          'class Concierge {',
+          '    private Villa villa;',
+          '    private Butler butler;',
+          '',
+          '    Concierge(Villa villa, Butler butler) {',
+          '        this.villa = villa;',
+          '        this.butler = butler;',
+          '    }',
+          '',
+          '    String einchecken(String name) {',
+          '        butler.tragen(name);',
+          '        return villa.belegen(name);',
+          '    }',
+          '}',
+          '',
+          'public class Gepaeck {',
+          '    public static void main(String[] args) {',
+          '        Concierge c = new Concierge(new Villa(2), new Butler());',
+          '        System.out.println(c.einchecken("Mia"));',
+          '    }',
+          '}'
+        ]),
+        python: VILLA_SEQ_PY.concat([
+          '',
+          '',
+          'class Butler:',
+          '    def tragen(self, name):',
+          '        print("Butler trägt das Gepäck von " + name)',
+          '',
+          '',
+          'class Concierge:',
+          '    def __init__(self, villa, butler):',
+          '        self._villa = villa',
+          '        self._butler = butler',
+          '',
+          '    def einchecken(self, name):',
+          '        self._butler.tragen(name)',
+          '        return self._villa.belegen(name)',
+          '',
+          '',
+          'c = Concierge(Villa(2), Butler())',
+          'print(c.einchecken("Mia"))'
+        ]),
+        bild(v, ev, i, all, x) { return seqBild(v, ev, i, all, x, 'CODE FOLGT DEM DIAGRAMM'); },
+        hud(v, ev) { return seqHud(v, ev); },
+        tipp: 'Ein Pfeil im Diagramm ist ein Methodenaufruf. Wohin der Pfeil zeigt, steht im Code vor dem Punkt: `butler.` schickt die Nachricht an den Butler.',
+        erklaerung: 'Pfeil 2 geht an den Butler, also `butler.tragen(name)`. Pfeil 3 geht an die Villa, also `villa.belegen(name)`, und deren Antwort reicht der Concierge mit `GIB ZURÜCK` an den Gast weiter. `villa.tragen(name)` schickt die Nachricht an die falsche Lebenslinie, die Villa hat keine Methode `tragen`. `tragen(name)` wäre ein Selbstaufruf, aber der Concierge kann nicht tragen. `butler.belegen(name)` fragt den Butler nach einem Zimmer, das er nicht hat. `villa.belegen("Gast")` erreicht zwar die richtige Lebenslinie, schickt aber den festen Text statt des Namens mit: Der Schlüssel wäre für „Gast“.'
+      },
+      {
+        titel: 'Die ganze Reisegruppe',
+        text: 'Eine Gruppe kommt an. Der Concierge belegt für jeden Namen in der Liste ein Zimmer und gibt den Schlüssel aus. Auf der Tafel entsteht dabei ein **loop**-Rahmen. Ergänze den Aufruf in der Schleife und den Start im Hauptprogramm.',
+        geruest: VILLA_SEQ.concat([
+          'KLASSE Concierge',
+          '  - villa: Villa',
+          '  + METHODE gruppe(namen: Liste)',
+          '    FÜR JEDES n IN namen',
+          '      AUSGABE ...',
+          '    ENDE FÜR',
+          '  ENDE METHODE',
+          'ENDE KLASSE',
+          'c <- NEU Concierge(NEU Villa(5))',
+          'gaeste <- ["Mia", "Leo"]',
+          '...'
+        ]).join('\n'),
+        vorschlaege: [
+          ['villa.belegen(n)', 'villa.belegen(namen)', 'belegen(n)'],
+          ['c.gruppe(gaeste)', 'gruppe(gaeste)', 'c.gruppe()']
+        ],
+        faelle: [
+          { name: 'Zwei Gäste', aus: 'Schlüssel für Mia\nSchlüssel für Leo' },
+          { name: 'Drei Gäste', ersetze: [['"Mia", "Leo"', '"Mia", "Leo", "Ada"']], aus: 'Schlüssel für Mia\nSchlüssel für Leo\nSchlüssel für Ada' }
+        ],
+        loesung: VILLA_SEQ.concat([
+          'KLASSE Concierge',
+          '  - villa: Villa',
+          '  + METHODE gruppe(namen: Liste)',
+          '    FÜR JEDES n IN namen',
+          '      AUSGABE villa.belegen(n)',
+          '    ENDE FÜR',
+          '  ENDE METHODE',
+          'ENDE KLASSE',
+          'c <- NEU Concierge(NEU Villa(5))',
+          'gaeste <- ["Mia", "Leo"]',
+          'c.gruppe(gaeste)'
+        ]).join('\n'),
+        java: ['import java.util.List;', ''].concat(VILLA_SEQ_JAVA, [
+          '',
+          'class Concierge {',
+          '    private Villa villa;',
+          '',
+          '    Concierge(Villa villa) {',
+          '        this.villa = villa;',
+          '    }',
+          '',
+          '    void gruppe(List<String> namen) {',
+          '        for (String n : namen) {',
+          '            System.out.println(villa.belegen(n));',
+          '        }',
+          '    }',
+          '}',
+          '',
+          'public class Reisegruppe {',
+          '    public static void main(String[] args) {',
+          '        Concierge c = new Concierge(new Villa(5));',
+          '        List<String> gaeste = List.of("Mia", "Leo");',
+          '        c.gruppe(gaeste);',
+          '    }',
+          '}'
+        ]),
+        python: VILLA_SEQ_PY.concat([
+          '',
+          '',
+          'class Concierge:',
+          '    def __init__(self, villa):',
+          '        self._villa = villa',
+          '',
+          '    def gruppe(self, namen):',
+          '        for n in namen:',
+          '            print(self._villa.belegen(n))',
+          '',
+          '',
+          'c = Concierge(Villa(5))',
+          'gaeste = ["Mia", "Leo"]',
+          'c.gruppe(gaeste)'
+        ]),
+        bild(v, ev, i, all, x) { return seqBild(v, ev, i, all, x, 'JEDER GAST EIN PFEIL IM LOOP'); },
+        hud(v, ev) { return seqHud(v, ev); },
+        tipp: 'In der Schleife steht `n` für den gerade dran befindlichen Namen, `namen` ist die ganze Liste. Und eine Methode des Concierge startet man an einem Concierge-Objekt.',
+        erklaerung: '`villa.belegen(n)` schickt pro Durchlauf einen Pfeil an die Villa, mit dem einen Namen, der gerade dran ist. Im Diagramm umschließt sie der loop-Rahmen. `villa.belegen(namen)` gibt jedes Mal die ganze Liste mit, der Schlüssel wäre für `["Mia", "Leo"]`. `belegen(n)` wäre ein Selbstaufruf, der Concierge hat aber keine Methode `belegen`. Im Hauptprogramm startet `c.gruppe(gaeste)` den Ablauf am Concierge `c`. `gruppe(gaeste)` nennt kein Objekt, und `c.gruppe()` vergisst die Liste, die `gruppe` erwartet.'
+      }
+    ],
+    falle: '`alt` und `opt` werden gern verwechselt. `alt` hat mindestens zwei Fächer und ist das `if/else`: Genau eins davon läuft. `opt` hat nur ein Fach und ist das `if` ohne `else`: Es läuft oder eben nicht. Und eine Rückgabe ist **kein** neuer Aufruf, sondern die gestrichelte Antwort auf einen Pfeil darüber.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'In `einchecken()` belegt der Concierge entweder ein Zimmer oder setzt den Gast auf die Warteliste. Welcher Rahmen gehört im Sequenzdiagramm um `belegen(name)` und `vormerken(name)`? Beim Auswählen zeigt die Tafel den Rahmen so, wie die Antwort ihn zeichnet.',
+      optionen: [
+        { t: '`alt [villa.istFrei()]` mit einem zweiten Fach `[else]`', ok: true, warum: '`WENN … SONST` ist ein Entweder-oder: oben `belegen`, unten `vormerken`, und genau ein Fach läuft.' },
+        { t: '`opt [villa.istFrei()]` um `belegen(name)`', warum: '`opt` hat nur ein Fach. `vormerken` stünde dann außerhalb, als liefe es bei jedem Gast, auch bei Mia.' },
+        { t: '`loop [villa.istFrei()]` um beide Aufrufe', warum: '`loop` steht für eine Schleife. `einchecken()` fragt aber genau einmal und wiederholt nichts.' },
+        { t: '`opt [NICHT villa.istFrei()]` um `vormerken(name)`', warum: 'Damit wäre nur die Warteliste bedingt, `belegen` stünde ohne Rahmen da und liefe auch bei voller Villa.' }
+      ],
+      erklaerung: '`WENN … DANN … SONST` wird im Sequenzdiagramm zu `alt` mit zwei Fächern, getrennt durch eine gestrichelte Linie. Der Wächter in eckigen Klammern ist die Bedingung des `WENN`, das zweite Fach trägt `[else]`.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
