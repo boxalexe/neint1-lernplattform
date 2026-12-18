@@ -1525,4 +1525,435 @@
       erklaerung: 'Bubble Sort tauscht Nachbarn, die **falsch herum** stehen. Was „falsch herum“ heißt, legt der Vergleich fest: `<` für absteigend, `>` für aufsteigend.'
     }
   });
+
+  /* ---------- Funktionen: der Kartonautomat ---------- */
+  // cfg: station, ein(lokaleVars) → Teil, das hineingeht, aus(Rückgabetext) → Teile, die herauskommen
+  function automatBild(cfg) {
+    return function (v, ev, i, all, x) {
+      const sc = ev ? ev.scopes : [{ vars: {} }], glob = sc[0].vars, lok = sc.length > 1 ? sc[sc.length - 1] : null;
+      const vorEv = i > 0 ? all[i - 1] : null, vorSc = vorEv ? vorEv.scopes : [], vorLok = vorSc.length > 1 ? vorSc[vorSc.length - 1] : null;
+      const msg = (ev && ev.msg) || '', zurueck = /^GIB ZURÜCK (.+?)\. Die Funktion endet/.exec(msg);
+      const neu = (n, wert, alt) => JSON.stringify(wert) !== JSON.stringify(alt);
+      const z = { laeuft: lok ? 0.4 : 0.1, teile: [], warn: '', ok: '', ablagen: [], stationen: [] };
+      // lokale Variablen: nur während des Aufrufs, links neben dem Automaten
+      if (lok) Object.keys(lok.vars).slice(0, 3).forEach((n, k) => z.ablagen.push({ id: 'l-' + n, x: 120 + k * 130, name: n, anzahl: wert(lok.vars[n]), akt: neu(n, lok.vars[n], vorLok && vorLok.name === lok.name ? vorLok.vars[n] : undefined) }));
+      // globale Variablen rechts oben (höchstens zwei, die neuesten)
+      const G = Object.keys(glob).slice(-2), gx = G.length === 1 ? [890] : [770, 890];
+      G.forEach((n, k) => z.ablagen.push({ id: 'g-' + n, x: gx[k], name: n, anzahl: wert(glob[n]), akt: neu(n, glob[n], vorSc[0] ? vorSc[0].vars[n] : undefined) }));
+      const args = lok ? (/\((.*)\)$/.exec(lok.name || '') || [, ''])[1] : '';
+      z.stationen.push({ id: 'auto', x: 600, name: cfg.station, anzeige: zurueck ? '→ ' + zurueck[1] : lok ? '(' + args + ')' : 'BEREIT', led: zurueck ? 'gruen' : lok ? 'gelb' : 'aus', scan: lok && !zurueck ? 1 : 0 });
+      if (lok && !zurueck) z.teile.push(Object.assign({ id: 'ein', x: 600, status: 'scan' }, cfg.ein(lok.vars)));
+      // Ergebnis des letzten Aufrufs liegt rechts auf dem Band, bis der nächste Aufruf beginnt
+      for (let j = Math.min(i, all.length - 1); j >= 0; j--) {
+        const m = all[j].msg || '', r = /^GIB ZURÜCK (.+?)\. Die Funktion endet/.exec(m);
+        if (/^Aufruf: /.test(m)) break;
+        if (r) { cfg.aus(r[1]).forEach((p, k) => z.teile.push(Object.assign({ id: 'aus' + k, x: 700 + k * 90 }, p))); break; }
+      }
+      if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+      endkontrolle(z, ev, x, cfg.gut);
+      if (!z.warn && !z.ok && ev && ev.end && !(x && x.fall && x.fall.aus !== undefined)) z.ok = cfg.fertig || 'EIN AUTOMAT, MEHRERE AUFRUFE';
+      return z;
+    };
+  }
+  const kartonAus = (t) => { const n = Math.max(0, Math.min(3, parseInt(t, 10) || 0)); return Array.from({ length: n }, (e, k) => ({ typ: 'karton', label: k === n - 1 && +t > 3 ? '… ' + t : '' })); };
+  const kartonBild = automatBild({ station: 'kartons()', ein: (lv) => ({ typ: 'ram', label: lv.teile !== undefined ? lv.teile + ' Teile' : '' }), aus: kartonAus, fertig: 'EIN AUTOMAT, ZWEI AUFTRÄGE' });
+  // Vorschau der Challenge: nach dem Aufruf gibt es nur noch die globalen Fächer
+  function automatNachher() {
+    return { laeuft: 0.1, teile: kartonAus('3').map((p, k) => Object.assign({ id: 'aus' + k, x: 700 + k * 90 }, p)), ok: '', warn: '',
+      ablagen: [{ id: 'g-a', x: 890, name: 'a', anzahl: '3' }], stationen: [{ id: 'auto', x: 600, name: 'kartons()', anzeige: 'BEREIT', led: 'aus', scan: 0 }] };
+  }
+  SW.szene({
+    welt: 'factory', thema: 'pseudo-funcs',
+    titel: 'Der Kartonautomat',
+    kurz: 'Wie viele Kartons braucht ein Auftrag? Die Rechnung steckt in einem Automaten: oben Teile und Kartongröße hinein, unten die Zahl der Kartons heraus. Derselbe Automat bedient jeden Auftrag. Seine Zahnräder, die lokalen Variablen, sieht man nur, solange er läuft.',
+    pseudo: [
+      'ALGORITHMUS Kartonautomat',
+      'FUNKTION kartons(teile, proKarton)',
+      '  anzahl <- teile DIV proKarton',
+      '  WENN teile MOD proKarton > 0 DANN',
+      '    anzahl <- anzahl + 1',
+      '  ENDE WENN',
+      '  GIB ZURÜCK anzahl',
+      'ENDE FUNKTION',
+      'a <- kartons(7, 3)',
+      'b <- kartons(8, 4)',
+      'AUSGABE "Auftrag A:", a, "Kartons, Auftrag B:", b, "Kartons"',
+      'AUSGABE "Zusammen:", a + b, "Kartons"',
+      'ENDE'
+    ].join('\n'),
+    languages: {
+      java: [
+        'public class Kartonautomat {  @1',
+        '    static int kartons(int teile, int proKarton) {  @2',
+        '        int anzahl = teile / proKarton;  @3',
+        '        if (teile % proKarton > 0) {  @4',
+        '            anzahl = anzahl + 1;  @5',
+        '        }  @6',
+        '        return anzahl;  @7',
+        '    }  @8',
+        '',
+        '    public static void main(String[] args) {',
+        '        int a = kartons(7, 3);  @9',
+        '        int b = kartons(8, 4);  @10',
+        '        System.out.println("Auftrag A: " + a + " Kartons, Auftrag B: " + b + " Kartons");  @11',
+        '        System.out.println("Zusammen: " + (a + b) + " Kartons");  @12',
+        '    }',
+        '}  @13'
+      ],
+      python: [
+        'def kartons(teile, pro_karton):  @2',
+        '    anzahl = teile // pro_karton  @3',
+        '    if teile % pro_karton > 0:  @4',
+        '        anzahl = anzahl + 1  @5',
+        '    return anzahl  @7',
+        '',
+        'a = kartons(7, 3)  @9',
+        'b = kartons(8, 4)  @10',
+        'print("Auftrag A:", a, "Kartons, Auftrag B:", b, "Kartons")  @11',
+        'print("Zusammen:", a + b, "Kartons")  @12'
+      ]
+    },
+    bild(v, ev, i, all, x) { return x && x.wahl !== undefined ? automatNachher() : kartonBild.call(this, v, ev, i, all, x); },
+    hud(v, ev) { const sc = ev ? ev.scopes : []; return [['Aufruf', sc.length > 1 ? sc[sc.length - 1].name : '–'], ['a', wert(v.a)], ['b', wert(v.b)]]; },
+    metapher: 'Eine Funktion ist ein **Getränkeautomat**: Oben gibst du etwas hinein (die **Parameter**), drinnen läuft ein Ablauf, unten kommt ein Ergebnis heraus (der **Rückgabewert**). Derselbe Automat bedient jeden Kunden. Seine **Zahnräder** (lokale Variablen) gibt es nur im Automaten, und nur, solange er läuft.',
+    beruf: 'Funktionen machen Code wiederverwendbar und prüfbar: Versandkosten, Rabatte, Steuern stehen in genau einer Funktion. In der Prüfung musst du Parameter, Rückgabewert und Aufruf auseinanderhalten und sagen, welche Variable wo existiert.',
+    notizen: {
+      1: { bild: 'Die Halle bekommt einen Kartonautomaten.' },
+      2: { bild: 'Der Bauplan des Automaten: zwei Einwürfe, teile und proKarton.', beruf: 'Der Kopf legt Name und **Parameter** fest. Aufgeschrieben läuft noch nichts: Der Ablauf überspringt den Block bis zum ersten Aufruf.' },
+      3: { bild: 'Drinnen: So viele Kartons werden voll.', beruf: '`anzahl` ist eine **lokale Variable**. Sie entsteht beim Aufruf und verschwindet mit `GIB ZURÜCK`.' },
+      4: { bild: 'Bleibt ein Rest übrig?' },
+      5: { bild: 'Für den Rest gibt es einen Karton mehr.' },
+      6: { bild: 'Ende der Prüfung.' },
+      7: { bild: 'Unten fällt das Ergebnis heraus, die Zahnräder stehen still.', beruf: '`GIB ZURÜCK` beendet die Funktion sofort und liefert den Wert an die Stelle des Aufrufs. In Java und Python: `return`.' },
+      8: { bild: 'Ende des Bauplans.' },
+      9: { bild: 'Erster Auftrag: 7 Teile, 3 pro Karton. Der Automat läuft.', beruf: '7 und 3 sind die **Argumente**: die Werte beim Aufruf. Sie landen in der Reihenfolge in den Parametern, 7 in teile, 3 in proKarton.' },
+      10: { bild: 'Derselbe Automat, ein anderer Auftrag: 8 Teile, 4 pro Karton.', beruf: 'Einmal schreiben, beliebig oft aufrufen. Ändert sich die Regel, ändert sich eine Stelle.' },
+      11: { bild: 'Die Ergebnisse liegen in den globalen Fächern a und b.' },
+      12: { bild: 'Mit Rückgabewerten lässt sich weiterrechnen: a + b.', beruf: 'Weiterrechnen geht nur mit einem **Rückgabewert**. Eine Funktion, die nur `AUSGABE` macht, liefert nichts zurück.' },
+      13: { bild: 'Fertig. Die Zahnräder sind weg, die Ergebnisse bleiben.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Zurückgeben statt nur zeigen',
+        text: 'Der Automat `versandgewicht` rechnet zum Nettogewicht 350 g für den Karton dazu. Mit seinem Ergebnis wird weitergerechnet: Zwei Pakete wiegen zusammen so viel wie zwei Aufrufe. Ergänze den Kopf und die letzte Zeile der Funktion. Ein Automat, der das Ergebnis nur aufs Display schreibt, hat dir noch keinen Becher gegeben.',
+        geruest: 'FUNKTION versandgewicht(...)\n  ...\nENDE FUNKTION\ng <- versandgewicht(1200)\nAUSGABE "Mit Karton:", g, "g"\nAUSGABE "Zwei Pakete:", versandgewicht(1200) + versandgewicht(800), "g"',
+        vorschlaege: [
+          ['netto', 'gewicht', 'netto, karton'],
+          ['GIB ZURÜCK netto + 350', 'AUSGABE netto + 350', 'GIB ZURÜCK netto']
+        ],
+        faelle: [
+          { name: '1200 g netto', aus: 'Mit Karton: 1550 g\nZwei Pakete: 2700 g' },
+          { name: '500 g netto', ersetze: [['versandgewicht(1200)', 'versandgewicht(500)']], aus: 'Mit Karton: 850 g\nZwei Pakete: 2000 g' }
+        ],
+        loesung: 'FUNKTION versandgewicht(netto)\n  GIB ZURÜCK netto + 350\nENDE FUNKTION\ng <- versandgewicht(1200)\nAUSGABE "Mit Karton:", g, "g"\nAUSGABE "Zwei Pakete:", versandgewicht(1200) + versandgewicht(800), "g"',
+        java: [
+          'public class Versandgewicht {',
+          '    static int versandgewicht(int netto) {',
+          '        return netto + 350;',
+          '    }',
+          '',
+          '    public static void main(String[] args) {',
+          '        int g = versandgewicht(1200);',
+          '        System.out.println("Mit Karton: " + g + " g");',
+          '        System.out.println("Zwei Pakete: " + (versandgewicht(1200) + versandgewicht(800)) + " g");',
+          '    }',
+          '}'
+        ],
+        python: [
+          'def versandgewicht(netto):',
+          '    return netto + 350',
+          '',
+          'g = versandgewicht(1200)',
+          'print("Mit Karton:", g, "g")',
+          'print("Zwei Pakete:", versandgewicht(1200) + versandgewicht(800), "g")'
+        ],
+        bild: automatBild({ station: 'versandgew()', ein: (lv) => ({ typ: 'gpu', label: lv.netto !== undefined ? lv.netto + ' g' : '' }), aus: (t) => (/^-?\d+$/.test(t) ? [{ typ: 'karton', label: t + ' g' }] : []) }),
+        hud(v, ev) { const sc = ev ? ev.scopes : []; return [['Aufruf', sc.length > 1 ? sc[sc.length - 1].name : '–'], ['g', wert(v.g)]]; },
+        tipp: 'Der Parametername im Kopf muss zu dem passen, womit die Funktion drinnen rechnet. Und `AUSGABE` zeigt nur etwas an: Der Aufrufer bekommt dann NICHTS zurück und kann nicht weiterrechnen.',
+        erklaerung: '`FUNKTION versandgewicht(netto)` nimmt einen Wert entgegen, `GIB ZURÜCK netto + 350` liefert das Ergebnis an die Aufrufstelle. Deshalb funktioniert `versandgewicht(1200) + versandgewicht(800)`. Mit `AUSGABE` stünde dort NICHTS + NICHTS. Ein zweiter Parameter `karton` ohne Argument beim Aufruf bricht ab: Jeder Parameter braucht beim Aufruf einen Wert.'
+      },
+      {
+        titel: 'Die Reihenfolge der Argumente',
+        text: 'Kleine Kartons fassen 2 Teile, große 5. Der Kartonautomat von oben wird zweimal aufgerufen, einmal für jede Größe. Achte auf die **Reihenfolge**: Das erste Argument landet im ersten Parameter. Geprüft wird mit 7, 10 und 1 Teil.',
+        geruest: 'FUNKTION kartons(teile, proKarton)\n  anzahl <- teile DIV proKarton\n  WENN teile MOD proKarton > 0 DANN\n    anzahl <- anzahl + 1\n  ENDE WENN\n  GIB ZURÜCK anzahl\nENDE FUNKTION\nEINGABE teile\nAUSGABE "Kleine Kartons:", ...\nAUSGABE "Große Kartons:", ...',
+        vorschlaege: [
+          ['kartons(teile, 2)', 'kartons(2, teile)', 'kartons(teile)'],
+          ['kartons(teile, 5)', 'kartons(5, teile)', 'teile DIV 5']
+        ],
+        faelle: [
+          { name: '7 Teile', eingaben: ['7'], aus: 'Kleine Kartons: 4\nGroße Kartons: 2' },
+          { name: '10 Teile', eingaben: ['10'], aus: 'Kleine Kartons: 5\nGroße Kartons: 2' },
+          { name: '1 Teil', eingaben: ['1'], aus: 'Kleine Kartons: 1\nGroße Kartons: 1' }
+        ],
+        loesung: 'FUNKTION kartons(teile, proKarton)\n  anzahl <- teile DIV proKarton\n  WENN teile MOD proKarton > 0 DANN\n    anzahl <- anzahl + 1\n  ENDE WENN\n  GIB ZURÜCK anzahl\nENDE FUNKTION\nEINGABE teile\nAUSGABE "Kleine Kartons:", kartons(teile, 2)\nAUSGABE "Große Kartons:", kartons(teile, 5)',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Kartongroessen {',
+          '    static int kartons(int teile, int proKarton) {',
+          '        int anzahl = teile / proKarton;',
+          '        if (teile % proKarton > 0) {',
+          '            anzahl = anzahl + 1;',
+          '        }',
+          '        return anzahl;',
+          '    }',
+          '',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int teile = sc.nextInt();',
+          '        System.out.println("Kleine Kartons: " + kartons(teile, 2));',
+          '        System.out.println("Große Kartons: " + kartons(teile, 5));',
+          '    }',
+          '}'
+        ],
+        python: [
+          'def kartons(teile, pro_karton):',
+          '    anzahl = teile // pro_karton',
+          '    if teile % pro_karton > 0:',
+          '        anzahl = anzahl + 1',
+          '    return anzahl',
+          '',
+          'teile = int(input())',
+          'print("Kleine Kartons:", kartons(teile, 2))',
+          'print("Große Kartons:", kartons(teile, 5))'
+        ],
+        bild: kartonBild,
+        hud(v, ev) { const sc = ev ? ev.scopes : []; return [['Aufruf', sc.length > 1 ? sc[sc.length - 1].name : '–'], ['teile (global)', wert(sc[0] ? sc[0].vars.teile : undefined)]]; },
+        tipp: 'Lies den Kopf: `kartons(teile, proKarton)`. Was beim Aufruf an erster Stelle steht, wird zu `teile`. Und `teile DIV 5` vergisst die Teile, die keinen vollen Karton füllen.',
+        erklaerung: 'Argumente werden **nach Position** verteilt, nicht nach Namen. `kartons(2, teile)` rechnet „2 Teile, so viele pro Karton, wie Teile da sind“ und liefert fast immer 1. Ohne zweites Argument bricht der Aufruf ab. Und dass die globale Variable auch `teile` heißt, ist kein Problem: Im Automaten gilt der Parameter, draußen die globale Variable.'
+      }
+    ],
+    falle: 'Lokal ist lokal. Nach `a <- kartons(7, 3)` gibt es draußen kein `anzahl`, nur `a`. Und eine Funktion ohne `GIB ZURÜCK` liefert NICHTS, auch wenn sie etwas ausgegeben hat.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Nach `a <- kartons(7, 3)` steht die Zeile `AUSGABE anzahl`. Was passiert? Beim Auswählen zeigt die Bühne die Fächer nach dem Aufruf.',
+      optionen: [
+        { t: 'Der Ablauf bricht ab: `anzahl` hat außerhalb der Funktion keinen Wert', ok: true, warum: '`anzahl` ist eine lokale Variable. Sie existiert nur, solange der Automat läuft. Draußen gibt es nur `a`.' },
+        { t: 'Es wird 3 ausgegeben, der letzte Wert von `anzahl`', warum: 'Der Wert 3 ist mit `GIB ZURÜCK` nach `a` gewandert. Das Zahnrad `anzahl` gibt es danach nicht mehr.' },
+        { t: 'Es wird 0 ausgegeben, weil `anzahl` zurückgesetzt wurde', warum: 'Zurückgesetzt wird nichts: Die Variable verschwindet ganz. Darum gibt es auch keine 0.' },
+        { t: 'Es wird `a` ausgegeben, weil `anzahl` in `a` umbenannt wurde', warum: 'Zurückgegeben wird der **Wert**, nicht die Variable. `a` und `anzahl` sind zwei verschiedene Fächer.' }
+      ],
+      erklaerung: 'Lokale Variablen leben vom Aufruf bis `GIB ZURÜCK`. Was die Funktion nach draußen geben will, muss sie zurückgeben.'
+    }
+  });
+
+  /* ---------- Texte: der Scanner liest Zeichen für Zeichen ---------- */
+  // cfg: text (Variable mit dem Text), titel, faecher [Variablen rechts oben], liste (Variable mit den Stücken)
+  function scannerBild(cfg) {
+    return function (v, ev, i, all, x) {
+      const text = typeof v[cfg.text] === 'string' ? v[cfg.text] : '', neu = ev ? geaendert(v, all, i) : [];
+      let k = -1, durch = false;
+      for (let j = Math.min(i, all.length - 1); j >= 0; j--) {
+        const m = all[j].msg || '';
+        if (/^z = .*\(Element (\d+) von/.test(m)) { k = +/\(Element (\d+) von/.exec(m)[1] - 1; break; }
+        if (/Alle Elemente sind durch/.test(m)) { durch = true; break; }
+      }
+      const zeilen = [text || '""'];
+      if (k >= 0 && !durch) zeilen.push(' '.repeat(k) + '^');
+      const z = {
+        laeuft: 0.2, teile: [], warn: '', ok: '', ablagen: faecher(cfg.faecher, cfg.faecher.map((n, n2) => 700 + n2 * 150), v, neu),
+        stationen: [{ id: 'scan', x: 480, name: 'SCANNER', anzeige: k >= 0 && !durch && typeof v.z === 'string' ? 'z = "' + v.z + '"' : 'BEREIT', led: k >= 0 && !durch ? 'gelb' : 'aus', scan: k >= 0 && !durch ? 1 : 0 }],
+        zettel: { x: 30, y: 160, w: 330, titel: cfg.titel, zeilen, neu: -1 }
+      };
+      const liste = Array.isArray(v[cfg.liste]) ? v[cfg.liste].slice(0, 3) : [];
+      liste.forEach((t, n) => z.teile.push({ id: 'st' + n, typ: 'karton', x: 640 + n * 110, label: '"' + t + '"', index: n, status: typeof v.i === 'number' && v.i === n ? 'scan' : 'ok' }));
+      if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+      endkontrolle(z, ev, x, cfg.gut);
+      if (!z.warn && !z.ok && ev && ev.end && cfg.fertig && !(x && x.fall && x.fall.aus !== undefined)) z.ok = cfg.fertig(v);
+      return z;
+    };
+  }
+  const zerlegeBild = scannerBild({ text: 'zeile', titel: 'ETIKETT', faecher: ['aktuell'], liste: 'teile', fertig: (v) => 'ZERLEGT IN ' + v.teile.length + ' TEILE' });
+  // Vorschau der Challenge: zwei Fächer in der Reihenfolge, die die Antwort behauptet
+  function faecherVorschau(k) {
+    const reihe = k === 1 ? ['Fach 9', 'Fach 10'] : ['Fach 10', 'Fach 9'];
+    const z = { laeuft: 0, teile: reihe.map((t, n) => ({ id: t, typ: 'karton', x: 380 + n * 200, label: '"' + t + '"', index: n })), warn: '', ok: '', ablagen: [], stationen: [] };
+    if (k === 0) z.ok = 'ALS TEXT: "1" KOMMT VOR "9"'; else z.warn = ['', 'SO SORTIERT NUR EINE ZAHL', 'TEXTE LASSEN SICH VERGLEICHEN', 'DIE LÄNGE ENTSCHEIDET HIER NICHT'][k];
+    return z;
+  }
+  SW.szene({
+    welt: 'factory', thema: 'pseudo-texte',
+    titel: 'Das Etikett zerlegen',
+    kurz: 'Auf jedem Karton klebt ein Etikett wie `GPU;8GB;54900`: drei Werte, getrennt durch Semikolons. Der Scanner liest es Zeichen für Zeichen. Normale Zeichen sammelt er, beim Semikolon ist ein Stück fertig und wandert in die Liste.',
+    pseudo: [
+      'ALGORITHMUS EtikettZerlegen',
+      'zeile <- "GPU;8GB;54900"',
+      'teile <- []',
+      'aktuell <- ""',
+      'FÜR JEDES z IN zeile',
+      '  WENN z = ";" DANN',
+      '    ANHÄNGEN(teile, aktuell)',
+      '    aktuell <- ""',
+      '  SONST',
+      '    aktuell <- aktuell + z',
+      '  ENDE WENN',
+      'ENDE FÜR',
+      'ANHÄNGEN(teile, aktuell)',
+      'FÜR JEDES t IN teile',
+      '  AUSGABE t',
+      'ENDE FÜR',
+      'AUSGABE LÄNGE(teile), "Teile"',
+      'ENDE'
+    ].join('\n'),
+    faelle: [
+      { name: 'Grafikkarte' },
+      { name: 'SSD', ersetze: [['"GPU;8GB;54900"', '"SSD;1TB"']] }
+    ],
+    languages: {
+      java: [
+        'import java.util.ArrayList;',
+        '',
+        'public class EtikettZerlegen {  @1',
+        '    public static void main(String[] args) {',
+        '        String zeile = "GPU;8GB;54900";  @2',
+        '        ArrayList<String> teile = new ArrayList<>();  @3',
+        '        String aktuell = "";  @4',
+        '        for (char z : zeile.toCharArray()) {  @5',
+        '            if (z == \';\') {  @6',
+        '                teile.add(aktuell);  @7',
+        '                aktuell = "";  @8',
+        '            } else {  @9',
+        '                aktuell = aktuell + z;  @10',
+        '            }  @11',
+        '        }  @12',
+        '        teile.add(aktuell);  @13',
+        '        for (String t : teile) {  @14',
+        '            System.out.println(t);  @15',
+        '        }  @16',
+        '        System.out.println(teile.size() + " Teile");  @17',
+        '    }',
+        '}  @18'
+      ],
+      python: [
+        'zeile = "GPU;8GB;54900"  @2',
+        'teile = []  @3',
+        'aktuell = ""  @4',
+        'for z in zeile:  @5',
+        '    if z == ";":  @6',
+        '        teile.append(aktuell)  @7',
+        '        aktuell = ""  @8',
+        '    else:  @9',
+        '        aktuell = aktuell + z  @10',
+        'teile.append(aktuell)  @13',
+        'for t in teile:  @14',
+        '    print(t)  @15',
+        'print(len(teile), "Teile")  @17'
+      ]
+    },
+    bild(v, ev, i, all, x) { return x && x.wahl !== undefined ? faecherVorschau(x.wahl) : zerlegeBild.call(this, v, ev, i, all, x); },
+    hud(v) { return [['z', wert(v.z)], ['aktuell', wert(v.aktuell)], ['teile', Array.isArray(v.teile) ? String(v.teile.length) + ' Stück' : '–']]; },
+    metapher: 'Der **Scanner** fährt über das Etikett wie ein Finger über eine Zeile: ein Zeichen nach dem anderen. Was er liest, sammelt er in der Hand (`aktuell`). Kommt ein Semikolon, legt er das Gesammelte in einen Karton (die Liste `teile`) und fängt mit leerer Hand neu an.',
+    beruf: 'Werte, die durch ein festes Zeichen getrennt sind, sind das häufigste Austauschformat: CSV-Exporte, Logzeilen, Barcodes. In Java und Python heißt der fertige Befehl `split`. In der Prüfung baust du ihn selbst, wenn die Aufgabe „ohne Bibliotheksfunktionen“ sagt.',
+    notizen: {
+      1: { bild: 'Der Scanner bekommt sein Programm.' },
+      2: { bild: 'Das Etikett: drei Werte, zwei Semikolons.', beruf: 'Ein Text (**String**) ist eine Folge von Zeichen. Index 0 ist das erste Zeichen.' },
+      3: { bild: 'Eine leere Liste für die fertigen Stücke.' },
+      4: { bild: 'Eine leere Hand: noch kein Zeichen gesammelt.', beruf: '`""` ist der **leere Text**, kein Leerzeichen.' },
+      5: { bild: 'Der Scanner steht auf dem nächsten Zeichen, die Marke zeigt wo.', beruf: '`FÜR JEDES z IN zeile` liefert die Zeichen nacheinander. Java braucht dafür `toCharArray()`, Python geht direkt `for z in zeile`.' },
+      6: { bild: 'Ist es ein Semikolon?', beruf: 'In Java ist `z` ein einzelnes Zeichen (`char`) und wird mit `\';\'` in einfachen Anführungszeichen verglichen.' },
+      7: { bild: 'Ein Stück ist fertig und kommt in einen Karton.' },
+      8: { bild: 'Die Hand ist wieder leer.' },
+      9: { bild: 'Kein Semikolon:' },
+      10: { bild: 'Das Zeichen kommt hinten an das Gesammelte.', beruf: '`+` hängt Texte aneinander. Hinten anfügen hält die Reihenfolge.' },
+      11: { bild: 'Ende der Entscheidung.' },
+      12: { bild: 'Das Etikett ist gelesen.' },
+      13: { bild: 'Das letzte Stück hat kein Semikolon dahinter: Es muss nach der Schleife in die Liste.', beruf: 'Der Klassiker unter den Prüfungsfehlern: Ohne diese Zeile fehlt das letzte Stück.' },
+      14: { bild: 'Jetzt jedes Stück einzeln ausgeben.' },
+      15: { bild: 'Ein Stück pro Zeile.' },
+      16: { bild: 'Alle Stücke ausgegeben.' },
+      17: { bild: 'Drei Werte, zwei Semikolons.', beruf: '`LÄNGE` funktioniert für Listen und Texte: Java `size()` bzw. `length()`, Python `len()`.' },
+      18: { bild: 'Fertig.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Ziffern in der Seriennummer',
+        text: 'Eine Seriennummer wie `SN-4711-AB` wird geprüft: Wie viele Zeichen hat sie, und wie viele davon sind **Ziffern**? Ziffern liegen im Zeichencode direkt hintereinander, von `"0"` bis `"9"`. Ergänze die Bedingung und den Zählschritt. Geprüft wird auch mit `X9`.',
+        geruest: 'nummer <- "SN-4711-AB"\nziffern <- 0\nFÜR JEDES z IN nummer\n  WENN ... DANN\n    ziffern <- ...\n  ENDE WENN\nENDE FÜR\nAUSGABE nummer, LÄNGE(nummer), "Zeichen, davon", ziffern, "Ziffern"',
+        vorschlaege: [
+          ['z >= "0" UND z <= "9"', 'z >= "0" ODER z <= "9"', 'z = "0" UND z = "9"'],
+          ['ziffern + 1', '1', 'z']
+        ],
+        faelle: [
+          { name: 'SN-4711-AB', aus: 'SN-4711-AB 10 Zeichen, davon 4 Ziffern' },
+          { name: 'X9', ersetze: [['"SN-4711-AB"', '"X9"']], aus: 'X9 2 Zeichen, davon 1 Ziffern' }
+        ],
+        loesung: 'nummer <- "SN-4711-AB"\nziffern <- 0\nFÜR JEDES z IN nummer\n  WENN z >= "0" UND z <= "9" DANN\n    ziffern <- ziffern + 1\n  ENDE WENN\nENDE FÜR\nAUSGABE nummer, LÄNGE(nummer), "Zeichen, davon", ziffern, "Ziffern"',
+        java: [
+          'public class Seriennummer {',
+          '    public static void main(String[] args) {',
+          '        String nummer = "SN-4711-AB";',
+          '        int ziffern = 0;',
+          '        for (char z : nummer.toCharArray()) {',
+          '            if (z >= \'0\' && z <= \'9\') {   // fertig: Character.isDigit(z)',
+          '                ziffern = ziffern + 1;',
+          '            }',
+          '        }',
+          '        System.out.println(nummer + " " + nummer.length() + " Zeichen, davon " + ziffern + " Ziffern");',
+          '    }',
+          '}'
+        ],
+        python: [
+          'nummer = "SN-4711-AB"',
+          'ziffern = 0',
+          'for z in nummer:',
+          '    if z >= "0" and z <= "9":   # fertig: z.isdigit()',
+          '        ziffern = ziffern + 1',
+          'print(nummer, len(nummer), "Zeichen, davon", ziffern, "Ziffern")'
+        ],
+        bild: scannerBild({ text: 'nummer', titel: 'SERIENNUMMER', faecher: ['ziffern'], gut: 'ZIFFERN GEZÄHLT' }),
+        hud(v) { return [['z', wert(v.z)], ['ziffern', wert(v.ziffern)]]; },
+        tipp: 'Eine Ziffer liegt **zwischen** `"0"` und `"9"`: Beide Bedingungen müssen gleichzeitig gelten. Und gezählt wird wie immer: bisheriger Stand plus eins.',
+        erklaerung: '`z >= "0" UND z <= "9"` beschreibt einen Bereich im Zeichencode. Mit ODER wäre jedes Zeichen eine Ziffer, denn jedes liegt über "0" oder unter "9". Ein Zeichen kann nicht gleichzeitig "0" und "9" sein, damit zählst du nie etwas. Java vergleicht einzelne Zeichen mit `\'0\'` in einfachen Anführungszeichen.'
+      },
+      {
+        titel: 'Wieder zusammensetzen',
+        text: 'Das Gegenstück zum Zerlegen: Aus den Stücken soll wieder eine Etikettzeile werden. Das Semikolon gehört nur **zwischen** die Werte: drei Werte, zwei Semikolons. Fang mit dem ersten Stück an und setze vor jedes weitere ein Semikolon. Geprüft wird auch mit nur einem Stück.',
+        geruest: 'teile <- ["GPU", "8GB", "54900"]\n...\nFÜR i VON 1 BIS LÄNGE(teile) - 1\n  zeile <- ...\nENDE FÜR\nAUSGABE zeile',
+        vorschlaege: [
+          ['zeile <- teile[0]', 'zeile <- ""', 'zeile <- ";"'],
+          ['zeile + ";" + teile[i]', 'zeile + teile[i] + ";"', 'teile[i] + ";" + zeile']
+        ],
+        faelle: [
+          { name: 'drei Stücke', aus: 'GPU;8GB;54900' },
+          { name: 'ein Stück', ersetze: [['"GPU", "8GB", "54900"', '"SSD"']], aus: 'SSD' }
+        ],
+        loesung: 'teile <- ["GPU", "8GB", "54900"]\nzeile <- teile[0]\nFÜR i VON 1 BIS LÄNGE(teile) - 1\n  zeile <- zeile + ";" + teile[i]\nENDE FÜR\nAUSGABE zeile',
+        java: [
+          'public class Zusammensetzen {',
+          '    public static void main(String[] args) {',
+          '        String[] teile = {"GPU", "8GB", "54900"};',
+          '        String zeile = teile[0];',
+          '        for (int i = 1; i <= teile.length - 1; i++) {',
+          '            zeile = zeile + ";" + teile[i];',
+          '        }',
+          '        System.out.println(zeile);   // fertig: String.join(";", teile)',
+          '    }',
+          '}'
+        ],
+        python: [
+          'teile = ["GPU", "8GB", "54900"]',
+          'zeile = teile[0]',
+          'for i in range(1, len(teile)):',
+          '    zeile = zeile + ";" + teile[i]',
+          'print(zeile)   # fertig: ";".join(teile)'
+        ],
+        bild: scannerBild({ text: 'zeile', titel: 'NEUE ETIKETTZEILE', faecher: [], liste: 'teile', gut: 'ETIKETT WIEDER ZUSAMMENGESETZT' }),
+        hud(v) { return [['i', wert(v.i)], ['zeile', wert(v.zeile)]]; },
+        tipp: 'Das erste Stück bekommt kein Semikolon davor. Darum steht es schon vor der Schleife in `zeile`, und die Schleife beginnt bei Index 1.',
+        erklaerung: 'Start mit `teile[0]`, dann `zeile + ";" + teile[i]` für jedes weitere Stück: Das Semikolon steht immer **vor** dem neuen Stück, nie am Ende. Mit `teile[i] + ";"` entsteht `GPU8GB;54900;`: Das erste Trennzeichen fehlt, und am Ende hängt eins zu viel. Und `teile[i] + ";" + zeile` fügt vorn an und dreht die Reihenfolge um.'
+      }
+    ],
+    falle: 'Beim Zerlegen das letzte Stück vergessen, beim Verbinden ein Trennzeichen zu viel: Beides sind Ränder, und genau dort prüfen Aufgaben. Teste immer auch mit nur einem Stück.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Die Lagerfächer heißen „Fach 9“ und „Fach 10“. Was gibt `AUSGABE "Fach 10" < "Fach 9"` aus? Beim Auswählen zeigt die Bühne, in welcher Reihenfolge die Fächer dann sortiert würden.',
+      optionen: [
+        { t: 'WAHR', ok: true, warum: 'Texte werden Zeichen für Zeichen verglichen. „Fach “ ist gleich, dann entscheidet "1" gegen "9", und "1" hat den kleineren Zeichencode.' },
+        { t: 'FALSCH', warum: 'So wäre es bei Zahlen: 10 ist größer als 9. Hier stehen aber Texte, und die werden Zeichen für Zeichen verglichen.' },
+        { t: 'Ein Fehler, Texte kann man nicht vergleichen', warum: 'Texte lassen sich vergleichen, nach dem Zeichencode. Darum kann man Namen alphabetisch sortieren.' },
+        { t: 'WAHR, weil „Fach 10“ länger ist', warum: 'Das Ergebnis stimmt, die Begründung nicht. Die Länge zählt erst, wenn alle Zeichen davor gleich sind.' }
+      ],
+      erklaerung: 'Wer Fächer, Postleitzahlen oder Artikelnummern als Text sortiert, bekommt 1, 10, 2, 20, 3. Zahlen, nach denen sortiert wird, gehören als Zahl gespeichert.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

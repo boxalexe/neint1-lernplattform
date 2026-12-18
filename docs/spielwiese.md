@@ -164,6 +164,8 @@ Python kein Mal, abwärts nur mit `ABWÄRTS` oder `SCHRITT -1`. Ereignisse trage
   `x` und `hoch`, sein Etikett steht mit `labelSeite` daneben (über dem Teil läge es unter dem Greiferkopf). `paletten` sind Stapelplätze
   auf dem Band, `SW.fabrikHoehe` liefert die Höhe je Teiltyp zum Stapeln. Regel: Die Stange des Arms darf nie über einer Station stehen,
   darum greift er links oder rechts davon. Szenen mit Greifarm legen das Banner mit `bannerY: 44` über die Schiene.
+- Fabrik-Indexmarken (`[0]`, `[1]` …) stehen auf einer hellen Plakette, weil die Bandbeine bei x 70/300/520/740/900 sonst die Schrift
+  verschlucken. Lokale Variablen einer Funktion zeigen die Szenen als Fächer, die nur während des Aufrufs stehen.
 - Küstenflug: Hindernis `typ: 'ufo'` schwebt mittig im gesperrten Höhenbereich `von`…`bis`, `label` steht darüber.
 - `css/spielwiese.css`
 - Stage, Welten, Szenen und CSS lädt `app.js` erst, wenn die Spielwiese geöffnet wird.

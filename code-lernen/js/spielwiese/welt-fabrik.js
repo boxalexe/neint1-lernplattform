@@ -132,7 +132,12 @@
       ctx.strokeStyle = '#13202c'; ctx.lineWidth = 1; ctx.strokeRect(-w / 2, -58, w, 20);
       text(ctx, p.label, 0, -43, '#13202c', 13, '600', true);
     }
-    if (p.index !== undefined && p.index !== null) text(ctx, '[' + p.index + ']', 0, 36, '#2b6fd6', 14, '700', true);
+    if (p.index !== undefined && p.index !== null) {
+      // helle Plakette, damit Bandbeine und Laufpfeile die Marke nicht schlucken
+      const s = '[' + p.index + ']'; ctx.font = '700 14px ' + MONO; const w = ctx.measureText(s).width + 8;
+      ctx.fillStyle = 'rgba(238,243,248,.92)'; ctx.fillRect(-w / 2, 24, w, 17);
+      text(ctx, s, 0, 37, '#2b6fd6', 14, '700', true);
+    }
     ctx.restore();
   }
   // Palette: Holz auf dem Band, Name darunter auf dem Hallenboden
