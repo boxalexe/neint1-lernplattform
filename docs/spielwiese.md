@@ -197,6 +197,9 @@ Python kein Mal, abwärts nur mit `ABWÄRTS` oder `SCHRITT -1`. Ereignisse trage
 node tools/code-lernen/spielwiese-check.js   # JAVAC, JAVA, PYTHON setzen
 ```
 
+Werkzeuge zum Bauen und Prüfen (Vorschlagskombinationen, Bildbögen, Klick-Durchlauf) liegen in `tools/code-lernen/spielwiese/`,
+Stand und Arbeitsablauf in [spielwiese-uebergabe.md](spielwiese-uebergabe.md).
+
 Führt jede Szene aus (Pseudocode endet ohne Fehler, Endmarken zeigen auf echte Zeilen), prüft jede Challenge (Lösung besteht, jede falsche
 Auswahl fällt durch), übersetzt Java, führt Java und Python aus und vergleicht die Ausgabe mit dem Pseudocode.
 Aufgaben: Gerüst fällt durch, Lösung besteht jeden Fall und lässt sich aus Gerüst und Vorschlägen bauen (je Lücke aus ihrer eigenen
