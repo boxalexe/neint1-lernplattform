@@ -857,4 +857,295 @@
       erklaerung: 'Schleife = Rückweg zu einer Zusammenführung. Ohne Pfeil zurück gibt es keine Wiederholung, egal wie viele Rauten oder Balken im Bild stehen.'
     }
   });
+
+  /* =====================================================================================================
+   * IT-Fabrik · Wie ein Computer arbeitet: Der Steuerrechner am Leitstand führt den Code Befehl für Befehl aus.
+   * Die Tafel zeigt RAM (Programmzeile und Datenzellen mit Bits), CPU (Steuerwerk mit vereinfachtem Assembler, ALU,
+   * Register), Ausgabe und SSD. Der Assembler wird aus der Zeile abgeleitet, die gerade wirklich läuft.
+   * ===================================================================================================== */
+  const RE_PSEUDO = [
+    'preis <- 1999',
+    'menge <- 2',
+    'summe <- preis * menge',
+    'WENN summe < 5000 DANN',
+    '  summe <- summe + 495',
+    'ENDE WENN',
+    'AUSGABE "Endbetrag:", summe, "Cent"'
+  ];
+  const RE_JAVA = (name) => [
+    'public class ' + name + ' {',
+    '    public static void main(String[] args) {',
+    '        int preis = 1999;  @1',
+    '        int menge = 2;  @2',
+    '        int summe = preis * menge;  @3',
+    '        if (summe < 5000) {  @4',
+    '            summe = summe + 495;  @5',
+    '        }  @6',
+    '        System.out.println("Endbetrag: " + summe + " Cent");  @7',
+    '    }',
+    '}'
+  ];
+  const RE_PY = [
+    'preis = 1999  @1',
+    'menge = 2  @2',
+    'summe = preis * menge  @3',
+    'if summe < 5000:  @4',
+    '    summe = summe + 495  @5',
+    'print("Endbetrag:", summe, "Cent")  @7'
+  ];
+  const BIT_PSEUDO = [
+    'bits <- [0, 0, 1, 0, 0, 0, 1, 1]',
+    'wert <- 0',
+    'FÜR JEDES b IN bits',
+    '  wert <- wert * 2 + b',
+    'ENDE FÜR',
+    'AUSGABE "Menge:", wert'
+  ];
+  const BIT_JAVA = [
+    'public class Bits {',
+    '    public static void main(String[] args) {',
+    '        int[] bits = {0, 0, 1, 0, 0, 0, 1, 1};',
+    '        int wert = 0;',
+    '        for (int b : bits) {',
+    '            wert = wert * 2 + b;',
+    '        }',
+    '        System.out.println("Menge: " + wert);',
+    '    }',
+    '}'
+  ];
+  const BIT_PY = [
+    'bits = [0, 0, 1, 0, 0, 0, 1, 1]',
+    'wert = 0',
+    'for b in bits:',
+    '    wert = wert * 2 + b',
+    'print("Menge:", wert)'
+  ];
+  const BIN_PSEUDO = [
+    'menge <- 35',
+    'bits <- ""',
+    'SOLANGE menge > 0',
+    '  bits <- TEXT(menge MOD 2) + bits',
+    '  menge <- menge DIV 2',
+    'ENDE SOLANGE',
+    'AUSGABE "Binär:", bits'
+  ];
+  const BIN_JAVA = [
+    'public class Binaer {',
+    '    public static void main(String[] args) {',
+    '        int menge = 35;',
+    '        String bits = "";',
+    '        while (menge > 0) {',
+    '            bits = (menge % 2) + bits;',
+    '            menge = menge / 2;',
+    '        }',
+    '        System.out.println("Binär: " + bits);',
+    '    }',
+    '}'
+  ];
+  const BIN_PY = [
+    'menge = 35',
+    'bits = ""',
+    'while menge > 0:',
+    '    bits = str(menge % 2) + bits',
+    '    menge = menge // 2',
+    'print("Binär:", bits)'
+  ];
+  const RE_OPC = { '+': 'ADD', '-': 'SUB', '*': 'MUL', '/': 'DIV', DIV: 'IDIV', MOD: 'MOD' };
+  const RE_JINV = { '<': 'JGE', '<=': 'JG', '>': 'JLE', '>=': 'JL', '=': 'JNE', '<>': 'JE', '≠': 'JE' };
+  const reOpd = (t) => (/^[A-Za-z_]\w*$/.test(t) ? '[' + t + ']' : t);
+  // Vereinfachter Assembler zur Zeile, die gerade läuft: einfache Rechnungen Befehl für Befehl, alles andere als ein Block
+  function reAsm(code, quelle, elem) {
+    const c = code.trim(); let m;
+    if ((m = /^(\w+)\s*<-\s*(.+)$/.exec(c))) {
+      const ziel = m[1], ex = m[2].trim();
+      if (/^(-?\d+(\.\d+)?|"[^"]*"|\[.*\])$/.test(ex)) return ['MOV [' + ziel + '], ' + ex];
+      const tk = ex.split(/\s*(\+|-|\*|\/|\bDIV\b|\bMOD\b)\s*/);
+      const einfach = tk.length >= 3 && tk.every((t, k) => (k % 2 ? RE_OPC[t] : /^(\w+|\d+(\.\d+)?)$/.test(t)));
+      let strich = false, ok = einfach;
+      for (let k = 1; ok && k < tk.length; k += 2) { if (tk[k] === '+' || tk[k] === '-') strich = true; else if (strich) ok = false; }
+      if (!ok) return ['CALC R1, ' + ex, 'STORE [' + ziel + '], R1'];
+      const zl = ['LOAD R1, ' + reOpd(tk[0])];
+      for (let k = 1; k < tk.length; k += 2) zl.push(RE_OPC[tk[k]] + ' R1, ' + reOpd(tk[k + 1]));
+      return zl.concat(['STORE [' + ziel + '], R1']);
+    }
+    const sprung = (bed, ziel) => {
+      const v = /^(\w+)\s*(<=|>=|<>|≠|<|>|=)\s*(\w+)$/.exec(bed.trim());
+      return v ? ['CMP ' + reOpd(v[1]) + ', ' + reOpd(v[3]), RE_JINV[v[2]] + ' ' + ziel] : ['TEST ' + bed, 'JZ ' + ziel];
+    };
+    if ((m = /^WENN\s+(.+)\s+DANN$/.exec(c))) return sprung(m[1], (quelle || []).some((l) => l.trim() === 'SONST') ? 'sonst' : 'ende_wenn');
+    if ((m = /^SOLANGE\s+(.+)$/.exec(c))) return sprung(m[1], 'ende_solange');
+    if ((m = /^FÜR JEDES\s+(\w+)\s+IN\s+(\w+)$/.exec(c))) return elem ? ['LOAD [' + m[1] + '], [' + m[2] + ' + ' + (elem - 1) + ']'] : ['JMP ende_für'];
+    if (c === 'ENDE SOLANGE') return ['JMP solange'];
+    if (c === 'ENDE FÜR') return ['JMP für'];
+    if ((m = /^AUSGABE\s+(.+)$/.exec(c))) return ['OUT ' + m[1]];
+    return [c];
+  }
+  const reVars = (e) => Object.assign({}, ...((e && e.scopes) || []).map((s) => s.vars || {}));
+  const reBin = (w) => {
+    if (typeof w === 'number' && Number.isInteger(w) && w >= 0 && w < 65536) {
+      const b = w.toString(2).padStart(w < 256 ? 8 : 16, '0');
+      return b.length > 8 ? b.slice(0, 8) + ' ' + b.slice(8) : b;
+    }
+    if (Array.isArray(w)) return w.length + ' Zellen, je eine Zahl';
+    if (typeof w === 'string') return 'Text, ' + w.length + ' Zeichen';
+    return '';
+  };
+  const reEinsetzen = (ex, werte) => ex.replace(/"[^"]*"|\b[A-Za-z_]\w*\b/g, (t) => (t[0] !== '"' && Object.prototype.hasOwnProperty.call(werte, t) ? fmt(werte[t]) : t));
+  function reBasis() {
+    const knoten = [
+      { id: 'ram', art: 'system', x: 0, y: 0, w: 290, h: 228, gr: 12, text: 'RAM · Arbeitsspeicher' },
+      { id: 'prog', art: 'box', x: 10, y: 26, w: 270, h: 38, gr: 11, text: 'Programm' },
+      { id: 'cpu', art: 'system', x: 310, y: 0, w: 370, h: 228, gr: 12, text: 'CPU · Prozessor' },
+      { id: 'stw', art: 'box', x: 320, y: 26, w: 350, h: 84, gr: 11, text: 'Steuerwerk' },
+      { id: 'alu', art: 'box', x: 320, y: 116, w: 170, h: 62, gr: 11, text: 'ALU' },
+      { id: 'reg', art: 'box', x: 500, y: 116, w: 170, h: 62, gr: 11, text: 'Register' },
+      { id: 'takt', art: 'text', x: 320, y: 184, w: 350, h: 40, gr: 11, farbe: 'leise', text: 'Befehlszyklus: 1 Holen (aus dem RAM)\n2 Dekodieren (Steuerwerk)  3 Ausführen (ALU)' },
+      { id: 'ausg', art: 'io', x: 700, y: 4, w: 196, h: 38, gr: 12, text: 'Ausgabe · Bildschirm' },
+      { id: 'ssd', art: 'system', x: 700, y: 124, w: 196, h: 104, gr: 12, text: 'SSD · Massenspeicher' },
+      { id: 'kat', art: 'box', x: 712, y: 152, w: 172, h: 40, gr: 11, text: 'Artikelkatalog\nBestellungen' },
+      { id: 'dauer', art: 'text', x: 712, y: 196, w: 172, h: 28, gr: 11, farbe: 'leise', text: 'bleibt ohne Strom' }
+    ];
+    const kanten = [
+      { id: 'kh', von: 'prog', nach: 'stw', art: 'pfeil', punkte: [[300, 45], [300, 58]] },
+      { id: 'ko', von: 'stw', nach: 'ausg', art: 'pfeil', punkte: [[688, 40], [688, 23]] }
+    ];
+    return { id: 'tafel', x: 16, y: 30, w: 928, h: 258, titel: 'LEITSTAND · STEUERRECHNER', knoten, kanten };
+  }
+  function reBild(v, ev, i, all, x, gut, code, teileVon) {
+    const t = reBasis(), k = (id) => t.knoten.find((n) => n.id === id);
+    const n = ev ? ev.line + 1 : 0, src = ev && !ev.end ? zeile(x, n, (code[n - 1] || '').trim()) : '';
+    const quelle = (x && x.quelle) || code, prev = i > 0 && all ? reVars(all[i - 1]) : {};
+    const em = ev && /Element (\d+) von (\d+)/.exec(ev.msg || ''), elem = em ? Number(em[1]) : 0;
+    const vars = v || {}, namen = Object.keys(vars).slice(0, 3);
+    namen.forEach((name, j) => t.knoten.push({ id: 'c_' + name, art: 'box', x: 10, y: 72 + j * 42, w: 270, h: 38, gr: 11,
+      text: name + ' = ' + fmt(vars[name]) + (reBin(vars[name]) ? '\n' + reBin(vars[name]) : '') }));
+    if (src) {
+      const asm = reAsm(src, quelle, elem), wahr = /Ergebnis: (WAHR|FALSCH)/.exec(ev.msg || '');
+      k('prog').text = 'Programm · Zeile ' + n + '\n' + src; k('prog').hl = 1; t.kanten[0].hl = 1;
+      k('stw').text = 'Steuerwerk · Befehl (vereinfacht)\n' + asm.slice(0, 4).join('\n'); k('stw').hl = 1;
+      const zuw = /^(\w+)\s*<-\s*(.+)$/.exec(src), bed = /^(?:WENN|SOLANGE)\s+(.+?)(?:\s+DANN)?$/.exec(src);
+      if (zuw && !ev.error) {
+        const lit = /^(-?\d+(\.\d+)?|"[^"]*"|\[.*\])$/.test(zuw[2].trim());
+        k('alu').text = 'ALU\n' + (lit ? 'nichts zu rechnen' : reEinsetzen(zuw[2].trim(), prev) + '\n= ' + fmt(vars[zuw[1]]));
+        if (!lit) { k('alu').hl = 1; k('reg').text = 'Register R1\n' + fmt(vars[zuw[1]]); k('reg').hl = 1; }
+      } else if (bed && wahr) {
+        k('alu').text = 'ALU · Vergleich\n' + reEinsetzen(bed[1], prev) + '\n→ ' + wahr[1]; k('alu').hl = 1;
+        k('reg').text = 'Register\nErgebnis ' + wahr[1]; k('reg').hl = 1;
+      } else if (em) {
+        k('alu').text = 'ALU\nElement ' + em[1] + ' von ' + em[2];
+      } else if (/^FÜR JEDES/.test(src)) k('alu').text = 'ALU\nkein Element mehr';
+      if (/^AUSGABE\b/.test(src)) { k('ausg').hl = 1; t.kanten[1].hl = 1; }
+      namen.forEach((name) => { if (new RegExp('\\b' + name + '\\b').test(src)) k('c_' + name).hl = 1; });
+    } else if (ev && ev.end) k('prog').text = 'Programm\nzu Ende';
+    t.knoten.push(Object.assign(ausNotiz(ev, { x: 700, y: 52, w: 196, h: 62 }, 3), { gr: 11 }));
+    const z = { teile: teileVon(vars, ev, n, all, i), stationen: [], ablagen: [], laeuft: 0, bannerY: 470, warn: '', ok: '', tafel: t };
+    if (x && x.versuch) ende(z, ev, x, gut);
+    return z;
+  }
+  const reTeileShop = (v, ev) => {
+    const m = typeof v.menge === 'number' ? Math.max(0, Math.min(5, v.menge)) : 0;
+    return Array.from({ length: m }, (_, k) => ({ id: 'w' + k, typ: 'gpu', x: 360 + k * 160, label: euro(v.preis), status: typeof v.summe === 'number' ? 'ok' : undefined }));
+  };
+  // Bits auf dem Band: verarbeitete grün, das gerade geholte im Lichtvorhang
+  const reTeileBits = (v, ev, n, all, i) => {
+    const l = Array.isArray(v.bits) ? v.bits.slice(0, 8) : [];
+    let e = 0;
+    for (let k = 0; all && k <= i && k < all.length; k++) { const m = /Element (\d+) von/.exec(all[k].msg || ''); if (m) e = Number(m[1]); }
+    const cur = ev && !ev.end && /Element (\d+) von/.test(ev.msg || ''), fertig = cur ? e - 1 : e;
+    return l.map((b, k) => ({ id: 'b' + k, typ: 'ram', x: 150 + k * 92, label: String(b), status: cur && k === e - 1 ? 'scan' : k < fertig ? 'ok' : undefined }));
+  };
+  const reTeileBin = (v, ev, n) => {
+    const s = typeof v.bits === 'string' ? v.bits.slice(-8) : '';
+    return s.split('').map((c, k) => ({ id: 'q' + (s.length - 1 - k), typ: 'ram', x: 790 - (s.length - 1 - k) * 92, label: c, status: k === 0 && n === 4 ? 'scan' : 'ok' }));
+  };
+  // Challenge: was die Antwort über RAM und SSD nach einem Stromausfall behauptet
+  function reVorschau(w) {
+    const t = reBasis(), k = (id) => t.knoten.find((n) => n.id === id);
+    const [ram, ssd] = [['leer', 'erhalten'], ['erhalten', 'leer'], ['erhalten', 'erhalten'], ['leer', 'leer']][w];
+    k('ram').hl = 0.35; k('ssd').hl = 0.35; k('takt').text = '';
+    k('prog').text = 'Laut Antwort nach Stromausfall:\nWarenkorb ' + ram; k('prog').hl = 1;
+    k('kat').text = 'Laut Antwort:\nKatalog ' + ssd; k('kat').hl = 1; k('dauer').text = '';
+    return { teile: [], stationen: [], ablagen: [], laeuft: 0, bannerY: 470, warn: '', ok: '', tafel: t };
+  }
+  SW.szene({
+    welt: 'factory', thema: 'pss-rechner',
+    titel: 'Der Steuerrechner am Leitstand',
+    kurz: 'Am Leitstand hängt der Plan des **Steuerrechners**. Die CPU arbeitet jede Zeile im **Befehlszyklus** ab: **holen** aus dem RAM, im Steuerwerk **dekodieren**, in der ALU **ausführen**. Die Tafel zeigt zu jeder Zeile die einfachen Maschinenbefehle (Assembler) und die Bits in den Speicherzellen. Auf dem Band liegt die Bestellung.',
+    pseudo: RE_PSEUDO.join('\n'),
+    faelle: [
+      { name: 'Zwei Grafikkarten zu 19,99 €' },
+      { name: 'Genau 50 €', ersetze: [['1999', '2500']] },
+      { name: 'Zwei zu 9,99 €', ersetze: [['1999', '999']] }
+    ],
+    languages: { java: RE_JAVA('Steuerrechner'), python: RE_PY },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return reVorschau(x.wahl);
+      return reBild(v, ev, i, all, x, null, RE_PSEUDO, reTeileShop);
+    },
+    hud(v) { return [['preis', fmt(v && v.preis)], ['menge', fmt(v && v.menge)], ['summe', fmt(v && v.summe)]]; },
+    metapher: 'Die CPU ist der **Schichtleiter am Leitstand**: Er holt den nächsten Auftragszettel aus dem Ablagefach (RAM), liest, was zu tun ist (Steuerwerk), und lässt die Rechenmaschine rechnen (ALU). Das Ergebnis hält er kurz in der Hand (Register), dann legt er es zurück ins Fach. Was Feierabend überdauern soll, kommt in den Archivschrank: die SSD.',
+    beruf: 'Für die Prüfung zählen drei Dinge: die Reihenfolge **Holen, Dekodieren, Ausführen**, dass der RAM **flüchtig** ist und die SSD nicht, und dass eine Zeile Hochsprache zu mehreren Maschinenbefehlen wird. Den Assembler musst du nicht schreiben können, aber erkennen, dass `summe <- preis * menge` drei Befehle sind: laden, rechnen, speichern.',
+    notizen: {
+      1: { bild: '1999 Cent liegen im RAM als Bits: 00000111 11001111.', beruf: 'Der Datentyp sagt, wie die Bits gelesen werden. Als ganze Zahl sind diese 16 Bit 1999.' },
+      2: { bild: 'Die Menge 2 passt in ein Byte: 00000010.' },
+      3: { bild: 'Eine Zeile, drei Maschinenbefehle: laden, multiplizieren, speichern.', beruf: 'Ein Compiler übersetzt so eine Zeile vorher in Maschinencode, ein Interpreter beim Ausführen.' },
+      4: { bild: 'Vergleichen und springen: Ist die Bedingung falsch, springt die CPU hinter ENDE WENN.' },
+      5: { bild: '4,95 € Versand unter 50 €.' },
+      7: { bild: 'OUT schickt den Wert an die Ausgabe, hier den Bildschirm.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Bits zu einer Zahl',
+        text: 'Im RAM steht der Lagerbestand als ein Byte: acht Bits, das höchste zuerst. Lies die Bits von links nach rechts wie die CPU: Mit jedem Bit verdoppelt sich der bisherige Wert, dann kommt das Bit dazu.',
+        geruest: ['bits <- [0, 0, 1, 0, 0, 0, 1, 1]', 'wert <- ...', 'FÜR JEDES b IN bits', '  wert <- ...', 'ENDE FÜR', 'AUSGABE "Menge:", wert'].join('\n'),
+        vorschlaege: [
+          ['0', '1', 'b'],
+          ['wert * 2 + b', 'wert + b', 'wert * 2']
+        ],
+        faelle: [
+          { name: '00100011', aus: 'Menge: 35' },
+          { name: '00000101', ersetze: [['0, 0, 1, 0, 0, 0, 1, 1', '0, 0, 0, 0, 0, 1, 0, 1']], aus: 'Menge: 5' },
+          { name: '11111111', ersetze: [['0, 0, 1, 0, 0, 0, 1, 1', '1, 1, 1, 1, 1, 1, 1, 1']], aus: 'Menge: 255' }
+        ],
+        loesung: BIT_PSEUDO.join('\n'),
+        java: BIT_JAVA, python: BIT_PY,
+        bild(v, ev, i, all, x) { return reBild(v, ev, i, all, x, 'BYTE RICHTIG GELESEN', BIT_PSEUDO, reTeileBits); },
+        hud(v) { return [['b', fmt(v && v.b)], ['wert', fmt(v && v.wert)]]; },
+        tipp: 'Vor dem ersten Bit ist noch nichts gezählt. Jede Stelle weiter links ist doppelt so viel wert wie die rechts daneben.',
+        erklaerung: '`wert <- 0` startet ohne gezählte Bits. Mit `1` steckt eine Eins zu viel vorn, die sich achtmal verdoppelt (256 zu viel). `b` gibt es vor der Schleife noch nicht. `wert * 2 + b` schiebt den bisherigen Wert eine Stelle nach links und hängt das Bit an. `wert + b` zählt nur die Einsen, `wert * 2` vergisst die Bits ganz.'
+      },
+      {
+        titel: 'Eine Zahl zu Bits',
+        text: 'Umgekehrt: Der Lagerbestand 35 soll als Bits gespeichert werden. Der Rest beim Teilen durch 2 ist das letzte Bit, dann wird die Zahl halbiert. Das neue Bit kommt jeweils vor die bisherigen.',
+        geruest: ['menge <- 35', 'bits <- ""', 'SOLANGE menge > 0', '  bits <- ...', '  menge <- ...', 'ENDE SOLANGE', 'AUSGABE "Binär:", bits'].join('\n'),
+        vorschlaege: [
+          ['TEXT(menge MOD 2) + bits', 'bits + TEXT(menge MOD 2)', 'TEXT(menge DIV 2) + bits'],
+          ['menge DIV 2', 'menge / 2', 'menge - 2']
+        ],
+        faelle: [
+          { name: '35', aus: 'Binär: 100011' },
+          { name: '5', ersetze: [['35', '5']], aus: 'Binär: 101' },
+          { name: '255', ersetze: [['35', '255']], aus: 'Binär: 11111111' }
+        ],
+        loesung: BIN_PSEUDO.join('\n'),
+        java: BIN_JAVA, python: BIN_PY,
+        bild(v, ev, i, all, x) { return reBild(v, ev, i, all, x, 'ZAHL ALS BITS GESPEICHERT', BIN_PSEUDO, reTeileBin); },
+        hud(v) { return [['menge', fmt(v && v.menge)], ['bits', fmt(v && v.bits)]]; },
+        tipp: '`MOD` liefert den Rest, `DIV` teilt ganzzahlig. Das zuerst berechnete Bit ist das ganz rechts.',
+        erklaerung: '`TEXT(menge MOD 2) + bits` setzt den Rest vor die bisherigen Bits. Hinten angehängt stehen die Bits verkehrt herum (35 wird zu 110001), und `menge DIV 2` als Bit ergibt keine Nullen und Einsen. `menge DIV 2` halbiert ganzzahlig, bis 0 erreicht ist. `menge / 2` liefert Kommazahlen, die nie genau 0 werden, und `menge - 2` zieht nur ab, statt zu halbieren.'
+      }
+    ],
+    falle: 'Der RAM ist schnell, aber **flüchtig**: Nach dem Ausschalten ist er leer. Was bleiben soll (Katalog, Bestellungen), muss auf die SSD. Und: Eine Zeile Hochsprache ist für die CPU fast nie ein einzelner Befehl.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Mitten in einer Bestellung fällt in der Fabrik der Strom aus. Was ist nach dem Neustart noch da? Beim Auswählen zeigt die Tafel, was die Antwort behauptet.',
+      optionen: [
+        { t: 'Der Artikelkatalog auf der SSD, der Warenkorb im RAM ist weg', ok: true, warum: 'Der RAM ist flüchtig und verliert ohne Strom alles. Die SSD speichert dauerhaft.' },
+        { t: 'Der Warenkorb im RAM, die SSD wird beim Ausschalten geleert', warum: 'Genau umgekehrt: Die SSD behält ihre Daten, der RAM nicht.' },
+        { t: 'Beides, RAM und SSD behalten ihre Daten', warum: 'Der RAM braucht Strom, um seine Bits zu halten. Ohne Strom ist er leer.' },
+        { t: 'Nichts, auch die SSD verliert ohne Strom alles', warum: 'Dafür gibt es Massenspeicher: Sie halten die Daten auch ohne Strom.' }
+      ],
+      erklaerung: 'RAM: schnell, flüchtig, für das laufende Programm. SSD: langsamer, dauerhaft, für Katalog und Bestellungen. Darum speichert ein Shop eine Bestellung sofort in der Datenbank auf dem Massenspeicher.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
