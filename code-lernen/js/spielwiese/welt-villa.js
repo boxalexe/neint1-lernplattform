@@ -5,7 +5,7 @@
  * Zustand:
  *   bauplan { sichtbar 0..1, name, attribute: [...], methoden: [...], hl (Zeile im Kasten, -1 = keine), static: [...] }
  *   villen [{ id, x, s (Größe), name, typ: 'villa' | 'strandhaus' | 'penthouse', farbe, schild: [Zeilen], zimmer (Fenster mit Licht),
- *            raeume: [{ id, name }], abriss 0..1, blase (Sprechblase), hl 0..1, zeiger: [Variablennamen, die auf diese Villa zeigen] }]
+ *            raeume: [{ id, name, hl, leer }], abriss 0..1, blase (Sprechblase), hl 0..1, zeiger: [Variablennamen, die auf diese Villa zeigen] }]
  *   besitzer [{ id, x, name, hl, weg 0..1 }], linien [{ id, von, nach, art: 'assoz' | 'kompo' | 'aggr', text, mvon, mnach, bogen (px nach oben) }]
  *   lose [{ id, x, y, name }] (Zimmer ohne Villa), zaehler { text } (Neonschild für {static}), warn, ok
  *   karten [{ id, x, y, w, titel, zeilen: [...], hl (Zeile, -1 = keine), fuss, kopf, farbe }]: Notizzettel auf dunkler Platte,
@@ -193,12 +193,14 @@
     ctx.beginPath(); ctx.moveTo(x - 6, y - 4); ctx.lineTo(x + 6, y - 4); ctx.lineTo(x, y + 6); ctx.fill();
     text(ctx, t, bx + 10, y - 12, '#1a0b33', 13, '600');
   }
-  function raum(ctx, x, y, name, a) {
+  // hl: gelb hervorgehoben (z. B. das Zimmer, das die Schleife gerade liest), leer: gestrichelt, ein Platz, den es nicht gibt
+  function raum(ctx, x, y, name, a, hl, leer) {
     ctx.save(); ctx.globalAlpha = a;
     ctx.font = '500 12px ' + MONO; const w = ctx.measureText(name).width + 16;
-    ctx.fillStyle = 'rgba(25,195,214,.18)'; ctx.fillRect(x, y, w, 24);
-    neon(ctx, '#3df0ff', 1.4, () => ctx.strokeRect(x, y, w, 24));
-    text(ctx, name, x + 8, y + 16, '#bff8ff', 12, '500');
+    if (leer) { ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.4; ctx.strokeRect(x, y, w, 24); ctx.setLineDash([]); text(ctx, name, x + 8, y + 16, '#ffffff', 12, '500'); ctx.restore(); return w; }
+    ctx.fillStyle = hl ? 'rgba(255,230,107,.3)' : 'rgba(25,195,214,.18)'; ctx.fillRect(x, y, w, 24);
+    neon(ctx, hl ? '#ffe66b' : '#3df0ff', 1.4, () => ctx.strokeRect(x, y, w, 24));
+    text(ctx, name, x + 8, y + 16, hl ? '#ffe66b' : '#bff8ff', 12, hl ? '700' : '500');
     ctx.restore();
     return w;
   }
@@ -291,7 +293,7 @@
       // Zimmer als Teile rechts oben an der Villa
       (v.raeume || []).forEach((r, k) => {
         const rx = v.x + 92 * (v.s || 1) + 8, ry = BODEN - 150 * (v.s || 1) + k * 30, ra = alpha(r) * alpha(v) * (1 - (v.abriss || 0));
-        raum(ctx, rx, ry, r.name, ra);
+        raum(ctx, rx, ry, r.name, ra, r.hl, r.leer);
         ziele[r.id] = { x: rx, y: ry + 12, a: ra };
       });
     }

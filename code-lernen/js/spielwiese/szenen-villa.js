@@ -973,4 +973,262 @@
       erklaerung: 'Ein Aufruf steht für seinen Rückgabewert. Rechne jeden Aufruf einzeln aus, mit seinen eigenen Argumenten, und setze das Ergebnis an seine Stelle.'
     }
   });
+
+  /* ---------- Von Pseudocode zu Java und Python: die Zimmerliste ----------
+   * Eine Villa, ihre Zimmer als Liste mit Index. Ein Zettel rechts zeigt die aktuelle Zeile in Java und Python. */
+  const UEB = {
+    1: ['public class Zimmerliste {', 'keine Klasse nötig'],
+    2: ['new ArrayList<>(List.of(…))', '["Salon", …]'],
+    3: ['zimmer.get(0)', 'zimmer[0]'],
+    4: ['zimmer.get(zimmer.size() - 1)', 'zimmer[len(zimmer) - 1]'],
+    5: ['zimmer.add("Dachterrasse");', 'zimmer.append("Dachterrasse")'],
+    6: ['int nummer = 1;', 'nummer = 1'],
+    7: ['for (String z : zimmer) {', 'for z in zimmer:'],
+    8: ['println(nummer + " " + z);', 'print(nummer, z)'],
+    9: ['nummer = nummer + 1;', 'nummer = nummer + 1'],
+    10: ['}', 'Ende der Einrückung'],
+    11: ['zimmer.size() + " Zimmer"', 'len(zimmer), "Zimmer"'],
+    12: ['}', '–']
+  };
+  // Villa links, Zimmer als Liste daneben; hl = Index, der gerade gelesen wird, leer = Platz hinter dem Ende
+  function listenVilla(liste, hl, opt) {
+    const o = opt || {};
+    const raeume = (liste || []).map((n, k) => ({ id: 'z' + n, name: '[' + k + '] ' + n, hl: k === hl }));
+    if (o.leer !== undefined) raeume.push({ id: 'leer', name: '[' + o.leer + '] gibt es nicht', leer: true });
+    return { id: 'v', x: 290, s: 0.85, name: 'Ocean Drive 1', farbe: '#ff3df0', zimmer: Math.min(8, raeume.length * 2), schild: o.schild || [], blase: o.blase || '', raeume };
+  }
+  const LETZTES = [{ hl: 4, blase: 'Dachterrasse' }, { leer: 5, blase: 'IndexError' }, { hl: 0, blase: 'Salon' }, { blase: 'AttributeError' }];
+  const LETZTES_ZEILE = ['print(zimmer[-1])', 'print(zimmer[len(zimmer)])', 'print(zimmer[0])', 'print(zimmer.get(len(zimmer) - 1))'];
+  const FUENF = ['Salon', 'Küche', 'Pool-Lounge', 'Gästezimmer', 'Dachterrasse'];
+  SW.szene({
+    welt: 'villa', thema: 'pseudo-sprachen',
+    titel: 'Die Zimmerliste in drei Sprachen',
+    kurz: 'Die Villa führt ihre Zimmer als **Liste**: Index, Länge, Anhängen und ein Rundgang mit `FÜR JEDES`. Der Zettel rechts übersetzt jede Zeile nach Java und Python. Java nimmt für wachsende Listen eine `ArrayList` und fragt mit `get` und `size`, Python schreibt es fast wie Pseudocode.',
+    pseudo: [
+      'ALGORITHMUS Zimmerliste',
+      'zimmer <- ["Salon", "Küche", "Pool-Lounge", "Gästezimmer"]',
+      'AUSGABE "Erstes Zimmer:", zimmer[0]',
+      'AUSGABE "Letztes Zimmer:", zimmer[LÄNGE(zimmer) - 1]',
+      'ANHÄNGEN(zimmer, "Dachterrasse")',
+      'nummer <- 1',
+      'FÜR JEDES z IN zimmer',
+      '  AUSGABE nummer, z',
+      '  nummer <- nummer + 1',
+      'ENDE FÜR',
+      'AUSGABE LÄNGE(zimmer), "Zimmer"',
+      'ENDE'
+    ].join('\n'),
+    faelle: [
+      { name: 'vier Zimmer' },
+      { name: 'nur ein Zimmer', ersetze: [['"Salon", "Küche", "Pool-Lounge", "Gästezimmer"', '"Salon"']] }
+    ],
+    languages: {
+      java: [
+        'import java.util.ArrayList;',
+        'import java.util.List;',
+        '',
+        'public class Zimmerliste {  @1',
+        '    public static void main(String[] args) {',
+        '        List<String> zimmer = new ArrayList<>(List.of("Salon", "Küche", "Pool-Lounge", "Gästezimmer"));  @2',
+        '        System.out.println("Erstes Zimmer: " + zimmer.get(0));  @3',
+        '        System.out.println("Letztes Zimmer: " + zimmer.get(zimmer.size() - 1));  @4',
+        '        zimmer.add("Dachterrasse");  @5',
+        '        int nummer = 1;  @6',
+        '        for (String z : zimmer) {  @7',
+        '            System.out.println(nummer + " " + z);  @8',
+        '            nummer = nummer + 1;  @9',
+        '        }  @10',
+        '        System.out.println(zimmer.size() + " Zimmer");  @11',
+        '    }',
+        '}  @12'
+      ],
+      python: [
+        'zimmer = ["Salon", "Küche", "Pool-Lounge", "Gästezimmer"]  @2',
+        'print("Erstes Zimmer:", zimmer[0])  @3',
+        'print("Letztes Zimmer:", zimmer[len(zimmer) - 1])  @4',
+        'zimmer.append("Dachterrasse")  @5',
+        'nummer = 1  @6',
+        'for z in zimmer:  @7',
+        '    print(nummer, z)  @8',
+        '    nummer = nummer + 1  @9',
+        'print(len(zimmer), "Zimmer")  @11'
+      ]
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) {
+        const o = LETZTES[x.wahl];
+        return { villen: [listenVilla(FUENF, o.hl, { leer: o.leer, blase: o.blase })], karten: [{ id: 'py', x: 540, y: 70, w: 400, kopf: 'DEINE AUSWAHL', titel: 'PYTHON', zeilen: [LETZTES_ZEILE[x.wahl]], fuss: 'Ergebnis: ' + o.blase }], warn: '', ok: '' };
+      }
+      const line = ev ? ev.line + 1 : 0, liste = Array.isArray(v.zimmer) ? v.zimmer : null, n = liste ? liste.length : 0;
+      const vorbei = line === 7 && /beendet|fertig|durch/.test(ev.msg || ''); // Schleifenende: kein Zimmer mehr in der Hand
+      const hl = line === 3 ? 0 : line === 4 ? n - 1 : typeof v.z === 'string' && !vorbei && (line === 8 || line === 9 || line === 7) ? liste.indexOf(v.z) : -1;
+      const aus = ev && ev.out ? ev.out.replace(/\n$/, '').split('\n') : [], letzte = aus.length && (line === 3 || line === 4 || line === 8 || line === 11) ? aus[aus.length - 1] : '';
+      const u = UEB[line];
+      const z = {
+        villen: [listenVilla(liste, hl, { blase: letzte.length > 30 ? letzte.slice(0, 29) + '…' : letzte, schild: liste ? ['zimmer: Liste mit ' + n + ' Einträgen'] : [] })],
+        karten: u ? [{ id: 'ueb', x: 540, y: 70, w: 400, kopf: 'ZEILE ' + line + ' ÜBERSETZT', titel: 'JAVA UND PYTHON', zeilen: ['Java:   ' + u[0], 'Python: ' + u[1]] }] : [],
+        warn: '', ok: ''
+      };
+      if (ev && ev.end) z.ok = 'RUNDGANG FERTIG: ' + n + ' ZIMMER';
+      return z;
+    },
+    hud(v, ev, x) {
+      if (x && x.wahl !== undefined) return [['Zimmer', '5'], ['Letzter Index', '4']];
+      const n = Array.isArray(v.zimmer) ? v.zimmer.length : null;
+      return [['LÄNGE(zimmer)', n === null ? '–' : String(n)], ['letzter Index', n === null ? '–' : String(n - 1)], ['z', v.z !== undefined ? '"' + v.z + '"' : '–']];
+    },
+    metapher: 'Die Liste ist das **Zimmerverzeichnis am Eingang**: Jedes Zimmer hat eine Platznummer, das erste die 0. Pseudocode, Java und Python lesen dasselbe Verzeichnis, nur mit anderer Handschrift.',
+    beruf: 'Listen sind in jeder Prüfung dabei. Merke dir die Übersetzungen: `l[i]` bleibt in Python `l[i]`, in einer Java-`ArrayList` wird es `l.get(i)`. `LÄNGE(l)` heißt `len(l)` bzw. `l.size()`, beim festen Java-Array `l.length`. `ANHÄNGEN` wird `append` bzw. `add`, `FÜR JEDES` wird `for z in l` bzw. `for (String z : l)`.',
+    notizen: {
+      1: { bild: 'Das Zimmerverzeichnis wird aufgeschlagen.' },
+      2: { bild: 'Vier Zimmer, Platz 0 bis 3.', beruf: 'Java kennt **Arrays** mit fester Länge (`String[]`) und **Listen**, die wachsen können (`ArrayList`). Weil gleich ein Zimmer dazukommt, braucht es hier die Liste. Python hat nur die wachsende Liste.' },
+      3: { bild: 'Platz 0: das erste Zimmer.', beruf: 'Der Index beginnt in allen drei Sprachen bei 0. Java liest aus einer Liste mit `get(0)`, eckige Klammern gibt es dort nur beim Array.' },
+      4: { bild: 'Das letzte Zimmer steht auf Platz Länge minus 1.', beruf: 'Bei 4 Einträgen ist der letzte Index 3. Java: `zimmer.get(zimmer.size() - 1)`, Python: `zimmer[len(zimmer) - 1]` oder kurz `zimmer[-1]`.' },
+      5: { bild: 'Ein Zimmer kommt dazu, hinten an die Liste.', beruf: '`ANHÄNGEN` heißt in Java `add`, in Python `append`. Ein Java-Array könnte das nicht, seine Länge steht beim Anlegen fest.' },
+      7: { bild: 'Der Rundgang: jedes Zimmer genau einmal, der Reihe nach.', beruf: '`FÜR JEDES z IN zimmer`: Java `for (String z : zimmer)` mit Typ, Python `for z in zimmer:`. Den Index braucht man dabei nicht.' },
+      8: { bild: 'Das Zimmer bekommt eine Nummer für das Schild.', beruf: 'Java hängt Zahl und Text mit `+` zusammen und braucht das Leerzeichen selbst. Python trennt mit Komma.' },
+      11: { bild: 'Am Ende zählt die Liste fünf Zimmer.', beruf: '`LÄNGE` liefert immer den aktuellen Stand, nach dem Anhängen also 5.' },
+      12: { bild: 'Rundgang beendet. Alle drei Sprachen haben dieselben Zeilen ausgegeben.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Java lesen: Wo ist die Pool-Lounge?',
+        text: 'Die Hausverwaltung sucht in Java nach dem Platz der Pool-Lounge (siehe oben). Übertrage den Schleifenkopf und die Bedingung in Pseudocode. Achtung: `get`, `size` und `equals` sind Java, in Pseudocode heißt es `zimmer[i]`, `LÄNGE(zimmer)` und `=`. Geprüft wird mit drei Zimmerlisten, eine davon ohne Pool-Lounge.',
+        material: { lang: 'java', titel: 'So steht es in Java', code: [
+          'List<String> zimmer = new ArrayList<>(List.of("Salon", "Küche", "Pool-Lounge"));',
+          'int platz = -1;',
+          'for (int i = 0; i < zimmer.size(); i++) {',
+          '    if (zimmer.get(i).equals("Pool-Lounge")) {',
+          '        platz = i;',
+          '    }',
+          '}',
+          'System.out.println("Pool-Lounge auf Platz " + platz);'
+        ] },
+        geruest: 'zimmer <- ["Salon", "Küche", "Pool-Lounge"]\nplatz <- -1\nFÜR i VON 0 BIS ...\n  WENN ... DANN\n    platz <- i\n  ENDE WENN\nENDE FÜR\nAUSGABE "Pool-Lounge auf Platz", platz',
+        vorschlaege: [
+          ['LÄNGE(zimmer) - 1', 'LÄNGE(zimmer)', 'zimmer.size() - 1'],
+          ['zimmer[i] = "Pool-Lounge"', 'zimmer[i] == "Pool-Lounge"', 'zimmer.get(i).equals("Pool-Lounge")']
+        ],
+        faelle: [
+          { name: 'Pool-Lounge auf Platz 2', aus: 'Pool-Lounge auf Platz 2' },
+          { name: 'Pool-Lounge vorn', ersetze: [['"Salon", "Küche", "Pool-Lounge"', '"Pool-Lounge", "Salon"']], aus: 'Pool-Lounge auf Platz 0' },
+          { name: 'ohne Pool-Lounge', ersetze: [['"Salon", "Küche", "Pool-Lounge"', '"Salon", "Küche"']], aus: 'Pool-Lounge auf Platz -1' }
+        ],
+        nicht: [
+          [/\.size\(|\.get\(|\.equals\(/, 'Syntaxfehler: `size()`, `get()` und `equals()` sind Java-Methoden. In Pseudocode heißt es `LÄNGE(zimmer)`, `zimmer[i]` und `=`.'],
+          [/==/, 'Syntaxfehler: `==` ist Java. In Pseudocode vergleicht ein einfaches `=`, auch bei Texten.']
+        ],
+        loesung: 'zimmer <- ["Salon", "Küche", "Pool-Lounge"]\nplatz <- -1\nFÜR i VON 0 BIS LÄNGE(zimmer) - 1\n  WENN zimmer[i] = "Pool-Lounge" DANN\n    platz <- i\n  ENDE WENN\nENDE FÜR\nAUSGABE "Pool-Lounge auf Platz", platz',
+        java: [
+          'import java.util.ArrayList;',
+          'import java.util.List;',
+          '',
+          'public class PoolLounge {',
+          '    public static void main(String[] args) {',
+          '        List<String> zimmer = new ArrayList<>(List.of("Salon", "Küche", "Pool-Lounge"));',
+          '        int platz = -1;',
+          '        for (int i = 0; i < zimmer.size(); i++) {',
+          '            if (zimmer.get(i).equals("Pool-Lounge")) {',
+          '                platz = i;',
+          '            }',
+          '        }',
+          '        System.out.println("Pool-Lounge auf Platz " + platz);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'zimmer = ["Salon", "Küche", "Pool-Lounge"]',
+          'platz = -1',
+          'for i in range(len(zimmer)):',
+          '    if zimmer[i] == "Pool-Lounge":',
+          '        platz = i',
+          'print("Pool-Lounge auf Platz", platz)'
+        ],
+        bild(v, ev, i, all, x) {
+          const liste = Array.isArray(v.zimmer) ? v.zimmer : null, k = typeof v.i === 'number' ? v.i : -1, n = liste ? liste.length : 0;
+          const leer = ev && ev.error && k >= n && liste ? k : undefined;
+          const z = { villen: [listenVilla(liste, k < n ? k : -1, { leer, schild: liste ? ['platz = ' + (v.platz !== undefined ? v.platz : '–')] : [] })], karten: [], warn: '', ok: '' };
+          if (ev && ev.error) z.warn = leer !== undefined ? 'PLATZ ' + leer + ' GIBT ES NICHT' : 'FEHLER IN ZEILE ' + (ev.line + 1);
+          else if (ev && ev.end && x && x.fall && x.fall.aus !== undefined) { if ((ev.out || '').trim() === x.fall.aus) z.ok = 'RICHTIG ÜBERSETZT'; else z.warn = 'AUSGABE WEICHT AB'; }
+          return z;
+        },
+        hud(v) { return [['i', v.i !== undefined ? String(v.i) : '–'], ['platz', v.platz !== undefined ? String(v.platz) : '–'], ['LÄNGE(zimmer)', Array.isArray(v.zimmer) ? String(v.zimmer.length) : '–']]; },
+        tipp: 'Java zählt mit `i < zimmer.size()`, also bis **vor** die Länge. Pseudocode schließt die Grenze hinter `BIS` ein. Bei drei Zimmern ist der letzte Platz die 2.',
+        erklaerung: '`FÜR i VON 0 BIS LÄNGE(zimmer) - 1`: Javas `i < zimmer.size()` hört vor der Länge auf, Pseudocode-`BIS` schließt die Grenze ein, darum das `- 1`. Ohne läuft die Schleife einen Platz zu weit und bricht ab. `zimmer[i] = "Pool-Lounge"` vergleicht in Pseudocode auch Texte mit einfachem `=`. Java braucht dafür `equals`, weil `==` dort nur prüft, ob es dasselbe Objekt ist.'
+      },
+      {
+        titel: 'Python lesen: Das Türschild',
+        text: 'Für das Türschild wird aus jedem Zimmer der **Anfangsbuchstabe** genommen, vorher kommt das Heimkino dazu. Der Code liegt in Python vor (siehe oben). Übertrage das Anhängen und die Länge in Pseudocode. Geprüft wird mit zwei Zimmerlisten.',
+        material: { lang: 'python', titel: 'So steht es in Python', code: [
+          'zimmer = ["Salon", "Küche"]',
+          'zimmer.append("Kino")',
+          'schild = ""',
+          'for z in zimmer:',
+          '    schild = schild + z[0]',
+          'print(schild, len(zimmer))'
+        ] },
+        geruest: 'zimmer <- ["Salon", "Küche"]\n...\nschild <- ""\nFÜR JEDES z IN zimmer\n  schild <- schild + z[0]\nENDE FÜR\nAUSGABE schild, ...',
+        vorschlaege: [
+          ['ANHÄNGEN(zimmer, "Kino")', 'zimmer.append("Kino")', 'zimmer <- "Kino"'],
+          ['LÄNGE(zimmer)', 'len(zimmer)', 'LÄNGE(z)']
+        ],
+        faelle: [
+          { name: 'Salon und Küche', aus: 'SKK 3' },
+          { name: 'nur die Bar', ersetze: [['"Salon", "Küche"', '"Bar"']], aus: 'BK 2' }
+        ],
+        nicht: [
+          [/\.append\(/, 'Syntaxfehler: `append` ist Python. In Pseudocode heißt es `ANHÄNGEN(liste, wert)`.'],
+          [/\blen\(/, 'Syntaxfehler: `len` ist Python. In Pseudocode heißt es `LÄNGE(liste)`.']
+        ],
+        loesung: 'zimmer <- ["Salon", "Küche"]\nANHÄNGEN(zimmer, "Kino")\nschild <- ""\nFÜR JEDES z IN zimmer\n  schild <- schild + z[0]\nENDE FÜR\nAUSGABE schild, LÄNGE(zimmer)',
+        java: [
+          'import java.util.ArrayList;',
+          'import java.util.List;',
+          '',
+          'public class Tuerschild {',
+          '    public static void main(String[] args) {',
+          '        List<String> zimmer = new ArrayList<>(List.of("Salon", "Küche"));',
+          '        zimmer.add("Kino");',
+          '        String schild = "";',
+          '        for (String z : zimmer) {',
+          '            schild = schild + z.charAt(0);',
+          '        }',
+          '        System.out.println(schild + " " + zimmer.size());',
+          '    }',
+          '}'
+        ],
+        python: [
+          'zimmer = ["Salon", "Küche"]',
+          'zimmer.append("Kino")',
+          'schild = ""',
+          'for z in zimmer:',
+          '    schild = schild + z[0]',
+          'print(schild, len(zimmer))'
+        ],
+        bild(v, ev, i, all, x) {
+          const liste = Array.isArray(v.zimmer) ? v.zimmer : typeof v.zimmer === 'string' ? [v.zimmer] : null;
+          const hl = liste && typeof v.z === 'string' ? liste.indexOf(v.z) : -1;
+          const z = { villen: [listenVilla(liste, hl, { blase: typeof v.schild === 'string' && v.schild ? 'Schild: ' + v.schild : '', schild: liste ? ['zimmer: ' + liste.length + ' Einträge'] : [] })], karten: [], warn: '', ok: '' };
+          if (ev && ev.error) z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1);
+          else if (ev && ev.end && x && x.fall && x.fall.aus !== undefined) { if ((ev.out || '').trim() === x.fall.aus) z.ok = 'RICHTIG ÜBERSETZT'; else z.warn = 'AUSGABE WEICHT AB'; }
+          return z;
+        },
+        hud(v) { return [['schild', v.schild !== undefined ? '"' + v.schild + '"' : '–'], ['z', v.z !== undefined ? '"' + v.z + '"' : '–']]; },
+        tipp: 'Python schreibt Listenbefehle als Methode mit Punkt (`zimmer.append(…)`), Pseudocode als eigenes Wort mit der Liste in Klammern. Und gezählt werden die Zimmer, nicht die Buchstaben eines Zimmers.',
+        erklaerung: '`ANHÄNGEN(zimmer, "Kino")` ist `zimmer.append("Kino")`, in Java `zimmer.add("Kino")`. `zimmer <- "Kino"` würde die ganze Liste durch einen einzelnen Text ersetzen. `LÄNGE(zimmer)` ist `len(zimmer)` bzw. `zimmer.size()`. `LÄNGE(z)` zählt nur die Buchstaben des letzten Zimmers.'
+      }
+    ],
+    falle: 'Java hat für dieselbe Idee zwei Werkzeuge: Ein **Array** (`String[]`) liest man mit `a[i]` und `a.length`, eine **ArrayList** mit `l.get(i)` und `l.size()`. Wer sie mischt, bekommt einen Übersetzungsfehler. Und `l.length()` mit Klammern gibt es nur bei Texten.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Nach dem Anhängen hat die Liste fünf Zimmer. Welche Python-Zeile gibt das **letzte** Zimmer aus? Beim Auswählen zeigt die Bühne, worauf die Zeile zugreift.',
+      optionen: [
+        { t: '`print(zimmer[-1])`', ok: true, warum: 'Python zählt negative Indizes von hinten: `-1` ist das letzte Element, egal wie lang die Liste ist. Ausführlich wäre `zimmer[len(zimmer) - 1]`.' },
+        { t: '`print(zimmer[len(zimmer)])`', warum: 'Bei fünf Zimmern ist der letzte Index 4. Platz 5 gibt es nicht, Python meldet einen `IndexError`.' },
+        { t: '`print(zimmer[0])`', warum: 'Das ist das **erste** Zimmer, der Salon.' },
+        { t: '`print(zimmer.get(len(zimmer) - 1))`', warum: '`get` gibt es bei Java-Listen, nicht in Python. Python meldet einen `AttributeError`.' }
+      ],
+      erklaerung: 'In Pseudocode und Java ist das letzte Element immer `Länge - 1`. Python erlaubt zusätzlich die Kurzform `[-1]`. In der Prüfung ist die ausführliche Form mit der Länge die sichere Wahl.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
