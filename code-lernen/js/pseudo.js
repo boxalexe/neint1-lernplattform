@@ -18,9 +18,9 @@
  * Operatoren: + - * / DIV MOD  = != < > <= >=  UND ODER NICHT
  * Objekte (Schlüsselwörter nur in Großschreibung, damit Variablen wie „neu“ weiter gehen):
  *   KLASSE Villa [ERBT VON Haus]
- *     - adresse: Text            Attribut, - privat, # geschützt, + öffentlich; optional <- Startwert
+ *     - adresse: String          Attribut, - privat, # geschützt, + öffentlich; optional <- Startwert
  *     STATISCH anzahl <- 0       Klassenattribut (auch {static}), von außen Villa.anzahl
- *     + beschreibung(): Text     UML-Signatur ohne Rumpf: nur Deklaration
+ *     + beschreibung(): String   UML-Signatur ohne Rumpf: nur Deklaration
  *     KONSTRUKTOR(a, z) ... ENDE KONSTRUKTOR      ohne Konstruktor setzt NEU die Attribute der Reihe nach
  *     METHODE name(p) ... GIB ZURÜCK ... ENDE METHODE
  *   ENDE KLASSE
@@ -223,7 +223,7 @@
   function parse(src) {
     const raw = src.replace(/\r/g, '').split('\n');
     const lines = [];
-    // # ist Kommentar, in einer KLASSE aber auch „geschützt“ (# name: Text, # info()): solche Zeilen bleiben stehen
+    // # ist Kommentar, in einer KLASSE aber auch „geschützt“ (# name: String, # info()): solche Zeilen bleiben stehen
     const geschuetzt = new RegExp('^#\\s*(?:STATISCH\\s+|\\{static\\}\\s*)?' + ID + '\\s*(?:\\(.*\\))?\\s*(?::\\s*[^<←:=]+?)?\\s*(?:(?:<-|←|:=).*)?$', 'i');
     let inKlasse = false;
     raw.forEach((l, i) => {

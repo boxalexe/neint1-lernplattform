@@ -133,9 +133,13 @@
     aufgaben: [
       {
         titel: 'Steigen oder halten',
-        text: 'Der Bordcomputer liest die aktuelle Höhe ein. Liegt sie **unter** dem Korridor (1200 m), gibt er `steigen` aus, sonst `halten`. Ersetze jedes `...` im Gerüst. Geprüft wird mit 900 m, 1199 m, genau 1200 m und 1400 m.',
+        text: 'Der Korridor ist wie eine **Autobahnspur am Himmel**: Ab 1200 m bist du drin. Der Bordcomputer liest die aktuelle Höhe ein und stellt **eine** Frage: Bin ich **unter** der Spur? Dann gibt er `steigen` aus, sonst `halten`. Ersetze jedes `...` im Gerüst. Geprüft wird mit 900 m, 1199 m, genau 1200 m und 1400 m.',
         geruest: 'EINGABE hoehe\nkorridor_unten <- 1200\nWENN ... DANN\n  aktion <- ...\nSONST\n  aktion <- ...\nENDE WENN\nAUSGABE aktion',
-        vorschlaege: ['hoehe < korridor_unten', 'hoehe <= korridor_unten', 'hoehe > korridor_unten', '"steigen"', '"halten"'],
+        vorschlaege: [
+          ['hoehe < korridor_unten', 'hoehe <= korridor_unten', 'hoehe > korridor_unten'],
+          ['"steigen"', '"halten"'],
+          ['"steigen"', '"halten"']
+        ],
         faelle: [
           { name: '900 m', eingaben: ['900'], aus: 'steigen' },
           { name: '1199 m', eingaben: ['1199'], aus: 'steigen' },
@@ -173,14 +177,18 @@
         ],
         bild: entscheidBild,
         hud(v) { return [['Höhe', (v.hoehe !== undefined ? v.hoehe : '–') + ' m'], ['Korridor ab', (v.korridor_unten !== undefined ? v.korridor_unten : '–') + ' m'], ['Aktion', v.aktion || '–']]; },
-        tipp: 'Wer genau auf 1200 m fliegt, ist schon im Korridor. Welcher Vergleich ist bei 1200 und 1200 FALSCH?',
-        erklaerung: '`hoehe < korridor_unten` ist nur unterhalb von 1200 WAHR. Mit `<=` würde der Bordcomputer bei genau 1200 m unnötig steigen. `SONST` fängt alle übrigen Höhen ab, eine zweite Bedingung braucht es nicht.'
+        tipp: 'Wer genau auf 1200 m fliegt, ist schon auf der Spur. Welcher Vergleich ist bei 1200 gegen 1200 FALSCH? Und was steht im `DANN`-Zweig, was im `SONST`-Zweig?',
+        erklaerung: 'Die **Bedingung** ist eine Ja/Nein-Frage, ihr Ergebnis ist WAHR oder FALSCH. `hoehe < korridor_unten` ist nur unterhalb von 1200 WAHR. Mit `<=` würde der Bordcomputer bei genau 1200 m unnötig steigen: ein klassischer **Grenzwertfehler**. `SONST` fängt alle übrigen Höhen ab, eine zweite Frage braucht es nicht. Es läuft immer **genau ein** Zweig, nie beide.'
       },
       {
         titel: 'Sturmwarnung mit UND',
-        text: 'Der Sturm reicht von 500 bis 1150 m, **beide Grenzen gehören dazu**. Liegt die eingelesene Höhe darin, gibt der Bordcomputer `ausweichen` aus, sonst `frei`. Dafür müssen zwei Vergleiche gleichzeitig gelten. Geprüft wird mit 400, 500, 1150 und 1200 m.',
+        text: 'Die Sturmfront ist ein **Sandwich**: Sie hat eine Unterkante bei 500 m und eine Oberkante bei 1150 m, **beide Kanten gehören dazu**. Liegt die eingelesene Höhe dazwischen, gibt der Bordcomputer `ausweichen` aus, sonst `frei`. Dafür müssen **zwei** Vergleiche gleichzeitig stimmen. Geprüft wird mit 400, 500, 1150 und 1200 m.',
         geruest: 'EINGABE hoehe\nsturm_unten <- 500\nsturm_oben <- 1150\nWENN ... DANN\n  warnung <- ...\nSONST\n  warnung <- ...\nENDE WENN\nAUSGABE warnung',
-        vorschlaege: ['hoehe >= sturm_unten UND hoehe <= sturm_oben', 'hoehe >= sturm_unten ODER hoehe <= sturm_oben', 'hoehe > sturm_unten UND hoehe < sturm_oben', '"ausweichen"', '"frei"'],
+        vorschlaege: [
+          ['hoehe >= sturm_unten UND hoehe <= sturm_oben', 'hoehe >= sturm_unten ODER hoehe <= sturm_oben', 'hoehe > sturm_unten UND hoehe < sturm_oben'],
+          ['"ausweichen"', '"frei"'],
+          ['"ausweichen"', '"frei"']
+        ],
         faelle: [
           { name: '400 m (darunter)', eingaben: ['400'], aus: 'frei' },
           { name: 'genau 500 m', eingaben: ['500'], aus: 'ausweichen' },
@@ -220,8 +228,8 @@
         ],
         bild: entscheidBild,
         hud(v) { return [['Höhe', (v.hoehe !== undefined ? v.hoehe : '–') + ' m'], ['Sturm', (v.sturm_unten !== undefined ? v.sturm_unten : '–') + '–' + (v.sturm_oben !== undefined ? v.sturm_oben : '–') + ' m'], ['Warnung', v.warnung || '–']]; },
-        tipp: '„Im Sturm“ heißt: nicht darunter **und** nicht darüber. Mit ODER ist jede Höhe entweder über 500 oder unter 1150, also immer WAHR.',
-        erklaerung: 'Ein Bereich mit eingeschlossenen Grenzen ist `x >= unten UND x <= oben`, in Java `&&`, in Python `and` (dort geht auch `500 <= hoehe <= 1150`). Das Gegenstück, „außerhalb“, ist `x < unten ODER x > oben`.'
+        tipp: '„Im Sturm“ heißt: nicht darunter **und** nicht darüber. Mit ODER reicht schon eine Hälfte, und jede Höhe ist entweder über 500 oder unter 1150. Die Frage wäre also immer WAHR.',
+        erklaerung: '`UND` ist nur WAHR, wenn **beide** Seiten WAHR sind, `ODER` schon, wenn **eine** Seite WAHR ist. Ein Bereich mit eingeschlossenen Grenzen ist darum `x >= unten UND x <= oben`, in Java `&&`, in Python `and` (dort geht auch `500 <= hoehe <= 1150`). Das Gegenstück „außerhalb“ ist `x < unten ODER x > oben`. Mit `>` und `<` würdest du die Kanten selbst als frei melden, und genau dort sitzt der Sturm.'
       }
     ],
     falle: 'Grenzwerte. Bei genau 1200 m ist `hoehe < 1200` FALSCH, `hoehe <= 1200` dagegen WAHR. Prüfungsaufgaben fragen gern nach genau diesem Wert. Spiel den Fall „Grenzwert“ durch.',
@@ -329,9 +337,12 @@
     aufgaben: [
       {
         titel: 'Sinkflug mit 250 m pro Stufe',
-        text: 'Diesmal sinkt das Flugzeug um 250 m pro Stufe, die Starthöhe wird eingelesen. Ergänze Bedingung und Rechnung, sodass am Ende die Zahl der Stufen ausgegeben wird. Aus 1000 m und aus 900 m sind es 4 Stufen, am Boden (0 m) keine.',
+        text: 'Der Landeanflug ist eine **Treppe nach unten**: Pro Stufe verliert das Flugzeug 250 m, die Starthöhe wird eingelesen. Die `SOLANGE`-Schleife fragt **vor** jeder Stufe, ob noch Luft unter den Rädern ist. Ergänze Bedingung und Rechnung, sodass am Ende die Zahl der Stufen ausgegeben wird. Aus 1000 m und aus 900 m sind es 4 Stufen, am Boden (0 m) keine einzige.',
         geruest: 'EINGABE hoehe\nsinkrate <- 250\nschritte <- 0\nSOLANGE ...\n  hoehe <- ...\n  schritte <- schritte + 1\nENDE SOLANGE\nAUSGABE "Stufen:", schritte',
-        vorschlaege: ['hoehe > 0', 'hoehe != 0', 'hoehe >= 0', 'hoehe - sinkrate', 'hoehe + sinkrate'],
+        vorschlaege: [
+          ['hoehe > 0', 'hoehe != 0', 'hoehe >= 0'],
+          ['hoehe - sinkrate', 'hoehe + sinkrate']
+        ],
         faelle: [
           { name: 'aus 1000 m', eingaben: ['1000'], aus: 'Stufen: 4' },
           { name: 'aus 900 m', eingaben: ['900'], aus: 'Stufen: 4' },
@@ -365,14 +376,17 @@
           '    schritte = schritte + 1',
           'print("Stufen:", schritte)'
         ],
-        tipp: 'Aus 900 m geht es 650, 400, 150, -100. Welche Bedingung hört dort auf, und welche trifft die 0 nie?',
-        erklaerung: '`hoehe > 0` beendet die Schleife auch dann, wenn die 0 übersprungen wird. `!= 0` klappt zufällig aus 1000 m, aus 900 m läuft es endlos. `>= 0` sinkt bei genau 0 m noch eine Stufe zu tief.'
+        tipp: 'Spiel die Treppe aus 900 m im Kopf durch: 650, 400, 150, -100. Welche Bedingung hört dort auf, und welche wartet ewig auf eine glatte 0, die nie kommt?',
+        erklaerung: 'Hinter `SOLANGE` steht die **Laufbedingung**: Solange sie WAHR ist, dreht die Schleife eine weitere Runde. `hoehe > 0` beendet sie auch dann, wenn die 0 übersprungen wird. `!= 0` klappt zufällig aus 1000 m, aus 900 m läuft es **endlos**. `>= 0` sinkt bei genau 0 m noch eine Stufe in den Boden. Weil die Prüfung **vorn** steht (kopfgesteuert), läuft die Schleife am Boden kein einziges Mal.'
       },
       {
         titel: 'Warteschleife mit WIEDERHOLE … BIS',
-        text: 'Die Piste ist belegt. Das Flugzeug kreist, eine Runde dauert 4 Minuten, die Wartezeit wird eingelesen. Es fliegt **mindestens eine** Runde und hört auf, **sobald** die Minuten die Wartezeit erreicht haben. Ausgegeben wird die Zahl der Runden: Bei 10 und 12 Minuten sind es 3, bei 0 Minuten trotzdem 1.',
+        text: 'Die Piste ist belegt, das Flugzeug muss **Runden drehen wie ein Auto auf Parkplatzsuche**. Eine Runde dauert 4 Minuten, die Wartezeit wird eingelesen. Wer schon kreist, fliegt **mindestens eine** Runde zu Ende und schaut erst **danach** auf die Uhr. Sobald die Minuten die Wartezeit erreicht haben, ist Schluss. Ausgegeben wird die Zahl der Runden: Bei 10 und 12 Minuten sind es 3, bei 0 Minuten trotzdem 1.',
         geruest: 'EINGABE wartezeit\nminuten <- 0\nrunden <- 0\nWIEDERHOLE\n  minuten <- ...\n  runden <- runden + 1\nBIS ...\nAUSGABE "Runden:", runden',
-        vorschlaege: ['minuten + 4', 'minuten - 4', 'minuten >= wartezeit', 'minuten > wartezeit', 'minuten < wartezeit'],
+        vorschlaege: [
+          ['minuten + 4', 'minuten - 4'],
+          ['minuten >= wartezeit', 'minuten > wartezeit', 'minuten < wartezeit']
+        ],
         faelle: [
           { name: '10 Minuten', eingaben: ['10'], aus: 'Runden: 3' },
           { name: 'genau 12 Minuten', eingaben: ['12'], aus: 'Runden: 3' },
@@ -420,8 +434,8 @@
           return z;
         },
         hud(v) { return [['Wartezeit', (v.wartezeit !== undefined ? v.wartezeit : '–') + ' min'], ['Minuten', v.minuten !== undefined ? String(v.minuten) : '–'], ['Runden', v.runden !== undefined ? String(v.runden) : '–']]; },
-        tipp: '`BIS` nennt die **Abbruchbedingung**: Die Schleife hört auf, sobald sie WAHR ist. Bei genau 12 Minuten ist die Wartezeit erreicht.',
-        erklaerung: 'Fußgesteuert heißt: erst der Rumpf, dann die Prüfung, darum mindestens eine Runde, auch bei 0 Minuten. Java hat dafür `do … while`, aber mit **Laufbedingung**: `BIS minuten >= wartezeit` wird zu `while (minuten < wartezeit)`. Python hat keine fußgesteuerte Schleife und baut sie mit `while True` und `break` nach.'
+        tipp: 'Hinter `BIS` steht, wann **Schluss** ist, nicht, wann es weitergeht. Bei genau 12 Minuten ist die Wartezeit erreicht. Welcher Vergleich ist da schon WAHR?',
+        erklaerung: '`BIS` nennt die **Abbruchbedingung**: Die Schleife hört auf, sobald sie WAHR ist. Das ist das Gegenstück zu `SOLANGE` mit seiner **Laufbedingung**. **Fußgesteuert** heißt: erst der Rumpf, dann die Prüfung, darum mindestens eine Runde, auch bei 0 Minuten. Java hat dafür `do … while`, aber wieder mit Laufbedingung: `BIS minuten >= wartezeit` wird zu `while (minuten < wartezeit)`. Python hat keine fußgesteuerte Schleife und baut sie mit `while True` und `break` nach.'
       }
     ],
     falle: '`!= 0` statt `> 0`. Aus 1000 m mit 300 m pro Stufe wird 0 nie genau getroffen (100 → -200), die Schleife läuft endlos weiter. Abbruchbedingungen mit `>` oder `<` sind robuster als mit `!=`.',

@@ -14,7 +14,10 @@ zeigt die 26 Themen aus FUNDAMENT (Pseudocode 12, PSS 7, OOP & UML 7) in drei an
   Java- oder Python-Code, den der Browser nicht ausführen kann.
 - **Ablauf je Szene (zweite Runde):** Beispiel → Aufgabe 1 → Aufgabe 2 → Mini-Challenge, jeweils mit „Weiter“. In den Aufgaben schreibt
   man selbst Pseudocode: Das Gerüst hat Lücken (`...`), alles bleibt editierbar, daneben eine aufklappbare Liste mit Vorschlägen (nicht alle
-  richtig). Pseudocode darf man immer selbst schreiben. Java und Python stehen als Musterlösung zum Vergleich da und klappen erst nach dem
+  richtig). Klick auf `...` im Code öffnet die Auswahl direkt an der Lücke (Pfeiltasten, Enter, Esc; Alt+Pfeil runter öffnet
+  sie per Tastatur), die Liste daneben setzt in die nächste Lücke. Der Editor färbt Pseudocode wie die Lektionen (Tokyo Hack):
+  transparentes Textfeld über einer Farbebene, Lücken gelb markiert. Typen im Pseudocode wie im UML-Klassendiagramm der
+  Lektionen: `String`, `int`, `Zimmer[0..*]`. Pseudocode darf man immer selbst schreiben. Java und Python stehen als Musterlösung zum Vergleich da und klappen erst nach dem
   Bestehen (oder „Lösung zeigen“) auf. Ist echter Code fester Teil einer Aufgabe, steht er als `material` über dem Pseudocode.
 - **Fortschritt (zweite Runde):** Eine Szene zählt erst, wenn beide Aufgaben und die Challenge bestanden sind. Teilstand steht in
   `P.simTeil[szenenId] = { a0, a1, c }` und wird im Kopf der Szene angezeigt („1 von 3 bestanden“).
@@ -93,7 +96,10 @@ SW.szene({
 {
   titel, text,                         // text: Markdown
   geruest: '…',                        // Pseudocode mit ... als Lücke; „Prüfen“ meldet offene Lücken mit Zeile
-  vorschlaege: ['hoehe < korridor_unten', …],  // Klick setzt in die nächste Lücke (Cursorzeile zuerst); auch { t, d }
+  vorschlaege: [                       // je Lückenzeile des Gerüsts eine Liste, in Reihenfolge der Zeilen; auch { t, d }
+    ['hoehe < korridor_unten', 'hoehe <= korridor_unten'],
+    ['"steigen"', '"halten"']
+  ],                                   // flache Liste geht auch: dann zeigt jede Lücke alle Vorschläge
   faelle: [{ name, eingaben: ['900'], ersetze: [[alt, neu]], aus: 'steigen' }],
   //  eingaben: Werte für EINGABE (Java über Scanner, Python über input()); ersetze: andere Startwerte, der Anker muss
   //  in Pseudocode, Java und Python vorkommen; aus: erwartete Ausgabe (getrimmt, mehrzeilig mit \n)
@@ -114,12 +120,12 @@ der Blockstruktur des Codes).
 
 ```
 KLASSE Villa [ERBT VON Haus]
-  - adresse: Text                 - privat, # geschützt, + öffentlich, optional <- Startwert
+  - adresse: String               - privat, # geschützt, + öffentlich, optional <- Startwert
   STATISCH anzahl <- 0
-  KONSTRUKTOR Villa(adresse: Text)
+  KONSTRUKTOR Villa(adresse: String)
     DIESES.adresse <- adresse
   ENDE KONSTRUKTOR
-  + METHODE beschreibung(): Text
+  + METHODE beschreibung(): String
     GIB ZURÜCK adresse            Attribute auch ohne DIESES
   ENDE METHODE
 ENDE KLASSE
@@ -160,11 +166,14 @@ node tools/code-lernen/spielwiese-check.js   # JAVAC, JAVA, PYTHON setzen
 
 Führt jede Szene aus (Pseudocode endet ohne Fehler, Endmarken zeigen auf echte Zeilen), prüft jede Challenge (Lösung besteht, jede falsche
 Auswahl fällt durch), übersetzt Java, führt Java und Python aus und vergleicht die Ausgabe mit dem Pseudocode.
-Aufgaben: Gerüst fällt durch, Lösung besteht jeden Fall und lässt sich aus Gerüst und Vorschlägen bauen, jeder Vorschlag läuft
+Aufgaben: Gerüst fällt durch, Lösung besteht jeden Fall und lässt sich aus Gerüst und Vorschlägen bauen (je Lücke aus ihrer eigenen
+Liste, Zahl der Listen = Zahl der Lückenzeilen), jeder Vorschlag läuft in seiner Lücke
 ohne Absturz von Prüfung und Bild, Java und Python der Musterlösung geben je Fall (stdin, Ersetzungen) dasselbe aus wie der Pseudocode.
 
 Layout-Regeln, die beim Bau weiterer Szenen gelten:
 
+- Neue Klassen vorher in `css/style.css` und `stage.js` suchen: `.sw-lk` (Lektionslinks) und `.sw-gap` (Challenge-Lücken) sind
+  vergeben, der Editor nutzt nur `.sw-ed-*`. Spans aus `A.hl` nie über `span`-Selektoren stylen, Beschreibungen haben eigene Klassen.
 - Zweispaltig erst ab 980 px Inhaltsbreite (Container-Query, nicht Fensterbreite: die Seitenleiste frisst 290 px).
 - Links kleben Bühne und Doppelspur, solange beide ins Fenster passen; sonst klebt nur die Bühne, damit die Vorschau
   einer Auswahl sichtbar bleibt. Einspaltig gibt es stattdessen „Zur Bühne ↑“ und „Zur Aufgabe ↓“.

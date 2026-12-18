@@ -172,63 +172,137 @@
     return ev.length ? ev : [{ line: r.error ? r.error.line : 0, msg: 'Fehler: ' + (r.error ? r.error.msg : 'nichts auszuführen'), scopes: [{ name: null, vars: {} }], out: '', error: true }];
   }
 
-  /* ---------- Editor: Textfeld mit Zeilennummern und Zeilenmarke ---------- */
+  /* ---------- Editor: Textfeld mit Farben (Tokyo Hack), Zeilennummern, Zeilenmarke und Auswahlmenü an jeder Lücke ---------- */
   const OFFEN = /\.\.\.|…/;
   const ohneTexte = (l) => l.replace(/"[^"]*"/g, '""');
-  function editor(host, text) {
+  // Lücken einer Zeile außerhalb von Texten: [{ s: Spalte, n: Länge }]
+  function luecken(l) {
+    const out = []; let q = false;
+    for (let k = 0; k < l.length; k++) {
+      const c = l[k];
+      if (c === '"') { q = !q; continue; }
+      if (q) continue;
+      if (l.startsWith('...', k)) { out.push({ s: k, n: 3 }); k += 2; } else if (c === '…') out.push({ s: k, n: 1 });
+    }
+    return out;
+  }
+  // Pseudocode-Zeile in den Farben der Lektionen, Lücken als Marke
+  function farbig(l) {
+    let h = '', p = 0;
+    for (const g of luecken(l)) { h += A.hl('pseudo', l.slice(p, g.s)) + '<span class="sw-ed-lk">' + esc(l.substr(g.s, g.n)) + '</span>'; p = g.s + g.n; }
+    return h + A.hl('pseudo', l.slice(p));
+  }
+  SW.farbig = farbig;
+  /* opt.vorschlaege(zeilen, zeile) liefert die Auswahl für die Lücke in dieser Zeile ([] = kein Menü) */
+  function editor(host, text, opt) {
+    const o = opt || {};
     host.innerHTML = '<div class="sw-ed"><div class="sw-ed-gut" aria-hidden="true"></div><div class="sw-ed-feld"><div class="sw-ed-bar" hidden></div>'
-      + '<textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Dein Pseudocode"></textarea></div></div>';
-    const ta = $('textarea', host), gut = $('.sw-ed-gut', host), bar = $('.sw-ed-bar', host);
-    let marke = -1, fehler = false, onInput = () => {};
+      + '<div class="sw-ed-clip" aria-hidden="true"><pre class="sw-ed-hl"></pre></div>'
+      + '<textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Dein Pseudocode. Auf drei Punkten öffnet Alt und Pfeil nach unten die Auswahl."></textarea>'
+      + '<div class="sw-ed-menu" role="listbox" hidden></div><span class="sw-ed-mess" aria-hidden="true">0000000000000000000000000000000000000000</span></div></div>';
+    const ta = $('textarea', host), gut = $('.sw-ed-gut', host), bar = $('.sw-ed-bar', host), hl = $('.sw-ed-hl', host), menu = $('.sw-ed-menu', host), mess = $('.sw-ed-mess', host);
+    let marke = -1, fehler = false, onInput = () => {}, offen = null; // offen: { zeile, s, n, liste, sel }
     const zeilenHoehe = () => parseFloat(g.getComputedStyle(ta).lineHeight) || 22;
     const pad = () => parseFloat(g.getComputedStyle(ta).paddingTop) || 8;
+    const padL = () => parseFloat(g.getComputedStyle(ta).paddingLeft) || 10;
+    const zeichen = () => mess.offsetWidth / 40 || 8.3;
     function nummern() {
-      const n = ta.value.split('\n').length;
+      const lines = ta.value.split('\n'), n = lines.length;
       gut.innerHTML = Array.from({ length: n }, (x, k) => '<span class="' + (k === marke ? (fehler ? 'err' : 'cur') : '') + '">' + (k + 1) + '</span>').join('');
+      hl.innerHTML = lines.map(farbig).join('\n') + '\n';
       ta.rows = Math.max(8, Math.min(26, n + 1));
       lage();
     }
-    // Die Nummernspalte ist genau so hoch wie das Textfeld und scrollt mit ihm, sonst laufen Nummern und Zeilen auseinander
+    // Die Nummernspalte ist genau so hoch wie das Textfeld und scrollt mit ihm, die Farbebene liegt deckungsgleich darunter
     function lage() {
       if (ta.offsetHeight) gut.style.height = ta.offsetHeight + 'px';
       gut.scrollTop = ta.scrollTop;
+      hl.style.transform = 'translate(' + -ta.scrollLeft + 'px,' + -ta.scrollTop + 'px)';
+      if (offen) platziere();
       if (marke < 0) { bar.hidden = true; return; }
       bar.hidden = false; bar.classList.toggle('err', fehler);
       bar.style.transform = 'translateY(' + (pad() + marke * zeilenHoehe() - ta.scrollTop) + 'px)';
       bar.style.height = zeilenHoehe() + 'px';
     }
-    ta.addEventListener('input', () => { nummern(); onInput(); });
+    /* ---- Auswahlmenü an einer Lücke ---- */
+    // unter der Lücke; reicht das Fenster nach unten nicht, klappt das Menü über die Zeile auf
+    function platziere() {
+      const x = padL() + offen.s * zeichen() - ta.scrollLeft, oben = pad() + offen.zeile * zeilenHoehe() - ta.scrollTop, y = oben + zeilenHoehe() + 2;
+      menu.style.left = Math.max(0, Math.min(x, ta.clientWidth - menu.offsetWidth - 4)) + 'px';
+      const feld = ta.getBoundingClientRect(), h = menu.offsetHeight;
+      const unten = feld.top + y + h > g.innerHeight - 8 && feld.top + oben - h - 2 > 8;
+      menu.style.top = (unten ? oben - h - 2 : y) + 'px';
+    }
+    function zeigeMenu() {
+      menu.innerHTML = '<div class="sw-em-kopf">Lücke in Zeile ' + (offen.zeile + 1) + ': auswählen oder selbst tippen</div>'
+        + offen.liste.map((v, k) => '<div class="sw-em-it' + (k === offen.sel ? ' on' : '') + '" role="option" data-k="' + k + '" aria-selected="' + (k === offen.sel) + '"><code>' + farbig(v.t) + '</code>' + (v.d ? '<span class="sw-em-d">' + esc(v.d) + '</span>' : '') + '</div>').join('');
+      menu.hidden = false; platziere();
+      const on = $('.sw-em-it.on', menu); if (on) on.scrollIntoView({ block: 'nearest' });
+    }
+    function schliesse() { offen = null; menu.hidden = true; }
+    // Lücke an der Schreibmarke finden und das Menü dafür öffnen; markieren = die drei Punkte auswählen, damit Tippen sie ersetzt
+    function oeffneAnMarke(markieren) {
+      if (!o.vorschlaege) return false;
+      const v = ta.value, pos = ta.selectionStart, zeile = v.slice(0, pos).split('\n').length - 1, start = v.lastIndexOf('\n', pos - 1) + 1, spalte = pos - start;
+      const l = v.split('\n')[zeile], gap = luecken(l).find((x) => spalte >= x.s && spalte <= x.s + x.n);
+      if (!gap) { schliesse(); return false; }
+      const liste = o.vorschlaege(v.split('\n'), zeile).map((x) => (typeof x === 'string' ? { t: x } : x));
+      if (!liste.length) { schliesse(); return false; }
+      offen = { zeile, s: gap.s, n: gap.n, liste, sel: 0 };
+      if (markieren) ta.setSelectionRange(start + gap.s, start + gap.s + gap.n);
+      zeigeMenu();
+      return true;
+    }
+    // Vorschlag genau an dieser Lücke einsetzen; eine Zeile, die nur aus ... besteht, nimmt auch mehrzeilige Vorschläge
+    function setzeAn(zeile, s, n, snippet) {
+      const lines = ta.value.split('\n'), l = lines[zeile], ind = l.match(/^\s*/)[0];
+      let ende;
+      if (l.trim() === l.substr(s, n) && snippet.includes('\n')) { const block = snippet.split('\n').map((x) => ind + x); lines.splice(zeile, 1, ...block); ende = { z: zeile + block.length - 1, s: block[block.length - 1].length }; }
+      else { lines[zeile] = l.slice(0, s) + snippet + l.slice(s + n); ende = { z: zeile, s: s + snippet.length }; }
+      ta.value = lines.join('\n'); nummern(); onInput();
+      const pos = lines.slice(0, ende.z).join('\n').length + (ende.z ? 1 : 0) + ende.s;
+      ta.focus(); ta.setSelectionRange(pos, pos);
+    }
+    function waehle(k) { const x = offen && offen.liste[k]; if (!x) return; const { zeile, s, n } = offen; schliesse(); setzeAn(zeile, s, n, x.t); }
+    ta.addEventListener('input', () => { schliesse(); nummern(); onInput(); });
     ta.addEventListener('scroll', lage);
+    ta.addEventListener('click', () => { oeffneAnMarke(true); });
+    ta.addEventListener('keydown', (e) => {
+      if (offen) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); offen.sel = (offen.sel + (e.key === 'ArrowDown' ? 1 : offen.liste.length - 1)) % offen.liste.length; zeigeMenu(); return; }
+        if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); waehle(offen.sel); return; }
+        if (e.key === 'Escape') { e.preventDefault(); schliesse(); return; }
+      } else if (e.key === 'ArrowDown' && e.altKey) { if (oeffneAnMarke(true)) e.preventDefault(); }
+    });
+    ta.addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== ta) schliesse(); }, 120); });
+    menu.addEventListener('pointerdown', (e) => { e.preventDefault(); const it = e.target.closest('.sw-em-it'); if (it) waehle(+it.dataset.k); });
     if (g.ResizeObserver) new ResizeObserver(lage).observe(ta); // auch beim Aufziehen des Felds von Hand
     ta.value = text; nummern();
     return {
       ta,
       wert: () => ta.value,
-      setze(t) { ta.value = t; marke = -1; nummern(); },
+      setze(t) { ta.value = t; marke = -1; schliesse(); nummern(); },
       beiEingabe(fn) { onInput = fn; },
       // Zeile markieren und im Feld (nicht auf der Seite) sichtbar machen
       markiere(zeile, istFehler) {
-        marke = zeile; fehler = !!istFehler; nummern();
+        marke = zeile; fehler = !!istFehler;
+        const n = gut.children.length;
+        for (let k = 0; k < n; k++) gut.children[k].className = k === marke ? (fehler ? 'err' : 'cur') : '';
+        lage();
         if (zeile < 0) return;
         const y = zeile * zeilenHoehe();
         if (y < ta.scrollTop || y + zeilenHoehe() > ta.scrollTop + ta.clientHeight - pad() * 2) { ta.scrollTop = Math.max(0, y - ta.clientHeight / 3); lage(); }
       },
-      // Vorschlag einsetzen: in die Zeile mit dem Cursor, wenn sie ... enthält, sonst an die erste Stelle mit ...,
-      // sonst als neue Zeile unter den Cursor. Mehrzeilige Vorschläge übernehmen die Einrückung der Zielzeile.
+      // Vorschlag aus der Liste daneben: in die Lücke der Zeile mit dem Cursor, sonst in die erste Lücke, sonst als neue Zeile darunter
       einsetzen(snippet) {
         const v = ta.value, lines = v.split('\n');
         const cur = v.slice(0, ta.selectionStart).split('\n').length - 1;
-        let z = OFFEN.test(ohneTexte(lines[cur] || '')) ? cur : lines.findIndex((l) => OFFEN.test(ohneTexte(l)));
-        const ziel = z >= 0 ? z : cur, ind = (lines[ziel] || '').match(/^\s*/)[0];
-        const block = snippet.split('\n').map((l, k) => (k === 0 ? '' : ind) + l);
-        let neu, endZeile;
-        if (z >= 0 && /^\s*(\.\.\.|…)\s*$/.test(lines[z])) { lines.splice(z, 1, ind + block.join('\n')); endZeile = z + block.length - 1; }
-        else if (z >= 0 && block.length === 1) { lines[z] = lines[z].replace(OFFEN, snippet); endZeile = z; }
-        else { lines.splice(ziel + 1, 0, ind + block.join('\n')); endZeile = ziel + block.length; }
-        neu = lines.join('\n');
-        ta.value = neu; nummern(); onInput();
-        const pos = neu.split('\n').slice(0, endZeile + 1).join('\n').length;
-        ta.focus(); ta.setSelectionRange(pos, pos);
+        const z = luecken(lines[cur] || '').length ? cur : lines.findIndex((l) => luecken(l).length);
+        schliesse();
+        if (z >= 0) { const gap = luecken(lines[z])[0]; setzeAn(z, gap.s, gap.n, snippet); return; }
+        const ind = (lines[cur] || '').match(/^\s*/)[0];
+        lines.splice(cur + 1, 0, ...snippet.split('\n').map((x) => ind + x));
+        ta.value = lines.join('\n'); nummern(); onInput();
       },
       lage
     };
@@ -460,13 +534,13 @@
     }
 
     function aufgabe(k) {
-      const a = aufgaben[k], fs = a.faelle || [{ name: null }];
+      const a = aufgaben[k], fs = a.faelle || [{ name: null }], alleV = SW.vorschlagListen(a).alle;
       const nx = phasen[phase + 1];
       za.innerHTML = '<h2>Aufgabe ' + (k + 1) + ': ' + esc(a.titel) + '</h2><div class="sw-atext">' + md(a.text) + '</div>'
         + (a.material ? '<div class="sw-material"><div class="sw-zh">' + esc(a.material.titel || 'Vorgegeben') + '</div><div class="sw-mc">' + codeTabelle(a.material.lang, zeilen(a.material.code)) + '</div></div>' : '')
         + '<div class="sw-arbeit"><div class="sw-edbox"><div class="sw-zh">Dein Pseudocode</div><div class="sw-edhost"></div></div>'
-        + (a.vorschlaege && a.vorschlaege.length ? '<details class="sw-vor" open><summary>Vorschläge</summary><p class="small muted">Klick setzt den Vorschlag an die nächste Stelle mit <code>...</code>. Nicht jeder Vorschlag ist richtig.</p><div class="sw-vlist">'
-          + a.vorschlaege.map((v, n) => { const t = typeof v === 'string' ? v : v.t; return '<button data-v="' + n + '"><code>' + esc(t).replace(/\n/g, '<br>') + '</code>' + (v.d ? '<span>' + esc(v.d) + '</span>' : '') + '</button>'; }).join('') + '</div></details>' : '')
+        + (alleV.length ? '<details class="sw-vor" open><summary>Vorschläge</summary><p class="small muted">Klick im Code auf <code>...</code> öffnet die passende Auswahl direkt an der Lücke. Ein Klick hier setzt in die nächste Lücke. Nicht jeder Vorschlag ist richtig.</p><div class="sw-vlist">'
+          + alleV.map((v, n) => '<button data-v="' + n + '"><code>' + v.t.split('\n').map(farbig).join('<br>') + '</code>' + (v.d ? '<span class="sw-vd">' + esc(v.d) + '</span>' : '') + '</button>').join('') + '</div></details>' : '')
         + '</div>'
         + '<div class="sw-abtn">' + (fs.length > 1 ? '<label class="sw-afall">Fall <select>' + fs.map((x, n) => '<option value="' + n + '">' + esc(x.name) + '</option>').join('') + '</select></label>' : '')
         + '<button data-t="run">▶ Ausführen</button><button data-t="pruefen" class="primary">Prüfen' + (fs.length > 1 ? ' (alle ' + fs.length + ' Fälle)' : '') + '</button>' + (a.tipp ? '<button data-t="tipp">Tipp</button>' : '') + '<button data-t="gerust">Gerüst zurück</button><button data-t="loesung" class="link">Lösung zeigen</button></div>'
@@ -474,7 +548,7 @@
         + '<div class="sw-side"><div class="sw-vars"></div><h5>Ausgabe</h5><pre class="sw-out"></pre></div>'
         + '<div class="sw-vergleich" hidden><div class="sw-zh">Vergleich: Musterlösung</div><div class="sw-tabs" role="tablist"><button data-vl="pseudo" class="on">Pseudocode</button>' + (a.java ? '<button data-vl="java">Java</button>' : '') + (a.python ? '<button data-vl="python">Python</button>' : '') + '</div><div class="sw-vc"></div></div>'
         + (nx ? '<div class="sw-weiter"><button data-t="weiter" class="primary">Weiter: ' + esc(nx.name) + (nx.titel ? ' · ' + esc(nx.titel) : '') + ' →</button></div>' : '');
-      const ed = editor($('.sw-edhost', za), codeVon[k] !== undefined ? codeVon[k] : a.geruest);
+      const ed = editor($('.sw-edhost', za), codeVon[k] !== undefined ? codeVon[k] : a.geruest, { vorschlaege: (zeilen, z) => SW.vorschlaegeFuer(a, zeilen, z) });
       ziel = { pc: null, cc: null, ed, varsEl: $('.sw-vars', za), outEl: $('.sw-out', za) };
       const afb = $('.sw-afb', za), vgl = $('.sw-vergleich', za), afSel = $('.sw-afall select', za);
       const t = CTX.P.simTeil[s.id] || {};
@@ -491,7 +565,7 @@
       const melde = (cls, html) => { afb.className = 'sw-afb t-fb ' + cls; afb.innerHTML = html; };
       za.onclick = (e) => {
         const btn = e.target.closest('button'); if (!btn || !za.contains(btn)) return;
-        if (btn.dataset.v !== undefined) { const v = a.vorschlaege[+btn.dataset.v]; ed.einsetzen(typeof v === 'string' ? v : v.t); return; }
+        if (btn.dataset.v !== undefined) { ed.einsetzen(alleV[+btn.dataset.v].t); return; }
         if (btn.dataset.vl) { zeigeVergleich(btn.dataset.vl); return; }
         const act = btn.dataset.t;
         if (act === 'weiter') { zeigePhase(phase + 1, true); return; }
@@ -539,6 +613,27 @@
   };
 
   /* ---------- Aufgaben: eigener Pseudocode, geprüft über Fälle ---------- */
+  // vorschlaege: flache Liste (jede Lücke bekommt alle) oder je Lücke des Gerüsts eine eigene Liste, in der Reihenfolge der Lücken
+  SW.vorschlagListen = (a) => {
+    const norm = (v) => (typeof v === 'string' ? { t: v } : v), roh = a.vorschlaege || [];
+    const je = roh.length && Array.isArray(roh[0]) ? roh.map((l) => l.map(norm)) : null;
+    const alle = [];
+    for (const v of je ? je.flat() : roh.map(norm)) if (!alle.some((x) => x.t === v.t)) alle.push(v);
+    return { alle, je };
+  };
+  // Auswahl für die Lücke in Zeile z des aktuellen Codes: Zuordnung über die unveränderte Gerüstzeile (gleiche Zeilen der Reihe nach)
+  SW.vorschlaegeFuer = (a, zeilen, z) => {
+    const { alle, je } = SW.vorschlagListen(a);
+    if (!je) return alle;
+    const gz = a.geruest.split('\n'), lueckenZeilen = gz.map((l, k) => (OFFEN.test(ohneTexte(l)) ? k : -1)).filter((k) => k >= 0);
+    for (const gleich of [(x, y) => x === y, (x, y) => x.trim() === y.trim()]) {
+      const kandidaten = lueckenZeilen.filter((k) => gleich(gz[k], zeilen[z]));
+      if (!kandidaten.length) continue;
+      const davor = zeilen.slice(0, z).filter((l) => gleich(l, zeilen[z])).length;
+      return je[lueckenZeilen.indexOf(kandidaten[Math.min(davor, kandidaten.length - 1)])] || alle;
+    }
+    return alle;
+  };
   // Fall anwenden: Ersetzungen (andere Startwerte) brauchen ihre Ankerzeile im Code des Lernenden
   SW.laufeAufgabe = (a, code, fall) => {
     const lines = code.split('\n'), offen = lines.findIndex((l) => OFFEN.test(ohneTexte(l)));
@@ -591,7 +686,7 @@
       // Lücken: selbst tippen oder aus der Liste wählen
       h += '<pre class="sw-fill">' + c.vorlage.split(/(\{\{\w+\}\})/).map((t) => {
         const m = t.match(/^\{\{(\w+)\}\}$/);
-        if (!m) return esc(t);
+        if (!m) return t.split('\n').map((l) => A.hl('pseudo', l)).join('\n'); // Lücken liegen auf Tokengrenzen
         const breit = Math.max(3, ...c.luecken[m[1]].map((o) => o.length)) + 2;
         return '<input class="sw-gap" data-g="' + m[1] + '" list="sw-dl-' + s.id + '-' + m[1] + '" size="' + breit + '" spellcheck="false" autocomplete="off" aria-label="Lücke ' + m[1] + '" placeholder="?">'
           + '<datalist id="sw-dl-' + s.id + '-' + m[1] + '">' + c.luecken[m[1]].map((o) => '<option value="' + esc(o) + '">').join('') + '</datalist>';

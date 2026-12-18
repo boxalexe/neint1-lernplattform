@@ -168,9 +168,12 @@
     aufgaben: [
       {
         titel: 'Das teuerste Teil finden',
-        text: 'Die Kasse soll den höchsten Preis im Auftrag finden. Sie merkt sich den ersten Preis und vergleicht dann jeden weiteren damit: Ist er höher, wird er der neue Höchstpreis. Geprüft wird mit vier Listen, auch mit nur einem Teil.',
+        text: 'Die Kasse sucht den höchsten Preis im Auftrag, so wie beim **Hochsprung** die Bestmarke: Der erste Preis legt die Latte. Jeder weitere wird mit der **bisherigen** Bestmarke verglichen, und nur wer drüber kommt, wird die neue. Ergänze Vergleich und Übernahme. Geprüft wird mit vier Listen, auch mit nur einem einzigen Teil.',
         geruest: 'preise <- [54900, 8990, 6490, 29900]\nhoechster <- preise[0]\nFÜR i VON 1 BIS LÄNGE(preise) - 1\n  WENN ... DANN\n    hoechster <- ...\n  ENDE WENN\nENDE FÜR\nAUSGABE "Teuerstes Teil:", hoechster, "Cent"',
-        vorschlaege: ['preise[i] > hoechster', 'preise[i] < hoechster', 'preise[i] > preise[0]', 'preise[i]', 'i'],
+        vorschlaege: [
+          ['preise[i] > hoechster', 'preise[i] < hoechster', 'preise[i] > preise[0]'],
+          ['preise[i]', 'i']
+        ],
         faelle: [
           { name: 'Auftrag wie oben', aus: 'Teuerstes Teil: 54900 Cent' },
           { name: 'Teuerstes ganz hinten', ersetze: [['54900, 8990, 6490, 29900', '8990, 6490, 29900, 54900']], aus: 'Teuerstes Teil: 54900 Cent' },
@@ -217,14 +220,17 @@
           return z;
         },
         hud(v) { return [['i', v.i !== undefined ? String(v.i) : '–'], ['preise[i]', Array.isArray(v.preise) && typeof v.i === 'number' && v.preise[v.i] !== undefined ? v.preise[v.i] + ' ct' : '–'], ['hoechster', v.hoechster !== undefined ? v.hoechster + ' ct' : '–']]; },
-        tipp: 'Verglichen wird jeder Preis mit dem **bisher** höchsten, nicht mit dem ersten. Und gemerkt wird der Preis, nicht seine Nummer.',
-        erklaerung: 'Das ist der Standardalgorithmus Maximum: mit dem ersten Element starten, ab Index 1 vergleichen, bei `>` übernehmen. Das Gegenstück Minimum ändert nur den Vergleich auf `<`. Wer mit `preise[0]` statt mit `hoechster` vergleicht, übernimmt am Ende einfach den letzten Preis, der größer als der erste ist.'
+        tipp: 'Verglichen wird mit der **aktuellen** Bestmarke, nicht mit dem ersten Sprung. Und auf die Anzeigetafel kommt die Höhe, nicht die Startnummer: `preise[i]` ist der Preis, `i` nur das Fach, in dem er liegt.',
+        erklaerung: 'Das ist der Standardalgorithmus **Maximum**: mit dem ersten Element starten, ab Index 1 vergleichen, bei `>` übernehmen. Das Gegenstück **Minimum** ändert nur den Vergleich auf `<`. Wer mit `preise[0]` statt mit `hoechster` vergleicht, übernimmt am Ende einfach den letzten Preis, der über dem ersten liegt, auch wenn vorher schon ein höherer kam. Bei nur einem Teil läuft die Schleife kein einziges Mal, und der erste Preis ist schon das Ergebnis.'
       },
       {
         titel: 'Warteschlange am Band (FIFO)',
-        text: 'Das Band arbeitet nach dem Prinzip **First In, First Out**: Neue Teile stellen sich hinten an, die Kasse nimmt immer das vorderste. Häng die SSD hinten an und lass die Kasse das erste Teil vom Band nehmen.',
+        text: 'Das Band ist eine **Schlange an der Supermarktkasse**: Wer neu kommt, stellt sich hinten an, bedient wird immer, wer vorne steht. Das heißt **First In, First Out** (FIFO). Häng die SSD hinten an und lass die Kasse das vorderste Teil vom Band nehmen.',
         geruest: 'band <- ["GPU", "RAM"]\n...\nkasse <- ...\nAUSGABE "Gescannt:", kasse\nAUSGABE "Als Nächstes:", band[0], "| noch", LÄNGE(band), "Teile"',
-        vorschlaege: ['ANHÄNGEN(band, "SSD")', 'band <- ["SSD"]', 'ERSTES_ENTFERNEN(band)', 'LETZTES_ENTFERNEN(band)', 'band[0]'],
+        vorschlaege: [
+          ['ANHÄNGEN(band, "SSD")', 'band <- ["SSD"]'],
+          ['ERSTES_ENTFERNEN(band)', 'LETZTES_ENTFERNEN(band)', 'band[0]']
+        ],
         faelle: [
           { name: 'GPU und RAM auf dem Band', aus: 'Gescannt: GPU\nAls Nächstes: RAM | noch 2 Teile' },
           { name: 'nur eine CPU auf dem Band', ersetze: [['"GPU", "RAM"', '"CPU"']], aus: 'Gescannt: CPU\nAls Nächstes: SSD | noch 1 Teile' }
@@ -265,8 +271,8 @@
           return z;
         },
         hud(v) { return [['band', Array.isArray(v.band) ? '[' + v.band.join(', ') + ']' : '–'], ['kasse', v.kasse !== undefined ? String(v.kasse) : '–']]; },
-        tipp: 'Anhängen kommt **hinten** dazu. Für die Kasse brauchst du das Teil, das am längsten wartet, also das vorne.',
-        erklaerung: '`ANHÄNGEN` plus `ERSTES_ENTFERNEN` ist eine **Warteschlange** (Queue, FIFO), in Java `add` und `remove(0)` bzw. `Queue` mit `offer`/`poll`, in Python `append` und `pop(0)`. Das Gegenstück `LETZTES_ENTFERNEN` macht daraus einen **Stapel** (Stack, LIFO): Das zuletzt angehängte Teil käme zuerst dran.'
+        tipp: '`band <- ["SSD"]` schickt die ganze Schlange nach Hause. Und die Kasse soll das Teil **vom Band nehmen**, nicht nur anschauen: `band[0]` liest nur, das Teil bliebe liegen.',
+        erklaerung: '`ANHÄNGEN` plus `ERSTES_ENTFERNEN` ist eine **Warteschlange** (Queue, FIFO), in Java `add` und `remove(0)` bzw. `Queue` mit `offer`/`poll`, in Python `append` und `pop(0)`. Das Gegenstück `LETZTES_ENTFERNEN` macht daraus einen **Stapel** (Stack, LIFO), wie ein Tellerstapel: Der zuletzt draufgelegte Teller kommt zuerst wieder runter.'
       }
     ],
     falle: 'Off-by-one. Der letzte Index ist LÄNGE - 1. `FÜR i VON 0 BIS LÄNGE(preise)` greift einmal zu weit und bricht ab, `VON 1` vergisst das erste Teil. Java `i <= size()` ist derselbe Fehler wie `BIS LÄNGE`.',
@@ -589,9 +595,12 @@
     aufgaben: [
       {
         titel: 'Die Aufrufe schreiben',
-        text: 'Oben bestellt der Kunde, darunter steht der Shop mit der Methode `bestellen`. Ergänze die beiden Aufrufe: Für jedes Teil soll der Shop am **Lager** reservieren, danach an der **Zahlung** abbuchen lassen. Die Bühne zeichnet aus deinem Code das Sequenzdiagramm. Geprüft wird mit 63890 und 163890 Cent.',
+        text: 'Ein Sequenzdiagramm ist wie ein **Funkprotokoll**: Wer ruft wen, in welcher Reihenfolge, und was kommt zurück. Oben bestellt der Kunde, darunter steht der Shop mit der Methode `bestellen`. Ergänze die beiden Aufrufe: Für jedes Teil soll der Shop beim **Lager** reservieren, danach bei der **Zahlung** abbuchen lassen. Die Bühne zeichnet aus deinem Code das Diagramm. Geprüft wird mit 63890 und 163890 Cent.',
         geruest: SHOP_MAIN.concat(SHOP_KLASSE(['      ...', '    ENDE FÜR', '    ok <- ...', '    WENN ok DANN', '      GIB ZURÜCK versand.verpacken(teile)']), STATIONEN).join('\n'),
-        vorschlaege: ['lager.reservieren(t)', 'lager.reservieren(teile)', 'zahlung.abbuchen(betrag)', 'abbuchen(betrag)', 'Zahlung.abbuchen(betrag)'],
+        vorschlaege: [
+          ['lager.reservieren(t)', 'lager.reservieren(teile)'],
+          ['zahlung.abbuchen(betrag)', 'abbuchen(betrag)', 'Zahlung.abbuchen(betrag)']
+        ],
         faelle: [
           { name: 'Zahlung klappt (63890 Cent)', eingaben: ['63890'], aus: 'Lager: GPU reserviert\nLager: RAM reserviert\nZahlung: 63890 Cent abgebucht\nVersand: 2 Teile verpackt\nSendung: SN-4711' },
           { name: 'Zahlung abgelehnt (163890 Cent)', eingaben: ['163890'], aus: 'Lager: GPU reserviert\nLager: RAM reserviert\nZahlung: 163890 Cent abgelehnt\nSendung: abgelehnt' }
@@ -600,14 +609,17 @@
         java: SHOP_JAVA, python: SHOP_PY,
         bild(v, ev, i, all, x) { return seqBild(v, ev, i, all, x, SEQ_TEIL); },
         hud: seqHud,
-        tipp: 'Ein Aufruf geht immer an ein **Objekt**: Der Shop kennt sein Lager als `lager` und seine Zahlung als `zahlung`. Reserviert wird je Teil `t`, nicht die ganze Liste auf einmal.',
-        erklaerung: 'Jeder Aufruf `objekt.methode(…)` wird ein durchgezogener Pfeil vom Aufrufer zur Lebenslinie dieses Objekts, die Rückgabe ein gestrichelter Pfeil zurück. Der Aufruf in der Schleife landet im **loop**-Fragment, zweimal, weil zwei Teile bestellt sind.'
+        tipp: 'Ein Funkspruch geht immer an einen **bestimmten** Empfänger: Der Shop kennt sein Lager als `lager` und seine Zahlung als `zahlung` (kleingeschrieben, das sind Objekte). `Zahlung` mit großem Z ist nur der Bauplan. Reserviert wird je Teil `t`, nicht die ganze Liste auf einmal.',
+        erklaerung: 'Jeder Aufruf `objekt.methode(…)` wird ein **durchgezogener Pfeil** vom Aufrufer zur **Lebenslinie** dieses Objekts, die Rückgabe ein **gestrichelter Pfeil** zurück. Der Aufruf in der Schleife landet im **loop**-Fragment und erscheint zweimal, weil zwei Teile bestellt sind. `abbuchen(betrag)` ohne Objekt davor wäre ein Funkspruch ohne Empfänger.'
       },
       {
         titel: 'Nur bei Erfolg verpacken',
-        text: 'Jetzt fehlt die Entscheidung nach der Zahlung: Nur wenn die Abbuchung geklappt hat, geht die Bestellung an den Versand, und die Sendungsnummer geht an den Kunden zurück. Im Diagramm entsteht daraus ein **opt**-Fragment.',
+        text: 'Kein Paket ohne Bezahlung, das ist die Regel an jeder Ladentheke. Nach der Zahlung fehlt die Entscheidung: Nur wenn die Abbuchung geklappt hat, geht die Bestellung an den Versand, und dessen Sendungsnummer geht an den Kunden zurück. Im Diagramm entsteht daraus ein **opt**-Fragment, ein Kasten für „passiert nur, wenn …“.',
         geruest: SHOP_MAIN.concat(SHOP_KLASSE(['      lager.reservieren(t)', '    ENDE FÜR', '    ok <- zahlung.abbuchen(betrag)', '    WENN ... DANN', '      GIB ZURÜCK ...']), STATIONEN).join('\n'),
-        vorschlaege: ['ok', 'NICHT ok', 'betrag > 0', 'versand.verpacken(teile)', '"SN-4711"'],
+        vorschlaege: [
+          ['ok', 'NICHT ok', 'betrag > 0'],
+          ['versand.verpacken(teile)', '"SN-4711"']
+        ],
         faelle: [
           { name: 'Zahlung klappt (63890 Cent)', eingaben: ['63890'], aus: 'Lager: GPU reserviert\nLager: RAM reserviert\nZahlung: 63890 Cent abgebucht\nVersand: 2 Teile verpackt\nSendung: SN-4711' },
           { name: 'Zahlung abgelehnt (163890 Cent)', eingaben: ['163890'], aus: 'Lager: GPU reserviert\nLager: RAM reserviert\nZahlung: 163890 Cent abgelehnt\nSendung: abgelehnt' }
@@ -616,8 +628,8 @@
         java: SHOP_JAVA, python: SHOP_PY,
         bild(v, ev, i, all, x) { return seqBild(v, ev, i, all, x, SEQ_TEIL); },
         hud: seqHud,
-        tipp: '`ok` ist schon WAHR oder FALSCH, das reicht als Bedingung. Und die Sendungsnummer vergibt der Versand, nicht der Shop.',
-        erklaerung: 'Ein Bereich, der nur unter einer Bedingung läuft, ist im Sequenzdiagramm ein **opt**-Fragment mit der Bedingung in eckigen Klammern. Bei abgelehnter Zahlung fehlt der Pfeil zum Versand ganz. Gäbe es auch einen eigenen Weg für „abgelehnt“, wäre es ein **alt**-Fragment mit zwei Bereichen.'
+        tipp: '`ok` ist schon WAHR oder FALSCH, das reicht als Bedingung, ein `= WAHR` dahinter braucht es nicht. Und die Sendungsnummer vergibt der Versand, nicht der Shop: Ein fest eingetippter Text würde jedem Kunden dieselbe Nummer geben.',
+        erklaerung: 'Ein Bereich, der nur unter einer Bedingung läuft, ist im Sequenzdiagramm ein **opt**-Fragment mit der Bedingung in eckigen Klammern, hier `[ok]`. Bei abgelehnter Zahlung fehlt der Pfeil zum Versand ganz. `betrag > 0` fragt das Falsche: Auch eine Bestellung über dem Kartenlimit hat einen Betrag über 0 und würde trotzdem verschickt. Gibt es für „abgelehnt“ einen eigenen Weg, wird daraus ein **alt**-Fragment mit zwei Bereichen, das Gegenstück zu `WENN … SONST`.'
       }
     ],
     falle: 'Pfeilarten verwechseln: Aufruf durchgezogen mit gefüllter Spitze, Antwort gestrichelt mit offener Spitze. Und: Ein Pfeil zeigt auf das Objekt, dessen Methode läuft. `reservieren()` gehört also in die Klasse Lager, nicht in den Shop.',

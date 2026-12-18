@@ -135,6 +135,7 @@
 .sw-za h2 { margin: 12px 0 6px; padding: 0; border: 0; color: var(--sw-b); font-size: 1.05rem; }
 .sw-atext p { margin: .3em 0 .6em; }
 .sw-material, .sw-edbox, .sw-vergleich { overflow: hidden; border: 1px solid var(--th-line); border-radius: var(--r); background: var(--th-bg); color: var(--th-fg); }
+.sw-edbox { overflow: visible; } /* das Lückenmenü darf über den Rand ragen */
 .sw-material { margin: 8px 0; } .sw-mc { max-height: 280px; overflow: auto; }
 .sw-material .cb-table, .sw-vergleich .cb-table { font-size: .82rem; }
 .sw-arbeit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 10px 0 4px; }
@@ -148,14 +149,27 @@
 .sw-ed-feld { position: relative; min-width: 0; }
 .sw-ed-bar { position: absolute; top: 0; right: 0; left: 0; background: var(--th-hl-strong); pointer-events: none; }
 .sw-ed-bar.err { background: rgba(232, 75, 60, .3); }
-.sw-ed textarea { position: relative; display: block; width: 100%; margin: 0; padding: 8px 10px; border: 0; border-radius: 0; background: transparent; color: var(--th-fg); font: .86rem/1.6 var(--mono); white-space: pre; tab-size: 2; resize: vertical; outline: none; overflow: auto; }
+/* Farben: Der Text des Felds ist durchsichtig, darunter liegt deckungsgleich dieselbe Zeile in den Tokyo-Hack-Farben der Lektionen */
+.sw-ed textarea, .sw-ed-hl, .sw-ed-mess { font: .86rem/1.6 var(--mono); letter-spacing: 0; font-variant-ligatures: none; tab-size: 2; white-space: pre; }
+.sw-ed textarea { position: relative; display: block; width: 100%; margin: 0; padding: 8px 10px; border: 0; border-radius: 0; background: transparent; color: transparent; caret-color: var(--th-cursor); resize: vertical; outline: none; overflow: auto; }
+.sw-ed textarea::selection { color: transparent; background: var(--th-sel); }
+.sw-ed-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.sw-ed-hl { position: absolute; top: 0; left: 0; min-width: 100%; margin: 0; padding: 8px 10px; border: 0; background: none; color: var(--th-fg); }
+.sw-ed-lk { border-radius: 3px; background: rgba(254, 210, 67, .16); box-shadow: inset 0 -2px 0 var(--th-kw); color: var(--th-kw); }
+.sw-ed-mess { position: absolute; visibility: hidden; left: 0; top: 0; pointer-events: none; }
+.sw-ed-menu { position: absolute; z-index: 6; min-width: 220px; max-width: min(460px, 100%); max-height: 260px; overflow: auto; border: 1px solid var(--th-kw); border-radius: var(--r); background: var(--th-bg2); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+.sw-em-kopf { padding: 5px 10px; border-bottom: 1px solid var(--th-line); color: var(--th-note); font: .72rem var(--mono); }
+.sw-em-it { padding: 6px 10px; cursor: pointer; }
+.sw-em-it code { background: none; padding: 0; font-size: .84rem; white-space: pre; }
+.sw-em-it .sw-em-d { display: block; color: var(--th-note); font-size: .74rem; }
+.sw-em-it:hover, .sw-em-it.on { background: var(--th-hl-strong); box-shadow: inset 3px 0 0 var(--th-kw); }
 .sw-vor { border: 1px solid var(--border); border-radius: var(--r); padding: 6px 10px 10px; background: var(--panel-2); }
 .sw-vor summary { cursor: pointer; color: var(--sw-b); font: 500 .76rem var(--mono); text-transform: uppercase; letter-spacing: .08em; }
 .sw-vor p { margin: 6px 0; }
 .sw-vlist { display: flex; flex-direction: column; gap: 6px; }
 .sw-vlist button { padding: 5px 8px; text-align: left; font-size: .8rem; }
 .sw-vlist code { background: transparent; white-space: pre-wrap; }
-.sw-vlist span { display: block; color: var(--muted); font-size: .74rem; }
+.sw-vlist .sw-vd { display: block; color: var(--muted); font-size: .74rem; }
 .sw-abtn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
 .sw-afall { display: flex; align-items: center; gap: 6px; color: var(--muted); font: .8rem var(--mono); }
 .sw-afall select { padding: 3px 6px; border: 1px solid var(--border); border-radius: var(--r); background: var(--panel-2); color: var(--text); font: .8rem var(--mono); }

@@ -170,7 +170,9 @@
     cpp: { c: '//', pp: true, kw: W('break case catch class const continue default delete do else enum for friend if namespace new nullptr operator override private protected public return static struct switch template this throw try using virtual while true false auto'), ty: W('int long double float char void bool string vector map cout cin endl std size_t unsigned') },
     csharp: { c: '//', kw: W('abstract as base break case catch class const continue default do else enum finally for foreach if in interface internal is namespace new null override private protected public readonly return static struct switch this throw try using var virtual void while true false get set'), ty: W('int long double float bool char string decimal object List Dictionary Console Math Exception') },
     sql: { c: '--', ci: true, kw: W('SELECT FROM WHERE AND OR NOT IN BETWEEN LIKE IS NULL ORDER BY GROUP HAVING JOIN INNER LEFT RIGHT OUTER ON AS DISTINCT LIMIT OFFSET INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE PRIMARY KEY FOREIGN REFERENCES DEFAULT ASC DESC UNION CASE WHEN THEN ELSE END DROP ALTER ADD COLUMN MODIFY EXISTS GRANT REVOKE TO WITH OPTION USER IDENTIFIED INDEX'), ty: W('INTEGER INT TEXT REAL VARCHAR CHAR DECIMAL DOUBLE BOOLEAN DATE DATETIME COUNT SUM AVG MIN MAX ROUND LENGTH UPPER LOWER NOW YEAR MONTH DAY HOUR MINUTE WEEKDAY DATEADD DATEDIFF STDDEV VARIANCE') },
-    pseudo: { c: '//', ci: true, kw: W('ALGORITHMUS START METHODE RÜCKGABE RUECKGABE SCHREIBE LIES AUSGABE EINGABE WENN DANN SONST ENDE SOLANGE MACHE WIEDERHOLE BIS FÜR FUER VON SCHRITT JEDES IN FUNKTION GIB ZURÜCK ZURUECK SETZE AUF UND ODER NICHT DIV MOD WAHR FALSCH'), ty: W('LÄNGE LAENGE ANHÄNGEN ANHAENGEN LETZTES_ENTFERNEN ERSTES_ENTFERNEN BETRAG WURZEL ABRUNDEN AUFRUNDEN RUNDEN MAX MIN TEXT ZAHL') }
+    pseudo: { c: '//', ci: true, kw: W('ALGORITHMUS START METHODE RÜCKGABE RUECKGABE SCHREIBE LIES AUSGABE EINGABE WENN DANN SONST ENDE SOLANGE MACHE WIEDERHOLE BIS FÜR FUER VON SCHRITT JEDES IN FUNKTION GIB ZURÜCK ZURUECK SETZE AUF UND ODER NICHT DIV MOD WAHR FALSCH KLASSE KONSTRUKTOR ERBT ERWEITERT STATISCH ABWÄRTS ABWAERTS'), ty: W('LÄNGE LAENGE ANHÄNGEN ANHAENGEN LETZTES_ENTFERNEN ERSTES_ENTFERNEN BETRAG WURZEL ABRUNDEN AUFRUNDEN RUNDEN MAX MIN TEXT ZAHL STRING INT BOOLEAN DOUBLE'),
+      // Objekt-Schlüsselwörter nur in exakter Großschreibung (wie im Interpreter), damit eine Variable „neu“ normal bleibt
+      kwg: new Set(['NEU', 'NICHTS', 'DIESES', 'OBERKLASSE']) }
   };
   function findComment(line, marker) {
     let q = null;
@@ -198,7 +200,7 @@
       else if (m[2]) out += '<span class="t-num">' + m[2] + '</span>';
       else {
         const w = L.ci ? m[3].toUpperCase() : m[3];
-        if (L.kw.has(w)) out += '<span class="t-kw">' + esc(m[3]) + '</span>';
+        if (L.kw.has(w) || (L.kwg && L.kwg.has(m[3]))) out += '<span class="t-kw">' + esc(m[3]) + '</span>';
         else if (L.ty.has(w)) out += '<span class="t-ty">' + esc(m[3]) + '</span>';
         else if (code[last] === '(') out += '<span class="t-fn">' + esc(m[3]) + '</span>';
         else out += '<span class="t-var">' + esc(m[3]) + '</span>';

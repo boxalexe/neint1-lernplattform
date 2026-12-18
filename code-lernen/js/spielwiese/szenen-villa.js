@@ -123,9 +123,9 @@
   };
   const KLASSE_VILLA = [
     'KLASSE Villa',
-    '  - adresse: Text',
-    '  - zimmer: Ganzzahl',
-    '  KONSTRUKTOR Villa(adresse: Text, zimmer: Ganzzahl)',
+    '  - adresse: String',
+    '  - zimmer: int',
+    '  KONSTRUKTOR Villa(adresse: String, zimmer: int)',
     '    DIESES.adresse <- adresse',
     '    DIESES.zimmer <- zimmer',
     '  ENDE KONSTRUKTOR'
@@ -156,10 +156,10 @@
     kurz: 'Ein Bauplan, zwei Villen: Die Klasse legt fest, was jede Villa hat und kann. Gebaut wird erst mit NEU, und jede Villa bekommt ihre eigenen Werte.',
     pseudo: [
       'KLASSE Villa',
-      '  - adresse: Text',
-      '  - zimmer: Ganzzahl',
-      '  + Villa(adresse: Text, zimmer: Ganzzahl)',
-      '  + beschreibung(): Text',
+      '  - adresse: String',
+      '  - zimmer: int',
+      '  + Villa(adresse: String, zimmer: int)',
+      '  + beschreibung(): String',
       'ENDE KLASSE',
       'a <- NEU Villa("Ocean Drive 1", 8)',
       'b <- NEU Villa("Palm Avenue 12", 5)',
@@ -251,16 +251,19 @@
     aufgaben: [
       {
         titel: 'Die zweite Villa bauen',
-        text: 'Der Bauplan steht. Ergänze zuerst den Konstruktor: Er soll den Parameter `zimmer` ins Attribut eintragen. Dann baue die zweite Villa, **Palm Avenue 12 mit 5 Zimmern**, und lass `b` darauf zeigen. Beide Villen beschreiben sich am Ende selbst.',
-        geruest: KLASSE_VILLA.slice(0, 5).concat(['    DIESES.zimmer <- ...', '  ENDE KONSTRUKTOR', '  + METHODE beschreibung(): Text', '    GIB ZURÜCK adresse + " mit " + zimmer + " Zimmern"', '  ENDE METHODE', 'ENDE KLASSE', 'a <- NEU Villa("Ocean Drive 1", 8)', 'b <- ...', 'AUSGABE a.beschreibung()', 'AUSGABE b.beschreibung()']).join('\n'),
-        vorschlaege: ['zimmer', '8', 'NEU Villa("Palm Avenue 12", 5)', 'Villa("Palm Avenue 12", 5)', 'a', 'NEU Villa("Palm Avenue 12")'],
+        text: 'Die **Klasse** ist der Bauplan, jede Villa danach ist ein eigenes **Objekt**. Der **Konstruktor** ist der Bautrupp: Er bekommt Adresse und Zimmerzahl mit und richtet die neue Villa damit ein. Ergänze zuerst den Konstruktor, sodass er den Parameter `zimmer` ins Attribut einträgt. Dann bau die zweite Villa, **Palm Avenue 12 mit 5 Zimmern**, und lass `b` darauf zeigen. Am Ende beschreiben sich beide Villen selbst.',
+        geruest: KLASSE_VILLA.slice(0, 5).concat(['    DIESES.zimmer <- ...', '  ENDE KONSTRUKTOR', '  + METHODE beschreibung(): String', '    GIB ZURÜCK adresse + " mit " + zimmer + " Zimmern"', '  ENDE METHODE', 'ENDE KLASSE', 'a <- NEU Villa("Ocean Drive 1", 8)', 'b <- ...', 'AUSGABE a.beschreibung()', 'AUSGABE b.beschreibung()']).join('\n'),
+        vorschlaege: [
+          ['zimmer', '8', 'DIESES.zimmer'],
+          ['NEU Villa("Palm Avenue 12", 5)', 'Villa("Palm Avenue 12", 5)', 'a', 'NEU Villa("Palm Avenue 12")']
+        ],
         faelle: [{ name: null, aus: 'Ocean Drive 1 mit 8 Zimmern\nPalm Avenue 12 mit 5 Zimmern' }],
         ziel(res) {
           const a = res.vars.a, b = res.vars.b;
           if (a && b && a.id === b.id) return '`b` zeigt auf dieselbe Villa wie `a`. Eine neue Villa entsteht nur mit `NEU`.';
           return true;
         },
-        loesung: KLASSE_VILLA.concat(['  + METHODE beschreibung(): Text', '    GIB ZURÜCK adresse + " mit " + zimmer + " Zimmern"', '  ENDE METHODE', 'ENDE KLASSE', 'a <- NEU Villa("Ocean Drive 1", 8)', 'b <- NEU Villa("Palm Avenue 12", 5)', 'AUSGABE a.beschreibung()', 'AUSGABE b.beschreibung()']).join('\n'),
+        loesung: KLASSE_VILLA.concat(['  + METHODE beschreibung(): String', '    GIB ZURÜCK adresse + " mit " + zimmer + " Zimmern"', '  ENDE METHODE', 'ENDE KLASSE', 'a <- NEU Villa("Ocean Drive 1", 8)', 'b <- NEU Villa("Palm Avenue 12", 5)', 'AUSGABE a.beschreibung()', 'AUSGABE b.beschreibung()']).join('\n'),
         java: JAVA_VILLA.concat([
           '',
           '    String beschreibung() {',
@@ -290,21 +293,24 @@
         ]),
         bild(v, ev, i, all, x) { return objektBild(v, ev, i, all, x, { plan: PLAN, gut: 'ZWEI VILLEN, EIN BAUPLAN' }); },
         hud: objektHud,
-        tipp: 'Im Konstruktor heißt der Parameter genauso wie das Attribut. `DIESES.zimmer` ist das Attribut, `zimmer` allein der Parameter. Und gebaut wird mit `NEU`.',
-        erklaerung: '`DIESES.zimmer <- zimmer` trägt den Parameter ins Attribut ein, in Java `this.zimmer = zimmer`, in Python `self._zimmer = zimmer`. `NEU Villa(…)` ruft genau diesen Konstruktor auf. `b <- a` dagegen kopiert nur den Verweis: zwei Zettel, eine Villa.'
+        tipp: 'Parameter und Attribut heißen hier gleich. `DIESES.zimmer` ist das Fach in **dieser** Villa, `zimmer` allein ist der Wert, den der Bautrupp mitgebracht hat. Und eine neue Villa entsteht nur mit `NEU`.',
+        erklaerung: '`DIESES.zimmer <- zimmer` trägt den mitgebrachten Wert in die Villa ein, in Java `this.zimmer = zimmer`, in Python `self._zimmer = zimmer`. Eine fest eingetragene `8` würde jede Villa gleich groß bauen, egal was bestellt wurde. `NEU Villa(…)` ruft genau diesen Konstruktor auf, ohne `NEU` gibt es keinen Bautrupp. `b <- a` baut gar nichts, sondern kopiert nur die **Referenz**: zwei Zettel mit derselben Adresse, eine Villa.'
       },
       {
         titel: 'Anbauen und Rückbauen',
-        text: 'Die Villa soll ein Zimmer dazubekommen. Schreib den Rumpf von `anbauen()`, das Gegenstück `rueckbauen()` steht schon da. Dann ruf `anbauen()` für Villa `a` auf. Geprüft wird mit 8 und mit 3 Zimmern.',
-        geruest: KLASSE_VILLA.concat(['  + METHODE anbauen()', '    ...', '  ENDE METHODE', '  + METHODE rueckbauen()', '    zimmer <- zimmer - 1', '  ENDE METHODE', '  + METHODE beschreibung(): Text', '    GIB ZURÜCK adresse + " mit " + zimmer + " Zimmern"', '  ENDE METHODE', 'ENDE KLASSE', 'a <- NEU Villa("Ocean Drive 1", 8)', '...', 'AUSGABE a.beschreibung()', 'a.rueckbauen()', 'AUSGABE a.beschreibung()']).join('\n'),
-         vorschlaege: ['zimmer <- zimmer + 1', 'zimmer <- 9', 'a.anbauen()', 'anbauen()', 'a.zimmer <- a.zimmer + 1'],
+        text: 'Eine **Methode** ist ein Auftrag, den du einem Objekt gibst: „Villa a, bau an!“ Die Villa erledigt das selbst, an ihren eigenen Attributen. Schreib den Rumpf von `anbauen()`, das Gegenstück `rueckbauen()` steht schon da und zeigt, wie es geht. Dann gib Villa `a` den Auftrag. Geprüft wird mit 8 und mit 3 Zimmern.',
+        geruest: KLASSE_VILLA.concat(['  + METHODE anbauen()', '    ...', '  ENDE METHODE', '  + METHODE rueckbauen()', '    zimmer <- zimmer - 1', '  ENDE METHODE', '  + METHODE beschreibung(): String', '    GIB ZURÜCK adresse + " mit " + zimmer + " Zimmern"', '  ENDE METHODE', 'ENDE KLASSE', 'a <- NEU Villa("Ocean Drive 1", 8)', '...', 'AUSGABE a.beschreibung()', 'a.rueckbauen()', 'AUSGABE a.beschreibung()']).join('\n'),
+        vorschlaege: [
+          ['zimmer <- zimmer + 1', 'zimmer <- 9', 'a.zimmer <- a.zimmer + 1'],
+          ['a.anbauen()', 'anbauen()', 'a.zimmer <- a.zimmer + 1']
+        ],
         // innerhalb der Klasse wäre a.zimmer erlaubt, gilt aber nur für die eine Villa a
         nicht: [[/METHODE anbauen\(\)[^\n]*\n[^\n]*\ba\./, 'Im Rumpf von `anbauen()` steht kein festes `a`. Die Methode soll für jede Villa funktionieren, das eigene Attribut heißt dort einfach `zimmer` (oder `DIESES.zimmer`).']],
         faelle: [
           { name: 'Villa mit 8 Zimmern', aus: 'Ocean Drive 1 mit 9 Zimmern\nOcean Drive 1 mit 8 Zimmern' },
           { name: 'Villa mit 3 Zimmern', ersetze: [['Villa("Ocean Drive 1", 8)', 'Villa("Ocean Drive 1", 3)']], aus: 'Ocean Drive 1 mit 4 Zimmern\nOcean Drive 1 mit 3 Zimmern' }
         ],
-        loesung: KLASSE_VILLA.concat(['  + METHODE anbauen()', '    zimmer <- zimmer + 1', '  ENDE METHODE', '  + METHODE rueckbauen()', '    zimmer <- zimmer - 1', '  ENDE METHODE', '  + METHODE beschreibung(): Text', '    GIB ZURÜCK adresse + " mit " + zimmer + " Zimmern"', '  ENDE METHODE', 'ENDE KLASSE', 'a <- NEU Villa("Ocean Drive 1", 8)', 'a.anbauen()', 'AUSGABE a.beschreibung()', 'a.rueckbauen()', 'AUSGABE a.beschreibung()']).join('\n'),
+        loesung: KLASSE_VILLA.concat(['  + METHODE anbauen()', '    zimmer <- zimmer + 1', '  ENDE METHODE', '  + METHODE rueckbauen()', '    zimmer <- zimmer - 1', '  ENDE METHODE', '  + METHODE beschreibung(): String', '    GIB ZURÜCK adresse + " mit " + zimmer + " Zimmern"', '  ENDE METHODE', 'ENDE KLASSE', 'a <- NEU Villa("Ocean Drive 1", 8)', 'a.anbauen()', 'AUSGABE a.beschreibung()', 'a.rueckbauen()', 'AUSGABE a.beschreibung()']).join('\n'),
         java: JAVA_VILLA.concat([
           '',
           '    void anbauen() {',
@@ -350,8 +356,8 @@
         ]),
         bild(v, ev, i, all, x) { return objektBild(v, ev, i, all, x, { plan: { name: 'Villa', attribute: ['- adresse: String', '- zimmer: int'], methoden: ['+ anbauen()', '+ rueckbauen()', '+ beschreibung(): String'] }, gut: 'ANGEBAUT UND ZURÜCKGEBAUT' }); },
         hud(v, ev) { const a = v.a && v.a.f; return [['Zimmer von a', a ? String(a.zimmer) : '–']].concat(objektHud(v, ev).slice(0, 1)); },
-        tipp: 'Eine Methode ändert die Attribute **ihres** Objekts, darum reicht im Rumpf `zimmer`. Von außen geht es nur über die Methode, mit dem Objekt davor.',
-        erklaerung: 'Im Rumpf meint `zimmer` das Attribut des Objekts, an dem die Methode aufgerufen wurde (Java `this.zimmer`, Python `self._zimmer`). `a.zimmer <- …` scheitert von außen an `- zimmer` (privat): **Kapselung**. Und `zimmer <- 9` wäre nur für eine Villa mit 8 Zimmern richtig.'
+        tipp: 'Innen arbeitet die Villa an **ihren eigenen** Attributen, darum reicht im Rumpf `zimmer`. Von außen gibst du nur den Auftrag, mit dem Objekt vor dem Punkt.',
+        erklaerung: 'Im Rumpf meint `zimmer` das Attribut des Objekts, an dem die Methode aufgerufen wurde (Java `this.zimmer`, Python `self._zimmer`). Von außen ist `- zimmer` **privat**: Wie beim Geldautomaten greift niemand direkt ins Fach, es gibt nur die Tasten, also die öffentlichen Methoden. Das ist **Kapselung**. `anbauen()` ohne Objekt davor weiß nicht, welche Villa gemeint ist. Und `zimmer <- 9` stimmt nur zufällig für eine Villa mit 8 Zimmern.'
       }
     ],
     falle: 'Klasse und Objekt verwechseln. „Villa“ ist der Plan, `a` und `b` sind gebaute Villen. Im Objektdiagramm schreibt man deshalb `a : Villa`. Und `c <- a` baut keine neue Villa: Beide Variablen zeigen dann auf dieselbe.',
@@ -518,9 +524,12 @@
     aufgaben: [
       {
         titel: 'Komposition: Die Villa baut ihre Zimmer',
-        text: 'Die Villa soll ihre Zimmer **selbst erzeugen** und in einer eigenen Liste halten. Gib der Liste einen Startwert und schreib `zimmerBauen(name)` so, dass ein neues `Zimmer`-Objekt angehängt wird. Am Ende fällt der Verweis `v` weg: Achte auf der Bühne darauf, was mit den Zimmern passiert.',
-        geruest: ['KLASSE Zimmer', '  - name: Text', '  KONSTRUKTOR Zimmer(name: Text)', '    DIESES.name <- name', '  ENDE KONSTRUKTOR', 'ENDE KLASSE', 'KLASSE Villa', '  - adresse: Text', '  - zimmer: Liste <- ...', '  KONSTRUKTOR Villa(adresse: Text)', '    DIESES.adresse <- adresse', '  ENDE KONSTRUKTOR', '  + METHODE zimmerBauen(name: Text)', '    ...', '  ENDE METHODE', '  + METHODE anzahl(): Ganzzahl', '    GIB ZURÜCK LÄNGE(zimmer)', '  ENDE METHODE', 'ENDE KLASSE', 'v <- NEU Villa("Ocean Drive 1")', 'v.zimmerBauen("Salon")', 'v.zimmerBauen("Pool-Lounge")', 'AUSGABE v.anzahl(), "Zimmer"', 'v <- NICHTS'].join('\n'),
-        vorschlaege: ['[]', 'NICHTS', 'ANHÄNGEN(zimmer, NEU Zimmer(name))', 'ANHÄNGEN(zimmer, name)', 'zimmer <- NEU Zimmer(name)'],
+        text: 'Ein Zimmer gibt es nicht ohne Haus. Die Villa soll ihre Zimmer darum **selbst erzeugen** und in einer eigenen Liste halten (`Zimmer[0..*]`: null bis beliebig viele). Gib der Liste einen leeren Startwert und schreib `zimmerBauen(name)` so, dass ein neues `Zimmer`-Objekt angehängt wird. Am Ende fällt die Referenz `v` weg. Achte auf der Bühne darauf, was dann mit den Zimmern passiert.',
+        geruest: ['KLASSE Zimmer', '  - name: String', '  KONSTRUKTOR Zimmer(name: String)', '    DIESES.name <- name', '  ENDE KONSTRUKTOR', 'ENDE KLASSE', 'KLASSE Villa', '  - adresse: String', '  - zimmer: Zimmer[0..*] <- ...', '  KONSTRUKTOR Villa(adresse: String)', '    DIESES.adresse <- adresse', '  ENDE KONSTRUKTOR', '  + METHODE zimmerBauen(name: String)', '    ...', '  ENDE METHODE', '  + METHODE anzahl(): int', '    GIB ZURÜCK LÄNGE(zimmer)', '  ENDE METHODE', 'ENDE KLASSE', 'v <- NEU Villa("Ocean Drive 1")', 'v.zimmerBauen("Salon")', 'v.zimmerBauen("Pool-Lounge")', 'AUSGABE v.anzahl(), "Zimmer"', 'v <- NICHTS'].join('\n'),
+        vorschlaege: [
+          ['[]', 'NICHTS'],
+          ['ANHÄNGEN(zimmer, NEU Zimmer(name))', 'ANHÄNGEN(zimmer, name)', 'zimmer <- NEU Zimmer(name)']
+        ],
         faelle: [{ name: null, aus: '2 Zimmer' }],
         ziel(res) {
           // letzter Stand der Villa, bevor v auf NICHTS gesetzt wird
@@ -529,7 +538,7 @@
           if (liste && liste.length && !liste.every(istObj)) return 'Die Villa speichert nur die Namen als Text. Komposition heißt: Sie erzeugt ihre Zimmer-Objekte selbst, mit `NEU Zimmer(name)`.';
           return true;
         },
-        loesung: ['KLASSE Zimmer', '  - name: Text', '  KONSTRUKTOR Zimmer(name: Text)', '    DIESES.name <- name', '  ENDE KONSTRUKTOR', 'ENDE KLASSE', 'KLASSE Villa', '  - adresse: Text', '  - zimmer: Liste <- []', '  KONSTRUKTOR Villa(adresse: Text)', '    DIESES.adresse <- adresse', '  ENDE KONSTRUKTOR', '  + METHODE zimmerBauen(name: Text)', '    ANHÄNGEN(zimmer, NEU Zimmer(name))', '  ENDE METHODE', '  + METHODE anzahl(): Ganzzahl', '    GIB ZURÜCK LÄNGE(zimmer)', '  ENDE METHODE', 'ENDE KLASSE', 'v <- NEU Villa("Ocean Drive 1")', 'v.zimmerBauen("Salon")', 'v.zimmerBauen("Pool-Lounge")', 'AUSGABE v.anzahl(), "Zimmer"', 'v <- NICHTS'].join('\n'),
+        loesung: ['KLASSE Zimmer', '  - name: String', '  KONSTRUKTOR Zimmer(name: String)', '    DIESES.name <- name', '  ENDE KONSTRUKTOR', 'ENDE KLASSE', 'KLASSE Villa', '  - adresse: String', '  - zimmer: Zimmer[0..*] <- []', '  KONSTRUKTOR Villa(adresse: String)', '    DIESES.adresse <- adresse', '  ENDE KONSTRUKTOR', '  + METHODE zimmerBauen(name: String)', '    ANHÄNGEN(zimmer, NEU Zimmer(name))', '  ENDE METHODE', '  + METHODE anzahl(): int', '    GIB ZURÜCK LÄNGE(zimmer)', '  ENDE METHODE', 'ENDE KLASSE', 'v <- NEU Villa("Ocean Drive 1")', 'v.zimmerBauen("Salon")', 'v.zimmerBauen("Pool-Lounge")', 'AUSGABE v.anzahl(), "Zimmer"', 'v <- NICHTS'].join('\n'),
         java: [
           'import java.util.ArrayList;',
           'import java.util.List;',
@@ -595,16 +604,19 @@
         ],
         bild(v, ev, i, all, x) { return objektBild(v, ev, i, all, x, { uml: 'klasse Villa\n  - adresse: String\n  - zimmer: Zimmer[0..*]\n  + zimmerBauen(name: String)\nklasse Zimmer\n  - name: String\nVilla "1" *-- "0..*" Zimmer', gut: 'ABRISS: DIE ZIMMER SIND MIT WEG' }); },
         hud: objektHud,
-        tipp: 'Die Liste braucht einen Startwert, sonst gibt es nichts zum Anhängen. Und angehängt wird ein Zimmer-**Objekt**, kein Text.',
-        erklaerung: 'Die Villa erzeugt jedes Zimmer selbst (`NEU Zimmer(name)`, Java `new Zimmer(name)`) und gibt es nicht heraus. Fällt der letzte Verweis auf die Villa weg, räumt der Garbage Collector sie samt Zimmern weg. Genau das ist **Komposition**, im UML die gefüllte Raute an der Villa.'
+        tipp: '`[]` ist eine leere Liste, `NICHTS` ist gar keine Liste. An nichts kann man nichts anhängen. Und angehängt wird ein Zimmer-**Objekt**, kein bloßer Name.',
+        erklaerung: 'Die Villa erzeugt jedes Zimmer selbst (`NEU Zimmer(name)`, Java `new Zimmer(name)`) und gibt es nicht heraus. Fällt die letzte Referenz auf die Villa weg, räumt der **Garbage Collector** sie samt Zimmern ab: Wird das Haus abgerissen, sind die Zimmer mit weg. Genau das ist **Komposition**, im UML die **gefüllte Raute** an der Villa. `zimmer <- NEU Zimmer(name)` würde die Liste durch ein einzelnes Zimmer ersetzen, statt anzubauen.'
       },
       {
         titel: 'Assoziation: Die Villa wechselt die Besitzerin',
-        text: 'Kim und Ben existieren unabhängig von der Villa. Schreib `setzeBesitzer(b)` so, dass die Villa sich die übergebene Person merkt. Dann verkauf die Villa an Ben. Am Ende wird die Villa abgerissen, Kim und Ben bleiben.',
-        geruest: ['KLASSE Besitzer', '  - name: Text', '  KONSTRUKTOR Besitzer(name: Text)', '    DIESES.name <- name', '  ENDE KONSTRUKTOR', '  + METHODE gibName(): Text', '    GIB ZURÜCK name', '  ENDE METHODE', 'ENDE KLASSE', 'KLASSE Villa', '  - adresse: Text', '  - besitzer: Besitzer <- NICHTS', '  KONSTRUKTOR Villa(adresse: Text)', '    DIESES.adresse <- adresse', '  ENDE KONSTRUKTOR', '  + METHODE setzeBesitzer(b: Besitzer)', '    ...', '  ENDE METHODE', '  + METHODE beschreibung(): Text', '    GIB ZURÜCK adresse + " gehört " + besitzer.gibName()', '  ENDE METHODE', 'ENDE KLASSE', 'v <- NEU Villa("Ocean Drive 1")', 'kim <- NEU Besitzer("Kim")', 'ben <- NEU Besitzer("Ben")', 'v.setzeBesitzer(kim)', 'AUSGABE v.beschreibung()', '...', 'AUSGABE v.beschreibung()', 'v <- NICHTS', 'AUSGABE kim.gibName(), "und", ben.gibName(), "gibt es weiter"'].join('\n'),
-        vorschlaege: ['besitzer <- b', 'b <- besitzer', 'v.setzeBesitzer(ben)', 'kim <- ben', 'v.besitzer <- ben'],
+        text: 'Kim und Ben gibt es auch ohne Villa. Die Villa merkt sich nur, wem sie gerade gehört, wie ein **Eintrag im Grundbuch**: Da steht ein Name, kein Mensch. Schreib `setzeBesitzer(b)` so, dass die Villa sich die übergebene Person merkt. Dann verkauf die Villa an Ben. Am Ende wird die Villa abgerissen, Kim und Ben bleiben.',
+        geruest: ['KLASSE Besitzer', '  - name: String', '  KONSTRUKTOR Besitzer(name: String)', '    DIESES.name <- name', '  ENDE KONSTRUKTOR', '  + METHODE gibName(): String', '    GIB ZURÜCK name', '  ENDE METHODE', 'ENDE KLASSE', 'KLASSE Villa', '  - adresse: String', '  - besitzer: Besitzer <- NICHTS', '  KONSTRUKTOR Villa(adresse: String)', '    DIESES.adresse <- adresse', '  ENDE KONSTRUKTOR', '  + METHODE setzeBesitzer(b: Besitzer)', '    ...', '  ENDE METHODE', '  + METHODE beschreibung(): String', '    GIB ZURÜCK adresse + " gehört " + besitzer.gibName()', '  ENDE METHODE', 'ENDE KLASSE', 'v <- NEU Villa("Ocean Drive 1")', 'kim <- NEU Besitzer("Kim")', 'ben <- NEU Besitzer("Ben")', 'v.setzeBesitzer(kim)', 'AUSGABE v.beschreibung()', '...', 'AUSGABE v.beschreibung()', 'v <- NICHTS', 'AUSGABE kim.gibName(), "und", ben.gibName(), "gibt es weiter"'].join('\n'),
+        vorschlaege: [
+          ['besitzer <- b', 'b <- besitzer'],
+          ['v.setzeBesitzer(ben)', 'kim <- ben', 'v.besitzer <- ben']
+        ],
         faelle: [{ name: null, aus: 'Ocean Drive 1 gehört Kim\nOcean Drive 1 gehört Ben\nKim und Ben gibt es weiter' }],
-        loesung: ['KLASSE Besitzer', '  - name: Text', '  KONSTRUKTOR Besitzer(name: Text)', '    DIESES.name <- name', '  ENDE KONSTRUKTOR', '  + METHODE gibName(): Text', '    GIB ZURÜCK name', '  ENDE METHODE', 'ENDE KLASSE', 'KLASSE Villa', '  - adresse: Text', '  - besitzer: Besitzer <- NICHTS', '  KONSTRUKTOR Villa(adresse: Text)', '    DIESES.adresse <- adresse', '  ENDE KONSTRUKTOR', '  + METHODE setzeBesitzer(b: Besitzer)', '    besitzer <- b', '  ENDE METHODE', '  + METHODE beschreibung(): Text', '    GIB ZURÜCK adresse + " gehört " + besitzer.gibName()', '  ENDE METHODE', 'ENDE KLASSE', 'v <- NEU Villa("Ocean Drive 1")', 'kim <- NEU Besitzer("Kim")', 'ben <- NEU Besitzer("Ben")', 'v.setzeBesitzer(kim)', 'AUSGABE v.beschreibung()', 'v.setzeBesitzer(ben)', 'AUSGABE v.beschreibung()', 'v <- NICHTS', 'AUSGABE kim.gibName(), "und", ben.gibName(), "gibt es weiter"'].join('\n'),
+        loesung: ['KLASSE Besitzer', '  - name: String', '  KONSTRUKTOR Besitzer(name: String)', '    DIESES.name <- name', '  ENDE KONSTRUKTOR', '  + METHODE gibName(): String', '    GIB ZURÜCK name', '  ENDE METHODE', 'ENDE KLASSE', 'KLASSE Villa', '  - adresse: String', '  - besitzer: Besitzer <- NICHTS', '  KONSTRUKTOR Villa(adresse: String)', '    DIESES.adresse <- adresse', '  ENDE KONSTRUKTOR', '  + METHODE setzeBesitzer(b: Besitzer)', '    besitzer <- b', '  ENDE METHODE', '  + METHODE beschreibung(): String', '    GIB ZURÜCK adresse + " gehört " + besitzer.gibName()', '  ENDE METHODE', 'ENDE KLASSE', 'v <- NEU Villa("Ocean Drive 1")', 'kim <- NEU Besitzer("Kim")', 'ben <- NEU Besitzer("Ben")', 'v.setzeBesitzer(kim)', 'AUSGABE v.beschreibung()', 'v.setzeBesitzer(ben)', 'AUSGABE v.beschreibung()', 'v <- NICHTS', 'AUSGABE kim.gibName(), "und", ben.gibName(), "gibt es weiter"'].join('\n'),
         java: [
           'class Besitzer {',
           '    private final String name;',
@@ -682,8 +694,8 @@
         ],
         bild(v, ev, i, all, x) { return objektBild(v, ev, i, all, x, { uml: 'klasse Villa\n  - adresse: String\n  + setzeBesitzer(b: Besitzer)\nklasse Besitzer\n  - name: String\n  + gibName(): String\nVilla "0..*" --> "0..1" Besitzer : besitzer', gut: 'VILLA WEG, KIM UND BEN BLEIBEN' }); },
         hud: objektHud,
-        tipp: 'Im Rumpf steht links, was sich ändern soll: das Attribut. Und verkauft wird über die Methode, nicht über das private Attribut.',
-        erklaerung: '`besitzer <- b` speichert nur einen **Verweis** auf eine Person, die außerhalb entstanden ist. Die Villa erzeugt sie nicht und besitzt sie nicht: **Assoziation**. Darum überleben Kim und Ben den Abriss. `kim <- ben` ändert dagegen nur den Zettel `kim`, die Villa merkt davon nichts.'
+        tipp: 'Bei `<-` wird immer das **links** Stehende geändert. Was soll sich ändern, das Grundbuch der Villa oder der übergebene Parameter? Und verkauft wird über die Methode, nicht über das private Attribut.',
+        erklaerung: '`besitzer <- b` trägt nur eine **Referenz** auf eine Person ein, die außerhalb entstanden ist. Die Villa erzeugt sie nicht und besitzt sie nicht, sie kennt sie nur: **Assoziation**, im UML eine einfache Linie mit Pfeil. Darum überleben Kim und Ben den Abriss. `b <- besitzer` schreibt in die falsche Richtung, `kim <- ben` ändert nur den Zettel `kim`, die Villa merkt davon nichts. `v.besitzer <- ben` scheitert an der Kapselung.'
       }
     ],
     falle: 'Raute am falschen Ende. Die Raute sitzt immer am **Ganzen** (Villa), nie am Teil (Zimmer). Gefüllt heißt Komposition (Teil stirbt mit), leer heißt Aggregation (Teil lebt weiter).',

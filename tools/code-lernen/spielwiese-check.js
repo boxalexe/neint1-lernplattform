@@ -92,23 +92,28 @@ function pruefeAufgabe(s, a, wo) {
   if (l.offen !== undefined) bad(wo + ': Lösung enthält noch ... (Zeile ' + (l.offen + 1) + ')');
   else if (!l.ok) for (const x of l.laeufe.filter((y) => !y.ok)) bad(wo + ' [' + x.f.name + ']: Lösung besteht nicht: ' + x.grund);
   // Lässt sich die Lösung aus Gerüst und Vorschlägen zusammensetzen? (sonst passt das Gerüst nicht zur Lösung)
-  const gz = a.geruest.split('\n'), lz = a.loesung.split('\n'), vs = (a.vorschlaege || []).map((v) => (typeof v === 'string' ? v : v.t));
-  if (vs.length) {
+  // Vorschläge: entweder eine Liste für alle Lücken oder je Lückenzeile eine eigene (Menü direkt an der Lücke)
+  const gz = a.geruest.split('\n'), lz = a.loesung.split('\n'), { alle, je } = SW.vorschlagListen(a);
+  const lueckenZ = gz.map((z, k) => (z.includes('...') ? k : -1)).filter((k) => k >= 0);
+  const listeFuer = (n) => (je ? je[n] || [] : alle).map((v) => v.t);
+  if (je && je.length !== lueckenZ.length) bad(wo + ': ' + je.length + ' Vorschlagslisten für ' + lueckenZ.length + ' Lückenzeilen');
+  if (alle.length) {
     if (gz.length !== lz.length) warn(wo + ': Gerüst und Lösung haben verschieden viele Zeilen, Vorschläge nicht prüfbar');
     else gz.forEach((z, k) => {
       if (!z.includes('...')) { if (z !== lz[k]) warn(wo + ': Gerüstzeile ' + (k + 1) + ' weicht von der Lösung ab'); return; }
-      if (!vs.some((v) => z.replace('...', v) === lz[k] || (z.trim() === '...' && v === lz[k].trim()))) warn(wo + ': Lösungszeile ' + (k + 1) + ' „' + lz[k].trim() + '“ steht in keinem Vorschlag');
+      const vs = listeFuer(lueckenZ.indexOf(k));
+      if (!vs.some((v) => z.replace('...', v) === lz[k] || (z.trim() === '...' && v === lz[k].trim()))) warn(wo + ': Lösungszeile ' + (k + 1) + ' „' + lz[k].trim() + '“ steht in keinem Vorschlag ihrer Lücke');
     });
-    // jeder Vorschlag soll irgendwo einsetzbar sein, ohne dass der Code bricht (falsche Vorschläge dürfen durchfallen)
-    for (const v of vs) {
-      const k = gz.findIndex((z) => z.includes('...'));
-      if (k < 0) continue;
-      const code = lz.map((z, n) => (gz[n].includes('...') ? gz[n].replace('...', v) : z)).join('\n');
-      try { SW.pruefeAufgabe(a, code); } catch (e) { bad(wo + ': Vorschlag „' + v + '“ lässt die Prüfung abstürzen: ' + e.message); }
-      // auch falscher Code muss sich zeichnen lassen (Fehler, Endlosschleife, fremde Objekte)
-      const l0 = SW.laufeAufgabe(a, code, fs_[0]);
-      if (l0.r) bildLaeuft(s, a, l0.r, fs_[0], wo + ' mit Vorschlag „' + v + '“', l0.src);
-    }
+    // jeder Vorschlag in seiner Lücke, der Rest aus der Lösung: darf durchfallen, aber nicht abstürzen
+    if (gz.length === lz.length) lueckenZ.forEach((k, n) => {
+      for (const v of listeFuer(n)) {
+        const code = lz.map((z, m) => (m === k ? gz[m].replace('...', v) : z)).join('\n');
+        try { SW.pruefeAufgabe(a, code); } catch (e) { bad(wo + ': Vorschlag „' + v + '“ lässt die Prüfung abstürzen: ' + e.message); }
+        // auch falscher Code muss sich zeichnen lassen (Fehler, Endlosschleife, fremde Objekte)
+        const l0 = SW.laufeAufgabe(a, code, fs_[0]);
+        if (l0.r) bildLaeuft(s, a, l0.r, fs_[0], wo + ' mit Vorschlag „' + v + '“', l0.src);
+      }
+    });
   }
   // Bild und HUD mit der Lösung und mit dem Gerüst (leeres Bild)
   for (const f of fs_) {
