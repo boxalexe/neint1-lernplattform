@@ -118,8 +118,9 @@ function spielwieseHtml() {
 function navHtml(curT, curS) {
   const NAV_GRP = { pseudo: 'Fundament', python: 'Sprachen', ap2: 'Prüfung' };
   return '<a class="nav-top nav-home' + (!curT ? ' on' : '') + '" href="' + BASE + '">Start</a>' + A.tracks.map((t, i) => (NAV_GRP[t.id] ? '<div class="nav-grp">' + NAV_GRP[t.id] + '</div>' : '') + '<details name="kurs" style="--ac: var(' + NAV_AC[i % NAV_AC.length] + ')"' + (curT === t ? ' open' : '') + '><summary><span>' + esc(t.title) + '</span></summary>'
-    + t.lessons.map((s, k) => { const L = A.build(t, s); return (L.ap && (!k || A.build(t, t.lessons[k - 1]).ap !== L.ap) ? '<div class="nav-sub">' + A.apTitel[L.ap] + '</div>' : '') + '<a class="nl' + (curS === s ? ' on' : '') + '" href="' + lekUrl(t, s) + '"><span class="dot"></span>' + (L.berufe.length ? '<span>' + esc(L.title) + A.berufTag(L) + '</span>' : esc(L.title)) + '</a>'; }).join('') + '</details>').join('')
-    + '<div class="nav-grp">Werkzeuge</div><a class="nav-top" href="' + BASE + 'spielwiese/">Spielwiese</a><a class="nav-top" href="' + BASE + '#/compare/vars">Sprachvergleich</a><a class="nav-top" href="' + BASE + '#/glossar">Begriffe von A bis Z</a><a class="nav-top" href="' + BASE + '#/glossar/kuerzel">Kürzel der Sprachen</a>';
+    + t.lessons.map((s, k) => { const L = A.build(t, s); return (L.ap && (!k || A.build(t, t.lessons[k - 1]).ap !== L.ap) ? '<div class="nav-sub">' + A.apTitel[L.ap] + '</div>' : '') + '<a class="nl' + (curS === s ? ' on' : '') + '" href="' + lekUrl(t, s) + '"><span class="dot"></span>' + (L.berufe.length ? '<span>' + esc(L.title) + A.berufTag(L) + '</span>' : esc(L.title)) + '</a>'; }).join('') + '</details>'
+      + (t.id === 'oop' ? '<a class="nav-sw" href="' + BASE + 'spielwiese/">Spielwiese</a>' : '')).join('')
+    + '<div class="nav-grp">Werkzeuge</div><a class="nav-top" href="' + BASE + '#/compare/vars">Sprachvergleich</a><a class="nav-top" href="' + BASE + '#/glossar">Begriffe von A bis Z</a><a class="nav-top" href="' + BASE + '#/glossar/kuerzel">Kürzel der Sprachen</a>';
 }
 
 /* ---------- Seiten zusammensetzen ---------- */

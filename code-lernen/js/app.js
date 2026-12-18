@@ -790,14 +790,16 @@
   const NAV_AC = ['--th-pp', '--th-fn', '--th-kw', '--th-ty', '--th-str', '--th-var', '--th-num'];
   function renderNav() {
     const [sk, sa] = viewState(), cur = CUR ? CUR.track.id : sk === 'track' ? sa : null;
-    // Seitenleiste im Tokyo-Hack-Stil: jeder Kurs hat seine Akzentfarbe aus der Palette, gegliedert in Fundament / Sprachen / Prüfung / Werkzeuge
+    // Seitenleiste im Tokyo-Hack-Stil: jeder Kurs hat seine Akzentfarbe aus der Palette, gegliedert in Fundament (mit Spielwiese) / Sprachen / Prüfung / Werkzeuge
     const home = sk === 'home';
     const NAV_GRP = { pseudo: 'Fundament', python: 'Sprachen', ap2: 'Prüfung' };
     $('#nav').innerHTML = '<a class="nav-top nav-home' + (home ? ' on' : '') + '" href="' + BASE + '">Start</a>' + A.tracks.map((t, i) => {
       const ls = A.lessons(t);
       const grp = NAV_GRP[t.id] ? '<div class="nav-grp">' + NAV_GRP[t.id] + '</div>' : '';
-      return grp + '<details name="kurs" style="--ac: var(' + NAV_AC[i % NAV_AC.length] + ')"' + (cur === t.id ? ' open' : '') + '><summary><span>' + esc(t.title) + '</span><span class="small muted">' + ls.filter((l) => P.done[l.id]).length + '/' + ls.length + '</span></summary>' + ls.map((l, k) => (l.ap && (!k || ls[k - 1].ap !== l.ap) ? '<div class="nav-sub">' + A.apTitel[l.ap] + '</div>' : '') + '<a class="nl' + (P.done[l.id] ? ' done' : '') + (CUR && CUR.lesson.id === l.id ? ' on' : '') + '" href="' + lessonUrl(l.id) + '"><span class="dot"></span>' + (l.berufe.length ? '<span>' + esc(l.title) + A.berufTag(l) + '</span>' : esc(l.title)) + '</a>').join('') + '</details>';
-    }).join('') + '<div class="nav-grp">Werkzeuge</div><a class="nav-top' + (sk === 'spielwiese' ? ' on' : '') + '" href="' + BASE + 'spielwiese/">Spielwiese</a><a class="nav-top" href="' + BASE + '#/compare/vars">Sprachvergleich</a><a class="nav-top" href="' + BASE + '#/glossar">Begriffe von A bis Z</a><a class="nav-top" href="' + BASE + '#/glossar/kuerzel">Kürzel der Sprachen</a><button class="nav-reset" type="button">Lernfortschritt löschen</button>';
+      return grp + '<details name="kurs" style="--ac: var(' + NAV_AC[i % NAV_AC.length] + ')"' + (cur === t.id ? ' open' : '') + '><summary><span>' + esc(t.title) + '</span><span class="small muted">' + ls.filter((l) => P.done[l.id]).length + '/' + ls.length + '</span></summary>' + ls.map((l, k) => (l.ap && (!k || ls[k - 1].ap !== l.ap) ? '<div class="nav-sub">' + A.apTitel[l.ap] + '</div>' : '') + '<a class="nl' + (P.done[l.id] ? ' done' : '') + (CUR && CUR.lesson.id === l.id ? ' on' : '') + '" href="' + lessonUrl(l.id) + '"><span class="dot"></span>' + (l.berufe.length ? '<span>' + esc(l.title) + A.berufTag(l) + '</span>' : esc(l.title)) + '</a>').join('') + '</details>'
+        // die Spielwiese gehört zum Fundament: direkt unter dem letzten Fundament-Kurs
+        + (t.id === 'oop' ? '<a class="nav-sw' + (sk === 'spielwiese' ? ' on' : '') + '" href="' + BASE + 'spielwiese/">Spielwiese</a>' : '');
+    }).join('') + '<div class="nav-grp">Werkzeuge</div><a class="nav-top" href="' + BASE + '#/compare/vars">Sprachvergleich</a><a class="nav-top" href="' + BASE + '#/glossar">Begriffe von A bis Z</a><a class="nav-top" href="' + BASE + '#/glossar/kuerzel">Kürzel der Sprachen</a><button class="nav-reset" type="button">Lernfortschritt löschen</button>';
     // Höchstens ein Kurs aufgeklappt: name="kurs" erledigt das in neuen Browsern, das hier in älteren
     $$('#nav details').forEach((d) => d.addEventListener('toggle', () => { if (d.open) $$('#nav details[open]').forEach((o) => { if (o !== d) o.open = false; }); }));
   }
