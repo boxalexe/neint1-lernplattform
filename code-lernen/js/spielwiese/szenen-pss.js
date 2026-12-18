@@ -2148,4 +2148,182 @@
       erklaerung: '«include»: Basisfall → Pflichtfall, läuft immer mit. «extend»: Zusatzfall → Basisfall, nur unter der Bedingung aus der Notiz.'
     }
   });
+
+  /* =====================================================================================================
+   * IT-Fabrik · Anforderungen: Aus „Der Shop soll schnell laden“ wird eine messbare nicht-funktionale Anforderung.
+   * Der Leitstand prüft echte Messwerte gegen die Grenze, als Balken mit Grenzlinie.
+   * ===================================================================================================== */
+  const AF_PSEUDO = [
+    'ladezeiten <- [1200, 1900, 2400, 800, 1500]',
+    'GRENZE_MS <- 2000',
+    'schnell <- 0',
+    'FÜR JEDES ms IN ladezeiten',
+    '  WENN ms <= GRENZE_MS DANN',
+    '    schnell <- schnell + 1',
+    '  ENDE WENN',
+    'ENDE FÜR',
+    'anteil <- schnell * 100 / LÄNGE(ladezeiten)',
+    'AUSGABE "Schnell genug:", anteil, "%"',
+    'WENN anteil >= 80 DANN',
+    '  AUSGABE "Anforderung erfüllt"',
+    'SONST',
+    '  AUSGABE "Anforderung verfehlt"',
+    'ENDE WENN'
+  ];
+  const AF_JAVA = (name) => [
+    'public class ' + name + ' {',
+    '    public static void main(String[] args) {',
+    '        int[] ladezeiten = {1200, 1900, 2400, 800, 1500};  @1',
+    '        final int GRENZE_MS = 2000;  @2',
+    '        int schnell = 0;  @3',
+    '        for (int ms : ladezeiten) {  @4',
+    '            if (ms <= GRENZE_MS) {  @5',
+    '                schnell = schnell + 1;  @6',
+    '            }  @7',
+    '        }  @8',
+    '        int anteil = schnell * 100 / ladezeiten.length;  @9',
+    '        System.out.println("Schnell genug: " + anteil + " %");  @10',
+    '        if (anteil >= 80) {  @11',
+    '            System.out.println("Anforderung erfüllt");  @12',
+    '        } else {  @13',
+    '            System.out.println("Anforderung verfehlt");  @14',
+    '        }  @15',
+    '    }',
+    '}'
+  ];
+  const AF_PY = [
+    'ladezeiten = [1200, 1900, 2400, 800, 1500]  @1',
+    'GRENZE_MS = 2000  @2',
+    'schnell = 0  @3',
+    'for ms in ladezeiten:  @4',
+    '    if ms <= GRENZE_MS:  @5',
+    '        schnell = schnell + 1  @6',
+    'anteil = schnell * 100 // len(ladezeiten)  @9',
+    'print("Schnell genug:", anteil, "%")  @10',
+    'if anteil >= 80:  @11',
+    '    print("Anforderung erfüllt")  @12',
+    'else:  @13',
+    '    print("Anforderung verfehlt")  @14'
+  ];
+  const AF_ANKER = '1200, 1900, 2400, 800, 1500';
+  const AF_FAELLE = (mitAus) => [
+    Object.assign({ name: 'Eine Messung zu langsam' }, mitAus ? { aus: 'Schnell genug: 80 %\nAnforderung erfüllt' } : {}),
+    Object.assign({ name: 'Zwei zu langsam', ersetze: [[AF_ANKER, '1200, 2100, 2400, 800, 1500']] }, mitAus ? { aus: 'Schnell genug: 60 %\nAnforderung verfehlt' } : {}),
+    Object.assign({ name: 'Genau an der Grenze', ersetze: [[AF_ANKER, '2000, 1900, 1999, 800, 1500']] }, mitAus ? { aus: 'Schnell genug: 100 %\nAnforderung erfüllt' } : {})
+  ];
+  const AF_MAX = 3000, AF_FUSS = 236, AF_HOCH = 170;
+  const afY = (ms) => AF_FUSS - Math.round(Math.min(1, ms / AF_MAX) * AF_HOCH);
+  function afBasis(x, v) {
+    const grenze = v && typeof v.GRENZE_MS === 'number' ? v.GRENZE_MS : null;
+    const q = (zeile(x, 11, AF_PSEUDO[10]) || '').match(/(>=?)\s*(\d+)/);
+    const knoten = [
+      { id: 'anf', art: 'system', x: 0, y: 0, w: 300, h: 276, gr: 12, text: 'Anforderung' },
+      { id: 'vage', art: 'box', x: 10, y: 26, w: 280, h: 50, gr: 11, text: 'Schwammig, nicht prüfbar:\n„Der Shop soll schnell laden.“' },
+      { id: 'mess', art: 'box', x: 10, y: 86, w: 280, h: 76, gr: 11,
+        text: 'Messbar (nicht-funktional):\n' + (q ? (q[1] === '>' ? 'mehr als ' : 'mind. ') + q[2] : 'mind. ?') + ' % der Ladevorgänge\nin höchstens ' + (grenze !== null ? grenze : '?') + ' ms' },
+      { id: 'mw', art: 'system', x: 316, y: 0, w: 612, h: 276, gr: 12, text: 'Messwerte Produktseite in ms' }
+    ];
+    if (grenze !== null) {
+      knoten.push({ id: 'grenze', art: 'balken', x: 330, y: afY(grenze) - 1, w: 586, h: 3 });
+      knoten.push({ id: 'gtext', art: 'text', x: 780, y: afY(grenze) - 22, w: 140, h: 18, gr: 11, text: 'Grenze ' + grenze + ' ms' });
+    }
+    return { id: 'tafel', x: 16, y: 34, w: 928, h: 302, titel: 'LEITSTAND · ANFORDERUNG LADEZEIT', knoten, kanten: [] };
+  }
+  function afBild(v, ev, i, all, x, gut) {
+    const t = afBasis(x, v), k = (id) => t.knoten.find((n) => n.id === id);
+    const liste = v && Array.isArray(v.ladezeiten) ? v.ladezeiten.slice(0, 5) : [];
+    let e = 0;
+    for (let j = 0; all && j <= i && j < all.length; j++) { const m = /Element (\d+) von/.exec(all[j].msg || ''); if (m) e = Number(m[1]); }
+    const fertig = ev && (ev.end || /Alle Elemente sind durch/.test(ev.msg || '') || (ev.line + 1) >= 9);
+    const geprueft = fertig ? liste.length : Math.max(0, e - 1) + ((ev && (ev.line + 1) >= 5 && e) ? 1 : 0);
+    const g = v && typeof v.GRENZE_MS === 'number' ? v.GRENZE_MS : null;
+    liste.forEach((ms, j) => {
+      const y = afY(ms);
+      t.knoten.push({ id: 'b' + j, art: 'box', x: 350 + j * 112, y, w: 72, h: AF_FUSS - y, gr: 11, text: String(ms), hl: !fertig && j === e - 1 ? 1 : 0 });
+      if (j < geprueft && g !== null) t.knoten.push({ id: 'l' + j, art: 'text', x: 336 + j * 112, y: AF_FUSS + 6, w: 100, h: 18, gr: 11, farbe: ms <= g ? '' : 'leise', text: ms <= g ? 'schnell genug' : 'zu langsam' });
+    });
+    const zl = ev && ev.out ? ev.out.replace(/\n$/, '').split('\n').filter((l) => l) : [];
+    t.knoten.push({ id: 'erg', art: 'notiz', x: 10, y: 172, w: 280, h: 96, gr: 11,
+      text: 'Prüfung am Leitstand:\nschnell = ' + fmt(v && v.schnell) + ' von ' + liste.length + (zl.length ? '\n' + zl.slice(-2).join('\n') : '') });
+    if (/Anforderung/.test(zl.join(' '))) k('mess').hl = 1;
+    const z = { teile: [], stationen: [], ablagen: [], laeuft: 0, bannerY: 346, warn: '', ok: '', tafel: t };
+    if (x && x.versuch) ende(z, ev, x, gut);
+    return z;
+  }
+  // Challenge: die Anforderung, die laut Antwort prüfbar ist, im Feld „Messbar“
+  function afVorschau(w) {
+    const t = afBasis(null, null), k = (id) => t.knoten.find((n) => n.id === id);
+    k('mess').text = 'Laut Antwort prüfbar:\n' + ['mind. 80 % der Ladevorgänge\nin höchstens 2000 ms', 'Die Seite soll sich schnell\nund modern anfühlen', 'Der Shop soll möglichst\nimmer erreichbar sein', 'Die Suche soll bei vielen\nArtikeln angenehm schnell sein'][w];
+    k('mess').h = 86; k('mess').hl = 1;
+    t.knoten.push({ id: 'frage', art: 'notiz', x: 330, y: 40, w: 586, h: 60, gr: 12, text: 'Testerfrage: Kann ich das mit einer Messung\nmit Ja oder Nein abhaken?' });
+    return { teile: [], stationen: [], ablagen: [], laeuft: 0, bannerY: 346, warn: '', ok: '', tafel: t };
+  }
+  SW.szene({
+    welt: 'factory', thema: 'pss-anforderungen',
+    titel: 'Die Ladezeit am Leitstand',
+    kurz: 'Der Shop-Betreiber wünscht sich: „Der Shop soll schnell laden.“ Prüfen lässt sich das nicht. Am Leitstand steht deshalb eine **messbare, nicht-funktionale Anforderung**: mindestens 80 % der Ladevorgänge in höchstens 2000 ms. Der Code zählt die Messungen unter der Grenze, rechnet den Anteil aus und hakt die Anforderung mit Ja oder Nein ab.',
+    pseudo: AF_PSEUDO.join('\n'),
+    faelle: AF_FAELLE(false),
+    languages: { java: AF_JAVA('Ladezeit'), python: AF_PY },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return afVorschau(x.wahl);
+      return afBild(v, ev, i, all, x);
+    },
+    hud(v) { return [['ms', fmt(v && v.ms)], ['schnell', fmt(v && v.schnell)], ['anteil', v && v.anteil !== undefined ? v.anteil + ' %' : '–']]; },
+    metapher: 'Eine schwammige Anforderung ist wie die Anweisung „Zieh die Schraube fest an“. Eine messbare ist das **Drehmoment auf dem Datenblatt**: 25 Nm, und der Drehmomentschlüssel sagt klickt oder klickt nicht. Erst mit Zahl und Grenze kann der Tester abhaken.',
+    beruf: '**Funktional** beschreibt, *was* der Shop tut (Artikel in den Warenkorb legen, ab 50 € versandfrei). **Nicht-funktional** beschreibt, *wie gut* (Ladezeit, Verfügbarkeit 99,5 %, Verschlüsselung). Prüfungsaufgabe: eine schwammige Anforderung messbar umschreiben, mit **Messgröße, Grenzwert und Bedingung**.',
+    notizen: {
+      1: { bild: 'Fünf gemessene Ladezeiten der Produktseite.' },
+      2: { bild: 'Die Grenze aus der Anforderung: 2000 ms.' },
+      5: { bild: 'Höchstens 2000 ms: Die Grenze selbst zählt noch als schnell.' },
+      9: { bild: 'Anteil in Prozent.' },
+      11: { bild: 'Mindestens 80 %: Die Anforderung wird mit Ja oder Nein abgehakt.', beruf: 'Genau das macht sie prüfbar: Ein Tester kann ohne Diskussion entscheiden.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Höchstens 2000 ms',
+        text: 'Zähle die Messungen, die die Anforderung erfüllen: „in höchstens 2000 ms“. Jede schnelle Messung zählt genau einmal.',
+        geruest: AF_PSEUDO.slice(0, 4).concat(['  WENN ... DANN', '    schnell <- ...'], AF_PSEUDO.slice(6)).join('\n'),
+        vorschlaege: [
+          ['ms <= GRENZE_MS', 'ms < GRENZE_MS', 'ms >= GRENZE_MS'],
+          ['schnell + 1', 'schnell + ms', '1']
+        ],
+        faelle: AF_FAELLE(true),
+        loesung: AF_PSEUDO.join('\n'),
+        java: ohneMarken(AF_JAVA('Zaehlen')), python: ohneMarken(AF_PY),
+        bild(v, ev, i, all, x) { return afBild(v, ev, i, all, x, 'MESSUNGEN RICHTIG GEZÄHLT'); },
+        hud(v) { return [['ms', fmt(v && v.ms)], ['schnell', fmt(v && v.schnell)]]; },
+        tipp: '„Höchstens“ schließt die Grenze ein. Gezählt werden Messungen, nicht Millisekunden.',
+        erklaerung: '`ms <= GRENZE_MS` lässt genau 2000 ms noch zu, `<` würde eine Messung an der Grenze als zu langsam werten, `>=` zählt die langsamen. `schnell + 1` zählt jede schnelle Messung einmal. `schnell + ms` addiert Millisekunden, und `1` setzt den Zähler bei jeder Messung wieder auf eins.'
+      },
+      {
+        titel: 'Ja oder Nein',
+        text: 'Rechne den Anteil der schnellen Messungen in Prozent aus und hake die Anforderung ab: erfüllt bei mindestens 80 %.',
+        geruest: AF_PSEUDO.slice(0, 8).concat(['anteil <- ...', AF_PSEUDO[9], 'WENN ... DANN'], AF_PSEUDO.slice(11)).join('\n'),
+        vorschlaege: [
+          ['schnell * 100 / LÄNGE(ladezeiten)', 'schnell / LÄNGE(ladezeiten)', 'schnell * 100 / 4'],
+          ['anteil >= 80', 'anteil > 80', 'schnell >= 80']
+        ],
+        faelle: AF_FAELLE(true),
+        loesung: AF_PSEUDO.join('\n'),
+        java: ohneMarken(AF_JAVA('Abhaken')), python: ohneMarken(AF_PY),
+        bild(v, ev, i, all, x) { return afBild(v, ev, i, all, x, 'ANFORDERUNG ABGEHAKT'); },
+        hud(v) { return [['anteil', fmt(v && v.anteil)]]; },
+        tipp: 'Prozent heißt: von hundert. Die Zahl der Messungen steht in der Liste, nicht im Code. Und „mindestens“ schließt 80 ein.',
+        erklaerung: '`schnell * 100 / LÄNGE(ladezeiten)` ist der Anteil in Prozent, für jede Länge der Liste. Ohne `* 100` kommt 0.8 heraus, mit `/ 4` eine Zahl, die nur bei vier Messungen stimmt. `anteil >= 80` schließt genau 80 % ein, `> 80` nicht, und `schnell >= 80` vergleicht die Anzahl schneller Messungen mit einem Prozentwert.'
+      }
+    ],
+    falle: '„Schnell“, „sicher“, „modern“ und „immer erreichbar“ sind Wünsche, keine Anforderungen. Prüfbar wird eine Anforderung erst mit **Messgröße, Grenzwert und Bedingung**: „mindestens 99,5 % Verfügbarkeit im Jahresmittel“.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Welche Anforderung kann ein Tester mit Ja oder Nein abhaken? Beim Auswählen steht sie am Leitstand im Feld „Messbar“.',
+      optionen: [
+        { t: 'Die Produktseite lädt in mindestens 80 % der Messungen in höchstens 2000 ms', ok: true, warum: 'Messgröße, Grenzwert und Bedingung sind da. Eine Messreihe entscheidet.' },
+        { t: 'Die Produktseite soll sich schnell und modern anfühlen', warum: '„Anfühlen“ und „modern“ sind Geschmack. Es gibt keine Zahl, an der man misst.' },
+        { t: 'Der Shop soll möglichst immer erreichbar sein', warum: '„Möglichst immer“ hat keinen Grenzwert. Prüfbar wäre: mindestens 99,5 % Verfügbarkeit im Jahresmittel.' },
+        { t: 'Die Suche soll auch bei vielen Artikeln angenehm schnell sein', warum: 'Wie viele Artikel, wie schnell? Prüfbar wäre: bei 10 000 Artikeln in unter 0,5 Sekunden.' }
+      ],
+      erklaerung: 'Testerfrage: Kann ich es messen und mit Ja oder Nein abhaken? Fehlt eine Zahl, eine Grenze oder eine klare Bedingung, ist die Anforderung noch zu schwammig.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
