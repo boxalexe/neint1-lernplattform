@@ -2642,4 +2642,338 @@
       erklaerung: '`WENN … DANN … SONST` wird im Sequenzdiagramm zu `alt` mit zwei Fächern, getrennt durch eine gestrichelte Linie. Der Wächter in eckigen Klammern ist die Bedingung des `WENN`, das zweite Fach trägt `[else]`.'
     }
   });
+  /* ---------- Entwurf: Buchungen der Villenagentur ----------
+   * Am Bauzaun hängt der Bauplan: links die Anforderungen der Agentur, nach Wortart markiert, rechts das Klassendiagramm.
+   * Schwerpunkt (anders als die Stückliste der Fabrik): Referenz statt Kopie, eine eigene Klasse für eine Regel,
+   * die sich jede Saison ändert, und die Abhängigkeit („benutzt“) als Parameter. */
+  const VE_SAETZE = [
+    [['Die Agentur vermietet '], ['Villen', 'k', 'wVilla'], [' mit '], ['Name', 'a', 'wName'], [' und']],
+    [['Preis pro Nacht', 'a', 'wPreis'], ['. Der '], ['Preis lässt sich ändern', 'v', 'wSetPreis'], ['.']],
+    [['Eine '], ['Buchung', 'k', 'wBuchung'], [' gilt für '], ['genau eine', 'n', 'wEine'], [' Villa']],
+    [['und eine Zahl von '], ['Nächten', 'a', 'wNaechte'], ['.']],
+    [['Die Buchung '], ['berechnet ihren Betrag', 'v', 'wBetrag'], ['.']],
+    [['Die '], ['Rabattregel', 'k', 'wRegel'], [' hat eine '], ['Mindestzahl', 'a', 'wAb'], [' Nächte']],
+    [['und einen '], ['Prozentsatz', 'a', 'wProzent'], [' und '], ['berechnet den Rabatt', 'v', 'wRabatt'], ['.']],
+    [['Sie '], ['ändert sich jede Saison', 'n', 'wSaison'], ['.']],
+    [['Die Buchung '], ['nutzt', 'n', 'wNutzt'], [' die Regel der Saison.']],
+    [['Ein neuer Preis '], ['gilt sofort', 'n', 'wSofort'], [' für offene Buchungen.']]
+  ];
+  const VE_KLASSEN = {
+    Buchung: { x: 390, y: 10, w: 260, attr: [['villa', '- villa: Villa'], ['naechte', '- naechte: int']], meth: [['betrag', '+ betrag(regel: Rabattregel): int']] },
+    Villa: { x: 725, y: 10, w: 175, attr: [['name', '- name: String'], ['preisProNacht', '- preisProNacht: int']], meth: [['getPreis', '+ getPreis(): int'], ['setPreis', '+ setPreis(p: int)']] },
+    Rabattregel: { x: 390, y: 190, w: 275, attr: [['abNaechten', '- abNaechten: int'], ['prozent', '- prozent: int']], meth: [['rabatt', '+ rabatt(betrag: int, naechte: int): int']] }
+  };
+  const veH = (nA, nM) => 26 + Math.max(1, nA) * 17 + 8 + Math.max(1, nM) * 17 + 8;
+  const VE_ALLES = new Set(VE_SAETZE.flat().filter((s) => s[2]).map((s) => s[2]).concat(['assoz', 'abh'],
+    ...Object.entries(VE_KLASSEN).map(([n, k]) => [n].concat(k.attr.map(([a]) => n + '.' + a), k.meth.map(([m]) => n + '.' + m)))));
+  // opt: { saetze, klassen (Änderungen je Klasse), extra (Knoten und Kanten), aus, titel }
+  function veTafel(sicht, hl, opt) {
+    const o = opt || {}, knoten = [], kanten = [];
+    (o.saetze || VE_SAETZE).forEach((satz, n) => knoten.push({ id: 's' + n, art: 'satz', x: 10, y: 8 + n * 22, w: 370, h: 18, gr: 12,
+      segs: satz.map(([t, m, id]) => ({ t, m, an: id && sicht.has(id) ? 1 : 0, hl: !!(id && hl.has(id)) })) }));
+    knoten.push({ id: 'legende', art: 'satz', x: 10, y: 232, w: 370, h: 18, gr: 11,
+      segs: [{ t: 'Klasse', m: 'k', an: 1 }, { t: '  ' }, { t: 'Attribut', m: 'a', an: 1 }, { t: '  ' }, { t: 'Methode', m: 'v', an: 1 }, { t: '  ' }, { t: 'Menge/Beziehung', m: 'n', an: 1 }] });
+    for (const [name, k0] of Object.entries(VE_KLASSEN)) {
+      if (!sicht.has(name)) continue;
+      const k = Object.assign({}, k0, (o.klassen || {})[name] || {});
+      const zeile = ([id, t]) => (sicht.has(name + '.' + id) ? { t, hl: hl.has(name + '.' + id) } : { t: '' });
+      knoten.push({ id: 'k' + name, art: 'klasse', name, x: k.x, y: k.y, w: k.w, h: veH(k.attr.length, k.meth.length), gr: 12, nA: k.attr.length,
+        hl: hl.has(name) ? 1 : 0, attribute: k.attr.map(zeile), methoden: k.meth.map(zeile) });
+    }
+    if (sicht.has('assoz')) kanten.push({ id: 'assoz', von: 'kBuchung', nach: 'kVilla', art: 'assoz', mvon: '*', mnach: '1', hl: hl.has('assoz') ? 1 : 0 });
+    if (sicht.has('abh')) kanten.push({ id: 'abh', von: 'kBuchung', nach: 'kRabattregel', art: 'gestrichelt', text: o.ohneText ? '' : '«benutzt»', dx: 52, hl: hl.has('abh') ? 1 : 0 });
+    (o.extra || []).forEach((e) => (e.von ? kanten : knoten).push(e));
+    if (o.aus) knoten.push({ id: 'aus', art: 'notiz', x: 10, y: 256, w: 370, h: 42, gr: 12, text: o.aus });
+    return { id: 'tafel', x: 24, y: 54, w: 912, h: 330, titel: o.titel || 'BAUPLAN · BUCHUNGEN DER AGENTUR', knoten, kanten };
+  }
+  const VE_SCHRITTE = [
+    { z: 1, msg: 'Substantiv „Villen“: Jede Villa hat eigene Daten und lebt unabhängig von Buchungen. Klasse.', zeig: ['wVilla', 'Villa'] },
+    { z: 2, msg: '„Name“ ist ein Einzelwert der Villa: Attribut.', zeig: ['wName', 'Villa.name'] },
+    { z: 3, msg: '„Preis pro Nacht“ ebenso: Attribut der Villa. Er steht genau einmal im Modell.', zeig: ['wPreis', 'Villa.preisProNacht'] },
+    { z: 21, msg: 'Substantiv „Buchung“: eigene Daten (wie viele Nächte) und eigene Aufgabe (Betrag). Klasse.', zeig: ['wBuchung', 'Buchung'] },
+    { z: 23, msg: '„Zahl von Nächten“ gehört zur einzelnen Buchung, nicht zur Villa: Attribut der Buchung.', zeig: ['wNaechte', 'Buchung.naechte'] },
+    { z: 22, msg: '„genau eine Villa“ und „neuer Preis gilt sofort“: Die Buchung merkt sich die Villa selbst, keine Kopie des Preises. Assoziation * → 1.', zeig: ['wEine', 'wSofort', 'Buchung.villa', 'assoz'] },
+    { z: 24, msg: 'Verb „berechnet ihren Betrag“: Die Buchung kennt Nächte und Villa, also gehört die Methode zu ihr.', zeig: ['wBetrag', 'Buchung.betrag'] },
+    { z: 4, msg: 'Den Preis liest die Buchung über einen Getter. Weil sie die Villa selbst kennt, bekommt sie immer den aktuellen Preis.', zeig: ['Villa.getPreis'] },
+    { z: 7, msg: '„Der Preis lässt sich ändern“: ein Setter an der Villa, denn dort steht der Preis.', zeig: ['wSetPreis', 'Villa.setPreis'] },
+    { z: 11, msg: '„Rabattregel“ und „ändert sich jede Saison“: Steckte der Rabatt in der Buchung, müsste man zu jeder Saison die Buchung umbauen. Als eigene Klasse ändert sich nur sie.', zeig: ['wRegel', 'wSaison', 'Rabattregel'] },
+    { z: 12, msg: '„Mindestzahl“ und „Prozentsatz“ sind die Werte der Regel: Attribute der Rabattregel.', zeig: ['wAb', 'wProzent', 'Rabattregel.abNaechten', 'Rabattregel.prozent'] },
+    { z: 14, msg: 'Verb „berechnet den Rabatt“: Nur die Regel kennt Grenze und Prozentsatz, also rechnet sie selbst.', zeig: ['wRabatt', 'Rabattregel.rabatt'] },
+    { z: 26, msg: '„nutzt die Regel der Saison“: Die Buchung speichert die Regel nicht, sie bekommt sie beim Rechnen als Parameter. Das ist eine Abhängigkeit, gestrichelt mit «benutzt».', zeig: ['wNutzt', 'abh'] },
+    { z: 32, msg: 'Probe: 7 Nächte zu 400 Euro sind 2800, ab 7 Nächten 10 % Rabatt: 2520.', zeig: ['aus'], aus: 'Betrag: 2520' },
+    { z: 34, msg: 'Die Villa wird teurer, 500 pro Nacht. Die offene Buchung rechnet sofort mit dem neuen Preis: 3500 minus 350.', zeig: ['aus'], aus: 'Neuer Betrag: 3150' }
+  ];
+  const veStand = (i) => {
+    const sicht = new Set(), hl = new Set(); let aus = [];
+    VE_SCHRITTE.forEach((st, k) => { if (k > i) return; st.zeig.forEach((s) => sicht.add(s)); if (st.aus) aus = aus.concat(st.aus); if (k === i) st.zeig.forEach((s) => hl.add(s)); });
+    return { sicht, hl, aus };
+  };
+  const VE_KLASSE = [
+    'KLASSE Villa',
+    '  - name: String',
+    '  - preisProNacht: int',
+    '  + METHODE getPreis(): int',
+    '    GIB ZURÜCK preisProNacht',
+    '  ENDE METHODE',
+    '  + METHODE setPreis(p: int)',
+    '    preisProNacht <- p',
+    '  ENDE METHODE',
+    'ENDE KLASSE',
+    'KLASSE Rabattregel',
+    '  - abNaechten: int',
+    '  - prozent: int',
+    '  + METHODE rabatt(betrag: int, naechte: int): int',
+    '    WENN naechte >= abNaechten DANN',
+    '      GIB ZURÜCK betrag * prozent / 100',
+    '    ENDE WENN',
+    '    GIB ZURÜCK 0',
+    '  ENDE METHODE',
+    'ENDE KLASSE',
+    'KLASSE Buchung',
+    '  - villa: Villa',
+    '  - naechte: int',
+    '  + METHODE betrag(regel: Rabattregel): int',
+    '    grund <- villa.getPreis() * naechte',
+    '    GIB ZURÜCK grund - regel.rabatt(grund, naechte)',
+    '  ENDE METHODE',
+    'ENDE KLASSE'
+  ];
+  const VE_HAUPT = [
+    'villa <- NEU Villa("Casa Coral", 400)',
+    'regel <- NEU Rabattregel(7, 10)',
+    'b <- NEU Buchung(villa, 7)',
+    'AUSGABE "Betrag:", b.betrag(regel)',
+    'villa.setPreis(500)',
+    'AUSGABE "Neuer Betrag:", b.betrag(regel)'
+  ];
+  const VE_JAVA = [
+    'class Villa {  @1',
+    '    private String name;  @2',
+    '    private int preisProNacht;  @3',
+    '',
+    '    Villa(String name, int preisProNacht) {',
+    '        this.name = name;',
+    '        this.preisProNacht = preisProNacht;',
+    '    }',
+    '',
+    '    int getPreis() {  @4',
+    '        return preisProNacht;  @5',
+    '    }',
+    '',
+    '    void setPreis(int p) {  @7',
+    '        preisProNacht = p;  @8',
+    '    }',
+    '}',
+    '',
+    'class Rabattregel {  @11',
+    '    private int abNaechten;  @12',
+    '    private int prozent;  @13',
+    '',
+    '    Rabattregel(int abNaechten, int prozent) {',
+    '        this.abNaechten = abNaechten;',
+    '        this.prozent = prozent;',
+    '    }',
+    '',
+    '    int rabatt(int betrag, int naechte) {  @14',
+    '        if (naechte >= abNaechten) {  @15',
+    '            return betrag * prozent / 100;  @16',
+    '        }  @17',
+    '        return 0;  @18',
+    '    }',
+    '}',
+    '',
+    'class Buchung {  @21',
+    '    private Villa villa;  @22',
+    '    private int naechte;  @23',
+    '',
+    '    Buchung(Villa villa, int naechte) {',
+    '        this.villa = villa;',
+    '        this.naechte = naechte;',
+    '    }',
+    '',
+    '    int betrag(Rabattregel regel) {  @24',
+    '        int grund = villa.getPreis() * naechte;  @25',
+    '        return grund - regel.rabatt(grund, naechte);  @26',
+    '    }',
+    '}'
+  ];
+  const VE_JAVA_MAIN = (name) => [
+    '',
+    'public class ' + name + ' {',
+    '    public static void main(String[] args) {',
+    '        Villa villa = new Villa("Casa Coral", 400);  @29',
+    '        Rabattregel regel = new Rabattregel(7, 10);  @30',
+    '        Buchung b = new Buchung(villa, 7);  @31',
+    '        System.out.println("Betrag: " + b.betrag(regel));  @32',
+    '        villa.setPreis(500);  @33',
+    '        System.out.println("Neuer Betrag: " + b.betrag(regel));  @34',
+    '    }',
+    '}'
+  ];
+  const VE_PY = [
+    'class Villa:  @1',
+    '    def __init__(self, name, preis_pro_nacht):',
+    '        self._name = name  @2',
+    '        self._preis_pro_nacht = preis_pro_nacht  @3',
+    '',
+    '    def get_preis(self):  @4',
+    '        return self._preis_pro_nacht  @5',
+    '',
+    '    def set_preis(self, p):  @7',
+    '        self._preis_pro_nacht = p  @8',
+    '',
+    '',
+    'class Rabattregel:  @11',
+    '    def __init__(self, ab_naechten, prozent):',
+    '        self._ab_naechten = ab_naechten  @12',
+    '        self._prozent = prozent  @13',
+    '',
+    '    def rabatt(self, betrag, naechte):  @14',
+    '        if naechte >= self._ab_naechten:  @15',
+    '            return betrag * self._prozent // 100  @16',
+    '        return 0  @18',
+    '',
+    '',
+    'class Buchung:  @21',
+    '    def __init__(self, villa, naechte):',
+    '        self._villa = villa  @22',
+    '        self._naechte = naechte  @23',
+    '',
+    '    def betrag(self, regel):  @24',
+    '        grund = self._villa.get_preis() * self._naechte  @25',
+    '        return grund - regel.rabatt(grund, self._naechte)  @26',
+    '',
+    '',
+    'villa = Villa("Casa Coral", 400)  @29',
+    'regel = Rabattregel(7, 10)  @30',
+    'b = Buchung(villa, 7)  @31',
+    'print("Betrag:", b.betrag(regel))  @32',
+    'villa.set_preis(500)  @33',
+    'print("Neuer Betrag:", b.betrag(regel))  @34'
+  ];
+  const veOhne = (zeilen) => zeilen.map((l) => l.replace(/\s+@[\d,]+$/, ''));
+  // Aufgaben: der fertige Bauplan, die Klasse und Methode, die gerade läuft, leuchtet
+  function veLauf(v, ev, i, all, x, gut) {
+    const hl = new Set();
+    if (ev) for (const sc of ev.scopes.slice(1)) {
+      const m = /^(\w+)#\d+\.(\w+)\(/.exec(sc.name || '');
+      if (m) { hl.clear(); hl.add(m[1]); hl.add(m[1] + '.' + m[2]); }
+    }
+    const zl = ev && ev.out ? ev.out.replace(/\n$/, '').split('\n').filter((l) => l).slice(-2) : [];
+    const z = { tafel: veTafel(VE_ALLES, hl, { aus: zl.join('\n') }), warn: '', ok: '' };
+    if (ev && ev.error) z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1);
+    else if (ev && ev.end && x && x.fall && x.fall.aus !== undefined) { if ((ev.out || '').trim() === x.fall.aus) z.ok = gut; else z.warn = 'AUSGABE WEICHT AB'; }
+    return z;
+  }
+  const veHud = (v, ev) => {
+    const sc = ev ? ev.scopes.slice(1).reverse().find((s) => /\.\w+\(/.test(s.name || '')) : null;
+    return [['läuft gerade', sc ? sc.name.replace(/#\d+/, '').replace(/\(.*$/, '()') : '–']];
+  };
+  // Challenge: die Endreinigung, so eingebaut, wie die Antwort es vorschlägt
+  const VE_NEU = [
+    [['Neu im Auftrag:']],
+    [['Jede Villa hat eine eigene Gebühr']],
+    [['für die Endreinigung. Sie ändert sich']],
+    [['nur, wenn die Villa renoviert wird.']]
+  ];
+  function veVorschau(w) {
+    const basis = { saetze: VE_NEU, ohneText: true, titel: 'BAUPLAN · ENDREINIGUNG', klassen: {}, extra: [] };
+    const plus = (k, id, t) => { basis.klassen[k] = { attr: VE_KLASSEN[k].attr.concat([[id, t]]) }; };
+    if (w === 0) plus('Villa', 'reinigung', '- endreinigung: int');
+    if (w === 1) basis.extra = [{ id: 'kEndreinigung', art: 'klasse', name: 'Endreinigung', x: 725, y: 190, w: 175, h: veH(1, 0), gr: 12, nA: 1, attribute: ['- betrag: int'], methoden: [] },
+      { id: 'rein', von: 'kVilla', nach: 'kEndreinigung', art: 'assoz', mvon: '1', mnach: '1' }];
+    if (w === 2) plus('Buchung', 'reinigung', '- endreinigung: int');
+    if (w === 3) plus('Rabattregel', 'reinigung', '- endreinigung: int');
+    const sicht = new Set(VE_ALLES); ['Villa', 'Buchung', 'Rabattregel'].forEach((k) => sicht.add(k + '.reinigung'));
+    return { tafel: veTafel(sicht, new Set(), basis), warn: '', ok: '' };
+  }
+  SW.szene({
+    welt: 'villa', thema: 'oop-entwurf',
+    titel: 'Bauplan der Villenagentur',
+    kurz: 'Eine Agentur vermietet Villen. Aus ihren Anforderungen entsteht am Bauzaun ein Klassendiagramm. Drei Entwurfsfragen stehen im Mittelpunkt: Wo steht ein Wert **genau einmal**? Was bekommt eine **eigene Klasse**, weil es sich oft ändert? Und wann **benutzt** eine Klasse eine andere nur, statt sie sich zu merken?',
+    pseudo: VE_KLASSE.concat(VE_HAUPT).join('\n'),
+    schritte: VE_SCHRITTE.map((st) => ({ z: st.z, msg: st.msg, aus: st.aus })),
+    languages: { java: VE_JAVA.concat(VE_JAVA_MAIN('Agentur')), python: VE_PY },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return veVorschau(x.wahl);
+      const { sicht, hl, aus } = veStand(Math.min(i, VE_SCHRITTE.length - 1));
+      return { tafel: veTafel(sicht, hl, { aus: aus.join('\n') }), warn: '', ok: '' };
+    },
+    hud(v, ev, x) {
+      if (x && x.wahl !== undefined) return [['Endreinigung als', ['Attribut der Villa', 'eigene Klasse', 'Attribut der Buchung', 'Attribut der Regel'][x.wahl] || '–']];
+      const i = ev ? VE_SCHRITTE.findIndex((s) => s.msg === ev.msg) : -1, { sicht } = veStand(i);
+      const zahl = (re) => Array.from(sicht).filter((k) => re.test(k)).length;
+      return [['Klassen', String(zahl(/^(Villa|Buchung|Rabattregel)$/))], ['Beziehungen', String(zahl(/^(assoz|abh)$/))], ['Methoden', String(zahl(/\.(getPreis|setPreis|betrag|rabatt)$/))]];
+    },
+    metapher: 'Ein Bauplan zeigt nicht jede Fliese, sondern wo die tragenden Wände stehen. Im Klassendiagramm sind das die Entscheidungen: Der Preis steht **an einer Stelle** (der Villa), wer ihn braucht, schaut dort nach. Und was jede Saison umgebaut wird, bekommt einen **eigenen Raum** mit Tür (die Rabattregel), damit man beim Umbau nicht durch das ganze Haus muss.',
+    beruf: 'Drei Prüfungsklassiker in einem Plan: **Referenz statt Kopie** (die Buchung speichert die Villa, nicht deren Preis), **Single Responsibility** (eine Regel, die sich ändert, bekommt eine eigene Klasse) und der Unterschied zwischen **Assoziation** (durchgezogen, als Attribut gespeichert) und **Abhängigkeit** (gestrichelt, nur als Parameter benutzt).',
+    notizen: {
+      1: { bild: 'Villa: eigene Daten, lebt unabhängig von Buchungen.' },
+      3: { bild: 'Der Preis steht genau einmal im Modell.' },
+      4: { bild: 'Getter: Die Buchung liest den aktuellen Preis.' },
+      7: { bild: 'Setter: Nur die Villa ändert ihren Preis.' },
+      11: { bild: 'Rabattregel: eigene Klasse, weil sie sich jede Saison ändert.', beruf: 'Single Responsibility: Ändert sich die Regel, fasst man genau eine Klasse an. Buchung und Villa bleiben unberührt.' },
+      14: { bild: 'Die Regel rechnet mit ihren eigenen Werten.' },
+      21: { bild: 'Buchung: verbindet eine Villa mit einer Zahl von Nächten.' },
+      22: { bild: 'Referenz auf die Villa, keine Kopie des Preises.', beruf: 'Assoziation `* → 1`: Viele Buchungen können dieselbe Villa nennen. Weil nur die Referenz gespeichert ist, gilt jede Preisänderung sofort.' },
+      24: { bild: 'Die Regel kommt als Parameter.', beruf: 'Abhängigkeit (gestrichelter Pfeil, «benutzt» oder «use»): Die Klasse kennt die andere nur während eines Aufrufs und speichert sie nicht als Attribut.' },
+      32: { bild: 'Probe: 2800 minus 10 % = 2520.' },
+      33: { bild: 'Neuer Preis an der Villa.' },
+      34: { bild: 'Die offene Buchung rechnet sofort mit 500 pro Nacht.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Die Regel der Saison',
+        text: 'Diese Saison gilt: ab 7 Nächten 10 % Rabatt. Weil sich die Regel jede Saison ändert, steht sie komplett in der Klasse `Rabattregel`, die Buchung fragt nur nach. Ergänze Bedingung und Rechnung. Geprüft wird mit 7 und mit 6 Nächten.',
+        geruest: VE_KLASSE.slice(0, 14).concat(['    WENN ... DANN', '      GIB ZURÜCK ...'], VE_KLASSE.slice(16), VE_HAUPT).join('\n'),
+        vorschlaege: [
+          ['naechte >= abNaechten', 'naechte > abNaechten', 'betrag >= abNaechten'],
+          ['betrag * prozent / 100', 'betrag - prozent', 'prozent / 100']
+        ],
+        faelle: [
+          { name: '7 Nächte', aus: 'Betrag: 2520\nNeuer Betrag: 3150' },
+          { name: '6 Nächte', ersetze: [['Buchung(villa, 7)', 'Buchung(villa, 6)']], aus: 'Betrag: 2400\nNeuer Betrag: 3000' }
+        ],
+        loesung: VE_KLASSE.concat(VE_HAUPT).join('\n'),
+        java: veOhne(VE_JAVA.concat(VE_JAVA_MAIN('Saison'))),
+        python: veOhne(VE_PY),
+        bild(v, ev, i, all, x) { return veLauf(v, ev, i, all, x, 'DIE REGEL RECHNET SELBST'); },
+        hud(v, ev) { return veHud(v, ev); },
+        tipp: '„Ab 7 Nächten“ schließt die 7 ein. Der Rabatt hängt an der Zahl der Nächte, nicht am Betrag. Und die Methode gibt den Rabatt zurück, nicht den Endpreis: Abgezogen wird in der Buchung.',
+        erklaerung: '`naechte >= abNaechten` gewährt den Rabatt ab genau 7 Nächten, `>` erst ab 8. `betrag >= abNaechten` vergleicht Euro mit Nächten, das ist praktisch immer wahr, und auch 6 Nächte bekämen Rabatt. `betrag * prozent / 100` sind 10 % vom Grundpreis. `betrag - prozent` liefert fast den ganzen Betrag als Rabatt, `prozent / 100` nur 0,1 Euro.'
+      },
+      {
+        titel: 'Ein Preis, eine Stelle',
+        text: 'Die Villa wird nach der Buchung teurer, und die offene Buchung soll sofort den neuen Preis verwenden. Lege die Buchung so an, dass sie die Villa selbst kennt, und ändere den Preis auf dem vorgesehenen Weg.',
+        geruest: VE_KLASSE.concat(VE_HAUPT.slice(0, 2), ['b <- NEU Buchung(...)', VE_HAUPT[3], '...', VE_HAUPT[5]]).join('\n'),
+        vorschlaege: [
+          ['villa, 7', 'NEU Villa("Casa Coral", 400), 7', 'villa.getPreis(), 7'],
+          ['villa.setPreis(500)', 'villa.preisProNacht <- 500', 'preisProNacht <- 500']
+        ],
+        faelle: [
+          { name: '10 % Rabatt', aus: 'Betrag: 2520\nNeuer Betrag: 3150' },
+          { name: '20 % Rabatt', ersetze: [['Rabattregel(7, 10)', 'Rabattregel(7, 20)']], aus: 'Betrag: 2240\nNeuer Betrag: 2800' }
+        ],
+        loesung: VE_KLASSE.concat(VE_HAUPT).join('\n'),
+        java: veOhne(VE_JAVA.concat(VE_JAVA_MAIN('Preis'))),
+        python: veOhne(VE_PY),
+        bild(v, ev, i, all, x) { return veLauf(v, ev, i, all, x, 'NEUER PREIS GILT SOFORT'); },
+        hud(v, ev) { return veHud(v, ev); },
+        tipp: 'Die Buchung braucht die Villa, die im Hauptprogramm in `villa` steht, nicht eine zweite und nicht nur ihren Preis. Der Preis ist privat, ändern geht nur über die Methode der Villa.',
+        erklaerung: '`NEU Buchung(villa, 7)` speichert eine Referenz auf genau diese Villa, darum wirkt `villa.setPreis(500)` sofort auf die Buchung. `NEU Villa("Casa Coral", 400)` baut eine zweite Villa, die Buchung rechnet nach der Preiserhöhung weiter mit 400. `villa.getPreis()` übergibt nur die Zahl 400, und eine Zahl hat keine Methode `getPreis()`. `villa.preisProNacht <- 500` greift von außen auf ein privates Attribut zu. `preisProNacht <- 500` legt im Hauptprogramm nur eine neue Variable an, die Villa merkt davon nichts.'
+      }
+    ],
+    falle: 'Ein Wert gehört an genau eine Stelle. Wer den Preis in die Buchung kopiert, hat nach der ersten Preisänderung zwei verschiedene Preise im System. Und nicht jede Beziehung ist eine Assoziation: Was eine Klasse nur als Parameter bekommt und nicht speichert, ist eine Abhängigkeit.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Neu im Auftrag: „Jede Villa hat eine eigene Gebühr für die Endreinigung. Sie ändert sich nur, wenn die Villa renoviert wird.“ Wohin gehört sie? Beim Auswählen zeigt der Bauplan den Entwurf so, wie die Antwort ihn vorschlägt.',
+      optionen: [
+        { t: 'Ein Attribut `endreinigung: int` in der Villa', ok: true, warum: 'Ein Einzelwert, der zu genau einer Villa gehört und kein eigenes Verhalten hat: Attribut. Wie beim Preis steht er so an genau einer Stelle.' },
+        { t: 'Eine eigene Klasse `Endreinigung` mit `Villa 1 ──> 1 Endreinigung`', warum: 'Eine Klasse mit nur einem Wert und ohne eigene Aufgabe bläht den Entwurf auf. Klasse wird, was eigene Daten **und** eigenes Verhalten hat.' },
+        { t: 'Ein Attribut `endreinigung: int` in der Buchung', warum: 'Dann steht die Gebühr in jeder Buchung als Kopie, obwohl sie zur Villa gehört. Nach einer Renovierung rechnen die offenen Buchungen mit dem alten Wert.' },
+        { t: 'Ein Attribut `endreinigung: int` in der Rabattregel', warum: 'Die Regel gilt für alle Villen gleich und wechselt jede Saison. Die Gebühr ist aber je Villa verschieden und bleibt bis zur Renovierung.' }
+      ],
+      erklaerung: 'Erst fragen: Gehört der Wert zu einem bestimmten Ding? Dann ist er ein Attribut dieses Dings. Eine eigene Klasse lohnt sich erst, wenn es eigene Daten **und** eigenes Verhalten gibt oder wenn sich der Teil unabhängig vom Rest ändert, wie die Rabattregel.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
