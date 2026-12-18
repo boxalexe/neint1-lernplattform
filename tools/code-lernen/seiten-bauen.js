@@ -88,6 +88,7 @@ function lektionHtml(t, i) {
   if (L.pitfalls.length) h += '<section class="sec"><h2>Typische Stolperfallen</h2>' + L.pitfalls.map(partHtml).join('') + '</section>';
   if (L.quiz.length) h += '<section class="sec"><h2>Prüfe dich</h2><ol class="quiz">' + L.quiz.map((q) => '<li class="qcard"><div class="q-text">' + inl(q.q) + '</div><ul>' + reihenfolge(q).map((j) => '<li>' + inl(q.o[j]) + '</li>').join('') + '</ul></li>').join('') + '</ol></section>';
   if (L.tasks.length) h += '<section class="sec"><h2>Übungen</h2><ol class="tasks">' + L.tasks.map(aufgabeHtml).join('') + '</ol></section>';
+  if (L.scenes.length) h += '<section class="sec"><h2>In der Spielwiese</h2><p class="muted">Dasselbe Thema als animierte Szene mit Pseudocode, Java und Python.</p><div class="sw-lk">' + L.scenes.map((w) => { const m = A.spielwiese.welten.find((x) => x.id === w); return '<a class="btn" style="--wc:' + m.farbe + '" href="' + BASE + 'spielwiese/#/' + m.slug + '/' + L.id + '">' + esc(m.titel) + '</a>'; }).join('') + '</div></section>';
   h += '<noscript><p class="muted">Quiz und Übungen prüfen deine Antworten direkt im Browser. Dafür braucht diese Seite JavaScript.</p></noscript>';
   h += '<nav class="pn">' + (prev ? '<a href="' + lekUrl(t, prev) + '">Zurück: ' + esc(A.build(t, prev).title) + '</a>' : '<span></span>') + (next ? '<a class="next" href="' + lekUrl(t, next) + '">Weiter: ' + esc(A.build(t, next).title) + '</a>' : '<a class="next" href="' + kursUrl(t) + '">Zur Kursübersicht →</a>') + '</nav>';
   return { L, html: h };
@@ -106,11 +107,19 @@ function startHtml() {
   return '<h1>Grundkenntnisse aneignen</h1><p class="lead">Von den allerersten Begriffen bis zu sicherem Lesen und Schreiben von Code, mit Erklärung zu jeder Zeile, Quiz und Übungen bis zum Stoff der AP2.</p>'
     + A.tracks.map((t) => '<section class="sec"><h2><a href="' + kursUrl(t) + '">' + esc(t.title) + '</a></h2><p>' + esc(t.desc || '') + '</p><ul>' + t.lessons.map((s) => '<li><a href="' + lekUrl(t, s) + '">' + esc(A.build(t, s).title) + '</a></li>').join('') + '</ul></section>').join('');
 }
+// Spielwiese ohne JavaScript: Welten und alle Themen mit Links zu den Lektionen; die Szenen selbst laufen nur mit JavaScript
+function spielwieseHtml() {
+  const W = A.spielwiese.welten, name = (id) => W.find((w) => w.id === id).titel;
+  return '<div class="crumb"><a href="' + BASE + '">Start</a> › Spielwiese</div><h1>Spielwiese</h1><p class="lead">Drei Welten, ein Stoff: Jedes Thema aus dem Fundament (Pseudocode und Algorithmen, Software planen, OOP und UML) läuft als animierte 2D-Szene mit Pseudocode, Java und Python, Schritt für Schritt, mit Mini-Challenge.</p>'
+    + '<ul>' + W.map((w) => '<li><b>' + esc(w.titel) + '</b>: ' + esc(w.desc) + '</li>').join('') + '</ul>'
+    + ['pseudo', 'pss', 'oop'].map((id) => { const t = A.tracks.find((x) => x.id === id); return '<section class="sec"><h2>' + esc(t.title) + '</h2><ol>' + t.lessons.map((sp) => { const L = A.build(t, sp); return '<li><a href="' + lekUrl(t, sp) + '">' + esc(L.title) + '</a> <span class="muted">(' + L.scenes.map(name).join(', ') + ')</span></li>'; }).join('') + '</ol></section>'; }).join('')
+    + '<noscript><p class="muted">Die Szenen laufen im Browser und brauchen JavaScript.</p></noscript>';
+}
 function navHtml(curT, curS) {
   const NAV_GRP = { pseudo: 'Fundament', python: 'Sprachen', ap2: 'Prüfung' };
   return '<a class="nav-top nav-home' + (!curT ? ' on' : '') + '" href="' + BASE + '">Start</a>' + A.tracks.map((t, i) => (NAV_GRP[t.id] ? '<div class="nav-grp">' + NAV_GRP[t.id] + '</div>' : '') + '<details name="kurs" style="--ac: var(' + NAV_AC[i % NAV_AC.length] + ')"' + (curT === t ? ' open' : '') + '><summary><span>' + esc(t.title) + '</span></summary>'
     + t.lessons.map((s, k) => { const L = A.build(t, s); return (L.ap && (!k || A.build(t, t.lessons[k - 1]).ap !== L.ap) ? '<div class="nav-sub">' + A.apTitel[L.ap] + '</div>' : '') + '<a class="nl' + (curS === s ? ' on' : '') + '" href="' + lekUrl(t, s) + '"><span class="dot"></span>' + (L.berufe.length ? '<span>' + esc(L.title) + A.berufTag(L) + '</span>' : esc(L.title)) + '</a>'; }).join('') + '</details>').join('')
-    + '<div class="nav-grp">Werkzeuge</div><a class="nav-top" href="' + BASE + '#/play/pseudo">Spielwiese</a><a class="nav-top" href="' + BASE + '#/compare/vars">Sprachvergleich</a><a class="nav-top" href="' + BASE + '#/glossar">Begriffe von A bis Z</a><a class="nav-top" href="' + BASE + '#/glossar/kuerzel">Kürzel der Sprachen</a>';
+    + '<div class="nav-grp">Werkzeuge</div><a class="nav-top" href="' + BASE + 'spielwiese/">Spielwiese</a><a class="nav-top" href="' + BASE + '#/compare/vars">Sprachvergleich</a><a class="nav-top" href="' + BASE + '#/glossar">Begriffe von A bis Z</a><a class="nav-top" href="' + BASE + '#/glossar/kuerzel">Kürzel der Sprachen</a>';
 }
 
 /* ---------- Seiten zusammensetzen ---------- */
@@ -137,6 +146,8 @@ for (const t of A.tracks) {
     ausgabe.set('code-lernen/kurs/' + t.id + '/' + teil(s) + '/index.html', seite({ title: L.title + ' | ' + t.title + ' | Code lesen', desc: kurz(plain(t.title + ': ' + (L.goal || L.title)), 158), url: lekUrl(t, s), nav: navHtml(t, s), main: html }));
   });
 }
+urls.push(BASE + 'spielwiese/');
+ausgabe.set('code-lernen/spielwiese/index.html', seite({ title: 'Spielwiese: Pseudocode, PSS, OOP und UML als 2D-Szenen | Code lesen', desc: 'Flugzeug, Villa und IT-Fabrik: alle Themen aus Pseudocode, Software planen und OOP/UML als animierte Szenen mit Pseudocode, Java und Python für die IHK-Prüfung.', url: BASE + 'spielwiese/', nav: navHtml(null, null), main: spielwieseHtml() }));
 let datum = new Date().toISOString().slice(0, 10);
 try { datum = cp.execSync('git log -1 --format=%cs -- code-lernen/js/content code-lernen/index.html', { cwd: WURZEL, encoding: 'utf8' }).trim() || datum; } catch (e) { /* ohne Git: heute */ }
 ausgabe.set('code-lernen/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -161,6 +172,6 @@ for (const f of walk(kursDir)) {
   entfernt++;
   if (NUR_PRUEFEN) console.log('ÜBERZÄHLIG: ' + rel); else fs.rmSync(f);
 }
-console.log((NUR_PRUEFEN ? 'Geprüft: ' : 'Gebaut: ') + A.tracks.length + ' Kurse, ' + (urls.length - 1 - A.tracks.length) + ' Lektionen, Sitemap mit ' + urls.length + ' Adressen. '
+console.log((NUR_PRUEFEN ? 'Geprüft: ' : 'Gebaut: ') + A.tracks.length + ' Kurse, ' + (urls.length - 2 - A.tracks.length) + ' Lektionen, Spielwiese, Sitemap mit ' + urls.length + ' Adressen. '
   + (NUR_PRUEFEN ? (anders + entfernt ? anders + ' veraltet, ' + entfernt + ' überzählig' : 'AKTUELL') : anders + ' Datei(en) neu geschrieben, ' + entfernt + ' entfernt'));
 process.exit(NUR_PRUEFEN && anders + entfernt ? 1 : 0);

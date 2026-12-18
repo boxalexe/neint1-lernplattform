@@ -136,6 +136,7 @@
       quiz: [].concat(cc && cc.quiz ? cc.quiz : [], spec.quiz || []),
       tasks: [].concat(spec.tasks || [], cc && cc.tasks && track.id !== 'sql' ? cc.tasks : [])
     };
+    L.scenes = (A.spielwiese && A.spielwiese.themen[L.id]) || []; // Welten der Spielwiese, in denen die Lektion als Szene läuft (content/spielwiese.js)
     return L;
   };
   A.lessons = (track) => track.lessons.map((s) => A.build(track, s));

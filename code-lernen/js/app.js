@@ -1,4 +1,4 @@
-/* Oberfläche der Lern-App: Navigation, Lektionen, Player, Quiz, Übungen, Spielwiesen. Alles lokal, nichts wird gesendet. */
+/* Oberfläche der Lern-App: Navigation, Lektionen, Player, Quiz, Übungen, Spielwiese (nachgeladen, js/spielwiese/). Alles lokal, nichts wird gesendet. */
 (function () {
   'use strict';
   const A = window.Academy, esc = A.esc, md = A.md;
@@ -18,7 +18,7 @@
 
   /* ---------- Fortschritt ---------- */
   const KEY = 'codelernen.v1';
-  let P = { done: {}, task: {}, quiz: {}, theme: 'dark', font: 100, last: null };
+  let P = { done: {}, task: {}, quiz: {}, sim: {}, theme: 'dark', font: 100, last: null };
   try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* ohne Speicher läuft alles trotzdem */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* egal */ } };
 
@@ -460,13 +460,14 @@
   /* ---------- Status einer Lektion ---------- */
   function lessonStats(L) {
     const t = L.tasks.filter((_, i) => P.task[L.id + ':' + i]).length, q = L.quiz.filter((_, i) => P.quiz[L.id + ':' + i]).length;
-    return { t, tn: L.tasks.length, q, qn: L.quiz.length, all: t === L.tasks.length && q === L.quiz.length };
+    const sz = A.spielSzenen(L.id), s = sz.filter((id) => P.sim[id]).length;
+    return { t, tn: L.tasks.length, q, qn: L.quiz.length, s, sn: sz.length, all: t === L.tasks.length && q === L.quiz.length && s === sz.length };
   }
   let CUR = null;
   function refreshStatus() {
     if (!CUR) return;
     const s = lessonStats(CUR.lesson);
-    $$('.status-line').forEach((el) => { el.innerHTML = '<span>Quiz <b>' + s.q + '/' + s.qn + '</b></span><span>Übungen <b>' + s.t + '/' + s.tn + '</b></span>' + (s.all && !P.done[CUR.lesson.id] ? '<span class="good">Alles gelöst. Du kannst die Lektion abschließen.</span>' : ''); });
+    $$('.status-line').forEach((el) => { el.innerHTML = '<span>Quiz <b>' + s.q + '/' + s.qn + '</b></span><span>Übungen <b>' + s.t + '/' + s.tn + '</b></span>' + (s.sn ? '<span>Szenen <b>' + s.s + '/' + s.sn + '</b></span>' : '') + (s.all && !P.done[CUR.lesson.id] ? '<span class="good">Alles gelöst. Du kannst die Lektion abschließen.</span>' : ''); });
   }
   function initStatus(el, { lesson }) {
     el.className = 'lesson-foot';
@@ -495,6 +496,11 @@
     return s;
   }
 
+  // Szenen der Spielwiese zu einer Lektion: je Welt ein Knopf, bestandene mit Haken
+  function spielHtml(L) {
+    return '<section class="sec"><h2>In der Spielwiese</h2><p class="muted">Dasselbe Thema als animierte Szene mit Pseudocode, Java und Python. Jede bestandene Mini-Challenge zählt zu dieser Lektion.</p><div class="sw-lk">'
+      + L.scenes.map((w) => { const m = A.spielwiese.welten.find((x) => x.id === w), ok = P.sim[w + '-' + L.id]; return '<a class="btn' + (ok ? ' ok' : '') + '" style="--wc:' + m.farbe + '" href="' + BASE + 'spielwiese/#/' + m.slug + '/' + L.id + '">' + esc(m.titel) + (ok ? ' ✓' : '') + '</a>'; }).join('') + '</div></section>';
+  }
   function lessonView(track, L) {
     MOUNTS = [];
     const idx = track.lessons.findIndex((s) => track.id + '-' + (s.concept || s.id) === L.id);
@@ -509,6 +515,7 @@
     if (L.pitfalls.length) h += '<section class="sec"><h2>Typische Stolperfallen</h2>' + L.pitfalls.map((p) => renderPart(typeof p === 'string' ? A.warn(p) : p)).join('') + '</section>';
     if (L.quiz.length) h += '<section class="sec"><h2>Prüfe dich</h2>' + mount('quiz', { lesson: L }) + '</section>';
     if (L.tasks.length) h += '<section class="sec"><h2>Übungen</h2>' + mount('tasks', { lesson: L }) + '</section>';
+    if (L.scenes.length) h += spielHtml(L);
     h += mount('status', { lesson: L });
     h += '<nav class="pn">' + (prev ? '<a href="' + lessonUrl(prev.id) + '">Zurück: ' + esc(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="next" href="' + lessonUrl(next.id) + '">Weiter: ' + esc(next.title) + '</a>' : '<a class="next" href="' + kursUrl(track.id) + '">Zur Kursübersicht →</a>') + '</nav>';
     return h;
@@ -525,13 +532,9 @@
    * Zeichnungskopf mit Rahmen, Lernweg als Leiterbahn mit „Weiterlernen“ darunter, Kurse und Spielwiesen als drehbare
    * Litfaßsäulen (saeuleInit). Ecken höchstens 2 px, Kreise ausgenommen.
    */
-  const PLAYS = [
-    { href: BASE + '#/play/pseudo', tag: 'PSEUDOCODE', title: 'Pseudocode-Spielwiese', desc: 'Eigene Abläufe schreiben und Schritt für Schritt verfolgen, mit Variablen und Ausgabe.' },
-    { href: BASE + '#/play/js', tag: 'JAVASCRIPT', title: 'JavaScript-Spielwiese', desc: 'Code schreiben und sofort ausführen, abgeschottet in deinem Browser.' },
-    { href: BASE + '#/play/sql', tag: 'SQL', title: 'SQL-Spielwiese', desc: 'Echte Abfragen auf einer kleinen Shop-Datenbank, jedes Mal mit frischen Daten.' },
-    { href: BASE + '#/play/uml', tag: 'UML', title: 'UML-Werkstatt', desc: 'Klassendiagramme aus einfachem Text zeichnen lassen.' },
+  const PLAYS = A.spielwiese.welten.map((w) => ({ href: BASE + 'spielwiese/#/' + w.slug, tag: w.tag, title: w.titel, desc: w.desc })).concat([
     { href: BASE + '#/compare/vars', tag: 'VERGLEICH', title: 'Sprachvergleich', desc: 'Dasselbe Konzept in allen Sprachen nebeneinander.' }
-  ];
+  ]);
   function saeule(id, label, nr, cards) {
     // wenige Karten (Spielwiesen) werden wiederholt, bis die Säule rundum voll ist (mindestens 8 Plätze, sonst stünden die
     // Nachbarn zu schräg oder die Säule hätte eine Lücke); die Wiederholungen sind für Vorleseprogramme verborgen
@@ -560,7 +563,7 @@
       const p = trackProgress(t), pct = p.n ? Math.round(100 * p.d / p.n) : 0;
       return '<a class="s-card" href="' + kursUrl(t.id) + '"><span class="card-tag">' + esc(t.tag || '') + '</span><b>' + esc(t.title) + '</b><span class="s-desc">' + esc(t.desc || '') + '</span><span class="bar"><i style="width:' + pct + '%"></i></span><span class="small muted">' + p.d + ' von ' + p.n + ' Lektionen</span></a>';
     }));
-    h += saeule('spiel', 'Spielwiesen', 'C', PLAYS.map((c) => '<a class="s-card" href="' + c.href + '"><span class="card-tag">' + c.tag + '</span><b>' + esc(c.title) + '</b><span class="s-desc">' + esc(c.desc) + '</span></a>'));
+    h += saeule('spiel', 'Spielwiese', 'C', PLAYS.map((c) => '<a class="s-card" href="' + c.href + '"><span class="card-tag">' + c.tag + '</span><b>' + esc(c.title) + '</b><span class="s-desc">' + esc(c.desc) + '</span></a>'));
     return h + '</div>';
   }
   /*
@@ -764,47 +767,23 @@
     }).observe($('#main'), { childList: true, subtree: true });
   }
 
-  /* ---------- Spielwiesen ---------- */
-  function playView(what) {
-    const tabs = [['pseudo', 'Pseudocode'], ['js', 'JavaScript'], ['sql', 'SQL'], ['uml', 'UML']];
-    let h = '<div class="crumb"><a href="' + BASE + '">Start</a> › Spielwiese</div><div class="tabs">' + tabs.map(([k, n]) => '<a class="' + (k === what ? 'on' : '') + '" href="' + BASE + '#/play/' + k + '">' + n + '</a>').join('') + '</div>';
-    if (what === 'pseudo') h += '<h1>Pseudocode-Spielwiese</h1><p class="lead">Schreibe einen Ablauf und verfolge ihn Schritt für Schritt. Wörter wie WENN, SOLANGE oder FÜR kennt der Player. Die Zeilen darfst du frei einrücken.</p><div class="pg"><div class="pg-top"><select id="smp"></select><button class="primary" id="run">Ausführen und verfolgen</button><button id="ref" class="link">Kurzübersicht der Wörter</button></div><textarea id="src" class="editor tall" spellcheck="false"></textarea><div id="inp-w" class="small muted">Eingaben (für EINGABE, eine pro Zeile): <textarea id="inp" rows="2" spellcheck="false"></textarea></div><div id="refbox" class="refbox" hidden></div><div id="tp"></div></div>';
-    if (what === 'js') h += '<h1>JavaScript-Spielwiese</h1><p class="lead">Schreibe JavaScript und führe es aus. Mit <code>console.log(...)</code> gibst du etwas aus. Der Code läuft abgeschottet im Browser und wird nach 2,5 Sekunden beendet, falls er nicht fertig wird.</p><div class="pg"><textarea id="src" class="editor tall" spellcheck="false"></textarea><div class="pg-top"><button class="primary" id="run">Ausführen</button></div><pre class="console" id="out"></pre></div>';
-    if (what === 'sql') h += '<h1>SQL-Spielwiese</h1><p class="lead">Eine kleine Shop-Datenbank zum Ausprobieren. Du kannst lesen (SELECT) und ändern (INSERT, UPDATE, DELETE). Jede Ausführung beginnt mit frischen Daten, kaputt machen kannst du nichts.</p><div class="pg"><div id="schema" class="schemabox"></div><textarea id="src" class="editor" rows="6" spellcheck="false">SELECT name, stadt FROM kunde\nWHERE stadt = \'Berlin\';</textarea><div class="pg-top"><button class="primary" id="run">Ausführen</button></div><div id="out"></div></div>';
-    if (what === 'uml') h += '<h1>UML-Werkstatt</h1><p class="lead">Schreibe links in einfacher Schreibweise, rechts entsteht das Klassendiagramm. Die Kurzübersicht steht unter dem Feld.</p><div class="pg"><div class="pg-top"><select id="smp"></select></div><div class="uml-pg"><textarea id="src" class="editor tall" spellcheck="false"></textarea><div class="uml-wrap" id="dia"></div></div><pre class="refbox">klasse Name [abstrakt]      Klasse (oder: schnittstelle Name)\n  - attribut: Typ           Attribut (+ öffentlich, - privat, # geschützt)\n  + methode(): Typ          Methode (mit Klammern)\nKind --|> Eltern            Vererbung\nKlasse ..|> Schnittstelle   Schnittstelle umsetzen\nA "1" --> "*" B : hat       Assoziation mit Vielfachheiten\nGanzes o-- Teil             Aggregation\nGanzes *-- Teil             Komposition\nA ..> B                     Abhängigkeit</pre></div>';
-    return h;
-  }
-  function playInit(what) {
-    const src = $('#src');
-    if (what !== 'uml') src.dataset.lang = what === 'js' ? 'javascript' : what; // Autovervollständigung (editor.js)
-    if (what === 'pseudo') {
-      const S = A.pseudoSamples || {}, sel = $('#smp');
-      sel.innerHTML = Object.keys(S).map((k) => '<option>' + esc(k) + '</option>').join('');
-      src.value = S[sel.value] || '';
-      sel.addEventListener('change', () => { src.value = S[sel.value]; $('#tp').innerHTML = ''; });
-      $('#run').addEventListener('click', () => tracePlayer($('#tp'), src.value, $('#inp').value.split('\n').filter((x) => x.trim() !== '')));
-      $('#ref').addEventListener('click', () => { const b = $('#refbox'); b.hidden = !b.hidden; b.textContent = A.pseudoRef || ''; });
-    }
-    if (what === 'js') {
-      src.value = (A.jsSample || '// Probiere etwas aus\nconsole.log("Hallo Welt");');
-      $('#run').addEventListener('click', () => { const out = $('#out'); out.textContent = 'läuft gerade'; Sandbox.run(src.value).then((r) => { out.className = 'console' + (r.error ? ' bad' : ''); out.textContent = (r.logs.length ? r.logs.join('\n') : r.error ? '' : '(keine Ausgabe)') + (r.error ? (r.logs.length ? '\n' : '') + 'Fehler: ' + r.error : ''); }); });
-    }
-    if (what === 'sql') {
-      schemaHtml().then((h) => { $('#schema').innerHTML = '<b>Tabellen der Beispieldatenbank</b>' + h; });
-      $('#run').addEventListener('click', async () => {
-        const out = $('#out'); out.innerHTML = '<span class="muted">läuft gerade</span>';
-        try { const db = await newDb(), r = runSql(db, src.value); out.innerHTML = r.error ? '<div class="note note-warn"><b>SQL-Fehler</b> ' + esc(r.error) + '</div>' : (r.res.length ? sqlTable(r.res) : '<p class="muted">Ausgeführt. ' + r.changed + ' Zeile(n) betroffen. (Die Änderung gilt nur für diese Ausführung.)</p>'); }
-        catch (e) { out.innerHTML = '<div class="note note-warn">' + esc(e.message) + '</div>'; }
-      });
-    }
-    if (what === 'uml') {
-      const S = A.umlSamples || {}, sel = $('#smp'), dia = $('#dia');
-      sel.innerHTML = Object.keys(S).map((k) => '<option>' + esc(k) + '</option>').join('');
-      const draw = () => { dia.innerHTML = UML.classDiagram(src.value); };
-      src.value = S[sel.value] || ''; draw();
-      sel.addEventListener('change', () => { src.value = S[sel.value]; draw(); });
-      let t; src.addEventListener('input', () => { clearTimeout(t); t = setTimeout(draw, 250); });
-    }
+  /* ---------- Spielwiese ----------
+     Bühne, Welten, Szenen und CSS (js/spielwiese/, css/spielwiese.css) werden erst geladen, wenn jemand die Spielwiese öffnet. */
+  const SW_V = '?v=1', SW_DATEIEN = ['stage.js', 'welt-flug.js', 'welt-villa.js', 'welt-fabrik.js', 'szenen-flug.js', 'szenen-villa.js', 'szenen-fabrik.js'];
+  let SW_LADEN = null;
+  function ladeSpielwiese() {
+    if (!SW_LADEN) SW_LADEN = new Promise((ok, fail) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'css/spielwiese.css' + SW_V; document.head.appendChild(css);
+      let offen = SW_DATEIEN.length;
+      // async = false: Die Skripte laden parallel, laufen aber in dieser Reihenfolge (Welten und Szenen brauchen stage.js)
+      for (const f of SW_DATEIEN) {
+        const el = document.createElement('script'); el.src = BASE + 'js/spielwiese/' + f + SW_V; el.async = false;
+        el.onload = () => { if (--offen === 0) { window.Spielwiese.init({ P, save, base: BASE, lessonUrl, changed: () => renderNav() }); ok(window.Spielwiese); } };
+        el.onerror = () => { SW_LADEN = null; fail(new Error(f + ' fehlt')); };
+        document.head.appendChild(el);
+      }
+    });
+    return SW_LADEN;
   }
 
   /* ---------- Navigation ---------- */
@@ -818,7 +797,7 @@
       const ls = A.lessons(t);
       const grp = NAV_GRP[t.id] ? '<div class="nav-grp">' + NAV_GRP[t.id] + '</div>' : '';
       return grp + '<details name="kurs" style="--ac: var(' + NAV_AC[i % NAV_AC.length] + ')"' + (cur === t.id ? ' open' : '') + '><summary><span>' + esc(t.title) + '</span><span class="small muted">' + ls.filter((l) => P.done[l.id]).length + '/' + ls.length + '</span></summary>' + ls.map((l, k) => (l.ap && (!k || ls[k - 1].ap !== l.ap) ? '<div class="nav-sub">' + A.apTitel[l.ap] + '</div>' : '') + '<a class="nl' + (P.done[l.id] ? ' done' : '') + (CUR && CUR.lesson.id === l.id ? ' on' : '') + '" href="' + lessonUrl(l.id) + '"><span class="dot"></span>' + (l.berufe.length ? '<span>' + esc(l.title) + A.berufTag(l) + '</span>' : esc(l.title)) + '</a>').join('') + '</details>';
-    }).join('') + '<div class="nav-grp">Werkzeuge</div><a class="nav-top" href="' + BASE + '#/play/pseudo">Spielwiese</a><a class="nav-top" href="' + BASE + '#/compare/vars">Sprachvergleich</a><a class="nav-top" href="' + BASE + '#/glossar">Begriffe von A bis Z</a><a class="nav-top" href="' + BASE + '#/glossar/kuerzel">Kürzel der Sprachen</a><button class="nav-reset" type="button">Lernfortschritt löschen</button>';
+    }).join('') + '<div class="nav-grp">Werkzeuge</div><a class="nav-top' + (sk === 'spielwiese' ? ' on' : '') + '" href="' + BASE + 'spielwiese/">Spielwiese</a><a class="nav-top" href="' + BASE + '#/compare/vars">Sprachvergleich</a><a class="nav-top" href="' + BASE + '#/glossar">Begriffe von A bis Z</a><a class="nav-top" href="' + BASE + '#/glossar/kuerzel">Kürzel der Sprachen</a><button class="nav-reset" type="button">Lernfortschritt löschen</button>';
     // Höchstens ein Kurs aufgeklappt: name="kurs" erledigt das in neuen Browsern, das hier in älteren
     $$('#nav details').forEach((d) => d.addEventListener('toggle', () => { if (d.open) $$('#nav details[open]').forEach((o) => { if (o !== d) o.open = false; }); }));
   }
@@ -827,13 +806,17 @@
   // Zusammengelegte Lektionen (A.moved): eine alte Kennung zeigt auf die neue
   function viewState() {
     const h = location.hash.replace(/^#\/?/, '');
+    // Spielwiese: /code-lernen/spielwiese/#/<welt>/<lektion>
+    if (/^spielwiese\/?$/.test(location.pathname.slice(BASE.length))) return ['spielwiese'].concat(h ? h.split('/') : []);
     const m = location.pathname.slice(BASE.length).match(/^kurs\/([\w-]+)\/(?:([\w-]+)\/)?$/);
     const v = h ? h.split('/') : m ? (m[2] ? ['lesson', m[1] + '-' + m[2]] : ['track', m[1]]) : ['home'];
     return v[0] === 'lesson' && A.moved[v[1]] ? ['lesson', A.moved[v[1]]] : v;
   }
   let LAST = '';
   function route(force) {
-    const [kind, arg] = viewState(), main = $('#main');
+    // alte Spielwiese (#/play/…) gibt es nicht mehr: Lesezeichen landen in der neuen
+    if (/^#\/play(\/|$)/.test(location.hash)) history.replaceState(null, '', BASE + 'spielwiese/');
+    const vs = viewState(), [kind, arg] = vs, main = $('#main');
     // alte Links mit #/lesson/…, #/track/… und #/home auf die echte Adresse umschreiben (Lesezeichen und Querverweise bleiben gültig)
     const pretty = kind === 'lesson' && PATHS()[arg] ? PATHS()[arg] : kind === 'track' && A.tracks.some((t) => t.id === arg) ? kursUrl(arg) : kind === 'home' ? BASE : null;
     if (pretty && location.hash && /^#\/(lesson|track|home)/.test(location.hash)) history.replaceState(null, '', pretty);
@@ -845,7 +828,7 @@
       const f = A.findLesson(arg);
       if (f) { CUR = f; P.last = arg; save(); html = lessonView(f.track, f.lesson); } else html = '<h1>Lektion nicht gefunden</h1><p><a href="' + BASE + '">Zum Start</a></p>';
     } else if (kind === 'track') { const t = A.tracks.find((x) => x.id === arg); html = t ? trackView(t) : homeView(); }
-    else if (kind === 'play') html = playView(arg || 'pseudo');
+    else if (kind === 'spielwiese') html = '<p class="muted">Die Spielwiese wird geladen …</p>';
     else if (kind === 'compare') html = compareView(arg || 'vars');
     else if (kind === 'glossar') html = glossarView(arg);
     else html = homeView();
@@ -853,15 +836,23 @@
     main.innerHTML = html;
     main.removeAttribute('data-vorab'); // vorgerenderter Inhalt ist ersetzt, ab jetzt sichtbar
     activate(main);
-    if (kind === 'play') playInit(arg || 'pseudo');
-    const home = !['lesson', 'track', 'play', 'compare', 'glossar'].includes(kind);
+    main.classList.toggle('sw-weit', kind === 'spielwiese');
+    if (kind === 'spielwiese') {
+      const href = location.href;
+      ladeSpielwiese().then((SW) => {
+        if (LAST !== href) return; // inzwischen woanders hin navigiert
+        const s = SW.render(main, vs.slice(1));
+        document.title = (s ? s.titel + ' | ' : '') + 'Spielwiese | Code lesen | Layer 8 Academy';
+      }, (e) => { main.innerHTML = '<h1>Spielwiese</h1><div class="note note-warn"><b>Fehler</b> Die Spielwiese konnte nicht geladen werden (' + esc(e.message) + '). Bitte lade die Seite neu.</div>'; });
+    }
+    const home = !['lesson', 'track', 'spielwiese', 'compare', 'glossar'].includes(kind);
     main.classList.toggle('bp-home', home);
     if (home) saeuleInit(main);
     if (kind === 'glossar') $('#gs').addEventListener('input', (e) => { const q = e.target.value.toLowerCase().trim(); $$('.term').forEach((t) => { t.hidden = q && !t.dataset.s.includes(q); }); });
     renderNav();
     main.scrollTop = 0; window.scrollTo(0, 0);
     const tt = kind === 'track' && A.tracks.find((x) => x.id === arg);
-    document.title = (CUR ? CUR.lesson.title + ' | ' + CUR.track.title + ' | ' : tt ? tt.title + ' | ' : '') + 'Code lesen | Layer 8 Academy';
+    document.title = (CUR ? CUR.lesson.title + ' | ' + CUR.track.title + ' | ' : tt ? tt.title + ' | ' : kind === 'spielwiese' ? 'Spielwiese | ' : '') + 'Code lesen | Layer 8 Academy';
     drawer(false);
   }
 
@@ -896,7 +887,7 @@
     $('#fminus').addEventListener('click', () => { P.font = Math.max(80, P.font - 10); save(); applyPrefs(); });
     $('#menu').addEventListener('click', () => drawer(!$('#side').classList.contains('open')));
     $('#shade').addEventListener('click', () => drawer(false));
-    const reset = () => { if (confirm('Wirklich den gesamten Lernfortschritt auf diesem Gerät löschen?')) { P.done = {}; P.task = {}; P.quiz = {}; P.last = null; save(); route(true); } };
+    const reset = () => { if (confirm('Wirklich den gesamten Lernfortschritt auf diesem Gerät löschen?')) { P.done = {}; P.task = {}; P.quiz = {}; P.sim = {}; P.last = null; save(); route(true); } };
     $('#reset').addEventListener('click', reset);
     // auf dem Handy steht der Knopf im Kursmenü (die Kopfleiste ist dort zu schmal)
     $('#nav').addEventListener('click', (e) => { if (e.target.closest('.nav-reset')) reset(); });

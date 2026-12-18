@@ -170,7 +170,7 @@ table.res th { background: var(--panel); font: 500 .8rem var(--mono); color: var
 .cb-table.focus .line-note { display: none; } .cb-table.focus tr.active .line-note { display: block; }
 .cb-table.hide-notes .line-note { display: none !important; }
 .cb-table.focus tr:not(.active) .src pre { opacity: .45; }
-.focus-ctl, .try-ctl, .t-ctl, .tr-ctl, .pg-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 12px; }
+.focus-ctl, .try-ctl, .t-ctl, .tr-ctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 12px; }
 .codeblock .focus-ctl, .codeblock .try-ctl { background: var(--th-bg2); border-top: 1px solid var(--th-line); }
 .codeblock .muted, .fc-pos { color: var(--th-note); }
 .fc-pos { font-size: .85rem; }
@@ -243,9 +243,7 @@ svg.uml { width: 100%; height: auto; display: block; margin: 0 auto; font-family
 .nsd-fuss .nsd-inner { border-top: 0; border-bottom: 1px solid var(--cyan); }
 .tabs { display: flex; gap: 6px; margin: 4px 0 14px; flex-wrap: wrap; } .tabs a { padding: 7px 16px; border: 1px solid var(--border); border-radius: var(--r); color: var(--muted); background: var(--panel-2); font-family: var(--mono); font-size: .85rem; }
 .tabs a.on { background: var(--cyan); border-color: var(--cyan); color: var(--bg); } .tabs a:hover { text-decoration: none; border-color: var(--cyan); }
-.pg { margin: 10px 0; } .pg-top { padding-left: 0; } .refbox { background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 14px; white-space: pre-wrap; font-family: var(--mono); font-size: .86rem; }
-.uml-pg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px; } .uml-pg .uml-wrap { margin: 8px 0; }
-.schemabox { background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 14px; margin-bottom: 10px; } .schema { margin: 6px 0; }
+.schema { margin: 6px 0; }
 .chip { display: inline-block; padding: 1px 9px; margin: 2px 4px 2px 0; border: 1px solid var(--border); border-radius: var(--r); font-family: var(--mono); font-size: .78rem; background: var(--panel); } .chip i { color: var(--muted); font-style: normal; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; } .chip.big { font-size: .85rem; padding: 5px 14px; color: var(--text); } .chip.on { background: var(--sel); border-color: var(--cyan); color: var(--cyan); }
 .cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 14px; } .cmp-card { min-width: 0; } .cmp-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
@@ -318,7 +316,7 @@ code.kz { text-decoration-color: color-mix(in srgb, var(--cyan) 85%, transparent
   #nav { justify-content: flex-start; min-height: 0; }
   #nav summary, #nav .nav-top:not(.nav-home), #nav .nl { padding: 8px 10px; }
   #shade { display: block; position: fixed; inset: 54px 0 0 0; z-index: 20; background: rgba(0, 0, 0, .55); } #shade[hidden] { display: none; }
-  .trace, .uml-pg { grid-template-columns: 1fr; } .tr-code { border-right: 0; border-bottom: 1px solid var(--th-line); max-height: 300px; }
+  .trace { grid-template-columns: 1fr; } .tr-code { border-right: 0; border-bottom: 1px solid var(--th-line); max-height: 300px; }
   /* Auf schmalen Bildschirmen: Zeilennummer ausblenden, Code und Erklärung bleiben sauber untereinander */
   .cb-table .ln { display: none; }
   .cb-table .src { padding: 4px 12px; }
@@ -490,3 +488,8 @@ html[data-theme="hc"] #main.bp-home { --grid: rgba(255, 255, 255, .1); --grid-f:
 .choose-tag { font: 500 .74rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .choose-opt.on .choose-tag { color: var(--cyan); }
 .locked .choose-opt { cursor: default; }
+
+/* Lektion: Knöpfe zu den Szenen der Spielwiese (Rest der Spielwiese in css/spielwiese.css, wird nachgeladen) */
+.sw-lk { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw-lk .btn { border-color: var(--wc); color: var(--wc); }
+.sw-lk .btn:hover, .sw-lk .btn.ok { background: color-mix(in srgb, var(--wc) 18%, transparent); color: var(--wc); }

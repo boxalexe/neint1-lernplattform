@@ -11,7 +11,7 @@
     ['`ticket`', '`id`, `kunde_id`, `prioritaet`, `zustand`, `erfasst`, `erledigt`', 'Supportanfragen der Kunden (10 Tickets, gebraucht ab der Lektion Prüfungs-SQL)'],
     ['`team`', '`id`, `name`', 'Abteilungen des Shops (3 Teams, eines noch ohne Mitarbeiter)'],
     ['`mitarbeiter`', '`id`, `name`, `team_id`, `leitung_id`', 'Wer arbeitet wo, wer leitet wen? (5 Mitarbeiter, gebraucht ab der Lektion JOIN-Arten)']
-  ], 'Unsere Beispieldatenbank „Shop“', 'Mit dieser Datenbank arbeitest du im ganzen Kurs. Du kannst sie jederzeit in der **Spielwiese** unter **SQL** ansehen. Jede Ausführung beginnt mit frischen Daten: Du kannst nichts kaputt machen.');
+  ], 'Unsere Beispieldatenbank „Shop“', 'Mit dieser Datenbank arbeitest du im ganzen Kurs. In jeder SQL-Übung kannst du sie über **Tabellen ansehen** aufklappen. Jede Ausführung beginnt mit frischen Daten: Du kannst nichts kaputt machen.');
 
   A.track({
     id: 'sql', title: 'SQL und Datenbanken', tag: 'SQL',

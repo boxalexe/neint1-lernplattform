@@ -209,7 +209,6 @@ function checkParts(where, parts) {
   }
   for (const [i, g] of A.glossary.entries()) if (!g.name || !g.text) bad('Glossar-Eintrag ' + i + ' unvollständig');
   const glSeen = new Set(); for (const g of A.glossary) { const k = (g.name || '').toLowerCase(); if (glSeen.has(k)) bad('Glossar: „' + g.name + '“ doppelt'); glSeen.add(k); }
-  for (const [k, v] of Object.entries(A.pseudoSamples || {})) { const r = Pseudo.run(v, { inputs: ['6'] }); if (r.error) bad('Pseudocode-Beispiel „' + k + '“: ' + r.error.msg); }
   // Aufgezeichnete Abläufe: kein Ersatzzeichen (falsch gelesene Umlaute)
   for (const [k, t] of Object.entries(A.traces || {})) if (JSON.stringify(t).includes('�') || JSON.stringify(t).includes('�')) bad('Ablauf ' + k + ': Umlaute falsch kodiert (Ersatzzeichen im Ablauf)');
   // Kürzel (Hover-Erklärungen): vollständig, jeder Name und jede Schreibweise nur einmal, Kurse in l: gibt es wirklich

@@ -1,0 +1,211 @@
+/*
+ * Welt „IT-Fabrik“: helle Fertigungshalle mit ESD-Zone, Förderband, Stationen mit Display und Status-LED, Komponenten auf dem Band
+ * (Grafikkarte, RAM, SSD, CPU, Platine). Zweite Ansicht: Sequenzdiagramm, in dem die Stationen Lebenslinien sind.
+ *
+ * Zustand:
+ *   ansicht 'band' | 'sequenz'
+ *   teile [{ id, typ: 'gpu' | 'ram' | 'ssd' | 'cpu' | 'board', x, hoch (Abheben, Pixel), label, index, status: 'ok' | 'defekt' | 'scan' }]
+ *   stationen [{ id, x, name, anzeige, led: 'gruen' | 'gelb' | 'rot' | 'aus', scan 0..1 (Lichtvorhang) }]
+ *   ablagen [{ id, x, name, anzahl }], laeuft 0..1 (Band bewegt sich), warn, ok
+ *   seq { teilnehmer: [{ id, name, icon }], nachrichten: [{ id, von, an, text, antwort, neu }], fragmente: [{ id, art, text, von, bis }], aktiv: id }
+ */
+(function (g) {
+  'use strict';
+  const SW = g.Spielwiese, W = SW.W, H = SW.H;
+  const BAND = 352, MONO = '"DM Mono", Consolas, monospace';
+  const DEF = { ansicht: 'band', teile: [], stationen: [], ablagen: [], laeuft: 0, warn: '', ok: '', seq: null };
+  const alpha = (o) => (o._weg !== undefined ? 1 - o._weg : o._neu !== undefined ? o._neu : 1);
+  function text(ctx, t, x, y, farbe, groesse, gewicht, mitte) {
+    ctx.font = (gewicht || '500') + ' ' + groesse + 'px ' + MONO; ctx.fillStyle = farbe;
+    ctx.fillText(t, mitte ? x - ctx.measureText(t).width / 2 : x, y);
+  }
+
+  /* ---------- Halle ---------- */
+  function halle(ctx, t) {
+    const wg = ctx.createLinearGradient(0, 0, 0, 400); wg.addColorStop(0, '#dfe7f0'); wg.addColorStop(1, '#cdd8e4');
+    ctx.fillStyle = wg; ctx.fillRect(0, 0, W, 400);
+    ctx.strokeStyle = 'rgba(90,110,130,.18)'; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 400); ctx.stroke(); }
+    // Oberlichter und Rohre
+    for (let x = 40; x < W; x += 180) { ctx.fillStyle = '#b8d8f2'; ctx.fillRect(x, 30, 120, 44); ctx.fillStyle = '#e8f4ff'; ctx.fillRect(x + 6, 36, 50, 32); ctx.fillRect(x + 64, 36, 50, 32); }
+    ctx.fillStyle = '#9aa8b6'; ctx.fillRect(0, 90, W, 8); ctx.fillStyle = '#f0b429'; ctx.fillRect(0, 104, W, 5);
+    // Boden mit ESD-Zone und Warnstreifen
+    ctx.fillStyle = '#c3ccd6'; ctx.fillRect(0, 400, W, H - 400);
+    ctx.fillStyle = 'rgba(40,110,220,.18)'; ctx.fillRect(250, 410, 460, 120);
+    ctx.strokeStyle = '#2b6fd6'; ctx.setLineDash([10, 6]); ctx.lineWidth = 2; ctx.strokeRect(250, 410, 460, 120); ctx.setLineDash([]);
+    text(ctx, 'ESD-SCHUTZZONE', 266, 520, '#1f4f9e', 13, '700');
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 396, W, 8); ctx.clip();
+    for (let x = -20; x < W; x += 24) { ctx.fillStyle = '#f0b429'; ctx.beginPath(); ctx.moveTo(x, 404); ctx.lineTo(x + 12, 396); ctx.lineTo(x + 24, 396); ctx.lineTo(x + 12, 404); ctx.fill(); }
+    ctx.restore();
+  }
+  function band(ctx, t, laeuft) {
+    ctx.fillStyle = '#5b6672'; for (const x of [70, 300, 520, 740, 900]) ctx.fillRect(x, BAND + 18, 10, 400 - BAND - 10);
+    ctx.fillStyle = '#7d8996'; ctx.fillRect(20, BAND, W - 40, 20);
+    ctx.fillStyle = '#2f353d'; ctx.fillRect(26, BAND + 3, W - 52, 12);
+    const off = (t * 60 * (laeuft || 0.15)) % 24;
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2;
+    for (let x = 26 + off; x < W - 26; x += 24) { ctx.beginPath(); ctx.moveTo(x, BAND + 4); ctx.lineTo(x - 6, BAND + 14); ctx.stroke(); }
+    ctx.fillStyle = '#9aa6b2'; for (let x = 36; x < W - 26; x += 40) { ctx.beginPath(); ctx.arc(x, BAND + 18, 5, 0, Math.PI * 2); ctx.fill(); }
+    // Laufrichtung
+    ctx.fillStyle = 'rgba(240,180,41,.85)';
+    for (let x = 60 + (t * 30 * (laeuft || 0)) % 120; x < W - 40; x += 120) { ctx.beginPath(); ctx.moveTo(x, BAND + 26); ctx.lineTo(x + 10, BAND + 31); ctx.lineTo(x, BAND + 36); ctx.fill(); }
+  }
+  const LED = { gruen: '#2fd36b', gelb: '#ffc531', rot: '#ff4b5c', aus: '#55606b' };
+  function station(ctx, s, t) {
+    const x = s.x, top = 170;
+    ctx.save(); ctx.globalAlpha = alpha(s);
+    ctx.fillStyle = '#6c7885'; ctx.fillRect(x - 64, top + 60, 12, BAND - top - 60); ctx.fillRect(x + 52, top + 60, 12, BAND - top - 60);
+    ctx.fillStyle = '#8b97a4'; ctx.fillRect(x - 70, top, 140, 70);
+    ctx.fillStyle = '#a7b2be'; ctx.fillRect(x - 70, top, 140, 8);
+    // Display
+    ctx.fillStyle = '#0d1f17'; ctx.fillRect(x - 60, top + 14, 120, 30);
+    if (s.anzeige) { ctx.save(); ctx.beginPath(); ctx.rect(x - 60, top + 14, 120, 30); ctx.clip(); text(ctx, s.anzeige, x, top + 35, '#62f59a', 15, '600', true); ctx.restore(); }
+    // Name und LED
+    text(ctx, s.name, x - 60, top + 62, '#13202c', 12, '700');
+    const led = LED[s.led || 'aus'], blink = s.led === 'rot' ? 0.4 + 0.6 * Math.abs(Math.sin(t * 5)) : 1;
+    ctx.save(); ctx.globalAlpha = blink * alpha(s); ctx.fillStyle = led; ctx.shadowColor = led; ctx.shadowBlur = s.led === 'aus' ? 0 : 10;
+    ctx.beginPath(); ctx.arc(x + 54, top + 56, 6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    // Lichtvorhang beim Scannen
+    if (s.scan > 0.01) {
+      const lg = ctx.createLinearGradient(0, top + 70, 0, BAND); lg.addColorStop(0, 'rgba(34,211,238,' + 0.55 * s.scan + ')'); lg.addColorStop(1, 'rgba(34,211,238,0)');
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x - 8, top + 70); ctx.lineTo(x + 8, top + 70); ctx.lineTo(x + 40, BAND); ctx.lineTo(x - 40, BAND); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function bauteil(ctx, p) {
+    const a = alpha(p);
+    if (a <= 0.01) return;
+    const x = p.x, y = BAND - (p.hoch || 0);
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y);
+    if (p.typ === 'gpu') {
+      ctx.fillStyle = '#c9ced6'; ctx.fillRect(-40, -30, 4, 30);
+      ctx.fillStyle = '#26323e'; ctx.fillRect(-36, -30, 76, 24);
+      ctx.fillStyle = '#1a8f4e'; ctx.fillRect(-36, -6, 76, 6);
+      ctx.fillStyle = '#0d1116'; for (const fx of [-14, 18]) { ctx.beginPath(); ctx.arc(fx, -18, 10, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = '#5c6a78'; ctx.lineWidth = 1.5; for (const fx of [-14, 18]) { ctx.beginPath(); ctx.arc(fx, -18, 6, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.fillStyle = '#e8b83a'; ctx.fillRect(-20, -2, 40, 2);
+    } else if (p.typ === 'ram') {
+      ctx.fillStyle = '#1a8f4e'; ctx.fillRect(-34, -16, 68, 14);
+      ctx.fillStyle = '#141a20'; for (let k = 0; k < 6; k++) ctx.fillRect(-30 + k * 11, -14, 8, 9);
+      ctx.fillStyle = '#e8b83a'; ctx.fillRect(-32, -2, 64, 2);
+    } else if (p.typ === 'ssd') {
+      ctx.fillStyle = '#2b3138'; ctx.fillRect(-26, -20, 52, 20);
+      ctx.fillStyle = '#e94f6a'; ctx.fillRect(-26, -14, 52, 6);
+      text(ctx, 'SSD', 0, -4, '#ffffff', 9, '700', true);
+    } else if (p.typ === 'cpu') {
+      ctx.fillStyle = '#1a8f4e'; ctx.fillRect(-18, -6, 36, 6);
+      ctx.fillStyle = '#cfd5dc'; ctx.fillRect(-14, -24, 28, 18);
+      ctx.strokeStyle = '#9aa4ae'; ctx.strokeRect(-14, -24, 28, 18);
+    } else {
+      ctx.fillStyle = '#1d7a45'; ctx.fillRect(-40, -12, 80, 12);
+      ctx.fillStyle = '#c9ced6'; ctx.fillRect(-30, -20, 14, 8); ctx.fillStyle = '#141a20'; ctx.fillRect(-6, -18, 18, 6); ctx.fillRect(18, -16, 10, 4);
+    }
+    if (p.status === 'defekt') { ctx.strokeStyle = '#ff4b5c'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-14, -30); ctx.lineTo(14, -2); ctx.moveTo(14, -30); ctx.lineTo(-14, -2); ctx.stroke(); }
+    if (p.status === 'scan') { ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.strokeRect(-44, -36, 88, 40); }
+    if (p.label) {
+      ctx.font = '600 13px ' + MONO; const w = ctx.measureText(p.label).width + 12;
+      ctx.fillStyle = p.status === 'scan' ? '#22d3ee' : '#ffffff'; ctx.fillRect(-w / 2, -58, w, 20);
+      ctx.strokeStyle = '#13202c'; ctx.lineWidth = 1; ctx.strokeRect(-w / 2, -58, w, 20);
+      text(ctx, p.label, 0, -43, '#13202c', 13, '600', true);
+    }
+    if (p.index !== undefined && p.index !== null) text(ctx, '[' + p.index + ']', 0, 36, '#2b6fd6', 14, '700', true);
+    ctx.restore();
+  }
+  function ablage(ctx, a) {
+    ctx.save(); ctx.globalAlpha = alpha(a);
+    ctx.fillStyle = '#4c6a8a'; ctx.fillRect(a.x - 46, 120, 92, 40);
+    ctx.fillStyle = '#5d7ea2'; ctx.fillRect(a.x - 46, 120, 92, 8);
+    text(ctx, a.name, a.x, 146, '#ffffff', 12, '700', true);
+    if (a.anzahl !== undefined) text(ctx, String(a.anzahl), a.x, 176, '#13202c', 14, '700', true);
+    ctx.restore();
+  }
+  function rahmen(ctx, t, art, zeit) {
+    if (!t) return;
+    const blink = art === 'warn' ? 0.55 + 0.45 * Math.abs(Math.sin(zeit * 4)) : 1, col = art === 'warn' ? '230,50,70' : '30,170,90';
+    ctx.strokeStyle = 'rgba(' + col + ',' + blink + ')'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
+    ctx.font = '600 17px ' + MONO; const w = ctx.measureText(t).width + 28;
+    ctx.fillStyle = 'rgba(' + col + ',.94)'; ctx.fillRect(W / 2 - w / 2, 120, w, 30);
+    text(ctx, t, W / 2 - w / 2 + 14, 141, '#fff', 17, '600');
+  }
+
+  /* ---------- Sequenzdiagramm: Stationen als Lebenslinien ---------- */
+  function icon(ctx, art, x, y) {
+    ctx.strokeStyle = '#13202c'; ctx.fillStyle = '#13202c'; ctx.lineWidth = 2;
+    if (art === 'person') { ctx.beginPath(); ctx.arc(x, y - 8, 6, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y - 2); ctx.lineTo(x, y + 10); ctx.moveTo(x - 8, y + 2); ctx.lineTo(x + 8, y + 2); ctx.moveTo(x, y + 10); ctx.lineTo(x - 6, y + 18); ctx.moveTo(x, y + 10); ctx.lineTo(x + 6, y + 18); ctx.stroke(); }
+    else if (art === 'shop') { ctx.strokeRect(x - 10, y - 6, 20, 16); ctx.beginPath(); ctx.moveTo(x - 12, y - 6); ctx.lineTo(x - 8, y - 14); ctx.lineTo(x + 8, y - 14); ctx.lineTo(x + 12, y - 6); ctx.stroke(); }
+    else if (art === 'lager') { for (let k = 0; k < 3; k++) ctx.strokeRect(x - 10, y - 12 + k * 8, 20, 8); }
+    else if (art === 'zahlung') { ctx.strokeRect(x - 12, y - 8, 24, 16); ctx.fillRect(x - 12, y - 4, 24, 4); }
+    else { ctx.strokeRect(x - 12, y - 6, 16, 12); ctx.strokeRect(x + 4, y - 2, 8, 8); ctx.beginPath(); ctx.arc(x - 6, y + 9, 3, 0, Math.PI * 2); ctx.arc(x + 8, y + 9, 3, 0, Math.PI * 2); ctx.fill(); }
+  }
+  function sequenz(ctx, s, t) {
+    ctx.fillStyle = '#f5f7fa'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(43,111,214,.08)'; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // Nachrichten, mit denen ein Fragment beginnt, bekommen Vorlauf, damit Kopf und Bedingung nicht auf der Beschriftung liegen
+    const VOR = 20, start = new Set((s.fragmente || []).map((f) => f.von)), vorlauf = s.nachrichten.filter((m, k) => start.has(k)).length * VOR;
+    const n = s.teilnehmer.length, xs = {}, top = 22, kopf = 52, y0 = top + kopf + 26, dy = Math.min(34, (H - y0 - 16 - vorlauf) / Math.max(1, s.nachrichten.length));
+    s.teilnehmer.forEach((p, k) => {
+      const x = 90 + k * ((W - 180) / Math.max(1, n - 1)); xs[p.id] = x;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 64, top, 128, kopf); ctx.strokeStyle = '#13202c'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 64, top, 128, kopf);
+      icon(ctx, p.icon, x, top + 18);
+      text(ctx, p.name, x, top + 46, '#13202c', 15, '700', true);
+      ctx.strokeStyle = '#7d8a97'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(x, top + kopf); ctx.lineTo(x, H - 10); ctx.stroke(); ctx.setLineDash([]);
+    });
+    const ys0 = []; let acc = 0;
+    for (let k = 0; k < s.nachrichten.length; k++) { if (start.has(k)) acc += VOR; ys0[k] = y0 + k * dy + acc; }
+    const yOf = (k) => (ys0[k] !== undefined ? ys0[k] : y0 + k * dy + acc);
+    // Fragmente (loop, alt) hinter den Pfeilen
+    for (const f of s.fragmente || []) {
+      const a = alpha(f), ys = yOf(f.von) - 32, ye = yOf(f.bis) + 12;
+      const ids = s.nachrichten.slice(f.von, f.bis + 1).flatMap((m) => [xs[m.von], xs[m.an]]).filter((v) => v !== undefined);
+      if (!ids.length) continue;
+      const x0 = Math.min(...ids) - 50, x1 = Math.max(...ids) + 50;
+      ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#2b6fd6'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, ys, x1 - x0, ye - ys);
+      ctx.font = '700 12px ' + MONO; const lw = ctx.measureText(f.art).width + 14;
+      ctx.fillStyle = '#dbe8fb'; ctx.beginPath(); ctx.moveTo(x0, ys); ctx.lineTo(x0 + lw, ys); ctx.lineTo(x0 + lw, ys + 12); ctx.lineTo(x0 + lw - 6, ys + 18); ctx.lineTo(x0, ys + 18); ctx.fill(); ctx.stroke();
+      text(ctx, f.art, x0 + 6, ys + 13, '#1f4f9e', 12, '700');
+      if (f.text) text(ctx, f.text, x0 + lw + 6, ys + 14, '#1f4f9e', 14, '600');
+      ctx.restore();
+    }
+    s.nachrichten.forEach((m, k) => {
+      const a = alpha(m), xa = xs[m.von], xb = xs[m.an];
+      if (xa === undefined || xb === undefined || a <= 0.01) return;
+      const y = yOf(k) + 6, akt = s.aktiv === m.id, f = m._neu !== undefined ? m._neu : 1, xe = xa + (xb - xa) * f, dir = Math.sign(xb - xa) || 1;
+      ctx.save(); ctx.globalAlpha = a;
+      const farbe = akt ? '#d6336c' : '#13202c';
+      ctx.strokeStyle = farbe; ctx.fillStyle = farbe; ctx.lineWidth = akt ? 2.5 : 1.6;
+      if (m.antwort) ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xe, y); ctx.stroke(); ctx.setLineDash([]);
+      if (f > 0.9) {
+        ctx.beginPath(); ctx.moveTo(xe, y); ctx.lineTo(xe - dir * 11, y - 6); if (m.antwort) { ctx.moveTo(xe, y); } ctx.lineTo(xe - dir * 11, y + 6);
+        if (m.antwort) ctx.stroke(); else { ctx.closePath(); ctx.fill(); }
+      }
+      ctx.font = (akt ? '700' : '500') + ' 15px ' + MONO;
+      const tw = ctx.measureText(m.text).width, tx = Math.min(xa, xb) + Math.abs(xb - xa) / 2 - tw / 2;
+      ctx.fillStyle = 'rgba(245,247,250,.92)'; ctx.fillRect(tx - 4, y - 21, tw + 8, 18);
+      text(ctx, m.text, tx, y - 6, farbe, 15, akt ? '700' : '500');
+      ctx.restore();
+    });
+  }
+
+  function zeichne(ctx, zIn, t) {
+    const z = Object.assign({}, DEF, zIn);
+    if (z.ansicht === 'sequenz' && z.seq) { sequenz(ctx, z.seq, t); rahmen(ctx, z.warn, 'warn', t); if (!z.warn) rahmen(ctx, z.ok, 'ok', t); return; }
+    halle(ctx, t);
+    for (const a of z.ablagen) ablage(ctx, a);
+    band(ctx, t, z.laeuft);
+    for (const s of z.stationen) station(ctx, s, t);
+    for (const p of z.teile) bauteil(ctx, p);
+    rahmen(ctx, z.warn, 'warn', t); if (!z.warn) rahmen(ctx, z.ok, 'ok', t);
+  }
+
+  SW.welt({
+    id: 'factory', zeichne,
+    vorschau: {
+      laeuft: 0.6,
+      stationen: [{ id: 's', x: 480, name: 'KASSE', anzeige: 'Σ 1002,80 €', led: 'gruen', scan: 1 }],
+      teile: [{ id: 1, typ: 'gpu', x: 180, label: '549,00 €' }, { id: 2, typ: 'ram', x: 330, label: '89,90 €' }, { id: 3, typ: 'ssd', x: 480, label: '64,90 €', status: 'scan' }, { id: 4, typ: 'cpu', x: 630, label: '299,00 €' }, { id: 5, typ: 'board', x: 790, label: '189,00 €' }]
+    }
+  });
+})(typeof window !== 'undefined' ? window : globalThis);

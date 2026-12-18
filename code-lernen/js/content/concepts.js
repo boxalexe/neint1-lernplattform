@@ -132,43 +132,6 @@
     ['Zuweisung', 'Das Speichern eines Werts in einer Variable, meist mit `=`.']
   ].forEach(([n, t]) => A.term(n, t));
 
-  /* ================= Pseudocode: Kurzübersicht und Beispiele ================= */
-  A.pseudoRef = [
-    'x <- 5                 Zuweisung (auch ←, := oder SETZE x AUF 5)',
-    'AUSGABE a, b           Ausgabe, Komma = Leerzeichen dazwischen',
-    'EINGABE x              Wert einlesen (Eingaben unten ins Feld, eine pro Zeile)',
-    'WENN … DANN … SONST WENN … DANN … SONST … ENDE WENN',
-    'SOLANGE bedingung … ENDE SOLANGE',
-    'WIEDERHOLE … BIS bedingung          hört auf, sobald die Bedingung WAHR ist',
-    'WIEDERHOLE … SOLANGE bedingung      macht weiter, solange die Bedingung WAHR ist',
-    'FÜR i VON 1 BIS 10 [SCHRITT 2] … ENDE FÜR',
-    'FÜR JEDES element IN liste … ENDE FÜR',
-    'FUNKTION name(a, b) … GIB ZURÜCK wert … ENDE FUNKTION',
-    'Listen: [1, 2, 3]   liste[0] (Index ab 0)   LÄNGE(liste)   ANHÄNGEN(liste, wert)',
-    'Rechnen: + - * /  DIV (ganzzahlig)  MOD (Rest)',
-    'Vergleichen: = != < > <= >=     Verknüpfen: UND ODER NICHT',
-    'Werte: 42  3.14  "Text"  WAHR  FALSCH',
-    'Eingebaut: BETRAG WURZEL ABRUNDEN AUFRUNDEN RUNDEN MAX MIN TEXT ZAHL',
-    'Kommentare: // … oder # …'
-  ].join('\n');
-  A.pseudoSamples = {
-    'Summe von 1 bis 10': 'summe <- 0\nFÜR i VON 1 BIS 10\n  summe <- summe + i\nENDE FÜR\nAUSGABE "Summe:", summe',
-    'Gerade oder ungerade': 'EINGABE zahl\nWENN zahl MOD 2 = 0 DANN\n  AUSGABE zahl, "ist gerade"\nSONST\n  AUSGABE zahl, "ist ungerade"\nENDE WENN',
-    'Maximum einer Liste': 'zahlen <- [3, 17, 4, 9, 12]\nhoechste <- zahlen[0]\nFÜR JEDES z IN zahlen\n  WENN z > hoechste DANN\n    hoechste <- z\n  ENDE WENN\nENDE FÜR\nAUSGABE "Das Maximum ist", hoechste',
-    'Primzahl prüfen': 'zahl <- 29\nist_prim <- WAHR\nteiler <- 2\nSOLANGE teiler * teiler <= zahl UND ist_prim\n  WENN zahl MOD teiler = 0 DANN\n    ist_prim <- FALSCH\n  ENDE WENN\n  teiler <- teiler + 1\nENDE SOLANGE\nAUSGABE zahl, "ist prim:", ist_prim',
-    'Fakultät (Funktion)': 'FUNKTION fakultaet(n)\n  ergebnis <- 1\n  FÜR i VON 2 BIS n\n    ergebnis <- ergebnis * i\n  ENDE FÜR\n  GIB ZURÜCK ergebnis\nENDE FUNKTION\n\nAUSGABE "5! =", fakultaet(5)',
-    'FizzBuzz': 'FÜR i VON 1 BIS 15\n  WENN i MOD 15 = 0 DANN\n    AUSGABE "FizzBuzz"\n  SONST WENN i MOD 3 = 0 DANN\n    AUSGABE "Fizz"\n  SONST WENN i MOD 5 = 0 DANN\n    AUSGABE "Buzz"\n  SONST\n    AUSGABE i\n  ENDE WENN\nENDE FÜR',
-    'Größter gemeinsamer Teiler (Euklid)': 'a <- 48\nb <- 18\nSOLANGE b != 0\n  rest <- a MOD b\n  a <- b\n  b <- rest\nENDE SOLANGE\nAUSGABE "ggT:", a'
-  };
-  A.jsSample = '// Probiere etwas aus. Mit console.log(...) gibst du etwas aus.\nconst namen = ["Ada", "Alan", "Grace"];\nfor (const name of namen) {\n  console.log("Hallo " + name + "!");\n}\n';
-
-  /* ================= UML-Beispiele für die Werkstatt ================= */
-  A.umlSamples = {
-    'Tiere (Vererbung)': 'klasse Tier abstrakt\n  # name: String\n  + essen(): void\n  + laut(): String\nklasse Hund\n  + bellen(): void\nklasse Katze\n  + miauen(): void\nHund --|> Tier\nKatze --|> Tier',
-    'Bibliothek': 'klasse Bibliothek\n  - name: String\n  + buchHinzufuegen(b: Buch): void\nklasse Buch\n  - titel: String\n  - isbn: String\n  + ausleihen(): void\nklasse Leser\n  - name: String\n  + leihen(b: Buch): void\nBibliothek "1" *-- "*" Buch : besitzt\nLeser "*" --> "*" Buch : leiht aus',
-    'Zahlung (Schnittstelle)': 'schnittstelle Zahlungsart\n  + bezahlen(betrag: double): boolean\nklasse Kreditkarte\n  - nummer: String\n  + bezahlen(betrag: double): boolean\nklasse PayPal\n  - mail: String\n  + bezahlen(betrag: double): boolean\nklasse Warenkorb\n  + kasse(z: Zahlungsart): void\nKreditkarte ..|> Zahlungsart\nPayPal ..|> Zahlungsart\nWarenkorb ..> Zahlungsart : nutzt'
-  };
-
   /* ================= SQL: Beispieldatenbank ================= */
   A.sqlSetup = `
 CREATE TABLE kunde (id INTEGER PRIMARY KEY, name TEXT NOT NULL, stadt TEXT, geburtsjahr INTEGER);
