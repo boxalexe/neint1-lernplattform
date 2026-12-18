@@ -5,8 +5,8 @@
  * Zustand (alle Zahlen werden beim Überblenden gemischt):
  *   x 0..1 Strecke (0 Start, 1 Ende der Landebahn), alt 0..1 Höhe (0 = Boden), pitch Grad, gear 0..1, schub 0..1, kreisen 0..1 (Warteschleife)
  *   phase 'start' | 'flug' | 'landung', skala { max, einheit }, soll (alt) mit sollText, warn (Text, rot), ok (Text, grün)
- *   korridore [{ id, von, bis, frei, label }], hindernisse [{ id, x, von, bis, typ: 'sturm' | 'turm' | 'ufo', label }]
- *     ufo: schwebt in der Mitte zwischen von und bis (der gesperrte Höhenbereich), label steht darüber, wegpunkte [{ id, x, alt, ok }]
+ *   korridore [{ id, von, bis, frei, aus, label }], hindernisse [{ id, x, von, bis, typ: 'sturm' | 'turm' | 'ufo', label }]
+ *     ufo: schwebt in der Mitte zwischen von und bis (der gesperrte Höhenbereich), label steht darüber, wegpunkte [{ id, x, alt, ok, aus, name, linie }]
  *   wind { dir (Grad, 0 = von links), kt }, absturz 0..1, label (Text über dem Flugzeug)
  */
 (function (g) {
@@ -255,30 +255,36 @@
       ctx.globalAlpha = 1;
     }
     for (const wp of z.wegpunkte) {
-      const wx = wp.x * LEN, wy = yAlt(wp.alt);
-      ctx.strokeStyle = wp.ok ? '#3ddc84' : '#ffe86b'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+      // ok grün, aus grau (ausgeschlossen, z. B. bei einer Suche), sonst gelb
+      const wx = wp.x * LEN, wy = yAlt(wp.alt), fw = wp.ok ? '#3ddc84' : wp.aus ? '#8d93ad' : '#ffe86b';
+      ctx.strokeStyle = fw; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
       if (wp.linie !== false) { ctx.beginPath(); ctx.moveTo(wx, wy + 10); ctx.lineTo(wx, GROUND); ctx.stroke(); } ctx.setLineDash([]); // linie: false für frei schwebende Marken
-      ctx.fillStyle = wp.ok ? '#3ddc84' : '#ffe86b'; ctx.beginPath(); ctx.moveTo(wx, wy - 10); ctx.lineTo(wx + 9, wy); ctx.lineTo(wx, wy + 10); ctx.lineTo(wx - 9, wy); ctx.fill();
+      ctx.fillStyle = fw; ctx.beginPath(); ctx.moveTo(wx, wy - 10); ctx.lineTo(wx + 9, wy); ctx.lineTo(wx, wy + 10); ctx.lineTo(wx - 9, wy); ctx.fill();
       if (wp.name) { // dunkle Platte, damit ziehende Wolken und Hochhäuser die Schrift nicht schlucken
         ctx.font = '600 13px ' + MONO; const nw = ctx.measureText(wp.name).width;
         ctx.fillStyle = 'rgba(10,14,30,.72)'; ctx.fillRect(wx - nw / 2 - 4, wy - 30, nw + 8, 18);
-        ctx.fillStyle = wp.ok ? '#3ddc84' : '#ffe86b'; ctx.fillText(wp.name, wx - nw / 2, wy - 16);
+        ctx.fillStyle = fw; ctx.fillText(wp.name, wx - nw / 2, wy - 16);
       }
     }
     ctx.restore();
-    // Korridore und Sollhöhe quer über die Bühne
-    for (const k of z.korridore) {
-      const y0 = yAlt(k.bis), y1 = yAlt(k.von), al = k._weg !== undefined ? 1 - k._weg : k._neu !== undefined ? k._neu : 1;
-      ctx.globalAlpha = al;
-      ctx.fillStyle = k.frei ? 'rgba(61,220,132,.16)' : 'rgba(255,70,90,.16)'; ctx.fillRect(0, y0, W - 64, y1 - y0);
-      ctx.strokeStyle = k.frei ? 'rgba(61,220,132,.85)' : 'rgba(255,90,110,.85)'; ctx.setLineDash([8, 6]); ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(W - 64, y0); ctx.moveTo(0, y1); ctx.lineTo(W - 64, y1); ctx.stroke(); ctx.setLineDash([]);
-      if (k.label) { ctx.font = '600 14px ' + MONO; ctx.fillStyle = k.frei ? '#c9ffe0' : '#ffd0d6'; ctx.fillText(k.label, W - 76 - ctx.measureText(k.label).width, y0 + 18); }
-      ctx.globalAlpha = 1;
-    }
+    // Sollhöhe und Korridore quer über die Bühne; die Sollinie zuerst, damit sie keine Bandbeschriftung durchstreicht
     if (z.soll !== null && z.soll !== undefined) {
       const y = yAlt(z.soll); ctx.strokeStyle = '#ff3df0'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 5]);
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W - 64, y); ctx.stroke(); ctx.setLineDash([]);
+    }
+    for (const k of z.korridore) {
+      const y0 = yAlt(k.bis), y1 = yAlt(k.von), al = k._weg !== undefined ? 1 - k._weg : k._neu !== undefined ? k._neu : 1;
+      ctx.globalAlpha = al;
+      // aus: grau, ausgeschlossen (Suche); sonst frei grün, gesperrt rot
+      ctx.fillStyle = k.aus ? 'rgba(190,198,225,.08)' : k.frei ? 'rgba(61,220,132,.16)' : 'rgba(255,70,90,.16)'; ctx.fillRect(0, y0, W - 64, y1 - y0);
+      ctx.strokeStyle = k.aus ? 'rgba(190,198,225,.4)' : k.frei ? 'rgba(61,220,132,.85)' : 'rgba(255,90,110,.85)'; ctx.setLineDash([8, 6]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(W - 64, y0); ctx.moveTo(0, y1); ctx.lineTo(W - 64, y1); ctx.stroke(); ctx.setLineDash([]);
+      if (k.label) { // auf dunkler Platte; dünne Bänder bekommen die Schrift mittig, sonst stünde sie schon unter dem Band
+        ctx.font = '600 14px ' + MONO; const lw = ctx.measureText(k.label).width, by = y1 - y0 < 26 ? (y0 + y1) / 2 + 5 : y0 + 18;
+        ctx.fillStyle = 'rgba(10,14,30,.72)'; ctx.fillRect(W - 82 - lw, by - 14, lw + 12, 19);
+        ctx.fillStyle = k.aus ? '#aab1c8' : k.frei ? '#c9ffe0' : '#ffd0d6'; ctx.fillText(k.label, W - 76 - lw, by);
+      }
+      ctx.globalAlpha = 1;
     }
     // Flugzeug; in der Warteschleife fliegt es Ovale um seinen Platz
     let sx = px - cam, sy = yAlt(z.alt);

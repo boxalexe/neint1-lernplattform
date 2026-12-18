@@ -1239,4 +1239,284 @@
       erklaerung: 'Bei n Zeichen gehen die Plätze von 0 bis n - 1. Ein Index von n ist der klassische Off-by-one-Fehler: Er fällt nicht beim Schreiben auf, sondern erst, wenn der Ablauf an dieser Stelle ankommt.'
     }
   });
+
+  /* ---------- Standardalgorithmen: Suchen ---------- */
+  // Eine Liste als Reihe schwebender Marken über der Bühne; zustand(k) liefert { ok, aus }
+  function reihe(werte, zustand, dx) {
+    if (!Array.isArray(werte)) return [];
+    return werte.map((w, k) => Object.assign({ id: 'r' + k, x: FEUER_X + k * dx, alt: al(FEUER_ALT), linie: false, name: '[' + k + '] ' + w }, zustand(k)));
+  }
+  const imBereich = (v, k) => typeof v.links === 'number' && typeof v.rechts === 'number' ? k >= v.links && k <= v.rechts : true;
+  // Beispiel: Die sortierten Flughöhen liegen als Bänder übereinander; grau ist ausgeschlossen, die Linie zeigt die Mitte
+  function hoehenSucheBild(v, ev, i, all, x) {
+    const h = Array.isArray(v.hoehen) ? v.hoehen : [], fund = typeof v.gefunden === 'number' && v.gefunden >= 0, ende = ev && ev.end;
+    const z = { phase: 'start', x: 0.2, alt: 0, gear: 1, schub: 0.3, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 200, kt: 8 }, warn: '', ok: '',
+      korridore: h.map((m, k) => ({ id: 'h' + k, von: al(m - 40), bis: al(m + 40), frei: true, aus: !(fund && k === v.gefunden) && !imBereich(v, k), label: '[' + k + '] ' + m + ' M' + (k === v.mitte && !ende ? '  ◄ mitte' : '') })),
+      label: typeof v.gesucht === 'number' ? 'GESUCHT ' + v.gesucht + ' M' : '' };
+    if (typeof v.mitte === 'number' && !ende && h[v.mitte] !== undefined) Object.assign(z, { soll: al(h[v.mitte]), sollText: '' }); // die Mitte steht an der Bandbeschriftung, eine zweite Plakette würde sich mit den Nachbarn drängen
+    if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+    if (ende && fund) Object.assign(z, { phase: 'flug', x: 0.34, alt: al(v.gesucht), gear: 0, schub: 1, pitch: 8, label: '', ok: 'FREIGABE: ' + v.gesucht + ' M IST PLATZ ' + v.gefunden });
+    else if (ende) Object.assign(z, { label: '', ok: 'SUCHE ENDET: ' + v.gesucht + ' M STEHT NICHT IN DER LISTE' });
+    return z;
+  }
+  // Aufgabe 1: Rufzeichen im Luftraum, der Reihe nach verglichen
+  function rufSucheBild(v, ev, i, all, x) {
+    const n = typeof v.i === 'number' ? v.i : -1;
+    const z = { phase: 'flug', x: 0.3, alt: al(1100), gear: 0, schub: 0.7, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, warn: '', ok: '',
+      wegpunkte: reihe(v.flieger, (k) => ({ ok: k === v.platz, aus: k < n && k !== v.platz }), 0.06),
+      // Nach dem Treffer kündigt das Schild keinen weiteren Vergleich an: Die Schleife bricht ab, bevor der nächste Platz drankommt
+      label: typeof v.platz === 'number' && v.platz >= 0 ? 'GEFUNDEN AUF PLATZ ' + v.platz : Array.isArray(v.flieger) && n >= 0 && n < v.flieger.length && !(ev && ev.end) ? 'VERGLEICH ' + (n + 1) + ': ' + v.flieger[n] : typeof v.gesucht === 'string' ? 'GESUCHT ' + v.gesucht : '' };
+    endkontrolle(z, ev, x, 'GEFUNDEN UND RECHTZEITIG AUFGEHÖRT');
+    if (z.ok) z.label = '';
+    return z;
+  }
+  // Aufgabe 2: Kilometermarken der Route, binär gesucht
+  function markenSucheBild(v, ev, i, all, x) {
+    const fund = typeof v.gefunden === 'number' && v.gefunden >= 0, m = v.wegmarken;
+    const z = { phase: 'flug', x: 0.3, alt: al(1100), gear: 0, schub: 0.7, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, warn: '', ok: '',
+      wegpunkte: reihe(m, (k) => ({ ok: fund && k === v.gefunden, aus: !(fund && k === v.gefunden) && !imBereich(v, k) }), FEUER_DX),
+      label: typeof v.mitte === 'number' && Array.isArray(m) && !(ev && ev.end) ? 'mitte = ' + v.mitte + ': ' + m[v.mitte] + ' KM' : typeof v.gesucht === 'number' ? 'GESUCHT KM ' + v.gesucht : '' };
+    endkontrolle(z, ev, x, 'BINÄR GESUCHT, BEIDE RÄNDER STIMMEN');
+    if (z.ok) z.label = '';
+    return z;
+  }
+  // Vorschau der Challenge: Bänder, die nach so vielen Halbierungen übrig wären
+  function halbierVorschau(k) {
+    const z = { phase: 'flug', x: 0.3, alt: al(1100), gear: 0, schub: 0.7, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, warn: '', ok: '',
+      label: ['BIS ZU 10 VERGLEICHE', 'BIS ZU 500 VERGLEICHE', 'BIS ZU 1000 VERGLEICHE', 'BIS ZU 100 VERGLEICHE'][k] };
+    return z;
+  }
+  SW.szene({
+    welt: 'plane', thema: 'pseudo-algos',
+    titel: 'Die freie Flughöhe',
+    kurz: 'Der Tower vergibt heute nur bestimmte Flughöhen, sortiert von unten nach oben. Der Pilot meldet seine Wunschhöhe. Statt jede Höhe einzeln zu prüfen, schaut der Bordcomputer in die **Mitte** des Suchbereichs und streicht die Hälfte, in der die Höhe nicht liegen kann. Das ist die **binäre Suche**.',
+    pseudo: [
+      'ALGORITHMUS FlughoeheSuchen',
+      'hoehen <- [400, 700, 1000, 1300, 1600, 1900]',
+      'EINGABE gesucht',
+      'links <- 0',
+      'rechts <- LÄNGE(hoehen) - 1',
+      'gefunden <- -1',
+      'SOLANGE links <= rechts UND gefunden = -1',
+      '  mitte <- (links + rechts) DIV 2',
+      '  WENN hoehen[mitte] = gesucht DANN',
+      '    gefunden <- mitte',
+      '  SONST WENN hoehen[mitte] < gesucht DANN',
+      '    links <- mitte + 1',
+      '  SONST',
+      '    rechts <- mitte - 1',
+      '  ENDE WENN',
+      'ENDE SOLANGE',
+      'WENN gefunden = -1 DANN',
+      '  AUSGABE gesucht, "m wird heute nicht vergeben"',
+      'SONST',
+      '  AUSGABE gesucht, "m ist Platz", gefunden, "der Liste"',
+      'ENDE WENN',
+      'ENDE'
+    ].join('\n'),
+    faelle: [{ name: 'Wunsch 1600 m', eingaben: ['1600'] }, { name: 'Wunsch 1100 m', eingaben: ['1100'] }],
+    languages: {
+      java: [
+        'import java.util.Scanner;',
+        '',
+        'public class FlughoeheSuchen {  @1',
+        '    public static void main(String[] args) {',
+        '        int[] hoehen = {400, 700, 1000, 1300, 1600, 1900};  @2',
+        '        Scanner sc = new Scanner(System.in);',
+        '        int gesucht = sc.nextInt();  @3',
+        '        int links = 0;  @4',
+        '        int rechts = hoehen.length - 1;  @5',
+        '        int gefunden = -1;  @6',
+        '        while (links <= rechts && gefunden == -1) {  @7',
+        '            int mitte = (links + rechts) / 2;  @8',
+        '            if (hoehen[mitte] == gesucht) {  @9',
+        '                gefunden = mitte;  @10',
+        '            } else if (hoehen[mitte] < gesucht) {  @11',
+        '                links = mitte + 1;  @12',
+        '            } else {  @13',
+        '                rechts = mitte - 1;  @14',
+        '            }  @15',
+        '        }  @16',
+        '        if (gefunden == -1) {  @17',
+        '            System.out.println(gesucht + " m wird heute nicht vergeben");  @18',
+        '        } else {  @19',
+        '            System.out.println(gesucht + " m ist Platz " + gefunden + " der Liste");  @20',
+        '        }  @21',
+        '    }',
+        '}  @22'
+      ],
+      python: [
+        'hoehen = [400, 700, 1000, 1300, 1600, 1900]  @2',
+        'gesucht = int(input())  @3',
+        'links = 0  @4',
+        'rechts = len(hoehen) - 1  @5',
+        'gefunden = -1  @6',
+        'while links <= rechts and gefunden == -1:  @7',
+        '    mitte = (links + rechts) // 2  @8',
+        '    if hoehen[mitte] == gesucht:  @9',
+        '        gefunden = mitte  @10',
+        '    elif hoehen[mitte] < gesucht:  @11',
+        '        links = mitte + 1  @12',
+        '    else:  @13',
+        '        rechts = mitte - 1  @14',
+        'if gefunden == -1:  @17',
+        '    print(gesucht, "m wird heute nicht vergeben")  @18',
+        'else:  @19',
+        '    print(gesucht, "m ist Platz", gefunden, "der Liste")  @20'
+      ]
+    },
+    bild(v, ev, i, all, x) { return x && x.wahl !== undefined ? halbierVorschau(x.wahl) : hoehenSucheBild(v, ev, i, all, x); },
+    hud(v) { return [['links', zahlText(v.links)], ['rechts', zahlText(v.rechts)], ['mitte', zahlText(v.mitte)]]; },
+    metapher: 'Wie beim Suchen im Telefonbuch: Man schlägt in der Mitte auf, sieht, ob der Name davor oder dahinter kommt, und vergisst die andere Hälfte. Das klappt nur, weil das Buch **sortiert** ist.',
+    beruf: 'Lineare und binäre Suche gehören zu den Standardalgorithmen, die du in der Prüfung lesen, ergänzen und vergleichen können musst. Die binäre Suche braucht eine sortierte Liste und halbiert den Suchbereich mit jedem Vergleich.',
+    notizen: {
+      1: { bild: 'Das Flugzeug wartet auf der Startbahn auf seine Freigabe.' },
+      2: { bild: 'Sechs vergebene Höhen, als Bänder von unten nach oben.', beruf: 'Die Liste ist **aufsteigend sortiert**. Ohne Sortierung funktioniert die binäre Suche nicht.' },
+      3: { bild: 'Der Pilot meldet seine Wunschhöhe.' },
+      4: { bild: 'Der Suchbereich beginnt ganz unten …' },
+      5: { bild: '… und endet ganz oben. Alle Bänder sind noch im Rennen.', beruf: 'Der letzte gültige Index ist `LÄNGE - 1`.' },
+      6: { bild: 'Noch nichts gefunden.', beruf: '`-1` ist ein Platz, den es nicht gibt. Er bedeutet „nicht gefunden“, ein übliches Signal.' },
+      7: { bild: 'Gibt es noch Bänder im Bereich, und ist die Höhe noch nicht gefunden?', beruf: 'Zwei Abbruchgründe: gefunden, oder der Bereich ist leer, weil `links` an `rechts` vorbeigezogen ist.' },
+      8: { bild: 'Die magentafarbene Linie zeigt das Band in der Mitte.', beruf: '`DIV` teilt ganzzahlig, damit `mitte` ein gültiger Index ist. Java rechnet mit `/` bei zwei `int` von selbst ganzzahlig, Python braucht `//`.' },
+      9: { bild: 'Ist es genau die gesuchte Höhe?' },
+      10: { bild: 'Treffer: Der Platz wird gemerkt.' },
+      11: { bild: 'Liegt die Mitte unter der Wunschhöhe?' },
+      12: { bild: 'Dann kann die Höhe nur darüber liegen: Die untere Hälfte wird grau.', beruf: '`mitte + 1`, nicht `mitte`: Die Mitte ist schon geprüft. Ohne `+ 1` kann die Suche auf der Stelle treten.' },
+      13: { bild: 'Sonst liegt die Mitte darüber:' },
+      14: { bild: 'Die obere Hälfte wird grau.' },
+      15: { bild: 'Ende der Entscheidung.' },
+      16: { bild: 'Nächste Runde mit dem halben Bereich.' },
+      17: { bild: 'Ist der Platz noch -1?' },
+      18: { bild: 'Die Höhe steht nicht in der Liste.' },
+      19: { bild: 'Sonst:' },
+      20: { bild: 'Freigabe, das Flugzeug startet auf die gefundene Höhe.' },
+      21: { bild: 'Ende der Auswertung.' },
+      22: { bild: 'Fertig.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Wer ist im Luftraum?',
+        text: 'Die Liste der Flugzeuge im Luftraum ist **nicht** sortiert, also wird der Reihe nach verglichen: die **lineare Suche**. Sobald das Rufzeichen gefunden ist, soll die Suche aufhören. Ergänze die Laufbedingung und den Wert, der gemerkt wird. Geprüft wird mit `D-NEON`, `D-ZULU` (nicht da) und `D-ELUX`.',
+        geruest: 'flieger <- ["D-ELUX", "D-ABBA", "D-NEON", "D-KILO"]\nEINGABE gesucht\nplatz <- -1\ni <- 0\nSOLANGE i < LÄNGE(flieger) UND ...\n  WENN flieger[i] = gesucht DANN\n    platz <- ...\n  ENDE WENN\n  i <- i + 1\nENDE SOLANGE\nAUSGABE gesucht, "auf Platz", platz, "nach", i, "Vergleichen"',
+        vorschlaege: [
+          ['platz = -1', 'platz != -1', 'i = platz'],
+          ['i', 'i + 1', 'gesucht']
+        ],
+        faelle: [
+          { name: 'D-NEON', eingaben: ['D-NEON'], aus: 'D-NEON auf Platz 2 nach 3 Vergleichen' },
+          { name: 'D-ZULU', eingaben: ['D-ZULU'], aus: 'D-ZULU auf Platz -1 nach 4 Vergleichen' },
+          { name: 'D-ELUX', eingaben: ['D-ELUX'], aus: 'D-ELUX auf Platz 0 nach 1 Vergleichen' }
+        ],
+        loesung: 'flieger <- ["D-ELUX", "D-ABBA", "D-NEON", "D-KILO"]\nEINGABE gesucht\nplatz <- -1\ni <- 0\nSOLANGE i < LÄNGE(flieger) UND platz = -1\n  WENN flieger[i] = gesucht DANN\n    platz <- i\n  ENDE WENN\n  i <- i + 1\nENDE SOLANGE\nAUSGABE gesucht, "auf Platz", platz, "nach", i, "Vergleichen"',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Luftraum {',
+          '    public static void main(String[] args) {',
+          '        String[] flieger = {"D-ELUX", "D-ABBA", "D-NEON", "D-KILO"};',
+          '        Scanner sc = new Scanner(System.in);',
+          '        String gesucht = sc.next();',
+          '        int platz = -1;',
+          '        int i = 0;',
+          '        while (i < flieger.length && platz == -1) {',
+          '            if (flieger[i].equals(gesucht)) {',
+          '                platz = i;',
+          '            }',
+          '            i = i + 1;',
+          '        }',
+          '        System.out.println(gesucht + " auf Platz " + platz + " nach " + i + " Vergleichen");',
+          '    }',
+          '}'
+        ],
+        python: [
+          'flieger = ["D-ELUX", "D-ABBA", "D-NEON", "D-KILO"]',
+          'gesucht = input()',
+          'platz = -1',
+          'i = 0',
+          'while i < len(flieger) and platz == -1:',
+          '    if flieger[i] == gesucht:',
+          '        platz = i',
+          '    i = i + 1',
+          'print(gesucht, "auf Platz", platz, "nach", i, "Vergleichen")'
+        ],
+        bild: rufSucheBild,
+        hud(v) { return [['i', zahlText(v.i)], ['platz', zahlText(v.platz)], ['gesucht', zahlText(v.gesucht)]]; },
+        tipp: 'Die Schleife soll weiterlaufen, solange noch **nichts** gefunden ist. Und gemerkt wird der Platz, an dem das Rufzeichen steht, nicht das Rufzeichen selbst.',
+        erklaerung: '`platz = -1` heißt „noch nicht gefunden“. Sobald `platz <- i` greift, ist die Bedingung FALSCH und die Suche hört auf: Bei `D-NEON` nach 3 statt 4 Vergleichen. `i + 1` wäre schon der nächste Platz. Java vergleicht Texte mit `equals`, nicht mit `==`. Bei einer unsortierten Liste bleibt nur die lineare Suche: im schlimmsten Fall ein Vergleich pro Eintrag.'
+      },
+      {
+        titel: 'Die Kilometermarke',
+        text: 'Entlang der Route stehen Funkfeuer an sortierten Kilometermarken. Gesucht wird die Marke bei einem bestimmten Kilometer, binär. Ergänze, wie sich die Grenzen verschieben. Geprüft wird mit Kilometer 700, mit 600 (keine Marke) und mit beiden Rändern, 120 und 950.',
+        geruest: 'wegmarken <- [120, 260, 410, 530, 700, 880, 950]\nEINGABE gesucht\nlinks <- 0\nrechts <- LÄNGE(wegmarken) - 1\ngefunden <- -1\nSOLANGE links <= rechts UND gefunden = -1\n  mitte <- (links + rechts) DIV 2\n  WENN wegmarken[mitte] = gesucht DANN\n    gefunden <- mitte\n  SONST WENN wegmarken[mitte] < gesucht DANN\n    links <- ...\n  SONST\n    rechts <- ...\n  ENDE WENN\nENDE SOLANGE\nAUSGABE "Kilometer", gesucht, "Platz", gefunden',
+        vorschlaege: [
+          ['mitte + 1', 'mitte', 'mitte - 1'],
+          ['mitte - 1', 'mitte', 'mitte + 1']
+        ],
+        faelle: [
+          { name: 'Kilometer 700', eingaben: ['700'], aus: 'Kilometer 700 Platz 4' },
+          { name: 'Kilometer 600', eingaben: ['600'], aus: 'Kilometer 600 Platz -1' },
+          { name: 'Rand unten: 120', eingaben: ['120'], aus: 'Kilometer 120 Platz 0' },
+          { name: 'Rand oben: 950', eingaben: ['950'], aus: 'Kilometer 950 Platz 6' }
+        ],
+        loesung: 'wegmarken <- [120, 260, 410, 530, 700, 880, 950]\nEINGABE gesucht\nlinks <- 0\nrechts <- LÄNGE(wegmarken) - 1\ngefunden <- -1\nSOLANGE links <= rechts UND gefunden = -1\n  mitte <- (links + rechts) DIV 2\n  WENN wegmarken[mitte] = gesucht DANN\n    gefunden <- mitte\n  SONST WENN wegmarken[mitte] < gesucht DANN\n    links <- mitte + 1\n  SONST\n    rechts <- mitte - 1\n  ENDE WENN\nENDE SOLANGE\nAUSGABE "Kilometer", gesucht, "Platz", gefunden',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Wegmarke {',
+          '    public static void main(String[] args) {',
+          '        int[] wegmarken = {120, 260, 410, 530, 700, 880, 950};',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int gesucht = sc.nextInt();',
+          '        int links = 0;',
+          '        int rechts = wegmarken.length - 1;',
+          '        int gefunden = -1;',
+          '        while (links <= rechts && gefunden == -1) {',
+          '            int mitte = (links + rechts) / 2;',
+          '            if (wegmarken[mitte] == gesucht) {',
+          '                gefunden = mitte;',
+          '            } else if (wegmarken[mitte] < gesucht) {',
+          '                links = mitte + 1;',
+          '            } else {',
+          '                rechts = mitte - 1;',
+          '            }',
+          '        }',
+          '        System.out.println("Kilometer " + gesucht + " Platz " + gefunden);',
+          '    }',
+          '}'
+        ],
+        python: [
+          'wegmarken = [120, 260, 410, 530, 700, 880, 950]',
+          'gesucht = int(input())',
+          'links = 0',
+          'rechts = len(wegmarken) - 1',
+          'gefunden = -1',
+          'while links <= rechts and gefunden == -1:',
+          '    mitte = (links + rechts) // 2',
+          '    if wegmarken[mitte] == gesucht:',
+          '        gefunden = mitte',
+          '    elif wegmarken[mitte] < gesucht:',
+          '        links = mitte + 1',
+          '    else:',
+          '        rechts = mitte - 1',
+          'print("Kilometer", gesucht, "Platz", gefunden)'
+        ],
+        bild: markenSucheBild,
+        hud(v) { return [['links', zahlText(v.links)], ['rechts', zahlText(v.rechts)], ['mitte', zahlText(v.mitte)]]; },
+        tipp: 'Die Mitte ist schon verglichen und war es nicht. Sie gehört also nicht mehr in den Suchbereich, auf keiner Seite.',
+        erklaerung: '`links <- mitte + 1` und `rechts <- mitte - 1` schließen die geprüfte Mitte aus. Wer nur `mitte` setzt, bleibt am Rand hängen: Bei Kilometer 950 stehen `links` und `rechts` irgendwann auf 5 und 6, die Mitte bleibt 5, und die Schleife läuft endlos. Darum prüft man binäre Suchen immer auch an beiden Rändern.'
+      }
+    ],
+    falle: 'Binäre Suche auf einer unsortierten Liste liefert keine Fehlermeldung, sondern stillschweigend falsche Ergebnisse: Sie streicht die Hälfte, in der der Wert in Wahrheit steht.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Der Tower hat 1000 sortierte Flughöhen in seiner Liste. Wie viele Vergleiche braucht die binäre Suche **höchstens**, bis sie weiß, ob eine Höhe dabei ist? Beim Auswählen zeigt die Bühne die behauptete Zahl.',
+      optionen: [
+        { t: '10', ok: true, warum: 'Jeder Vergleich halbiert den Bereich. Vor den Vergleichen sind höchstens 1000, 500, 250, 125, 62, 31, 15, 7, 3 und 1 Einträge übrig: Der zehnte Vergleich prüft den letzten. Kurz: 2 hoch 10 ist 1024, das reicht für 1000.' },
+        { t: '500', warum: 'Die Hälfte der Liste wäre der Durchschnitt der **linearen** Suche. Die binäre halbiert bei jedem Vergleich.' },
+        { t: '1000', warum: 'So viele braucht die **lineare** Suche im schlimmsten Fall, einen pro Eintrag.' },
+        { t: '100', warum: 'Ein Zehntel der Liste hat mit dem Halbieren nichts zu tun. Zähl mit: 1000, 500, 250 … wie oft kann man halbieren, bis 1 übrig ist?' }
+      ],
+      erklaerung: 'Die lineare Suche wächst mit der Länge der Liste, die binäre nur mit dem Logarithmus. Bei einer Million Einträgen sind es rund 20 statt einer Million Vergleiche. Der Preis: Die Liste muss sortiert sein.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
