@@ -17,7 +17,7 @@
   'use strict';
   const SW = g.Spielwiese, W = SW.W, H = SW.H;
   const HORIZONT = 300, BODEN = 438, MONO = '"DM Mono", Consolas, monospace';
-  const DEF = { bauplan: null, villen: [], besitzer: [], linien: [], lose: [], karten: [], zaehler: null, seq: null, warn: '', ok: '' };
+  const DEF = { bauplan: null, villen: [], besitzer: [], linien: [], lose: [], karten: [], zaehler: null, seq: null, tafel: null, warn: '', ok: '' };
   const alpha = (o) => (o._weg !== undefined ? 1 - o._weg : o._neu !== undefined ? o._neu : 1);
 
   function himmel(ctx, t) {
@@ -421,6 +421,7 @@
     for (const l of z.linien) linie(ctx, l, ziele);
     for (const p of z.besitzer) person(ctx, p);
     for (const k of z.karten) karte(ctx, k);
+    if (z.tafel) SW.tafel(ctx, z.tafel, 'bauplan'); // Bauplan am Bauzaun (PSS, Entwurf)
     rahmen(ctx, z.warn, 'warn', t); if (!z.warn) rahmen(ctx, z.ok, 'ok', t);
   }
 

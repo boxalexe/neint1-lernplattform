@@ -101,6 +101,170 @@
   }
   SW.mische = mische;
 
+  /* ---------- Tafel: ein Diagramm, das in der Welt hängt (PSS und Entwurf) ----------
+   * Jede Welt zeichnet sie in ihrem Stil: 'tafel' (Whiteboard am Leitstand der Fabrik), 'klemmbrett' (Papier im Cockpit),
+   * 'bauplan' (Blaupause am Bauzaun der Villa). Koordinaten der Knoten gelten relativ zur Tafel.
+   *   tafel { x, y, w, h, titel, knoten: [...], kanten: [...] }
+   *   knoten { id, art, x, y, w, h, text ('\n' = neue Zeile), hl 0..1, aus 0..1 (ausgegraut), gr (Schriftgröße), name/attribute/methoden/nA (art 'klasse', Zeilen auch als { t, hl }) }
+   *     art: 'box' | 'aktion' (abgerundet) | 'raute' | 'start' | 'ende' | 'oval' | 'io' (Parallelogramm) | 'akteur' | 'klasse'
+   *          | 'balken' | 'system' (Rahmen mit Titel oben) | 'notiz' | 'text' | 'marke' (Textmarker hinter Text)
+ *          | 'satz' (segs: [{ t, m: 'k' | 'a' | 'v' | 'n', an 0..1, hl }]: Satz mit farbig markierten Wörtern)
+   *   kanten { id, von, nach, art: 'pfeil' | 'assoz' (offene Spitze) | 'gestrichelt' | 'linie' | 'erbt' | 'kompo' | 'aggr', text, punkte: [[x, y], …] (Knicke), hl, mvon, mnach }
+   *     Ohne punkte führt die Kante von Rand zu Rand der beiden Knoten. Mit punkte startet sie am ersten Punkt in Richtung des Knotens. */
+  const TAFEL_STIL = {
+    tafel: { bg: '#fbfcfd', rand: '#55606b', ink: '#13202c', leise: '#7d8a97', hl: '#0e7490', hlBg: 'rgba(34,211,238,.28)', titelBg: '#13202c', titelInk: '#ffffff', fuell: '#ffffff', schatten: 'rgba(19,32,44,.22)' },
+    klemmbrett: { bg: '#fdf8ec', rand: '#6b4a2b', ink: '#1f2a36', leise: '#8a7f6e', hl: '#b45309', hlBg: 'rgba(255,214,10,.45)', titelBg: '#6b4a2b', titelInk: '#fff7e6', fuell: '#fffdf6', schatten: 'rgba(0,0,0,.28)' },
+    bauplan: { bg: '#123a7a', rand: '#9cc7ff', ink: '#eaf3ff', leise: '#9cc7ff', hl: '#ffe66b', hlBg: 'rgba(255,230,107,.22)', titelBg: '#0b2756', titelInk: '#ffe66b', fuell: '#164591', schatten: 'rgba(0,0,0,.35)' }
+  };
+  const TAFEL_MONO = '"DM Mono", Consolas, monospace';
+  const TAFEL_MARK = { k: '34,170,238', a: '46,180,100', v: '245,140,0', n: '214,51,108' }; // Klasse, Attribut, Methode, Menge
+  const tAlpha = (o) => (o._weg !== undefined ? 1 - o._weg : o._neu !== undefined ? o._neu : 1);
+  function tText(ctx, t, x, y, farbe, gr, gew, mitte) {
+    ctx.font = (gew || '500') + ' ' + gr + 'px ' + TAFEL_MONO; ctx.fillStyle = farbe;
+    ctx.fillText(t, mitte ? x - ctx.measureText(t).width / 2 : x, y);
+  }
+  // Randpunkt eines Knotens in Richtung (tx, ty): Rechteck, Raute und Kreise
+  function tRand(k, tx, ty) {
+    const cx = k.x + k.w / 2, cy = k.y + k.h / 2, dx = tx - cx, dy = ty - cy;
+    if (!dx && !dy) return [cx, cy];
+    if (k.art === 'start' || k.art === 'ende') { const r = k.w / 2, l = Math.hypot(dx, dy); return [cx + (dx / l) * r, cy + (dy / l) * r]; }
+    if (k.art === 'oval' || k.art === 'akteur') { const a = k.w / 2, b = k.h / 2, t = 1 / Math.sqrt((dx * dx) / (a * a) + (dy * dy) / (b * b)); return [cx + dx * t, cy + dy * t]; }
+    if (k.art === 'raute') { const t = 1 / (Math.abs(dx) / (k.w / 2) + Math.abs(dy) / (k.h / 2)); return [cx + dx * t, cy + dy * t]; }
+    const t = Math.min(Math.abs(dx) > 0 ? k.w / 2 / Math.abs(dx) : Infinity, Math.abs(dy) > 0 ? k.h / 2 / Math.abs(dy) : Infinity);
+    return [cx + dx * t, cy + dy * t];
+  }
+  function tSpitze(ctx, x1, y1, x2, y2, art, farbe, bg) {
+    const a = Math.atan2(y2 - y1, x2 - x1), L = art === 'erbt' ? 14 : 11, B = art === 'erbt' ? 8 : 6;
+    const p = (l, b) => [x2 - Math.cos(a) * l - Math.sin(a) * b, y2 - Math.sin(a) * l + Math.cos(a) * b];
+    ctx.setLineDash([]); ctx.beginPath();
+    if (art === 'erbt') { const [ax, ay] = p(L, -B), [bx, by] = p(L, B); ctx.moveTo(x2, y2); ctx.lineTo(ax, ay); ctx.lineTo(bx, by); ctx.closePath(); ctx.fillStyle = bg; ctx.fill(); ctx.stroke(); return; }
+    if (art === 'gestrichelt' || art === 'assoz') { const [ax, ay] = p(L, -B), [bx, by] = p(L, B); ctx.moveTo(ax, ay); ctx.lineTo(x2, y2); ctx.lineTo(bx, by); ctx.stroke(); return; }
+    const [ax, ay] = p(L, -B), [bx, by] = p(L, B); ctx.moveTo(x2, y2); ctx.lineTo(ax, ay); ctx.lineTo(bx, by); ctx.closePath(); ctx.fillStyle = farbe; ctx.fill();
+  }
+  function tRaute(ctx, x1, y1, x2, y2, voll, farbe, bg) {
+    // Raute am Startpunkt (Komposition voll, Aggregation hohl)
+    const a = Math.atan2(y2 - y1, x2 - x1), L = 22, B = 7, q = (l, b) => [x1 + Math.cos(a) * l - Math.sin(a) * b, y1 + Math.sin(a) * l + Math.cos(a) * b];
+    const [ax, ay] = q(L / 2, -B), [bx, by] = q(L, 0), [cx, cy] = q(L / 2, B);
+    ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cx, cy); ctx.closePath();
+    ctx.fillStyle = voll ? farbe : bg; ctx.fill(); ctx.stroke();
+  }
+  function tKnoten(ctx, k, s, ox, oy) {
+    const a = tAlpha(k) * (1 - 0.65 * (k.aus || 0));
+    if (a <= 0.01) return;
+    const x = ox + k.x, y = oy + k.y, w = k.w, h = k.h, hl = k.hl || 0, gr = k.gr || 13;
+    const ink = hl > 0.5 ? s.hl : s.ink, zeilen = String(k.text || '').split('\n');
+    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = ink; ctx.lineWidth = hl > 0.5 ? 2.5 : 1.6;
+    const fuell = () => { ctx.fillStyle = s.fuell; ctx.fill(); if (hl > 0.01) { ctx.fillStyle = s.hlBg.replace(/[\d.]+\)$/, (m) => parseFloat(m) * hl + ')'); ctx.fill(); } ctx.stroke(); };
+    const mitteText = (cy) => zeilen.forEach((z, n) => tText(ctx, z, x + w / 2, cy - ((zeilen.length - 1) * (gr + 3)) / 2 + n * (gr + 3) + gr * 0.36, ink, gr, hl > 0.5 ? '700' : '600', true));
+    switch (k.art) {
+      case 'start': ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, w / 2, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill(); break;
+      case 'ende': ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, w / 2, 0, Math.PI * 2); ctx.fillStyle = s.fuell; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, w / 2 - 5, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill(); break;
+      case 'balken': ctx.fillStyle = ink; ctx.fillRect(x, y, w, h); break;
+      case 'raute': ctx.beginPath(); ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w, y + h / 2); ctx.lineTo(x + w / 2, y + h); ctx.lineTo(x, y + h / 2); ctx.closePath(); fuell(); mitteText(y + h / 2); break;
+      case 'oval': ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); fuell(); mitteText(y + h / 2); break;
+      case 'io': ctx.beginPath(); ctx.moveTo(x + 12, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w - 12, y + h); ctx.lineTo(x, y + h); ctx.closePath(); fuell(); mitteText(y + h / 2); break;
+      case 'aktion': { const r = Math.min(14, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); fuell(); mitteText(y + h / 2); break; }
+      case 'akteur': {
+        const cx = x + w / 2; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, y + 9, 8, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, y + 17); ctx.lineTo(cx, y + 38); ctx.moveTo(cx - 13, y + 24); ctx.lineTo(cx + 13, y + 24); ctx.moveTo(cx, y + 38); ctx.lineTo(cx - 10, y + 52); ctx.moveTo(cx, y + 38); ctx.lineTo(cx + 10, y + 52); ctx.stroke();
+        zeilen.forEach((z, n) => tText(ctx, z, cx, y + 68 + n * (gr + 3), ink, gr, '700', true));
+        break;
+      }
+      case 'system': ctx.beginPath(); ctx.rect(x, y, w, h); ctx.fillStyle = s.fuell; ctx.globalAlpha = a * 0.5; ctx.fill(); ctx.globalAlpha = a; ctx.stroke(); tText(ctx, zeilen[0], x + 10, y + gr + 6, ink, gr, '700'); break;
+      case 'notiz': {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w - 12, y); ctx.lineTo(x + w, y + 12); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath(); fuell();
+        ctx.beginPath(); ctx.moveTo(x + w - 12, y); ctx.lineTo(x + w - 12, y + 12); ctx.lineTo(x + w, y + 12); ctx.stroke();
+        zeilen.forEach((z, n) => tText(ctx, z, x + 8, y + gr + 6 + n * (gr + 4), ink, gr, '500'));
+        break;
+      }
+      case 'satz': {
+        // Satz aus Teilen: m markiert eine Wortart (k Klasse, a Attribut, v Methode, n Menge/Beziehung), an blendet die Markierung ein
+        let cx = x; ctx.font = '500 ' + gr + 'px ' + TAFEL_MONO;
+        (k.segs || []).forEach((sg) => {
+          ctx.font = (sg.hl ? '700 ' : '500 ') + gr + 'px ' + TAFEL_MONO;
+          const tw = ctx.measureText(sg.t).width;
+          if (sg.m && (sg.an || 0) > 0.01) { const c = TAFEL_MARK[sg.m]; ctx.fillStyle = 'rgba(' + c + ',' + (0.42 * sg.an) + ')'; ctx.fillRect(cx - 1, y - 1, tw + 2, gr + 6); ctx.fillStyle = 'rgba(' + c + ',' + sg.an + ')'; ctx.fillRect(cx - 1, y + gr + 4, tw + 2, 2); }
+          tText(ctx, sg.t, cx, y + gr, sg.hl ? s.hl : ink, gr, sg.hl ? '700' : '500');
+          cx += tw;
+        });
+        break;
+      }
+      case 'text': zeilen.forEach((z, n) => tText(ctx, z, x, y + gr + n * (gr + 4), k.farbe === 'leise' ? s.leise : ink, gr, k.gew || '500')); break;
+      case 'marke': {
+        ctx.font = '600 ' + gr + 'px ' + TAFEL_MONO; const tw = ctx.measureText(zeilen[0]).width;
+        if (hl > 0.01) { ctx.fillStyle = s.hlBg; ctx.globalAlpha = a * Math.min(1, hl); ctx.fillRect(x - 3, y - 2, tw + 6, gr + 7); ctx.globalAlpha = a; }
+        tText(ctx, zeilen[0], x, y + gr, hl > 0.5 ? s.hl : ink, gr, hl > 0.5 ? '700' : '600');
+        break;
+      }
+      case 'klasse': {
+        const kopfH = gr + 14, at = k.attribute || [], me = k.methoden || [], zh = gr + 5;
+        const hA = Math.max(1, k.nA || at.length) * zh + 8; // nA: feste Zahl an Attributzeilen, damit nichts rückt, wenn eins dazukommt
+        ctx.beginPath(); ctx.rect(x, y, w, h); fuell();
+        tText(ctx, k.name || zeilen[0], x + w / 2, y + gr + 5, ink, gr, '700', true);
+        ctx.beginPath(); ctx.moveTo(x, y + kopfH); ctx.lineTo(x + w, y + kopfH); ctx.moveTo(x, y + kopfH + hA); ctx.lineTo(x + w, y + kopfH + hA); ctx.stroke();
+        const zeile = (t, yy) => { const neu = typeof t === 'object'; tText(ctx, neu ? t.t : t, x + 7, yy, neu && t.hl ? s.hl : ink, gr - 1, neu && t.hl ? '700' : '500'); };
+        at.forEach((t, n) => zeile(t, y + kopfH + 4 + (n + 1) * zh - 4));
+        me.forEach((t, n) => zeile(t, y + kopfH + hA + 4 + (n + 1) * zh - 4));
+        break;
+      }
+      default: ctx.beginPath(); ctx.rect(x, y, w, h); fuell(); mitteText(y + h / 2);
+    }
+    ctx.restore();
+  }
+  function tKante(ctx, e, knoten, s, ox, oy) {
+    const a = tAlpha(e) * Math.min(tAlpha(knoten[e.von] || {}), tAlpha(knoten[e.nach] || {}));
+    const kv = knoten[e.von], kn = knoten[e.nach];
+    if (!kv || !kn || a <= 0.01) return;
+    const pk = (e.punkte || []).map(([px, py]) => [ox + px, oy + py]);
+    const mitte = (k) => [ox + k.x + k.w / 2, oy + k.y + k.h / 2];
+    const rel = (k, [px, py]) => { const [rx, ry] = tRand(k, px - ox, py - oy); return [ox + rx, oy + ry]; };
+    const p0 = rel(kv, pk.length ? pk[0] : mitte(kn)), pn = rel(kn, pk.length ? pk[pk.length - 1] : mitte(kv));
+    const pts = [p0].concat(pk, [pn]);
+    const farbe = e.hl > 0.5 ? s.hl : s.ink;
+    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = farbe; ctx.lineWidth = e.hl > 0.5 ? 2.5 : 1.6;
+    if (e.art === 'gestrichelt') ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(([px, py]) => ctx.lineTo(px, py)); ctx.stroke();
+    const [ax, ay] = pts[pts.length - 2], [bx, by] = pts[pts.length - 1];
+    if (e.art !== 'linie' && e.art !== 'kompo' && e.art !== 'aggr') tSpitze(ctx, ax, ay, bx, by, e.art, farbe, s.fuell);
+    if (e.art === 'kompo' || e.art === 'aggr') tRaute(ctx, pts[0][0], pts[0][1], pts[1][0], pts[1][1], e.art === 'kompo', farbe, s.fuell);
+    ctx.setLineDash([]);
+    const gr = e.gr || 12;
+    if (e.text) {
+      // Beschriftung an der Mitte des längsten Abschnitts, mit Hintergrund, damit Linien sie nicht kreuzen
+      let best = 0, bi = 0; for (let n = 0; n < pts.length - 1; n++) { const l = Math.hypot(pts[n + 1][0] - pts[n][0], pts[n + 1][1] - pts[n][1]); if (l > best) { best = l; bi = n; } }
+      const mx = (pts[bi][0] + pts[bi + 1][0]) / 2 + (e.dx || 0), my = (pts[bi][1] + pts[bi + 1][1]) / 2 + (e.dy || 0);
+      ctx.font = '600 ' + gr + 'px ' + TAFEL_MONO; const tw = ctx.measureText(e.text).width;
+      ctx.fillStyle = s.bg; ctx.fillRect(mx - tw / 2 - 3, my - gr / 2 - 3, tw + 6, gr + 6);
+      tText(ctx, e.text, mx, my + gr * 0.36, farbe, gr, '600', true);
+    }
+    const mult = (t, [px, py], [qx, qy]) => { if (!t) return; const l = Math.hypot(qx - px, qy - py) || 1, nx = (qx - px) / l, ny = (qy - py) / l; tText(ctx, t, px + nx * 18 - ny * 12, py + ny * 18 + nx * 12 + 4, farbe, 12, '600', true); };
+    mult(e.mvon, pts[0], pts[1]); mult(e.mnach, pts[pts.length - 1], pts[pts.length - 2]);
+    ctx.restore();
+  }
+  SW.tafel = function (ctx, d, stilName) {
+    if (!d) return;
+    const s = TAFEL_STIL[stilName] || TAFEL_STIL.tafel, a = tAlpha(d);
+    if (a <= 0.01) return;
+    const titelH = d.titel ? 26 : 0;
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.fillStyle = s.schatten; ctx.fillRect(d.x + 5, d.y + 5, d.w, d.h);
+    ctx.fillStyle = s.bg; ctx.fillRect(d.x, d.y, d.w, d.h);
+    if (stilName === 'bauplan') { ctx.strokeStyle = 'rgba(156,199,255,.14)'; ctx.lineWidth = 1; for (let gx = d.x + 20; gx < d.x + d.w; gx += 20) { ctx.beginPath(); ctx.moveTo(gx, d.y + titelH); ctx.lineTo(gx, d.y + d.h); ctx.stroke(); } for (let gy = d.y + titelH + 20; gy < d.y + d.h; gy += 20) { ctx.beginPath(); ctx.moveTo(d.x, gy); ctx.lineTo(d.x + d.w, gy); ctx.stroke(); } }
+    if (stilName === 'klemmbrett') { ctx.strokeStyle = 'rgba(80,110,160,.12)'; ctx.lineWidth = 1; for (let gy = d.y + titelH + 22; gy < d.y + d.h; gy += 22) { ctx.beginPath(); ctx.moveTo(d.x + 8, gy); ctx.lineTo(d.x + d.w - 8, gy); ctx.stroke(); } }
+    ctx.strokeStyle = s.rand; ctx.lineWidth = stilName === 'tafel' ? 5 : 2; ctx.strokeRect(d.x, d.y, d.w, d.h);
+    if (d.titel) { ctx.fillStyle = s.titelBg; ctx.fillRect(d.x, d.y, d.w, titelH); tText(ctx, d.titel, d.x + 12, d.y + 18, s.titelInk, 13, '700'); }
+    if (stilName === 'klemmbrett') { ctx.fillStyle = '#8f9aa6'; ctx.fillRect(d.x + d.w / 2 - 50, d.y - 10, 100, 18); ctx.fillStyle = '#c3ccd5'; ctx.fillRect(d.x + d.w / 2 - 40, d.y - 6, 80, 8); }
+    const ox = d.x, oy = d.y + titelH, knoten = {};
+    (d.knoten || []).forEach((k) => { knoten[k.id] = k; });
+    ctx.beginPath(); ctx.rect(d.x, d.y + titelH, d.w, d.h - titelH); ctx.clip();
+    // Rahmen (System) zuerst, dann Kanten, dann die übrigen Knoten
+    (d.knoten || []).filter((k) => k.art === 'system').forEach((k) => tKnoten(ctx, k, s, ox, oy));
+    (d.kanten || []).forEach((e) => tKante(ctx, e, knoten, s, ox, oy));
+    (d.knoten || []).filter((k) => k.art !== 'system').forEach((k) => tKnoten(ctx, k, s, ox, oy));
+    ctx.restore();
+  };
+
   /* ---------- Bühne ---------- */
   function buehne(host, welt) {
     host.innerHTML = '<canvas class="sw-cv" width="960" height="540" role="img"></canvas>';

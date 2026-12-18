@@ -17,15 +17,16 @@ const fs = require('fs'), path = require('path');
     const SW = window.Spielwiese, s = SW.szenen[id], welt = SW.welten[s.welt];
     const ers = (src, paare) => (paare || []).reduce((t, [a, b2]) => t.split(a).join(b2), src);
     const laeufe = [];
-    const add = (name, src, eingaben, bild, extra) => {
-      const r = window.Pseudo.run(src, { inputs: eingaben || [], festeEingaben: true }), q = src.split('\n');
+    const add = (name, src, eingaben, bild, extra, schritte) => {
+      // Szenen mit schritte spielen den vorgegebenen Ablauf ab, wie die Bühne (SW.ablauf)
+      const r = schritte ? SW.ablauf({ pseudo: src, schritte }) : window.Pseudo.run(src, { inputs: eingaben || [], festeEingaben: true }), q = src.split('\n');
       const zs = r.events.map((ev, k) => {
         const v = SW.varsVon(ev);
         return { z: bild.call(s, v, ev, k, r.events, Object.assign({ fall: extra && extra.fall, quelle: q, zeile: q[ev.line] }, extra || {})), t: (k + 1) + ': ' + (q[ev.line] || '').trim().slice(0, 40) };
       });
       laeufe.push({ name, zs, err: r.error && r.error.msg });
     };
-    if (teil === 'alle' || teil === 'beispiel') for (const f of s.faelle || [{ name: 'Beispiel' }]) add('beispiel-' + (f.name || ''), ers(s.pseudo, f.ersetze), f.eingaben, s.bild, { fall: f });
+    if (teil === 'alle' || teil === 'beispiel') for (const f of s.faelle || [{ name: 'Beispiel' }]) add('beispiel-' + (f.name || ''), ers(s.pseudo, f.ersetze), f.eingaben, s.bild, { fall: f }, f.schritte || s.schritte);
     (s.aufgaben || []).forEach((a, n) => {
       if (teil !== 'alle' && teil !== 'a' + (n + 1)) return;
       for (const f of a.faelle || [{ name: null }]) add('a' + (n + 1) + '-' + (f.name || ''), ers(a.loesung, f.ersetze), f.eingaben, a.bild || s.bild, { fall: f, aufgabe: a, versuch: true });

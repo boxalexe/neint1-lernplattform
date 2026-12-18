@@ -19,7 +19,7 @@
   'use strict';
   const SW = g.Spielwiese, W = SW.W, H = SW.H;
   const BAND = 352, MONO = '"DM Mono", Consolas, monospace';
-  const DEF = { ansicht: 'band', teile: [], stationen: [], ablagen: [], laeuft: 0, warn: '', ok: '', seq: null, zettel: null, greifer: null, paletten: [] };
+  const DEF = { ansicht: 'band', teile: [], stationen: [], ablagen: [], laeuft: 0, warn: '', ok: '', seq: null, zettel: null, greifer: null, paletten: [], tafel: null };
   // Höhe der Teile in Pixeln: zum Stapeln (Szenen rechnen damit die hoch-Werte aus)
   const HOEHE = { gpu: 30, ram: 16, ssd: 20, cpu: 24, kuehler: 34, karton: 40, board: 20, palette: 8 };
   SW.fabrikHoehe = HOEHE;
@@ -296,6 +296,7 @@
     for (const p of z.paletten) palette(ctx, p);
     for (const p of z.teile) bauteil(ctx, p);
     if (z.greifer) greifarm(ctx, z.greifer, t);
+    if (z.tafel) SW.tafel(ctx, z.tafel, 'tafel'); // Whiteboard am Leitstand (PSS, Entwurf)
     rahmen(ctx, z.warn, 'warn', t, z.bannerY); if (!z.warn) rahmen(ctx, z.ok, 'ok', t, z.bannerY);
   }
 

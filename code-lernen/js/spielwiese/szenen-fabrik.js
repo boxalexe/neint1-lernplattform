@@ -1615,4 +1615,340 @@
       erklaerung: 'Gefährlich ist ein öffentlicher Weg, den Zustand **beliebig** zu setzen. Getter, private Attribute und Klassenattribute lassen das Zählwerk in Ruhe. Darum gibt es für `fehlerInFolge` keinen Setter, sondern nur fachliche Methoden wie `pruefe()` und `wartung()`.'
     }
   });
+  /* ---------- Entwurf: vom Auftragstext zur Stückliste (Substantiv-Verb-Verfahren) ----------
+   * Am Leitstand hängt ein Whiteboard: links der Auftragstext, in dem die Wörter nach Wortart markiert werden,
+   * rechts wächst das Klassendiagramm. Jeder Schritt zeigt, was aus einem Wort im Entwurf wird. */
+  const STK_SAETZE = [
+    [['Jedes '], ['PC-Modell', 'a', 'wModell'], [' hat eine '], ['Stückliste', 'k', 'wStk'], ['.']],
+    [['Die Stückliste enthält '], ['beliebig viele', 'n', 'wViele'], [' '], ['Positionen', 'k', 'wPos'], ['.']],
+    [['Ohne Stückliste gibt es keine Position.', 'n', 'wOhne']],
+    [['Jede Position nennt '], ['genau ein', 'n', 'wEin'], [' '], ['Bauteil', 'k', 'wBt']],
+    [['und die benötigte '], ['Menge', 'a', 'wMenge'], ['.']],
+    [['Ein Bauteil hat '], ['Bezeichnung', 'a', 'wBez'], [' und '], ['Gewicht', 'a', 'wGew'], ['.']],
+    [['Man '], ['fügt', 'v', 'wFuegt'], [' der Stückliste Bauteile '], ['hinzu', 'v', 'wHinzu'], ['.']],
+    [['Die Position '], ['berechnet ihr Gewicht', 'v', 'wGewicht'], [',']],
+    [['die Stückliste das '], ['Gesamtgewicht', 'v', 'wGesamt'], ['.']]
+  ];
+  const STK_KLASSEN = {
+    Stueckliste: { x: 395, y: 10, w: 290, attr: [['modell', '- modell: String'], ['positionen', '- positionen: List<Position>']], meth: [['hinzufuegen', '+ hinzufuegen(b: Bauteil, menge: int)'], ['gesamtgewicht', '+ gesamtgewicht(): int']] },
+    Position: { x: 450, y: 175, w: 180, attr: [['bauteil', '- bauteil: Bauteil'], ['menge', '- menge: int']], meth: [['gewicht', '+ gewicht(): int']] },
+    Bauteil: { x: 715, y: 175, w: 195, attr: [['bezeichnung', '- bezeichnung: String'], ['gewichtInGramm', '- gewichtInGramm: int']], meth: [['getGewicht', '+ getGewicht(): int']] }
+  };
+  const klasseH = (nA, nM) => 26 + Math.max(1, nA) * 17 + 8 + Math.max(1, nM) * 17 + 8;
+  const ALLES_STK = new Set(['wModell', 'wStk', 'wViele', 'wPos', 'wOhne', 'wEin', 'wBt', 'wMenge', 'wBez', 'wGew', 'wFuegt', 'wHinzu', 'wGewicht', 'wGesamt', 'kompo', 'assoz']
+    .concat(...Object.entries(STK_KLASSEN).map(([n, k]) => [n].concat(k.attr.map(([a]) => n + '.' + a), k.meth.map(([m]) => n + '.' + m)))));
+  // opt: { saetze (statt des Auftrags), klassen (Änderungen je Klasse: y, attr, meth), extra: weitere Knoten und Kanten, aus: Ausgabe }
+  function stkTafel(sicht, hl, opt) {
+    const o = opt || {}, knoten = [], kanten = [];
+    (o.saetze || STK_SAETZE).forEach((satz, n) => knoten.push({ id: 's' + n, art: 'satz', x: 10, y: 8 + n * 22, w: 360, h: 18, gr: 12,
+      segs: satz.map(([t, m, id]) => ({ t, m, an: id && sicht.has(id) ? 1 : 0, hl: !!(id && hl.has(id)) })) }));
+    knoten.push({ id: 'legende', art: 'satz', x: 10, y: 214, w: 360, h: 18, gr: 11,
+      segs: [{ t: 'Klasse', m: 'k', an: 1 }, { t: '  ' }, { t: 'Attribut', m: 'a', an: 1 }, { t: '  ' }, { t: 'Methode', m: 'v', an: 1 }, { t: '  ' }, { t: 'Menge/Beziehung', m: 'n', an: 1 }] });
+    for (const [name, k0] of Object.entries(STK_KLASSEN)) {
+      if (!sicht.has(name)) continue;
+      const k = Object.assign({}, k0, (o.klassen || {})[name] || {});
+      const zeile = ([id, t]) => (sicht.has(name + '.' + id) ? { t, hl: hl.has(name + '.' + id) } : { t: '' });
+      knoten.push({ id: 'k' + name, art: 'klasse', name, x: k.x, y: k.y, w: k.w, h: klasseH(k.attr.length, k.meth.length), gr: 12, nA: k.attr.length,
+        hl: hl.has(name) ? 1 : 0, attribute: k.attr.map(zeile), methoden: k.meth.map(zeile) });
+    }
+    if (sicht.has('kompo')) kanten.push({ id: 'kompo', von: 'kStueckliste', nach: 'kPosition', art: 'kompo', mvon: '1', mnach: '*', text: o.ohneText ? '' : 'enthält', dx: 42, dy: -5, hl: hl.has('kompo') ? 1 : 0 });
+    if (sicht.has('assoz')) kanten.push({ id: 'assoz', von: 'kPosition', nach: 'kBauteil', art: 'assoz', mvon: '*', mnach: '1', text: o.ohneText ? '' : 'nennt', hl: hl.has('assoz') ? 1 : 0 });
+    (o.extra || []).forEach((e) => (e.von ? kanten : knoten).push(e));
+    if (o.aus) knoten.push({ id: 'aus', art: 'notiz', x: 10, y: 240, w: 360, h: 30, gr: 12, text: o.aus });
+    return { id: 'tafel', x: 16, y: 34, w: 928, h: 302, titel: o.titel || 'LEITSTAND · ENTWURF STÜCKLISTE', knoten, kanten };
+  }
+  const STK_SCHRITTE = [
+    { z: 15, msg: 'Substantiv „Stückliste“: Sie hat eigene Daten und eine eigene Aufgabe. Das wird eine Klasse.', zeig: ['wStk', 'Stueckliste'] },
+    { z: 8, msg: 'Substantiv „Positionen“: Jede Zeile der Stückliste hat eigene Werte. Auch das wird eine Klasse.', zeig: ['wPos', 'Position'] },
+    { z: 1, msg: 'Substantiv „Bauteil“: steht im Katalog, mit eigenen Daten. Dritte Klasse.', zeig: ['wBt', 'Bauteil'] },
+    { z: 16, msg: '„PC-Modell“ ist nur ein Name, ohne eigenes Verhalten: ein Attribut der Stückliste.', zeig: ['wModell', 'Stueckliste.modell'] },
+    { z: 2, msg: '„Bezeichnung“ beschreibt das Bauteil mit einem einzelnen Wert: Attribut.', zeig: ['wBez', 'Bauteil.bezeichnung'] },
+    { z: 3, msg: '„Gewicht“ ist ebenfalls ein Einzelwert des Bauteils: Attribut, mit Einheit im Namen.', zeig: ['wGew', 'Bauteil.gewichtInGramm'] },
+    { z: 10, msg: '„Menge“: Das Bauteil im Katalog hat keine Menge, die Stückliste als Ganzes auch nicht. Die Menge gehört zur Position.', zeig: ['wMenge', 'Position.menge'] },
+    { z: 9, msg: '„genau ein Bauteil“: Die Position kennt ihr Bauteil. Das Bauteil lebt im Katalog weiter, also eine Assoziation * → 1.', zeig: ['wEin', 'Position.bauteil', 'assoz'] },
+    { z: 17, msg: '„beliebig viele“ und „ohne Stückliste keine Position“: Die Stückliste besteht aus ihren Positionen. Komposition 1 ◆ *.', zeig: ['wViele', 'wOhne', 'Stueckliste.positionen', 'kompo'] },
+    { z: 21, msg: 'Verb „fügt … hinzu“: eine Methode der Stückliste, denn sie verwaltet die Liste.', zeig: ['wFuegt', 'wHinzu', 'Stueckliste.hinzufuegen'] },
+    { z: 11, msg: 'Verb „berechnet ihr Gewicht“: Die Position hat die Menge und kennt das Bauteil. Die Methode gehört dorthin, wo die Daten sind.', zeig: ['wGewicht', 'Position.gewicht'] },
+    { z: 4, msg: 'Dafür muss die Position das Gewicht des Bauteils lesen. Das Attribut bleibt privat, ein Getter gibt es heraus.', zeig: ['Bauteil.getGewicht'] },
+    { z: 24, msg: '„Gesamtgewicht“: Nur die Stückliste kennt alle Positionen. Sie fragt jede nach ihrem Gewicht und summiert.', zeig: ['wGesamt', 'Stueckliste.gesamtgewicht'] },
+    { z: 35, msg: 'Probe: 2 × RAM zu 30 g und 1 × SSD zu 60 g ergeben 120 g. Der Entwurf trägt.', zeig: ['aus'], aus: 'Gesamtgewicht: 120 g' }
+  ];
+  const stkStand = (i) => {
+    const sicht = new Set(), hl = new Set();
+    STK_SCHRITTE.forEach((st, k) => { if (k <= i) st.zeig.forEach((s) => sicht.add(s)); if (k === i) st.zeig.forEach((s) => hl.add(s)); });
+    return { sicht, hl };
+  };
+  const KLASSE_STK = [
+    'KLASSE Bauteil',
+    '  - bezeichnung: String',
+    '  - gewichtInGramm: int',
+    '  + METHODE getGewicht(): int',
+    '    GIB ZURÜCK gewichtInGramm',
+    '  ENDE METHODE',
+    'ENDE KLASSE',
+    'KLASSE Position',
+    '  - bauteil: Bauteil',
+    '  - menge: int',
+    '  + METHODE gewicht(): int',
+    '    GIB ZURÜCK bauteil.getGewicht() * menge',
+    '  ENDE METHODE',
+    'ENDE KLASSE',
+    'KLASSE Stueckliste',
+    '  - modell: String',
+    '  - positionen: Liste <- []',
+    '  KONSTRUKTOR Stueckliste(modell: String)',
+    '    DIESES.modell <- modell',
+    '  ENDE KONSTRUKTOR',
+    '  + METHODE hinzufuegen(b: Bauteil, menge: int)',
+    '    ANHÄNGEN(positionen, NEU Position(b, menge))',
+    '  ENDE METHODE',
+    '  + METHODE gesamtgewicht(): int',
+    '    summe <- 0',
+    '    FÜR JEDES p IN positionen',
+    '      summe <- summe + p.gewicht()',
+    '    ENDE FÜR',
+    '    GIB ZURÜCK summe',
+    '  ENDE METHODE',
+    'ENDE KLASSE'
+  ];
+  const HAUPT_STK = [
+    's <- NEU Stueckliste("Office-PC")',
+    's.hinzufuegen(NEU Bauteil("RAM", 30), 2)',
+    's.hinzufuegen(NEU Bauteil("SSD", 60), 1)',
+    'AUSGABE "Gesamtgewicht:", s.gesamtgewicht(), "g"'
+  ];
+  const JAVA_STK = [
+    'import java.util.ArrayList;',
+    'import java.util.List;',
+    '',
+    'class Bauteil {',
+    '    private String bezeichnung;',
+    '    private int gewichtInGramm;',
+    '',
+    '    Bauteil(String bezeichnung, int gewichtInGramm) {',
+    '        this.bezeichnung = bezeichnung;',
+    '        this.gewichtInGramm = gewichtInGramm;',
+    '    }',
+    '',
+    '    int getGewicht() {',
+    '        return gewichtInGramm;',
+    '    }',
+    '}',
+    '',
+    'class Position {',
+    '    private Bauteil bauteil;',
+    '    private int menge;',
+    '',
+    '    Position(Bauteil bauteil, int menge) {',
+    '        this.bauteil = bauteil;',
+    '        this.menge = menge;',
+    '    }',
+    '',
+    '    int gewicht() {',
+    '        return bauteil.getGewicht() * menge;',
+    '    }',
+    '}',
+    '',
+    'class Stueckliste {',
+    '    private String modell;',
+    '    private List<Position> positionen = new ArrayList<>();',
+    '',
+    '    Stueckliste(String modell) {',
+    '        this.modell = modell;',
+    '    }',
+    '',
+    '    void hinzufuegen(Bauteil b, int menge) {',
+    '        positionen.add(new Position(b, menge));',
+    '    }',
+    '',
+    '    int gesamtgewicht() {',
+    '        int summe = 0;',
+    '        for (Position p : positionen) {',
+    '            summe = summe + p.gewicht();',
+    '        }',
+    '        return summe;',
+    '    }',
+    '}'
+  ];
+  const JAVA_STK_MAIN = (name) => [
+    '',
+    'public class ' + name + ' {',
+    '    public static void main(String[] args) {',
+    '        Stueckliste s = new Stueckliste("Office-PC");',
+    '        s.hinzufuegen(new Bauteil("RAM", 30), 2);',
+    '        s.hinzufuegen(new Bauteil("SSD", 60), 1);',
+    '        System.out.println("Gesamtgewicht: " + s.gesamtgewicht() + " g");',
+    '    }',
+    '}'
+  ];
+  const PY_STK = [
+    'class Bauteil:',
+    '    def __init__(self, bezeichnung, gewicht_in_gramm):',
+    '        self._bezeichnung = bezeichnung',
+    '        self._gewicht_in_gramm = gewicht_in_gramm',
+    '',
+    '    def get_gewicht(self):',
+    '        return self._gewicht_in_gramm',
+    '',
+    '',
+    'class Position:',
+    '    def __init__(self, bauteil, menge):',
+    '        self._bauteil = bauteil',
+    '        self._menge = menge',
+    '',
+    '    def gewicht(self):',
+    '        return self._bauteil.get_gewicht() * self._menge',
+    '',
+    '',
+    'class Stueckliste:',
+    '    def __init__(self, modell):',
+    '        self._modell = modell',
+    '        self._positionen = []',
+    '',
+    '    def hinzufuegen(self, b, menge):',
+    '        self._positionen.append(Position(b, menge))',
+    '',
+    '    def gesamtgewicht(self):',
+    '        summe = 0',
+    '        for p in self._positionen:',
+    '            summe = summe + p.gewicht()',
+    '        return summe'
+  ];
+  const PY_STK_MAIN = [
+    '',
+    '',
+    's = Stueckliste("Office-PC")',
+    's.hinzufuegen(Bauteil("RAM", 30), 2)',
+    's.hinzufuegen(Bauteil("SSD", 60), 1)',
+    'print("Gesamtgewicht:", s.gesamtgewicht(), "g")'
+  ];
+  // Aufgaben: das fertige Diagramm, die Klasse und Methode, die gerade läuft, leuchtet
+  function stkLauf(v, ev, i, all, x, gut) {
+    const hl = new Set();
+    if (ev) for (const sc of ev.scopes.slice(1)) {
+      const m = /^(\w+)#\d+\.(\w+)\(/.exec(sc.name || '') || /^KONSTRUKTOR (\w+)\(/.exec(sc.name || '');
+      if (m) { hl.clear(); hl.add(m[1]); if (m[2]) hl.add(m[1] + '.' + m[2]); }
+    }
+    const zl = ev && ev.out ? ev.out.replace(/\n$/, '').split('\n').filter((l) => l) : [];
+    const z = { laeuft: 0.1, teile: [], stationen: [], ablagen: [], bannerY: 346, warn: '', ok: '', tafel: stkTafel(ALLES_STK, hl, { aus: zl.length ? zl[zl.length - 1] : '' }) };
+    endkontrolle(z, ev, x, gut);
+    return z;
+  }
+  const stkHud = (v, ev) => {
+    const sc = ev ? ev.scopes.slice(1).reverse().find((s) => /\.\w+\(|^KONSTRUKTOR/.test(s.name || '')) : null;
+    return [['läuft gerade', sc ? sc.name.replace(/#\d+/, '').replace(/\(.*$/, '()') : '–']];
+  };
+  // Challenge: der Lieferant, so modelliert, wie die Antwort es vorschlägt
+  const LIEF_SATZ = [
+    [['Neu im Auftrag:']],
+    [['Jedes Bauteil hat einen Lieferanten']],
+    [['mit Name und Telefonnummer.']],
+    [['Ein Lieferant liefert viele Bauteile.']]
+  ];
+  const LIEF_KLASSE = { id: 'kLieferant', art: 'klasse', name: 'Lieferant', x: 715, y: 2, w: 195, h: klasseH(2, 0), gr: 12, nA: 2, attribute: ['- name: String', '- telefon: String'], methoden: [] };
+  function liefVorschau(w) {
+    const basis = { saetze: LIEF_SATZ, ohneText: true, titel: 'LEITSTAND · ENTWURF MIT LIEFERANT', klassen: { Stueckliste: { y: 2 }, Bauteil: { y: 140 } } };
+    if (w === 0) basis.extra = [LIEF_KLASSE, { id: 'lief', von: 'kBauteil', nach: 'kLieferant', art: 'assoz', mvon: '*', mnach: '1' }];
+    if (w === 1) basis.klassen.Bauteil = { y: 140, attr: STK_KLASSEN.Bauteil.attr.concat([['ln', '- lieferantName: String'], ['lt', '- lieferantTelefon: String']]) };
+    if (w === 2) basis.extra = [LIEF_KLASSE, { id: 'lief', von: 'kBauteil', nach: 'kLieferant', art: 'kompo', mvon: '1', mnach: '1' }];
+    if (w === 3) basis.klassen.Stueckliste = { y: 2, attr: STK_KLASSEN.Stueckliste.attr.concat([['lf', '- lieferant: String']]) };
+    const sicht = new Set(ALLES_STK); ['Bauteil.ln', 'Bauteil.lt', 'Stueckliste.lf'].forEach((k) => sicht.add(k));
+    return { laeuft: 0.1, teile: [], stationen: [], ablagen: [], bannerY: 346, warn: '', ok: '', tafel: stkTafel(sicht, new Set(), basis) };
+  }
+  SW.szene({
+    welt: 'factory', thema: 'oop-entwurf',
+    titel: 'Vom Auftragszettel zur Stückliste',
+    kurz: 'Am Leitstand hängt ein Auftragstext. Daraus entsteht ein Klassendiagramm, Wort für Wort: **Substantive** werden Klassen oder Attribute, **Verben** werden Methoden, **Mengenwörter** werden Beziehungen und Multiplizitäten. Am Ende steht ein Entwurf, der sich direkt programmieren lässt.',
+    pseudo: KLASSE_STK.concat(HAUPT_STK).join('\n'),
+    schritte: STK_SCHRITTE.map((st) => ({ z: st.z, msg: st.msg, aus: st.aus })),
+    languages: {
+      java: JAVA_STK.map((l, k) => l + ({ 3: '  @1', 4: '  @2', 5: '  @3', 12: '  @4', 13: '  @5', 17: '  @8', 18: '  @9', 19: '  @10', 26: '  @11', 27: '  @12', 31: '  @15', 32: '  @16', 33: '  @17', 35: '  @18', 36: '  @19', 39: '  @21', 40: '  @22', 43: '  @24', 44: '  @25', 45: '  @26', 46: '  @27', 48: '  @29' }[k] || ''))
+        .concat(JAVA_STK_MAIN('Leitstand').map((l, k) => l + ({ 3: '  @32', 4: '  @33', 5: '  @34', 6: '  @35' }[k] || ''))),
+      python: PY_STK.map((l, k) => l + ({ 0: '  @1', 2: '  @2', 3: '  @3', 5: '  @4', 6: '  @5', 9: '  @8', 11: '  @9', 12: '  @10', 14: '  @11', 15: '  @12', 18: '  @15', 19: '  @18', 20: '  @16,19', 21: '  @17', 23: '  @21', 24: '  @22', 26: '  @24', 27: '  @25', 28: '  @26', 29: '  @27', 30: '  @29' }[k] || ''))
+        .concat(PY_STK_MAIN.map((l, k) => l + ({ 2: '  @32', 3: '  @33', 4: '  @34', 5: '  @35' }[k] || '')))
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return liefVorschau(x.wahl);
+      const n = Math.min(i, STK_SCHRITTE.length - 1), { sicht, hl } = stkStand(n), st = STK_SCHRITTE[n];
+      return { laeuft: 0.1, teile: [], stationen: [], ablagen: [], bannerY: 346, warn: '', ok: '', tafel: stkTafel(sicht, hl, { aus: st && st.aus && i >= 0 ? st.aus : '' }) };
+    },
+    hud(v, ev, x) {
+      if (x && x.wahl !== undefined) return [['Lieferant als', ['eigene Klasse', 'zwei Attribute', 'Teil des Bauteils', 'Text in der Stückliste'][x.wahl] || '–']];
+      const i = ev ? STK_SCHRITTE.findIndex((s) => s.msg === ev.msg) : -1, { sicht } = stkStand(i);
+      const zahl = (re) => Array.from(sicht).filter((k) => re.test(k)).length;
+      return [['Klassen', String(zahl(/^(Stueckliste|Position|Bauteil)$/))], ['Attribute', String(zahl(/\.(modell|positionen|bauteil|menge|bezeichnung|gewichtInGramm)$/))], ['Methoden', String(zahl(/\.(hinzufuegen|gesamtgewicht|gewicht|getGewicht)$/))]];
+    },
+    metapher: 'Der Auftragstext ist ein **Rohteil**, das Klassendiagramm das fertige Werkstück. Der Textmarker ist das Werkzeug: Blau für Dinge mit eigenen Daten (Klassen), Grün für einzelne Werte (Attribute), Orange für Tätigkeiten (Methoden), Rot für Mengen und Zugehörigkeit (Beziehungen).',
+    beruf: 'Das **Substantiv-Verb-Verfahren** ist der Standardweg, wenn die Prüfung „Entwerfen Sie ein Klassendiagramm“ verlangt: (1) Substantive markieren, (2) prüfen: eigene Daten und eigenes Verhalten → Klasse, nur ein Einzelwert → Attribut, (3) Verben → Methoden bei der Klasse, die die Daten hat (**Single Responsibility**), (4) Mengenwörter → Multiplizitäten, „besteht aus / ohne … kein …“ → Komposition.',
+    notizen: {
+      1: { bild: 'Bauteil: drittes Substantiv mit eigenen Daten.' },
+      2: { bild: 'Bezeichnung ist ein Einzelwert: Attribut.' },
+      3: { bild: 'Gewicht ist ein Einzelwert, die Einheit steht im Namen.' },
+      4: { bild: 'Getter: Die Position darf das Gewicht lesen, ändern kann sie es nicht.' },
+      8: { bild: 'Position: Zeile der Stückliste mit eigenen Werten.', beruf: 'Klassische Zwischenklasse: Sie verbindet ein Ganzes (Stückliste) mit einem Katalogeintrag (Bauteil) und trägt, was zur Verbindung gehört, hier die Menge.' },
+      9: { bild: 'Die Position kennt genau ein Bauteil: Assoziation.', beruf: 'Multiplizität `* → 1`: Viele Positionen können dasselbe Bauteil nennen, jede nennt genau eins.' },
+      10: { bild: 'Die Menge gehört zur Position.', beruf: 'Prüfungsfalle: `menge` beim Bauteil wäre falsch, denn im Katalog gibt es keine Bestellmenge.' },
+      11: { bild: 'Die Position berechnet ihr Gewicht selbst.' },
+      15: { bild: 'Stückliste: das Ganze.' },
+      16: { bild: 'Das Modell ist nur ein Name: Attribut.' },
+      17: { bild: 'Die Liste der Positionen: Komposition.', beruf: 'Komposition `1 ◆── *`: Die Positionen gehören nur dieser Stückliste und verschwinden mit ihr.' },
+      21: { bild: 'Hinzufügen gehört zur Stückliste, sie verwaltet die Liste.' },
+      24: { bild: 'Das Gesamtgewicht entsteht dort, wo alle Positionen bekannt sind.' },
+      35: { bild: 'Probe am Beispiel: 120 g.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Jede Methode dort, wo die Daten sind',
+        text: 'Der Entwurf steht, jetzt wird gerechnet. Die Position soll ihr Gewicht aus Menge und Bauteil berechnen, die Stückliste summiert die Positionen. Ergänze beide Lücken so, dass jede Klasse nur ihre eigenen Daten anfasst. Geprüft wird mit 2 und mit 4 RAM-Riegeln.',
+        geruest: KLASSE_STK.slice(0, 11).concat(['    GIB ZURÜCK ...'], KLASSE_STK.slice(12, 26), ['      summe <- summe + ...'], KLASSE_STK.slice(27), HAUPT_STK).join('\n'),
+        vorschlaege: [
+          ['bauteil.getGewicht() * menge', 'bauteil.gewichtInGramm * menge', 'bauteil.getGewicht()'],
+          ['p.gewicht()', 'p.bauteil.getGewicht()', 'p.getGewicht()']
+        ],
+        faelle: [
+          { name: '2 RAM', aus: 'Gesamtgewicht: 120 g' },
+          { name: '4 RAM', ersetze: [['"RAM", 30), 2)', '"RAM", 30), 4)']], aus: 'Gesamtgewicht: 180 g' }
+        ],
+        loesung: KLASSE_STK.concat(HAUPT_STK).join('\n'),
+        java: JAVA_STK.concat(JAVA_STK_MAIN('Gewicht')),
+        python: PY_STK.concat(PY_STK_MAIN),
+        bild(v, ev, i, all, x) { return stkLauf(v, ev, i, all, x, 'JEDE KLASSE RECHNET MIT IHREN DATEN'); },
+        hud(v, ev) { return stkHud(v, ev); },
+        tipp: 'Die Position hat `menge` und kennt ihr `bauteil`, dessen Gewicht aber privat ist. Die Stückliste kennt nur ihre Positionen und fragt sie über deren öffentliche Methode.',
+        erklaerung: '`bauteil.getGewicht() * menge` nutzt den Getter und die eigene Menge. `p.gewicht()` lässt jede Position selbst rechnen. `bauteil.gewichtInGramm` greift von außen auf ein privates Attribut zu. `bauteil.getGewicht()` vergisst die Menge, dann wiegen zwei RAM-Riegel so viel wie einer. `p.bauteil.getGewicht()` greift aus der Stückliste in das private Attribut der Position, und `p.getGewicht()` gibt es bei der Position nicht, der Getter gehört zum Bauteil.'
+      },
+      {
+        titel: 'Ohne Stückliste keine Position',
+        text: 'Komposition heißt: Das Ganze baut und verwaltet seine Teile selbst. Ergänze `hinzufuegen()` so, dass die Stückliste eine neue Position anlegt, und lege im Hauptprogramm die SSD über die Stückliste an.',
+        geruest: KLASSE_STK.slice(0, 21).concat(['    ANHÄNGEN(positionen, ...)'], KLASSE_STK.slice(22), HAUPT_STK.slice(0, 2), ['...'], HAUPT_STK.slice(3)).join('\n'),
+        vorschlaege: [
+          ['NEU Position(b, menge)', 'b', 'Position(b, menge)'],
+          ['s.hinzufuegen(NEU Bauteil("SSD", 60), 1)', 's.positionen <- [NEU Position(NEU Bauteil("SSD", 60), 1)]', 'NEU Position(NEU Bauteil("SSD", 60), 1)']
+        ],
+        faelle: [
+          { name: '2 RAM', aus: 'Gesamtgewicht: 120 g' },
+          { name: '4 RAM', ersetze: [['"RAM", 30), 2)', '"RAM", 30), 4)']], aus: 'Gesamtgewicht: 180 g' }
+        ],
+        loesung: KLASSE_STK.concat(HAUPT_STK).join('\n'),
+        java: JAVA_STK.concat(JAVA_STK_MAIN('Komposition')),
+        python: PY_STK.concat(PY_STK_MAIN),
+        bild(v, ev, i, all, x) { return stkLauf(v, ev, i, all, x, 'DIE STÜCKLISTE BAUT IHRE POSITIONEN'); },
+        hud(v, ev) { return stkHud(v, ev); },
+        tipp: 'In die Liste gehören Positionen, nicht Bauteile. Ein neues Objekt entsteht nur mit `NEU`. Und von außen kommt man an die Liste nur über die Methode der Stückliste.',
+        erklaerung: '`NEU Position(b, menge)` legt die Position in der Stückliste an, genau das ist Komposition. `b` legt das Bauteil selbst in die Liste, dann fehlt die Menge, und `p.gewicht()` gibt es beim Bauteil nicht. `Position(b, menge)` ohne `NEU` ruft die Klasse wie eine Funktion auf. Im Hauptprogramm geht der Weg über `s.hinzufuegen(…)`. `s.positionen <- […]` greift von außen auf die private Liste zu und würde sie sogar ersetzen. `NEU Position(…)` allein baut eine Position, die zu keiner Stückliste gehört, und sie zählt nicht mit.'
+      }
+    ],
+    falle: 'Nicht jedes Substantiv wird eine Klasse. „Gewicht“, „Bezeichnung“ und „Menge“ sind Einzelwerte, also Attribute. Und eine Methode gehört zu der Klasse, die die Daten dafür hat: Das Gesamtgewicht rechnet die Stückliste, nicht das Bauteil.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Neu im Auftrag: „Jedes Bauteil hat einen Lieferanten mit Name und Telefonnummer. Ein Lieferant liefert viele Bauteile.“ Wie gehört der Lieferant in den Entwurf? Beim Auswählen zeigt die Tafel den Entwurf so, wie die Antwort ihn vorschlägt.',
+      optionen: [
+        { t: 'Eigene Klasse `Lieferant` mit `name` und `telefon`, dazu `Bauteil * ──> 1 Lieferant`', ok: true, warum: 'Der Lieferant hat eigene Daten und existiert für sich. Viele Bauteile nennen denselben Lieferanten, also `*` zu `1`.' },
+        { t: 'Zwei Attribute `lieferantName` und `lieferantTelefon` im Bauteil', warum: 'Dann steht dieselbe Telefonnummer in jedem Bauteil dieses Lieferanten. Ändert sie sich, muss man alle anfassen.' },
+        { t: 'Eigene Klasse `Lieferant`, aber als Komposition im Bauteil', warum: 'Komposition hieße: Der Lieferant verschwindet mit dem Bauteil. Er liefert aber viele Bauteile und lebt unabhängig weiter.' },
+        { t: 'Ein Attribut `lieferant: String` in der Stückliste', warum: 'Der Lieferant gehört zum Bauteil, nicht zum PC-Modell. Und ein Text speichert die Telefonnummer gar nicht.' }
+      ],
+      erklaerung: 'Hat ein Substantiv eigene Daten (Name, Telefon) und kommt es bei vielen anderen Objekten vor, wird es eine eigene Klasse mit einer Assoziation. Komposition nur, wenn das Teil ohne das Ganze nicht existiert.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

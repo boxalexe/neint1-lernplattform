@@ -14,7 +14,7 @@
   const SW = g.Spielwiese, W = SW.W, H = SW.H;
   const GROUND = 430, LEN = 2600, TOP = 92;
   const yAlt = (a) => GROUND - 16 - a * (GROUND - 16 - TOP);
-  const DEF = { x: 0.1, alt: 0, pitch: 0, gear: 1, schub: 0.3, kreisen: 0, phase: 'start', skala: { max: 2000, einheit: 'm' }, soll: null, sollText: '', warn: '', ok: '', korridore: [], hindernisse: [], wegpunkte: [], wind: { dir: 20, kt: 12 }, absturz: 0, label: '' };
+  const DEF = { x: 0.1, alt: 0, pitch: 0, gear: 1, schub: 0.3, kreisen: 0, phase: 'start', skala: { max: 2000, einheit: 'm' }, soll: null, sollText: '', warn: '', ok: '', korridore: [], hindernisse: [], wegpunkte: [], wind: { dir: 20, kt: 12 }, absturz: 0, label: '', tafel: null };
   const MONO = '"DM Mono", Consolas, monospace';
 
   // feste Zufallsfolge, damit Skyline und Fenster bei jedem Laden gleich aussehen
@@ -315,6 +315,7 @@
       ctx.fillStyle = '#ffc2fa'; ctx.fillText(z.sollText, W - 64 - w, y - 9);
     }
     hoehenband(ctx, z); horizont(ctx, z); wind(ctx, z); phasen(ctx, z);
+    if (z.tafel) SW.tafel(ctx, z.tafel, 'klemmbrett'); // Klemmbrett im Cockpit (PSS)
     rahmen(ctx, z.warn, 'warn', t); if (!z.warn) rahmen(ctx, z.ok, 'ok', t);
   }
 
