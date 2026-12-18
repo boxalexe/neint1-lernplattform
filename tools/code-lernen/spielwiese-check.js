@@ -7,6 +7,7 @@
 // - Aufgaben: Gerüst besteht nicht, Lösung besteht alle Fälle und lässt sich aus Gerüst und Vorschlägen bauen,
 //   Java und Python der Musterlösung geben je Fall (Eingaben über stdin) dasselbe aus wie der Pseudocode
 // - Challenges: Lösung besteht, jede andere Lückenkombination fällt durch (sonst Hinweis), genau eine richtige Wahl
+// Nur einzelne Szenen: NUR=plane-pseudo-cond,villa-oop-warum
 // Compiler: JAVAC, JAVA, PYTHON aus der Umgebung, sonst javac, java, python aus dem PATH. Fehlt einer, steht NOT RUN da.
 const fs = require('fs'), path = require('path'), os = require('os'), vm = require('vm'), cp = require('child_process');
 const root = path.join(__dirname, '..', '..', 'code-lernen');
@@ -144,7 +145,10 @@ const M = A.spielwiese, lektionen = new Set(A.tracks.flatMap((t) => A.lessons(t)
 for (const id of Object.keys(M.themen)) if (!lektionen.has(id)) bad('Matrix: Lektion ' + id + ' gibt es nicht');
 const geplant = Object.keys(M.themen).flatMap((t) => A.spielSzenen(t));
 let geprueft = 0;
+// NUR=id1,id2 prüft nur diese Szenen (schneller beim Bauen einer neuen Szene)
+const NUR = process.env.NUR ? process.env.NUR.split(',') : null;
 for (const s of Object.values(SW.szenen)) {
+  if (NUR && !NUR.includes(s.id)) continue;
   const w = s.id;
   if (!SW.welten[s.welt]) bad(w + ': Welt ' + s.welt + ' fehlt');
   if (!geplant.includes(s.id)) bad(w + ': steht nicht in der Matrix');

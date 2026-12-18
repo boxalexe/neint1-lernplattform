@@ -1519,4 +1519,291 @@
       erklaerung: 'Die lineare Suche wächst mit der Länge der Liste, die binäre nur mit dem Logarithmus. Bei einer Million Einträgen sind es rund 20 statt einer Million Vergleiche. Der Preis: Die Liste muss sortiert sein.'
     }
   });
+
+  /* ---------- Von Pseudocode zu Java und Python: Anflugansagen abwärts gezählt ---------- */
+  // Höhen, die die Schleife bisher angesagt hat, in der Reihenfolge ihres Auftretens (auch bei falschen Grenzen: steigt dann statt zu sinken)
+  function schleifenWerte(all, name) { const w = []; for (const e of all) { const v = SW.varsVon(e)[name]; if (typeof v === 'number' && w[w.length - 1] !== v) w.push(v); } return w; }
+  const SPR_X = (k, n) => 0.5 + 0.3 * (n > 1 ? k / (n - 1) : 0);
+  function ansageBild(v, ev, i, all, x, opt) {
+    const o = opt || {}, werte = o.werte || schleifenWerte(all, 'hoehe'), n = Math.max(werte.length, 2);
+    const bis = o.werte ? werte.length - 1 : Math.max(-1, werte.indexOf(v.hoehe));
+    const hoehe = bis >= 0 ? werte[bis] : werte.length ? werte[0] : 1000;
+    const aus = o.werte ? [] : zeilenAus(ev), letzte = aus.length ? aus[aus.length - 1] : '';
+    const vor = bis > 0 ? werte[bis - 1] : undefined, fw = o.werte ? hoehe <= 500 : !!v.fahrwerk;
+    const z = {
+      phase: hoehe <= 0 ? 'landung' : hoehe <= 500 ? 'landung' : 'flug', skala: { max: MAX, einheit: 'm' }, wind: { dir: 175, kt: 8 },
+      x: bis >= 0 ? SPR_X(bis, n) : 0.46, alt: al(Math.max(0, hoehe)), gear: fw ? 1 : 0,
+      pitch: vor === undefined ? 0 : hoehe < vor ? -6 : hoehe > vor ? 9 : 0, schub: hoehe <= 0 ? 0.15 : 0.45,
+      wegpunkte: werte.map((h, k) => ({ id: 'h' + k, x: SPR_X(k, n), alt: al(Math.max(0, h)), name: k === bis ? '' : h + ' M', ok: k <= bis, linie: true })), // die aktuelle Höhe steht schon im Schild über dem Flugzeug,
+      label: o.label !== undefined ? o.label : letzte ? kurz(letzte) : '', warn: '', ok: ''
+    };
+    if (!o.werte && ev && ev.end && !x.versuch && hoehe <= 0) z.ok = 'GELANDET: ' + aus.length + ' ANSAGEN';
+    if (!o.werte) endkontrolle(z, ev, x);
+    return z;
+  }
+  // Vorschau der Challenge: welche Höhen die gewählte range-Zeile ansagen würde
+  const RANGE = [[1000, 750, 500, 250, 0], [1000, 750, 500, 250], [0, 250, 500, 750], []];
+  SW.szene({
+    welt: 'plane', thema: 'pseudo-sprachen',
+    titel: 'Anflugansagen in drei Sprachen',
+    kurz: 'Im Landeanflug sagt der Copilot alle 250 m die Höhe an. Der Ablauf zählt **abwärts**, entscheidet mit **SONST WENN** und prüft mit **NICHT**, ob das Fahrwerk schon draußen ist. Rechts stehen dieselben Zeilen in Java und Python, und genau dort lauern die Übersetzungsfallen.',
+    pseudo: [
+      'ALGORITHMUS Anflugansagen',
+      'fahrwerk <- FALSCH',
+      'FÜR hoehe VON 1000 BIS 0 SCHRITT -250',
+      '  WENN hoehe <= 500 UND NICHT fahrwerk DANN',
+      '    fahrwerk <- WAHR',
+      '    AUSGABE "Fahrwerk ausgefahren"',
+      '  ENDE WENN',
+      '  WENN hoehe > 500 DANN',
+      '    AUSGABE hoehe, "m Anflug"',
+      '  SONST WENN hoehe > 0 DANN',
+      '    AUSGABE hoehe, "m Endanflug"',
+      '  SONST',
+      '    AUSGABE "Aufgesetzt"',
+      '  ENDE WENN',
+      'ENDE FÜR',
+      'ENDE'
+    ].join('\n'),
+    faelle: [
+      { name: 'in Stufen von 250 m' },
+      { name: 'in Stufen von 500 m', ersetze: [['250', '500']] }
+    ],
+    languages: {
+      java: [
+        'public class Anflugansagen {  @1',
+        '    public static void main(String[] args) {',
+        '        boolean fahrwerk = false;  @2',
+        '        for (int hoehe = 1000; hoehe >= 0; hoehe -= 250) {  @3,15',
+        '            if (hoehe <= 500 && !fahrwerk) {  @4',
+        '                fahrwerk = true;  @5',
+        '                System.out.println("Fahrwerk ausgefahren");  @6',
+        '            }  @7',
+        '            if (hoehe > 500) {  @8',
+        '                System.out.println(hoehe + " m Anflug");  @9',
+        '            } else if (hoehe > 0) {  @10',
+        '                System.out.println(hoehe + " m Endanflug");  @11',
+        '            } else {  @12',
+        '                System.out.println("Aufgesetzt");  @13',
+        '            }  @14',
+        '        }  @15',
+        '    }',
+        '}  @16'
+      ],
+      python: [
+        'fahrwerk = False  @2',
+        'for hoehe in range(1000, -1, -250):  @3,15',
+        '    if hoehe <= 500 and not fahrwerk:  @4',
+        '        fahrwerk = True  @5',
+        '        print("Fahrwerk ausgefahren")  @6',
+        '    if hoehe > 500:  @8',
+        '        print(hoehe, "m Anflug")  @9',
+        '    elif hoehe > 0:  @10',
+        '        print(hoehe, "m Endanflug")  @11',
+        '    else:  @12',
+        '        print("Aufgesetzt")  @13'
+      ]
+    },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) {
+        const w = RANGE[x.wahl];
+        return w.length ? ansageBild(v, ev, i, all, x, { werte: w, label: 'LETZTE ANSAGE: ' + w[w.length - 1] + ' M' }) : ansageBild(v, ev, i, all, x, { werte: [1000], label: 'KEINE EINZIGE ANSAGE' });
+      }
+      return ansageBild(v, ev, i, all, x);
+    },
+    hud(v, ev, x) {
+      if (x && x.wahl !== undefined) { const w = RANGE[x.wahl]; return [['Ansagen', String(w.length)], ['Höhen', w.length ? w.join(', ') : 'keine']]; }
+      return [['Höhe', v.hoehe !== undefined ? v.hoehe + ' m' : '–'], ['Fahrwerk', v.fahrwerk === undefined ? '–' : v.fahrwerk ? 'draußen' : 'eingefahren'], ['Java', v.fahrwerk === undefined ? '–' : 'fahrwerk = ' + v.fahrwerk], ['Python', v.fahrwerk === undefined ? '–' : 'fahrwerk = ' + (v.fahrwerk ? 'True' : 'False')]];
+    },
+    metapher: 'Der Pseudocode ist die **Checkliste im Cockpit**: Jeder Pilot versteht sie, egal welche Maschine er fliegt. Java und Python sind zwei Flugzeugtypen. Die Handgriffe sind dieselben, nur die Schalter heißen anders und sitzen an anderer Stelle.',
+    beruf: 'In der Prüfung übersetzt du einzelne Zeilen in beide Richtungen. Hier stehen die Stellen, an denen man sich am häufigsten verschreibt: abwärts zählen (`SCHRITT -250`, Java `hoehe -= 250`, Python `range(1000, -1, -250)`), `SONST WENN` (Java `else if`, Python `elif`) und `NICHT` (Java `!`, Python `not`).',
+    notizen: {
+      1: { bild: 'Die Checkliste für den Anflug wird aufgeschlagen.', beruf: 'Java braucht eine Klasse mit `main`, Python beginnt direkt mit der ersten Anweisung. `ALGORITHMUS` und `ENDE` haben in Python kein Gegenstück.' },
+      2: { bild: 'Das Fahrwerk ist noch eingefahren.', beruf: '`FALSCH` heißt in Java `false`, in Python `False` mit großem F. Java will den Typ dazu: `boolean fahrwerk = false;`.' },
+      3: { bild: 'Die Höhenansage zählt **abwärts**: 1000, 750, 500 … bis zum Boden.', beruf: 'Abwärts zählen braucht einen negativen Schritt. Java: `for (int hoehe = 1000; hoehe >= 0; hoehe -= 250)`, die Grenze 0 ist **eingeschlossen** (`>=`). Python: `range(1000, -1, -250)`. Das Ende von `range` ist **ausgeschlossen**, darum `-1`, damit die 0 noch drankommt.' },
+      4: { bild: 'Unter 500 m und Fahrwerk noch drin? Dann jetzt ausfahren.', beruf: '`UND` wird `&&` bzw. `and`, `NICHT` wird `!` bzw. `not`. `!fahrwerk` ist WAHR, solange das Fahrwerk **nicht** draußen ist.' },
+      5: { bild: 'Fahrwerk raus. Ab jetzt ist die Bedingung FALSCH, es wird nicht zweimal ausgefahren.' },
+      6: { bild: 'Ansage an den Tower.' },
+      7: { bild: 'Ende der ersten Entscheidung. Java schließt mit `}`, Python mit dem Ende der Einrückung.' },
+      8: { bild: 'Über 500 m: noch im Anflug.', beruf: 'Eine Kette aus Entscheidungen: Es läuft **genau ein** Zweig, der erste, dessen Bedingung WAHR ist.' },
+      9: { bild: 'Ansage: Höhe und Phase.', beruf: 'Java verbindet Zahl und Text mit `+` und braucht das Leerzeichen selbst (`" m Anflug"`). Python trennt die Werte von `print` mit Komma und setzt das Leerzeichen allein.' },
+      10: { bild: 'Unter 500 m, aber noch in der Luft: Endanflug.', beruf: '`SONST WENN` heißt in Java `else if`, in Python `elif`. Ein zweites `if` an dieser Stelle wäre eine **neue** Entscheidung und würde unter Umständen zusätzlich laufen.' },
+      11: { bild: 'Ansage im Endanflug.' },
+      12: { bild: 'Weder über 500 m noch über 0 m: Die Räder sind auf der Piste.', beruf: '`SONST` fängt alles ab, was keine Bedingung davor erfüllt hat. In Python steht `else:` mit Doppelpunkt.' },
+      13: { bild: 'Aufgesetzt.' },
+      15: { bild: 'Nächste Ansage, 250 m tiefer.', beruf: 'Am Schleifenende rechnet Java `hoehe -= 250` und prüft dann `hoehe >= 0`. Python holt einfach den nächsten Wert aus `range`.' },
+      16: { bild: 'Checkliste abgearbeitet. Pseudocode, Java und Python haben dieselben Ansagen gemacht.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Python lesen: Steigflug mit range',
+        text: 'Nach dem Start steigt die Maschine in Stufen von 300 m auf Reiseflughöhe, bei jeder Stufe kommt eine Ansage. Der Code dafür liegt in Python vor (siehe oben). Übertrage den Schleifenkopf und die Kette aus Entscheidungen in Pseudocode. Geprüft wird mit 1200 m und mit 600 m Reiseflughöhe.',
+        material: { lang: 'python', titel: 'So steht es in Python', code: [
+          'reise = 1200',
+          'for hoehe in range(0, reise + 1, 300):',
+          '    if hoehe == 0:',
+          '        print("Abheben")',
+          '    elif hoehe < reise:',
+          '        print(hoehe, "m steigen")',
+          '    else:',
+          '        print(hoehe, "m Reiseflughöhe")'
+        ] },
+        geruest: 'reise <- 1200\n...\n  WENN hoehe = 0 DANN\n    AUSGABE "Abheben"\n  ... hoehe < reise DANN\n    AUSGABE hoehe, "m steigen"\n  SONST\n    AUSGABE hoehe, "m Reiseflughöhe"\n  ENDE WENN\nENDE FÜR',
+        vorschlaege: [
+          ['FÜR hoehe VON 0 BIS reise SCHRITT 300', 'FÜR hoehe VON 0 BIS reise - 300 SCHRITT 300', 'FÜR hoehe VON 300 BIS reise SCHRITT 300'],
+          ['SONST WENN', 'WENN', 'SONST']
+        ],
+        faelle: [
+          { name: 'Reiseflughöhe 1200 m', aus: 'Abheben\n300 m steigen\n600 m steigen\n900 m steigen\n1200 m Reiseflughöhe' },
+          { name: 'Reiseflughöhe 600 m', ersetze: [['1200', '600']], aus: 'Abheben\n300 m steigen\n600 m Reiseflughöhe' }
+        ],
+        nicht: [
+          [/==/, 'Syntaxfehler: `==` ist Python und Java. In Pseudocode vergleicht ein einfaches `=`, die Zuweisung heißt dort `<-`.'],
+          [/\belif\b|\belse if\b/, 'Syntaxfehler: `elif` ist Python, `else if` ist Java. In Pseudocode heißt es `SONST WENN`.']
+        ],
+        muss: [[/^\s*F(Ü|UE)R\b/m, 'Die Aufgabe verlangt eine Zählschleife mit `FÜR`.']],
+        loesung: 'reise <- 1200\nFÜR hoehe VON 0 BIS reise SCHRITT 300\n  WENN hoehe = 0 DANN\n    AUSGABE "Abheben"\n  SONST WENN hoehe < reise DANN\n    AUSGABE hoehe, "m steigen"\n  SONST\n    AUSGABE hoehe, "m Reiseflughöhe"\n  ENDE WENN\nENDE FÜR',
+        java: [
+          'public class Steigflug {',
+          '    public static void main(String[] args) {',
+          '        int reise = 1200;',
+          '        for (int hoehe = 0; hoehe <= reise; hoehe += 300) {',
+          '            if (hoehe == 0) {',
+          '                System.out.println("Abheben");',
+          '            } else if (hoehe < reise) {',
+          '                System.out.println(hoehe + " m steigen");',
+          '            } else {',
+          '                System.out.println(hoehe + " m Reiseflughöhe");',
+          '            }',
+          '        }',
+          '    }',
+          '}'
+        ],
+        python: [
+          'reise = 1200',
+          'for hoehe in range(0, reise + 1, 300):',
+          '    if hoehe == 0:',
+          '        print("Abheben")',
+          '    elif hoehe < reise:',
+          '        print(hoehe, "m steigen")',
+          '    else:',
+          '        print(hoehe, "m Reiseflughöhe")'
+        ],
+        bild(v, ev, i, all, x) {
+          const werte = schleifenWerte(all, 'hoehe'), n = Math.max(werte.length, 2), bis = Math.max(-1, werte.indexOf(v.hoehe));
+          const hoehe = bis >= 0 ? werte[bis] : 0, vor = bis > 0 ? werte[bis - 1] : undefined, aus = zeilenAus(ev);
+          const reise = typeof v.reise === 'number' ? v.reise : 1200;
+          const z = {
+            phase: hoehe <= 0 ? 'start' : 'flug', skala: { max: MAX, einheit: 'm' }, wind: { dir: 200, kt: 10 },
+            x: bis >= 0 ? 0.18 + 0.28 * (bis / (n - 1)) : 0.12, alt: al(hoehe), gear: hoehe <= 0 ? 1 : 0,
+            pitch: vor !== undefined && hoehe > vor ? 10 : 0, schub: hoehe <= 0 && bis < 0 ? 0.3 : 0.9,
+            soll: al(reise), // Reiseflughöhe als Marke am Höhenband
+            wegpunkte: werte.map((h, k) => ({ id: 'h' + k, x: 0.18 + 0.28 * (k / (n - 1)), alt: al(h), name: k === bis ? '' : h + ' M', ok: k <= bis })),
+            label: aus.length ? kurz(aus[aus.length - 1]) : '', warn: '', ok: ''
+          };
+          endkontrolle(z, ev, x, 'AUF REISEFLUGHÖHE');
+          return z;
+        },
+        hud(v) { return [['reise', zahlText(v.reise)], ['hoehe', zahlText(v.hoehe)]]; },
+        tipp: '`range(0, reise + 1, 300)` hört **vor** `reise + 1` auf, also bei `reise`. Pseudocode schließt die Grenze hinter `BIS` ein. Und zwischen `if` und `else` steht in Python `elif`.',
+        erklaerung: '`FÜR hoehe VON 0 BIS reise SCHRITT 300`: Das `+ 1` in Python gibt es nur, weil `range` das Ende ausschließt. Pseudocode und Java (`hoehe <= reise`) schließen es ein. Wer `reise - 300` schreibt, kommt nie auf Reiseflughöhe, wer bei 300 beginnt, hebt nie ab. `elif` wird zu `SONST WENN`: Ein bloßes `WENN` öffnet eine neue Entscheidung ohne eigenes `ENDE WENN`, ein `SONST` darf keine Bedingung tragen.'
+      },
+      {
+        titel: 'Java lesen: Landen oder durchstarten?',
+        text: 'Kurz vor der Landung entscheidet die Crew: Bei starkem Wind oder belegter Piste wird **durchgestartet**, bei schlechter Sicht nach Instrumenten gelandet, sonst nach Sicht. Der Code liegt in Java vor (siehe oben). Übertrage die beiden markierten Stellen in Pseudocode: Java-Zeichen wie `==`, `||` und `!` gibt es dort nicht. Geprüft wird mit vier Wetterlagen.',
+        material: { lang: 'java', titel: 'So steht es in Java', code: [
+          'int wind = sc.nextInt();',
+          'int sicht = sc.nextInt();',
+          'int fahrzeuge = sc.nextInt();',
+          'boolean pisteFrei = fahrzeuge == 0;',
+          'if (wind > 30 || !pisteFrei) {',
+          '    System.out.println("Durchstarten");',
+          '} else if (sicht < 800) {',
+          '    System.out.println("Instrumentenanflug");',
+          '} else {',
+          '    System.out.println("Sichtanflug");',
+          '}'
+        ] },
+        geruest: 'EINGABE wind\nEINGABE sicht\nEINGABE fahrzeuge\npiste_frei <- ...\nWENN ... DANN\n  AUSGABE "Durchstarten"\nSONST WENN sicht < 800 DANN\n  AUSGABE "Instrumentenanflug"\nSONST\n  AUSGABE "Sichtanflug"\nENDE WENN',
+        vorschlaege: [
+          ['fahrzeuge = 0', 'fahrzeuge == 0', 'fahrzeuge <- 0'],
+          ['wind > 30 ODER NICHT piste_frei', 'wind > 30 || !piste_frei', 'wind > 30 UND NICHT piste_frei', 'wind > 30 ODER piste_frei']
+        ],
+        faelle: [
+          { name: 'ruhiger Abend', eingaben: ['12', '5000', '0'], aus: 'Sichtanflug' },
+          { name: 'Sturmböen 35 kt', eingaben: ['35', '5000', '0'], aus: 'Durchstarten' },
+          { name: 'Dunst, 600 m Sicht', eingaben: ['12', '600', '0'], aus: 'Instrumentenanflug' },
+          { name: 'Fahrzeug auf der Piste', eingaben: ['12', '5000', '1'], aus: 'Durchstarten' }
+        ],
+        nicht: [
+          [/==/, 'Syntaxfehler: `==` ist Java. In Pseudocode vergleicht ein einfaches `=`, weil die Zuweisung `<-` heißt.'],
+          [/\|\|/, 'Syntaxfehler: `||` ist Java. In Pseudocode heißt es `ODER`.'],
+          [/!(?!=)/, 'Syntaxfehler: `!` vor einer Bedingung ist Java. In Pseudocode heißt es `NICHT`. (Nur `!=` für „ungleich“ gibt es auch in Pseudocode.)']
+        ],
+        loesung: 'EINGABE wind\nEINGABE sicht\nEINGABE fahrzeuge\npiste_frei <- fahrzeuge = 0\nWENN wind > 30 ODER NICHT piste_frei DANN\n  AUSGABE "Durchstarten"\nSONST WENN sicht < 800 DANN\n  AUSGABE "Instrumentenanflug"\nSONST\n  AUSGABE "Sichtanflug"\nENDE WENN',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Landefreigabe {',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int wind = sc.nextInt();',
+          '        int sicht = sc.nextInt();',
+          '        int fahrzeuge = sc.nextInt();',
+          '        boolean pisteFrei = fahrzeuge == 0;',
+          '        if (wind > 30 || !pisteFrei) {',
+          '            System.out.println("Durchstarten");',
+          '        } else if (sicht < 800) {',
+          '            System.out.println("Instrumentenanflug");',
+          '        } else {',
+          '            System.out.println("Sichtanflug");',
+          '        }',
+          '    }',
+          '}'
+        ],
+        python: [
+          'wind = int(input())',
+          'sicht = int(input())',
+          'fahrzeuge = int(input())',
+          'piste_frei = fahrzeuge == 0',
+          'if wind > 30 or not piste_frei:',
+          '    print("Durchstarten")',
+          'elif sicht < 800:',
+          '    print("Instrumentenanflug")',
+          'else:',
+          '    print("Sichtanflug")'
+        ],
+        bild(v, ev, i, all, x) {
+          const aus = zeilenAus(ev), ent = aus.length ? aus[aus.length - 1] : '', e = x && x.fall && x.fall.eingaben ? x.fall.eingaben.map(Number) : [12, 5000, 0];
+          const wind = typeof v.wind === 'number' ? v.wind : e[0], sicht = typeof v.sicht === 'number' ? v.sicht : e[1], fz = typeof v.fahrzeuge === 'number' ? v.fahrzeuge : e[2];
+          const durch = ent === 'Durchstarten', gelandet = ent === 'Sichtanflug' || ent === 'Instrumentenanflug';
+          const z = {
+            phase: durch ? 'flug' : 'landung', skala: { max: MAX, einheit: 'm' }, wind: { dir: 180, kt: wind },
+            x: durch ? 0.72 : gelandet ? 0.74 : 0.62, alt: al(durch ? 700 : gelandet ? 90 : 450), gear: durch ? 0 : 1,
+            pitch: durch ? 12 : -5, schub: durch ? 1 : 0.4,
+            korridore: sicht < 800 ? [{ id: 'dunst', von: al(0), bis: al(500), frei: false, label: 'SICHT ' + sicht + ' M' }] : [],
+            wegpunkte: fz > 0 ? [{ id: 'fz', x: 0.7, alt: 0, name: 'FAHRZEUG AUF PISTE' }] : [],
+            label: ent ? kurz(ent) : 'WIND ' + wind + ' KT · SICHT ' + sicht + ' M', warn: '', ok: ''
+          };
+          endkontrolle(z, ev, x);
+          return z;
+        },
+        hud(v) { return [['wind', v.wind !== undefined ? v.wind + ' kt' : '–'], ['sicht', v.sicht !== undefined ? v.sicht + ' m' : '–'], ['piste_frei', v.piste_frei === undefined ? '–' : v.piste_frei ? 'WAHR' : 'FALSCH']]; },
+        tipp: 'Lies die Java-Zeile laut: „Wind über 30 **oder nicht** Piste frei“. `||` heißt `ODER`, `!` heißt `NICHT`, und `==` ist in Pseudocode ein einfaches `=`.',
+        erklaerung: '`piste_frei <- fahrzeuge = 0` speichert das Ergebnis eines Vergleichs, also WAHR oder FALSCH. `WENN wind > 30 ODER NICHT piste_frei DANN` ist die wörtliche Übersetzung von `wind > 30 || !pisteFrei`. Mit `UND` würde die Crew bei Sturm auf freier Piste landen, ohne `NICHT` würde sie ausgerechnet bei freier Piste durchstarten.'
+      }
+    ],
+    falle: 'Grenzen beim Abwärtszählen: `FÜR hoehe VON 1000 BIS 0 SCHRITT -250` schließt die 0 ein. In Python braucht es dafür `range(1000, -1, -250)`, denn `range` hört **vor** dem zweiten Wert auf. Ohne negativen Schritt läuft `range(1000, -250)` kein einziges Mal.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Welche Python-Zeile macht dasselbe wie `FÜR hoehe VON 1000 BIS 0 SCHRITT -250`? Beim Auswählen zeigt die Bühne die Höhen, die diese Zeile ansagen würde.',
+      optionen: [
+        { t: '`for hoehe in range(1000, -1, -250):`', ok: true, warum: '`range` hört vor `-1` auf, die letzte Höhe ist also 0: 1000, 750, 500, 250, 0. Genau wie `BIS 0` in Pseudocode.' },
+        { t: '`for hoehe in range(1000, 0, -250):`', warum: '`range` schließt das Ende aus: Die 0 kommt nicht mehr dran, die Ansage „Aufgesetzt“ fehlt. Pseudocode `BIS 0` schließt sie ein.' },
+        { t: '`for hoehe in range(0, 1000, 250):`', warum: 'Das zählt aufwärts von 0 bis 750: ein Steigflug, kein Anflug. Und die 1000 fehlt.' },
+        { t: '`for hoehe in range(1000, -250):`', warum: 'Ohne dritten Wert zählt `range` in Schritten von +1. Von 1000 aufwärts kommt man nie bei -250 an, die Schleife läuft kein einziges Mal.' }
+      ],
+      erklaerung: 'Merke für Python: `range(start, stop, schritt)` nimmt `start` mit und hört **vor** `stop` auf. Abwärts braucht es einen negativen Schritt und als `stop` einen Wert hinter der letzten Zahl, hier `-1`.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
