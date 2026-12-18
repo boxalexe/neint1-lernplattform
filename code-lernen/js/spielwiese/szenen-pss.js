@@ -13,7 +13,7 @@
   /* ---------- Tafel folgt dem Lauf ----------
    * basis: Tafel mit knoten (zeilen: [1-basierte Zeilennummern]) und kanten.
    * Aktiv ist der Knoten der aktuellen Zeile; die Kante vom zuletzt besuchten Knoten leuchtet mit, auch über einen
-   * Knoten ohne Zeilen dazwischen (Zusammenführung). opt.ende: Endknoten, der am Programmende leuchtet. */
+   * Knoten ohne Zeilen dazwischen (Zusammenführung). opt.ende: Endknoten, der am Programmende leuchtet; opt.start: Startknoten. */
   function fluss(basis, ev, i, all, opt) {
     const o = opt || {}, zuK = {};
     basis.knoten.forEach((k) => (k.zeilen || []).forEach((z) => { zuK[z] = k.id; }));
@@ -23,7 +23,8 @@
       const id = zuK[e.line + 1]; if (id && seq[seq.length - 1] !== id) seq.push(id);
     }
     if (ev && ev.end && o.ende && seq[seq.length - 1] !== o.ende) seq.push(o.ende);
-    const cur = seq[seq.length - 1] || null, prev = seq.length > 1 ? seq[seq.length - 2] : o.start || null;
+    // vor: { knoten: vorgänger } für Sprünge, die im Code früher kommen als im Bild (Aufruf eines Unterprogramms)
+    const cur = seq[seq.length - 1] || null, prev = (o.vor && o.vor[cur]) || (seq.length > 1 ? seq[seq.length - 2] : o.start || null);
     const ohne = new Set(basis.knoten.filter((k) => !(k.zeilen || []).length && k.id !== o.ende && k.id !== o.start).map((k) => k.id));
     const knoten = basis.knoten.map((k) => Object.assign({}, k, { hl: k.id === cur ? 1 : 0 }));
     const kanten = (basis.kanten || []).map((e) => Object.assign({}, e, { hl: 0 }));
@@ -238,6 +239,181 @@
         { t: 'Beide Schleifenarten lassen ihren Rumpf bei leerer Liste nie laufen', warum: 'Die fußgesteuerte Schleife prüft erst am Ende, ihr Rumpf läuft immer mindestens einmal.' }
       ],
       erklaerung: 'Kopfgesteuert: erst prüfen, dann laufen, vielleicht nie. Fußgesteuert: erst laufen, dann prüfen, mindestens einmal. Für eine Liste, die leer sein kann, ist die kopfgesteuerte Schleife die richtige.'
+    }
+  });
+
+  /* =====================================================================================================
+   * Küstenflug · PAP: Zielhöhe eingeben, bis sie gültig ist (fußgesteuert), dann die Steigzeit im Unterprogramm
+   * ===================================================================================================== */
+  const PAP_PSEUDO = [
+    'FUNKTION steigzeit(hoehe)',
+    '  GIB ZURÜCK hoehe / 300',
+    'ENDE FUNKTION',
+    'WIEDERHOLE',
+    '  EINGABE hoehe',
+    'BIS hoehe > 0',
+    'minuten <- steigzeit(hoehe)',
+    'AUSGABE "Steigen auf", hoehe, "m:", minuten, "min"'
+  ];
+  const PAP_JAVA = (name, bed) => [
+    'import java.util.Scanner;',
+    '',
+    'public class ' + name + ' {',
+    '    static int steigzeit(int hoehe) {  @1',
+    '        return hoehe / 300;  @2',
+    '    }  @3',
+    '',
+    '    public static void main(String[] args) {',
+    '        Scanner sc = new Scanner(System.in);',
+    '        int hoehe;',
+    '        do {  @4',
+    '            hoehe = sc.nextInt();  @5',
+    '        } while (!(' + (bed || 'hoehe > 0') + '));  @6',
+    '        int minuten = steigzeit(hoehe);  @7',
+    '        System.out.println("Steigen auf " + hoehe + " m: " + minuten + " min");  @8',
+    '    }',
+    '}'
+  ];
+  const PAP_PY = (bed) => [
+    'def steigzeit(hoehe):  @1',
+    '    return hoehe // 300  @2',
+    '',
+    '',
+    'while True:  @4',
+    '    hoehe = int(input())  @5',
+    '    if ' + (bed || 'hoehe > 0') + ':  @6',
+    '        break',
+    'minuten = steigzeit(hoehe)  @7',
+    'print("Steigen auf", hoehe, "m:", minuten, "min")  @8'
+  ];
+  // Programmablaufplan aus dem laufenden Code: Hauptprogramm links, Unterprogramm rechts
+  function papBasis(x, raute) {
+    const z = (n) => zeile(x, n, PAP_PSEUDO[n - 1].trim());
+    const bed = (raute || z(6).replace(/^BIS\s+/, '') + ' ?').replace(' UND ', ' UND\n').replace(' ODER ', ' ODER\n');
+    const knoten = [
+      { id: 'start', art: 'oval', x: 80, y: 4, w: 100, h: 24, gr: 12, text: 'Start' },
+      { id: 'ein', art: 'io', x: 30, y: 46, w: 200, h: 30, gr: 12, text: 'Eingabe: hoehe', zeilen: [5] },
+      { id: 'raute', art: 'raute', x: 30, y: 94, w: 200, h: 48, gr: 11, text: bed, zeilen: [6] },
+      { id: 'up', art: 'upro', x: 15, y: 162, w: 230, h: 30, gr: 12, text: z(7), zeilen: [7] },
+      { id: 'ausg', art: 'io', x: 15, y: 208, w: 230, h: 36, gr: 11, text: 'Ausgabe: ' + z(8).replace(/^AUSGABE\s+/, '').replace(', "m:"', ',\n"m:"'), zeilen: [8] },
+      { id: 'ende', art: 'oval', x: 80, y: 258, w: 100, h: 24, gr: 12, text: 'Ende' },
+      { id: 'sstart', art: 'oval', x: 290, y: 4, w: 190, h: 26, gr: 12, text: z(1).replace(/^FUNKTION\s+/, ''), zeilen: [1] },
+      { id: 'sbox', art: 'box', x: 290, y: 50, w: 190, h: 30, gr: 12, text: z(2), zeilen: [2] },
+      { id: 'send', art: 'oval', x: 335, y: 100, w: 100, h: 24, gr: 12, text: 'Rücksprung' }
+    ];
+    const kanten = [
+      { id: 'k1', von: 'start', nach: 'ein', art: 'pfeil' },
+      { id: 'k2', von: 'ein', nach: 'raute', art: 'pfeil' },
+      { id: 'k3', von: 'raute', nach: 'up', art: 'pfeil', text: 'ja', dx: 16 },
+      { id: 'k4', von: 'raute', nach: 'ein', art: 'pfeil', text: 'nein', punkte: [[250, 118], [250, 61]] },
+      { id: 'k5', von: 'up', nach: 'ausg', art: 'pfeil' },
+      { id: 'k6', von: 'ausg', nach: 'ende', art: 'pfeil' },
+      { id: 'k7', von: 'up', nach: 'sstart', art: 'gestrichelt', punkte: [[272, 177], [272, 17]] },
+      { id: 'k8', von: 'sstart', nach: 'sbox', art: 'pfeil' },
+      { id: 'k9', von: 'sbox', nach: 'send', art: 'pfeil' }
+    ];
+    return { id: 'tafel', x: 436, y: 90, w: 504, h: 336, titel: 'KLEMMBRETT · PAP STEIGFLUG', knoten, kanten };
+  }
+  function papBild(v, ev, i, all, x, gut, raute) {
+    const t = fluss(papBasis(x, raute), ev, i, all, { start: 'start', ende: 'ende', vor: { sstart: 'up' } });
+    t.knoten.push(varNotiz(v, ['hoehe', 'minuten'], { x: 280, y: 146, w: 210, h: 46 }));
+    t.knoten.push(ausNotiz(ev, { x: 280, y: 202, w: 210, h: 30 }, 1));
+    const ein = x && x.fall && x.fall.eingaben ? x.fall.eingaben : [];
+    if (ein.length) t.knoten.push({ id: 'eingaben', art: 'text', x: 280, y: 244, w: 210, h: 40, gr: 11, farbe: 'leise', text: 'Eingaben der Reihe nach:\n' + ein.join(', ') });
+    const fertig = v && typeof v.minuten === 'number' && typeof v.hoehe === 'number' && v.hoehe > 0;
+    const MAX = 2000, al = (h) => Math.max(0, Math.min(1, h / MAX));
+    const z = {
+      phase: fertig ? 'flug' : 'start', x: fertig ? 0.2 : 0.08, alt: fertig ? al(v.hoehe) : 0, gear: fertig ? 0 : 1, schub: fertig ? 0.9 : 0.3,
+      pitch: fertig ? 10 : 0, skala: { max: MAX, einheit: 'm' }, soll: v && typeof v.hoehe === 'number' && v.hoehe > 0 ? al(v.hoehe) : null,
+      sollText: v && typeof v.hoehe === 'number' && v.hoehe > 0 ? 'Ziel ' + v.hoehe + ' m' : '', warn: '', ok: '', tafel: t
+    };
+    if (x && x.versuch) ende(z, ev, x, gut);
+    return z;
+  }
+  SW.szene({
+    welt: 'plane', thema: 'pss-pap',
+    titel: 'Programmablaufplan für den Steigflug',
+    kurz: 'Auf dem Klemmbrett steht der **Programmablaufplan (PAP)**: Symbole mit Pfeilen. Der Bordcomputer fragt die Zielhöhe ab, **bis** sie gültig ist (fußgesteuert, also mindestens einmal), und ruft dann das **Unterprogramm** `steigzeit` auf: ein Rechteck mit doppelten Seitenlinien, das seinen eigenen kleinen Plan hat.',
+    pseudo: PAP_PSEUDO.join('\n'),
+    faelle: [
+      { name: 'Zwei Fehleingaben', eingaben: ['-300', '0', '1500'] },
+      { name: 'Gleich gültig', eingaben: ['2100'] }
+    ],
+    languages: { java: PAP_JAVA('Steigflug'), python: PAP_PY() },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) {
+        const t = papBasis(null, 'hoehe <= 0 ?');
+        t.kanten.find((e) => e.id === 'k3').text = 'nein'; t.kanten.find((e) => e.id === 'k4').text = 'ja';
+        t.knoten.push({ id: 'claim', art: 'notiz', x: 280, y: 146, w: 210, h: 66, gr: 12, text: 'Pseudocode laut Antwort:\n' + (x.wahl === 3 ? 'SOLANGE hoehe > 0\n  EINGABE hoehe\nENDE SOLANGE' : 'WIEDERHOLE\n  EINGABE hoehe\n' + ['BIS hoehe > 0', 'BIS hoehe <= 0', 'BIS hoehe >= 0'][x.wahl]) });
+        t.knoten[t.knoten.length - 1].h = 82;
+        return { phase: 'start', x: 0.08, alt: 0, gear: 1, schub: 0.3, warn: '', ok: '', tafel: t };
+      }
+      return papBild(v, ev, i, all, x);
+    },
+    hud(v) { return [['Zielhöhe', v && v.hoehe !== undefined ? v.hoehe + ' m' : '–'], ['Steigzeit', v && v.minuten !== undefined ? v.minuten + ' min' : '–']]; },
+    metapher: 'Der PAP ist die **Rollbahnkarte** des Programms: Ovale sind Start und Ende, Rechtecke sind Arbeitsschritte, Parallelogramme sind Ein- und Ausgaben, die Raute ist eine Weggabelung. Ein Pfeil, der nach oben zurückführt, ist eine Schleife. Das Rechteck mit doppelten Seitenlinien ist ein Abstecher in einen eigenen Plan, das Unterprogramm.',
+    beruf: 'Prüfungsfalle: Im PAP steht an der Raute oft die Bedingung, unter der es **zurück** geht (Durchführungsbedingung), im Pseudocode bei `WIEDERHOLE … BIS` die Bedingung, unter der es **weiter** geht (Abbruchbedingung). Beide beschreiben dieselbe Schleife, nur umgedreht.',
+    notizen: {
+      1: { bild: 'Das Unterprogramm hat seinen eigenen kleinen Plan.', beruf: 'Im PAP steht der Aufruf als Rechteck mit doppelten Seitenlinien, im Struktogramm genauso.' },
+      2: { bild: '300 m pro Minute: Die Steigzeit wird zurückgegeben.' },
+      4: { bild: 'Fußgesteuert: Erst kommt die Eingabe, geprüft wird danach.' },
+      5: { bild: 'Parallelogramm: Eingabe.' },
+      6: { bild: 'Raute: Ist die Höhe gültig? Nein führt zurück zur Eingabe.', beruf: '`BIS` nennt die Abbruchbedingung: Die Schleife endet, sobald sie WAHR ist.' },
+      7: { bild: 'Doppelte Seitenlinien: Aufruf des Unterprogramms.' },
+      8: { bild: 'Parallelogramm: Ausgabe.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Erst fragen, dann prüfen',
+        text: 'Setze den Plan vom Klemmbrett um: Die Eingabe wiederholt sich, bis die Höhe positiv ist. Danach rechnet das Unterprogramm die Steigzeit für genau diese Höhe.',
+        geruest: PAP_PSEUDO.slice(0, 5).concat(['BIS ...', 'minuten <- ...', PAP_PSEUDO[7]]).join('\n'),
+        vorschlaege: [
+          ['hoehe > 0', 'hoehe >= 0', 'hoehe < 0'],
+          ['steigzeit(hoehe)', 'steigzeit(minuten)', 'steigzeit()']
+        ],
+        faelle: [
+          { name: '-300, 0, 1500', eingaben: ['-300', '0', '1500'], aus: 'Steigen auf 1500 m: 5 min' },
+          { name: '2100', eingaben: ['2100'], aus: 'Steigen auf 2100 m: 7 min' }
+        ],
+        loesung: PAP_PSEUDO.join('\n'),
+        java: ohneMarken(PAP_JAVA('Eingabe')), python: ohneMarken(PAP_PY()),
+        bild(v, ev, i, all, x) { return papBild(v, ev, i, all, x, 'HÖHE GÜLTIG, STEIGZEIT BERECHNET'); },
+        hud(v) { return [['hoehe', fmt(v && v.hoehe)], ['minuten', fmt(v && v.minuten)]]; },
+        tipp: 'Nach `BIS` steht, wann die Eingabe gut genug ist. Eine Höhe von 0 m ist kein Steigflug. Das Unterprogramm braucht die eingegebene Höhe als Parameter.',
+        erklaerung: '`BIS hoehe > 0` beendet die Schleife erst bei einer positiven Höhe. `hoehe >= 0` lässt 0 m durch, `hoehe < 0` nimmt gerade die ungültigen Werte. `steigzeit(hoehe)` gibt dem Unterprogramm die Zielhöhe mit. `steigzeit(minuten)` übergibt eine Variable, die es noch nicht gibt, und `steigzeit()` lässt den Parameter ganz weg.'
+      },
+      {
+        titel: 'Nur der freie Korridor',
+        text: 'Der Luftraum ist bis 1800 m frei. Die Eingabe soll sich wiederholen, bis die Höhe größer als 0 **und** höchstens 1800 m ist. Ergänze außerdem die Rechnung im Unterprogramm: 300 m Steigen pro Minute.',
+        geruest: ['FUNKTION steigzeit(hoehe)', '  GIB ZURÜCK ...'].concat(PAP_PSEUDO.slice(2, 5), ['BIS ...'], PAP_PSEUDO.slice(6)).join('\n'),
+        vorschlaege: [
+          ['hoehe / 300', 'hoehe * 300', 'minuten / 300'],
+          ['hoehe > 0 UND hoehe <= 1800', 'hoehe > 0 ODER hoehe <= 1800', 'hoehe > 1800']
+        ],
+        faelle: [
+          { name: '2400, dann 1500', eingaben: ['2400', '1500'], aus: 'Steigen auf 1500 m: 5 min' },
+          { name: '-300, dann 600', eingaben: ['-300', '600'], aus: 'Steigen auf 600 m: 2 min' },
+          { name: 'genau 1800', eingaben: ['1800'], aus: 'Steigen auf 1800 m: 6 min' }
+        ],
+        loesung: PAP_PSEUDO.slice(0, 5).concat(['BIS hoehe > 0 UND hoehe <= 1800'], PAP_PSEUDO.slice(6)).join('\n'),
+        java: ohneMarken(PAP_JAVA('Korridor', 'hoehe > 0 && hoehe <= 1800')), python: ohneMarken(PAP_PY('hoehe > 0 and hoehe <= 1800')),
+        bild(v, ev, i, all, x) { return papBild(v, ev, i, all, x, 'NUR GÜLTIGE HÖHEN IM KORRIDOR'); },
+        hud(v) { return [['hoehe', fmt(v && v.hoehe)], ['minuten', fmt(v && v.minuten)]]; },
+        tipp: 'Beide Bedingungen müssen gleichzeitig stimmen. Im Unterprogramm gibt es nur den Parameter hoehe.',
+        erklaerung: '`hoehe > 0 UND hoehe <= 1800` verlangt beides zugleich. Mit `ODER` reicht eine Hälfte, und jede Zahl kommt durch, auch 2400. `hoehe > 1800` nimmt nur die verbotenen Höhen. Im Unterprogramm teilt `hoehe / 300` die Höhe durch die Steigrate, `hoehe * 300` multipliziert falsch herum, und `minuten` kennt das Unterprogramm nicht.'
+      }
+    ],
+    falle: 'Ein Pfeil, der im PAP nach oben zurückführt, ist eine Schleife. Ob kopf- oder fußgesteuert, zeigt die Lage der Raute: vor dem Rumpf (kopfgesteuert) oder danach (fußgesteuert). Und welche Bedingung an der Raute steht, sagt die Beschriftung der Pfeile: Führt **ja** zurück, steht dort die Durchführungsbedingung.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Ein anderer PAP fragt an der Raute „hoehe <= 0 ?“: **ja** führt zurück zur Eingabe, **nein** weiter. Welcher Pseudocode beschreibt genau diese Schleife? Beim Auswählen zeigt das Klemmbrett den Pseudocode der Antwort neben dem Plan.',
+      optionen: [
+        { t: '`WIEDERHOLE … BIS hoehe > 0`', ok: true, warum: 'An der Raute steht, wann es zurückgeht. `BIS` braucht das Gegenteil: wann es weitergeht. Das Gegenteil von `hoehe <= 0` ist `hoehe > 0`.' },
+        { t: '`WIEDERHOLE … BIS hoehe <= 0`', warum: 'Das übernimmt die Bedingung der Raute wörtlich. Dann endet die Schleife gerade bei ungültigen Höhen.' },
+        { t: '`WIEDERHOLE … BIS hoehe >= 0`', warum: 'Das lässt 0 m durch, im PAP führt 0 aber zurück zur Eingabe.' },
+        { t: '`SOLANGE hoehe > 0 … ENDE SOLANGE`', warum: 'Das ist kopfgesteuert: Geprüft würde vor der ersten Eingabe, die es noch gar nicht gibt. Im PAP kommt die Eingabe zuerst.' }
+      ],
+      erklaerung: 'Durchführungsbedingung (Raute: „ja, nochmal“) und Abbruchbedingung (`BIS`: „fertig, wenn …“) sind Gegenteile. Aus `<=` wird `>`, aus `<` wird `>=`.'
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);
