@@ -652,4 +652,196 @@
       erklaerung: 'Logikfehler meldet niemand. Sie fallen nur auf, wenn man das Ergebnis prüft, am sichersten mit einem Schreibtischtest.'
     }
   });
+
+  /* ---------- Was ist ein Algorithmus? Die Startcheckliste ---------- */
+  const START_X = [0.05, 0.07, 0.15, 0.27, 0.34, 0.44], START_TEXT = ['', 'KLAPPEN', 'VOLLSCHUB', 'ABHEBEN', 'FAHRWERK EIN', 'STEIGEN'];
+  function startBild(v, ev, i, all, x) {
+    const n = Math.min(5, zeilenAus(ev).length), reise = typeof v.reisehoehe === 'number' ? v.reisehoehe : null;
+    const altM = [0, 0, 0, 120, 450, reise || 1200][n];
+    const z = {
+      phase: n >= 3 ? 'flug' : 'start', x: START_X[n], alt: al(altM), gear: n >= 4 ? 0 : 1, schub: n >= 2 ? 1 : 0.3, pitch: n === 3 || n === 4 ? 10 : n === 5 ? 4 : 0,
+      skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 10 }, label: START_TEXT[n], warn: '', ok: '',
+      soll: reise !== null ? al(reise) : null, sollText: reise !== null ? 'REISEHÖHE ' + reise + ' M' : '',
+      // Wegpunkte der Checkliste, je einer kurz vor der Stelle, an der der Schritt ausgeführt wird
+      wegpunkte: [1, 2, 3, 4, 5].map((k) => ({ id: 'w' + k, x: START_X[k] + 0.03, alt: al([0, 0, 0, 120, 450, reise || 1200][k]) + 0.02, ok: n >= k, name: String(k) }))
+    };
+    if (ev && ev.error) { z.warn = 'FEHLER IN ZEILE ' + (ev.line + 1); return z; }
+    if (ev && ev.end && n >= 5) { z.ok = 'GESTARTET: FÜNF SCHRITTE IN FESTER REIHENFOLGE'; z.label = ''; } // Banner statt Schild, sonst decken sie sich in großer Höhe
+    return z;
+  }
+  // Aufgabe 1: Flugzeit aus Strecke und Tempo
+  function flugzeitBild(v, ev, i, all, x) {
+    const fertig = typeof v.minuten === 'number';
+    const z = {
+      phase: 'flug', x: fertig ? 0.5 : 0.36, alt: al(1100), gear: 0, schub: 0.7, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 },
+      wegpunkte: [{ id: 'ziel', x: 0.62, alt: al(1100), ok: fertig, name: typeof v.strecke === 'number' ? 'ZIEL ' + v.strecke + ' KM' : 'ZIEL' }],
+      label: fertig ? 'FLUGZEIT ' + v.minuten + ' MIN' : typeof v.tempo === 'number' ? 'TEMPO ' + v.tempo + ' KM/H' : typeof v.strecke === 'number' ? 'STRECKE ' + v.strecke + ' KM' : '', warn: '', ok: ''
+    };
+    endkontrolle(z, ev, x, 'EINGABE → VERARBEITUNG → AUSGABE');
+    return z;
+  }
+  // Aufgabe 2: Landung in der richtigen Reihenfolge
+  function landeBild(v, ev, i, all, x) {
+    const aus = zeilenAus(ev);
+    const z = { phase: 'flug', x: 0.55, alt: al(900), gear: 0, schub: 0.5, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 200, kt: 8 }, label: '', warn: '', ok: '' };
+    let fahrwerk = false, unten = false;
+    for (const l of aus) {
+      if (l === 'Sinkflug einleiten') { Object.assign(z, { phase: 'landung', x: 0.64, alt: al(400), pitch: -6, schub: 0.3 }); }
+      else if (l === 'Fahrwerk ausfahren') { fahrwerk = true; z.gear = 1; if (unten && !z.warn) z.warn = 'FAHRWERK KOMMT ZU SPÄT'; }
+      else if (l === 'Aufsetzen') { unten = true; Object.assign(z, { phase: 'landung', x: 0.76, alt: 0, pitch: 0, schub: 0.2 }); if (!fahrwerk && !z.warn) { z.warn = 'BAUCHLANDUNG: FAHRWERK FEHLT'; z.absturz = 0.3; } }
+      else if (l === 'Bremsen') { Object.assign(z, { x: unten ? 0.88 : z.x, schub: 0 }); if (!unten && !z.warn) z.warn = 'BREMSEN IN DER LUFT'; }
+      else if (l === 'Vollschub') { z.schub = 1; if (!z.warn) z.warn = 'VOLLSCHUB IM LANDEANFLUG'; }
+      z.label = l.toUpperCase();
+    }
+    if (!z.warn) endkontrolle(z, ev, x, 'GELANDET: RICHTIGE REIHENFOLGE');
+    return z;
+  }
+  // Vorschau der Challenge: Was die gewählte Eigenschaft für die Warteschleife bedeuten würde
+  function schleifenVorschau(k) {
+    const z = { phase: 'flug', x: 0.5, alt: al(1000), gear: 0, schub: 0.6, pitch: 0, kreisen: 1, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, label: 'RUNDE ∞', warn: '', ok: '' };
+    if (k === 0) z.warn = 'KEIN ENDE: hoehe < 0 WIRD NIE WAHR';
+    else z.ok = ['', 'EINDEUTIG: EINE RUNDE, DANN PRÜFEN', 'AUSFÜHRBAR: KREISEN KANN JEDES FLUGZEUG', 'ALLGEMEIN: GILT FÜR JEDEN ANFLUG'][k];
+    return z;
+  }
+  SW.szene({
+    welt: 'plane', thema: 'pseudo-algo',
+    titel: 'Die Startcheckliste',
+    kurz: 'Vor jedem Start arbeitet die Crew eine Checkliste ab: fünf eindeutige Schritte in fester Reihenfolge, danach ist das Flugzeug in der Luft. Die Reiseflughöhe kommt vom Tower. Genau das ist ein **Algorithmus**: Eingabe, klare Schritte, ein Ende.',
+    pseudo: [
+      'ALGORITHMUS Startablauf',
+      '// Eingabe: Reiseflughöhe vom Tower',
+      'EINGABE reisehoehe',
+      'AUSGABE "1. Klappen auf Startstellung"',
+      'AUSGABE "2. Vollschub"',
+      'AUSGABE "3. Abheben bei 260 km/h"',
+      'AUSGABE "4. Fahrwerk einfahren"',
+      'AUSGABE "5. Steigen auf", reisehoehe, "m"',
+      'ENDE'
+    ].join('\n'),
+    faelle: [{ name: 'Reiseflughöhe 1200 m', eingaben: ['1200'] }, { name: 'Reiseflughöhe 1800 m', eingaben: ['1800'] }],
+    languages: {
+      java: [
+        'import java.util.Scanner;',
+        '',
+        'public class Startablauf {  @1',
+        '    public static void main(String[] args) {',
+        '        // Eingabe: Reiseflughöhe vom Tower  @2',
+        '        Scanner sc = new Scanner(System.in);',
+        '        int reisehoehe = sc.nextInt();  @3',
+        '        System.out.println("1. Klappen auf Startstellung");  @4',
+        '        System.out.println("2. Vollschub");  @5',
+        '        System.out.println("3. Abheben bei 260 km/h");  @6',
+        '        System.out.println("4. Fahrwerk einfahren");  @7',
+        '        System.out.println("5. Steigen auf " + reisehoehe + " m");  @8',
+        '    }',
+        '}  @9'
+      ],
+      python: [
+        '# Eingabe: Reiseflughöhe vom Tower  @2',
+        'reisehoehe = int(input())  @3',
+        'print("1. Klappen auf Startstellung")  @4',
+        'print("2. Vollschub")  @5',
+        'print("3. Abheben bei 260 km/h")  @6',
+        'print("4. Fahrwerk einfahren")  @7',
+        'print("5. Steigen auf", reisehoehe, "m")  @8'
+      ]
+    },
+    bild(v, ev, i, all, x) { return x && x.wahl !== undefined ? schleifenVorschau(x.wahl) : startBild(v, ev, i, all, x); },
+    hud(v, ev) { const n = zeilenAus(ev).length; return [['reisehoehe', v.reisehoehe !== undefined ? v.reisehoehe + ' m' : '–'], ['Schritt', n ? n + ' von 5' : '–']]; },
+    metapher: 'Die **Checkliste** im Cockpit ist ein Algorithmus: Jede Crew arbeitet sie gleich ab, Punkt für Punkt, und am Ende ist das Flugzeug in der Luft. Niemand improvisiert, niemand überspringt etwas.',
+    beruf: 'Ein Algorithmus ist die Logik hinter jedem Programm. In der Prüfung werden seine Eigenschaften abgefragt (eindeutig, endlich, ausführbar, allgemein), und Abläufe werden als Pseudocode, PAP oder Struktogramm verlangt.',
+    notizen: {
+      1: { bild: 'Die Checkliste bekommt einen Namen.', beruf: '`ALGORITHMUS Name` … `ENDE` ist der Rahmen. In Java steckt der Ablauf in `main` einer Klasse, Python braucht keine Hülle.' },
+      2: { bild: 'Eine Notiz für die Crew, der Bordcomputer überliest sie.', beruf: 'Ein **Kommentar** (`//`, in Python `#`) erklärt den Code und ändert nichts am Ablauf.' },
+      3: { bild: 'Der Tower meldet die Reiseflughöhe. Die magentafarbene Linie zeigt sie an.', beruf: '**EVA**: **E**ingabe, **V**erarbeitung, **A**usgabe. Die Eingabe macht denselben Ablauf für jeden Flug brauchbar.' },
+      4: { bild: 'Schritt 1: Klappen in Startstellung.', beruf: 'Anweisungen laufen von oben nach unten, jede genau einmal: **Sequenz**.' },
+      5: { bild: 'Schritt 2: Vollschub, das Flugzeug rollt an.', beruf: 'Jeder Schritt ist **eindeutig**: Es steht immer fest, was als Nächstes kommt. Gleiche Eingabe, gleiches Ergebnis heißt **Determinismus**.' },
+      6: { bild: 'Schritt 3: Abheben.', beruf: 'Jeder Schritt muss sich wirklich ausführen lassen (**Effektivität**). „Abheben, wenn es sich richtig anfühlt“ wäre keiner.' },
+      7: { bild: 'Schritt 4: Fahrwerk einfahren.' },
+      8: { bild: 'Schritt 5: Steigen auf die Höhe aus der Eingabe.', beruf: 'Dieselbe Liste bringt das Flugzeug auf 1200 oder 1800 m. Ein Algorithmus löst eine ganze **Klasse** von Aufgaben: **Generalität**.' },
+      9: { bild: 'Fertig. Fünf Schritte, dann ist Schluss.', beruf: 'Nach endlich vielen Schritten ist der Ablauf zu Ende: **Terminierung**.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Eingabe, Verarbeitung, Ausgabe',
+        text: 'Der Bordcomputer berechnet die Flugzeit in Minuten aus Strecke (km) und Tempo (km/h). Beides gibt die Crew ein, dann rechnet er, dann zeigt er das Ergebnis. Ergänze die zweite Eingabe und die Rechnung. Geprüft wird mit 600 km bei 400 km/h und 300 km bei 600 km/h.',
+        geruest: 'EINGABE strecke\n...\nminuten <- ...\nAUSGABE "Flugzeit:", minuten, "min"',
+        vorschlaege: [
+          ['EINGABE tempo', 'tempo <- 0', 'AUSGABE tempo'],
+          ['strecke * 60 DIV tempo', 'strecke DIV tempo', 'tempo * 60 DIV strecke']
+        ],
+        faelle: [
+          { name: '600 km bei 400 km/h', eingaben: ['600', '400'], aus: 'Flugzeit: 90 min' },
+          { name: '300 km bei 600 km/h', eingaben: ['300', '600'], aus: 'Flugzeit: 30 min' }
+        ],
+        loesung: 'EINGABE strecke\nEINGABE tempo\nminuten <- strecke * 60 DIV tempo\nAUSGABE "Flugzeit:", minuten, "min"',
+        java: [
+          'import java.util.Scanner;',
+          '',
+          'public class Flugzeit {',
+          '    public static void main(String[] args) {',
+          '        Scanner sc = new Scanner(System.in);',
+          '        int strecke = sc.nextInt();                 // Eingabe',
+          '        int tempo = sc.nextInt();',
+          '        int minuten = strecke * 60 / tempo;         // Verarbeitung',
+          '        System.out.println("Flugzeit: " + minuten + " min");  // Ausgabe',
+          '    }',
+          '}'
+        ],
+        python: [
+          'strecke = int(input())             # Eingabe',
+          'tempo = int(input())',
+          'minuten = strecke * 60 // tempo    # Verarbeitung',
+          'print("Flugzeit:", minuten, "min") # Ausgabe'
+        ],
+        bild: flugzeitBild,
+        hud(v) { return [['strecke', v.strecke !== undefined ? v.strecke + ' km' : '–'], ['tempo', v.tempo !== undefined ? v.tempo + ' km/h' : '–'], ['minuten', v.minuten !== undefined ? String(v.minuten) : '–']]; },
+        tipp: 'Das Tempo muss die Crew genauso eingeben wie die Strecke, eine feste Zahl passt nur auf einen Flug. Und Zeit ist Strecke durch Tempo, in Minuten mal 60.',
+        erklaerung: '`EINGABE tempo` holt den zweiten Wert, `strecke * 60 DIV tempo` rechnet Stunden in Minuten um: 600 km bei 400 km/h sind 1,5 Stunden, also 90 Minuten. Erst mal 60, dann teilen, sonst geht der Rest verloren: `600 DIV 400` ist 1. Mit `tempo <- 0` teilt der Computer durch null und bricht ab.'
+      },
+      {
+        titel: 'Die Reihenfolge ist Pflicht',
+        text: 'Auch die Landung ist ein Algorithmus mit fester Reihenfolge: erst sinken, dann das Fahrwerk, dann aufsetzen, dann bremsen. Setz die beiden fehlenden Schritte ein. Die Bühne zeigt, was passiert, wenn die Reihenfolge nicht stimmt.',
+        geruest: 'AUSGABE "Sinkflug einleiten"\n...\n...\nAUSGABE "Bremsen"',
+        vorschlaege: [
+          ['AUSGABE "Fahrwerk ausfahren"', 'AUSGABE "Aufsetzen"', 'AUSGABE "Vollschub"'],
+          ['AUSGABE "Aufsetzen"', 'AUSGABE "Fahrwerk ausfahren"', 'AUSGABE "Vollschub"']
+        ],
+        faelle: [{ name: null, aus: 'Sinkflug einleiten\nFahrwerk ausfahren\nAufsetzen\nBremsen' }],
+        loesung: 'AUSGABE "Sinkflug einleiten"\nAUSGABE "Fahrwerk ausfahren"\nAUSGABE "Aufsetzen"\nAUSGABE "Bremsen"',
+        java: [
+          'public class Landung {',
+          '    public static void main(String[] args) {',
+          '        System.out.println("Sinkflug einleiten");',
+          '        System.out.println("Fahrwerk ausfahren");',
+          '        System.out.println("Aufsetzen");',
+          '        System.out.println("Bremsen");',
+          '    }',
+          '}'
+        ],
+        python: [
+          'print("Sinkflug einleiten")',
+          'print("Fahrwerk ausfahren")',
+          'print("Aufsetzen")',
+          'print("Bremsen")'
+        ],
+        bild: landeBild,
+        hud(v, ev) { const l = zeilenAus(ev); return [['Schritte', String(l.length)], ['Zuletzt', l.length ? l[l.length - 1] : '–']]; },
+        tipp: 'Frag dich bei jedem Schritt: Was muss schon erledigt sein, damit er klappt? Aufsetzen braucht ein Fahrwerk.',
+        erklaerung: 'In einer **Sequenz** laufen Anweisungen von oben nach unten, jede genau einmal. Vertauscht man Fahrwerk und Aufsetzen, landet das Flugzeug auf dem Bauch. Darum gehört zu einem Algorithmus eine **feste Reihenfolge**.'
+      }
+    ],
+    falle: 'Ein Ablauf, der nie fertig wird, ist kein Algorithmus, auch wenn jeder einzelne Schritt klar ist. Und ein Schritt wie „steigen, bis es passt“ ist nicht eindeutig: Zwei Crews würden Verschiedenes tun.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Der Tower schickt dem Bordcomputer diesen Ablauf:\n\n`WIEDERHOLE`\n`  eine Runde über der Küste fliegen`\n`BIS hoehe < 0`\n\nBeim Kreisen hält das Flugzeug seine Höhe. Welche Eigenschaft eines Algorithmus fehlt? Beim Auswählen zeigt die Bühne, was die Eigenschaft für die Warteschleife bedeutet.',
+      optionen: [
+        { t: 'Endlichkeit: Die Bedingung wird nie wahr, der Ablauf endet nie', ok: true, warum: 'Die Höhe bleibt beim Kreisen gleich und wird nie negativ. `BIS hoehe < 0` tritt nie ein: Der Ablauf terminiert nicht.' },
+        { t: 'Eindeutigkeit: Es ist unklar, was als Nächstes kommt', warum: 'Jeder Schritt ist klar: eine Runde, dann prüfen. Das Problem ist, dass die Prüfung nie WAHR wird.' },
+        { t: 'Ausführbarkeit: Ein Flugzeug kann keine Runden fliegen', warum: 'Eine Runde fliegen kann jedes Flugzeug. Ausführbar ist jeder Schritt, nur hört es nie auf.' },
+        { t: 'Allgemeinheit: Der Ablauf gilt nur für ein Flugzeug', warum: 'Der Ablauf passt auf jedes Flugzeug. Ihm fehlt etwas anderes: ein erreichbares Ende.' }
+      ],
+      erklaerung: 'Ein Algorithmus muss nach endlich vielen Schritten fertig sein (**Terminierung**). Eine Bedingung, die nie eintritt, macht daraus eine Endlosschleife.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
