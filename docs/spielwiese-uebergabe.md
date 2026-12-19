@@ -1,38 +1,30 @@
 # Spielwiese: Übergabe an die nächste Arbeitssitzung
 
-Stand 18.12.2026, Zweig `spielwiese`. Dieses Dokument sagt, wo die Arbeit steht, was noch fehlt und wie eine Szene gebaut und
-geprüft wird. Das Konzept, das Datenmodell und die Layout-Regeln stehen in [spielwiese.md](spielwiese.md); das hier ergänzt es
-und wiederholt es nicht. Erst `spielwiese.md` lesen, dann dieses Dokument.
+Stand 19.12.2026, Zweig `spielwiese`. Dieses Dokument sagt, wo die Arbeit steht und wie eine Szene gebaut und geprüft wird.
+Das Konzept, das Datenmodell und die Layout-Regeln stehen in [spielwiese.md](spielwiese.md); das hier ergänzt es und wiederholt es
+nicht. Erst `spielwiese.md` lesen, dann dieses Dokument.
 
 ## Stand
 
-22 von 48 Szenen sind fertig, geprüft und lokal committet. Gepusht wird erst, wenn alle 48 spielbar sind (Entscheidung in
-`spielwiese.md`). Bis dahin bleibt die alte Spielwiese online.
+Alle 48 Szenen sind fertig, geprüft und lokal committet. Gepusht wird nur auf ausdrückliche Ansage; bis dahin bleibt die alte
+Spielwiese online. Vor dem Push stehen noch die Schritte aus „Vor dem Livegang“ in `spielwiese.md` an (`?v=`, `SW_V`, Seiten
+neu bauen, Roadmap).
 
-| Welt | fertig | Datei |
-|---|---|---|
-| Fabrik (`factory`) | pseudo-algo, -hello, -vars, -ops, -cond, -loops, -funcs, -coll, -texte, -schreibtisch, -algos, -sprachen; oop-sequenz | `szenen-fabrik-pseudo.js`, `szenen-fabrik.js` |
-| Küstenflug (`plane`) | pseudo-algo, -vars, -cond, -loops, -texte, -schreibtisch, -algos | `szenen-flug.js` |
-| Villa (`villa`) | oop-warum, oop-beziehungen | `szenen-villa.js` |
+| Welt | Datei |
+|---|---|
+| Fabrik (`factory`) | `szenen-fabrik-pseudo.js` (Pseudocode), `szenen-fabrik.js` (OOP), `szenen-pss.js` (Software planen) |
+| Küstenflug (`plane`) | `szenen-flug.js`, `szenen-pss.js` |
+| Villa (`villa`) | `szenen-villa.js`, `szenen-pss.js` |
 
-Jede fertige Szene hat Beispiel (meist zwei Fälle), zwei Aufgaben mit Gerüst und Vorschlägen je Lücke und eine Mini-Challenge.
+Jede Szene hat ein Beispiel (meist drei Fälle), zwei Aufgaben mit Gerüst und Vorschlägen je Lücke und eine Mini-Challenge.
 Welche Szene es zu welcher Lektion gibt, legt `code-lernen/js/content/spielwiese.js` fest (`A.spielwiese.themen`).
 
-## Offen: 26 Szenen
+Die PSS-Szenen (Software planen) zeigen das Diagramm als Tafel in der Welt (Entscheidung: „Diagramm in der Welt“): Whiteboard am
+Leitstand, Klemmbrett im Cockpit, Bauplan am Bauzaun. Die Tafel folgt dem echten Lauf des Pseudocodes, es gibt keine
+vorgegebenen `schritte`. Aufbau und Helfer stehen in `spielwiese.md` („PSS-Szenen“).
 
-| Welt | offen |
-|---|---|
-| Küstenflug (5) | pseudo-sprachen; pss-rechner, pss-planen, pss-aktivitaet, pss-pap |
-| Fabrik (11) | pss-rechner, pss-planen, pss-sdlc, pss-anforderungen, pss-usecase, pss-aktivitaet, pss-pap; oop-warum, oop-kapselung, oop-poly, oop-entwurf |
-| Villa (10) | pseudo-funcs, pseudo-sprachen; pss-planen, pss-sdlc, pss-anforderungen; oop-kapselung, oop-vererbung, oop-poly, oop-sequenz, oop-entwurf |
-
-Vorgeschlagene Reihenfolge: Küstenflug pseudo-sprachen, dann die Villa-Pseudocode- und OOP-Szenen (die Welt kann Objekte schon
-zeichnen), dann Fabrik-OOP, zuletzt alle PSS-Szenen.
-
-**Vor den PSS-Szenen mit dem Nutzer klären:** Für Aktivitätsdiagramm, PAP/Struktogramm, Use Case, Lebenszyklus und Anforderungen
-gibt es noch keine Bildsprache in den Welten. Naheliegend ist `schritte` statt `pseudo` (vorgegebener Ablauf, siehe Datenmodell) und
-ein Diagramm als Zettel oder Tafel in der Welt, Challenges als `wahl` oder `reihe`. Das ist eine Gestaltungsentscheidung, nicht
-einfach losbauen. Grundsätzlich gilt beim Nutzer: bei offenen Fragen vorher fragen.
+Bekannte Grenze: Bei 390 px Breite wird die Bühne mitskaliert, die Schrift auf Tafeln ist dann sehr klein (lesbar beim Vergrößern).
+Meldung, Variablen, Ausgabe und alle Texte außerhalb der Bühne bleiben in voller Größe.
 
 ## Was der Nutzer festgelegt hat (zusätzlich zu spielwiese.md)
 
@@ -102,6 +94,7 @@ Python 3.10).
 7. Neue Welt-Fähigkeiten und Stolperfallen in `spielwiese.md` notieren, dann lokal committen.
 
 Ändert eine Szene die Welt (`welt-*.js`), betrifft das alle Szenen dieser Welt: deren Bögen erneut ansehen.
+Falsche Versuche (Syntax-, Laufzeit-, logischer Fehler) gehören mit auf den Bogen: Das Banner muss die richtige Fehlerart nennen.
 
 ## Vor dem Livegang
 

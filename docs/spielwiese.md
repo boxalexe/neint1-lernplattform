@@ -191,6 +191,34 @@ Python kein Mal, abwärts nur mit `ABWÄRTS` oder `SCHRITT -1`. Ereignisse trage
 - `css/spielwiese.css`
 - Stage, Welten, Szenen und CSS lädt `app.js` erst, wenn die Spielwiese geöffnet wird.
 
+## PSS-Szenen (Software planen)
+
+- Das Diagramm hängt als Tafel in der Welt: `zustand.tafel` mit `{ x, y, w, h, titel, knoten, kanten }`, gezeichnet von `SW.tafel`
+  im Stil der Welt (`tafel` Fabrik, `klemmbrett` Küstenflug, `bauplan` Villa). Knoten- und Kantenarten stehen im Kopf von
+  `SW.tafel` in `stage.js` (u. a. `box`, `aktion`, `raute`, `start`, `ende`, `pende`, `upro`, `oval`, `io`, `akteur`, `balken`,
+  `system`, `notiz`, `text`, `klasse`, `nswenn`, `nsschleife`; Kanten `pfeil`, `assoz`, `gestrichelt`, `linie`, `erbt`, `kompo`,
+  `aggr` mit `text`, `punkte`, `dx`/`dy`). Koordinaten gelten relativ zur Tafel, der Inhalt beginnt unter der Titelleiste (Höhe 26).
+  `system` mit `hl: 0.35` tönt einen Bereich leicht, `hl: 1` markiert den aktiven Knoten. Das Zeichen „…“ nicht verwenden.
+- Maße, die sich bewährt haben: Fabrik-Whiteboard `x 16, y 30–34, w 928`, unten höchstens bei 292 (Teile-Etiketten auf dem Band
+  bleiben sichtbar) oder `h 302` mit `bannerY: 346`. Klemmbrett `x 436, y 90, w 504, h 336`, das Flugzeug steht bei 380 px: kurze
+  Schilder, sonst laufen sie in das Brett. Landebahn RWY 27 bei `x 0.677–0.977`, das Flugzeug für die Tafel bei `x ≤ 0.77` halten.
+  Bauplan `x 24, y 54, w 600, h 330`, Villa daneben bei `x 790`, Schildzeilen höchstens etwa 30 Zeichen.
+- Gemeinsame Helfer in `szenen-pss.js` über `SW.pss`: `fluss` (Tafel folgt dem Lauf: Knoten nennen ihre Zeilen, aktiver Knoten
+  und Kante leuchten, `ende`-Knoten je Pfad), `varNotiz`, `ausNotiz` (letzte Ausgabezeilen), `ende(z, ev, x, gut, fehlerArt)`
+  (Ergebnisbanner; mit `fehlerArt` unterscheidet es Syntax-, Laufzeit- und logischen Fehler), `fmt`, `euro`, `ohneMarken`,
+  `markiert`, `zeile(x, n, sonst)` (Zeile aus dem laufenden Code, damit die Tafel genau den Code zeigt, der läuft).
+  Der Steuerrechner (Fabrik) übersetzt Pseudocode-Zeilen mit `reAsm` in Maschinenbefehle; `reVars`, `reBin`, `reEinsetzen` gehören dazu.
+- Syntaxfehler: Läuft keine einzige Zeile, liefert die Bühne ein Fehlerereignis mit `vorStart: true`.
+- Aufrufe: `ev.scopes` ist der Aufrufstapel (`[Hauptprogramm, …, innerste Funktion]`, Name wie `f("x", 7)`), das Aufrufereignis
+  steht an der `FUNKTION`-Zeile mit `msg` „Aufruf: f(…)“. Damit zeigen Tafeln, welche Ebene gerade arbeitet.
+- Challenges der PSS-Szenen sind `wahl`. Die Vorschau zeigt, was die Antwort behauptet (Pfeilrichtung, Ort einer Regel, Spalte
+  einer Karte), mit gleicher Markierung bei jeder Option, damit sie die Lösung nicht verrät.
+- Interpreter: `<>` gibt es nicht, `≠` geht, besser `LÄNGE(x) > 0`. `n <- "P"` in einer WENN-Zeile liest sich als `n < -"P"`.
+  `FÜR i <- 0 BIS n` gibt es nicht: `FÜR JEDES x IN liste` mit eigenem Zähler `i`. Eine Funktion ohne Rückgabe ergibt im Ausdruck
+  `NICHTS`. Liste mit Zahl vergleichen ist ein Fehler.
+- `ersetze` ersetzt per `split/join` jedes Vorkommen, auch mitten in anderen Zahlen: Zahlenanker so wählen, dass sie im
+  ganzen Programm nur einmal vorkommen (80 statt 10, 110 statt 11).
+
 ## Prüfen
 
 ```
