@@ -249,7 +249,7 @@
    * ===================================================================================================== */
   const PAP_PSEUDO = [
     'FUNKTION steigzeit(hoehe)',
-    '  GIB ZURÜCK hoehe / 300',
+    '  GIB ZURÜCK hoehe DIV 300',
     'ENDE FUNKTION',
     'WIEDERHOLE',
     '  EINGABE hoehe',
@@ -358,8 +358,7 @@
     notizen: {
       1: { bild: 'Das Unterprogramm hat seinen eigenen kleinen Plan.', beruf: 'Im PAP steht der Aufruf als Rechteck mit doppelten Seitenlinien, im Struktogramm genauso.' },
       2: { bild: '300 m pro Minute: Die Steigzeit wird zurückgegeben.' },
-      4: { bild: 'Fußgesteuert: Erst kommt die Eingabe, geprüft wird danach.' },
-      5: { bild: 'Parallelogramm: Eingabe.' },
+      5: { bild: 'Parallelogramm: Eingabe. Fußgesteuert: Erst kommt die Eingabe, geprüft wird danach.' },
       6: { bild: 'Raute: Ist die Höhe gültig? Nein führt zurück zur Eingabe.', beruf: '`BIS` nennt die Abbruchbedingung: Die Schleife endet, sobald sie WAHR ist.' },
       7: { bild: 'Doppelte Seitenlinien: Aufruf des Unterprogramms.' },
       8: { bild: 'Parallelogramm: Ausgabe.' }
@@ -389,7 +388,7 @@
         text: 'Der Luftraum ist bis 1800 m frei. Die Eingabe soll sich wiederholen, bis die Höhe größer als 0 **und** höchstens 1800 m ist. Ergänze außerdem die Rechnung im Unterprogramm: 300 m Steigen pro Minute.',
         geruest: ['FUNKTION steigzeit(hoehe)', '  GIB ZURÜCK ...'].concat(PAP_PSEUDO.slice(2, 5), ['BIS ...'], PAP_PSEUDO.slice(6)).join('\n'),
         vorschlaege: [
-          ['hoehe / 300', 'hoehe * 300', 'minuten / 300'],
+          ['hoehe DIV 300', 'hoehe * 300', 'minuten DIV 300'],
           ['hoehe > 0 UND hoehe <= 1800', 'hoehe > 0 ODER hoehe <= 1800', 'hoehe > 1800']
         ],
         faelle: [
@@ -402,7 +401,7 @@
         bild(v, ev, i, all, x) { return papBild(v, ev, i, all, x, 'NUR GÜLTIGE HÖHEN IM KORRIDOR'); },
         hud(v) { return [['hoehe', fmt(v && v.hoehe)], ['minuten', fmt(v && v.minuten)]]; },
         tipp: 'Beide Bedingungen müssen gleichzeitig stimmen. Im Unterprogramm gibt es nur den Parameter hoehe.',
-        erklaerung: '`hoehe > 0 UND hoehe <= 1800` verlangt beides zugleich. Mit `ODER` reicht eine Hälfte, und jede Zahl kommt durch, auch 2400. `hoehe > 1800` nimmt nur die verbotenen Höhen. Im Unterprogramm teilt `hoehe / 300` die Höhe durch die Steigrate, `hoehe * 300` multipliziert falsch herum, und `minuten` kennt das Unterprogramm nicht.'
+        erklaerung: '`hoehe > 0 UND hoehe <= 1800` verlangt beides zugleich. Mit `ODER` reicht eine Hälfte, und jede Zahl kommt durch, auch 2400. `hoehe > 1800` nimmt nur die verbotenen Höhen. Im Unterprogramm teilt `hoehe DIV 300` die Höhe ganzzahlig durch die Steigrate, `hoehe * 300` multipliziert falsch herum, und `minuten` kennt das Unterprogramm nicht.'
       }
     ],
     falle: 'Ein Pfeil, der im PAP nach oben zurückführt, ist eine Schleife. Ob kopf- oder fußgesteuert, zeigt die Lage der Raute: vor dem Rumpf (kopfgesteuert) oder danach (fußgesteuert). Und welche Bedingung an der Raute steht, sagt die Beschriftung der Pfeile: Führt **ja** zurück, steht dort die Durchführungsbedingung.',
@@ -793,8 +792,7 @@
     notizen: {
       1: { bild: 'Sicht in Metern bei jedem möglichen Anflug.' },
       2: { bild: 'Landen nur ab 550 m Sicht.' },
-      4: { bild: 'Zusammenführung: Hier kommt jeder neue Anflug an.' },
-      5: { bild: 'Anflug Nummer versuch.' },
+      5: { bild: 'Zusammenführung und Anflug Nummer versuch: Hier kommt jeder neue Anflug an.' },
       7: { bild: 'Entscheidung: noch eine Runde, wenn die Sicht nicht reicht und noch Versuche übrig sind.', beruf: '`BIS` nennt, wann die Schleife endet: genug Sicht **oder** der dritte Versuch. Im Diagramm steht am Rückweg das Gegenteil: zu schlecht **und** weniger als drei.' },
       8: { bild: 'Zweite Entscheidung: Landen oder ausweichen?' },
       9: { bild: 'Strang 1 nach der Gabelung.', beruf: 'Im Programm laufen die Stränge nacheinander. Das Diagramm sagt nur: Reihenfolge egal, aufgesetzt wird erst nach beiden.' },
@@ -1506,12 +1504,12 @@
     'FUNKTION preisMitRabatt(name, naechte)',
     '  preis <- ladeVilla(name) * naechte',
     '  WENN naechte >= 7 DANN',
-    '    preis <- preis - preis / 10',
+    '    preis <- preis - preis DIV 10',
     '  ENDE WENN',
     '  GIB ZURÜCK preis',
     'ENDE FUNKTION',
     'FUNKTION zeigeAngebot(name, naechte)',
-    '  AUSGABE name, naechte, "Nächte:", preisMitRabatt(name, naechte) / 100, "€"',
+    '  AUSGABE name, naechte, "Nächte:", preisMitRabatt(name, naechte) DIV 100, "€"',
     'ENDE FUNKTION',
     'zeigeAngebot("Palmhaus", 7)',
     'zeigeAngebot("Strandvilla", 3)'
@@ -1663,7 +1661,7 @@
         geruest: DS_PSEUDO.slice(0, 7).concat(['  preis <- ... * naechte'], DS_PSEUDO.slice(8, 14), ['  AUSGABE name, naechte, "Nächte:", ..., "€"'], DS_PSEUDO.slice(15)).join('\n'),
         vorschlaege: [
           ['ladeVilla(name)', 'zeigeAngebot(name, naechte)', 'ladeVilla(naechte)'],
-          ['preisMitRabatt(name, naechte) / 100', 'ladeVilla(name) / 100', 'preisMitRabatt(name, naechte)']
+          ['preisMitRabatt(name, naechte) DIV 100', 'ladeVilla(name) DIV 100', 'preisMitRabatt(name, naechte)']
         ],
         faelle: DS_FAELLE(true),
         loesung: DS_PSEUDO.join('\n'),
@@ -1671,7 +1669,7 @@
         bild(v, ev, i, all, x) { return dsBild(v, ev, i, all, x, 'JEDE ETAGE FRAGT DIE DARUNTER'); },
         hud(v, ev) { const sc = ev ? ev.scopes[ev.scopes.length - 1] : null; return [['läuft gerade', dsFn(sc) || 'Hauptprogramm']]; },
         tipp: 'Nach unten wird gefragt, nach oben wird geliefert. Und die Datenhaltung kennt die Villen nur beim Namen.',
-        erklaerung: '`ladeVilla(name)` fragt eine Etage tiefer nach dem Preis pro Nacht. `zeigeAngebot` würde nach **oben** rufen, das ruft wieder die Logik auf, und so weiter ohne Ende. `ladeVilla(naechte)` schickt die Zahl der Nächte, wo ein Name erwartet wird: Das Archiv erkennt das Palmhaus nicht und liefert den falschen Preis. Oben liefert `preisMitRabatt(name, naechte) / 100` den fertigen Preis in Euro. `ladeVilla(name) / 100` springt an der Logik vorbei und zeigt einen Nachtpreis ohne Nächte und Rabatt, ohne `/ 100` stehen Cent auf dem Angebot.'
+        erklaerung: '`ladeVilla(name)` fragt eine Etage tiefer nach dem Preis pro Nacht. `zeigeAngebot` würde nach **oben** rufen, das ruft wieder die Logik auf, und so weiter ohne Ende. `ladeVilla(naechte)` schickt die Zahl der Nächte, wo ein Name erwartet wird: Das Archiv erkennt das Palmhaus nicht und liefert den falschen Preis. Oben liefert `preisMitRabatt(name, naechte) DIV 100` den fertigen Preis ganzzahlig in Euro. `ladeVilla(name) DIV 100` springt an der Logik vorbei und zeigt einen Nachtpreis ohne Nächte und Rabatt, ohne `DIV 100` stehen Cent auf dem Angebot.'
       },
       {
         titel: 'Das Archiv liefert Zahlen',
@@ -2162,7 +2160,7 @@
     '    schnell <- schnell + 1',
     '  ENDE WENN',
     'ENDE FÜR',
-    'anteil <- schnell * 100 / LÄNGE(ladezeiten)',
+    'anteil <- schnell * 100 DIV LÄNGE(ladezeiten)',
     'AUSGABE "Schnell genug:", anteil, "%"',
     'WENN anteil >= 80 DANN',
     '  AUSGABE "Anforderung erfüllt"',
@@ -2301,7 +2299,7 @@
         text: 'Rechne den Anteil der schnellen Messungen in Prozent aus und hake die Anforderung ab: erfüllt bei mindestens 80 %.',
         geruest: AF_PSEUDO.slice(0, 8).concat(['anteil <- ...', AF_PSEUDO[9], 'WENN ... DANN'], AF_PSEUDO.slice(11)).join('\n'),
         vorschlaege: [
-          ['schnell * 100 / LÄNGE(ladezeiten)', 'schnell / LÄNGE(ladezeiten)', 'schnell * 100 / 4'],
+          ['schnell * 100 DIV LÄNGE(ladezeiten)', 'schnell DIV LÄNGE(ladezeiten)', 'schnell * 100 DIV 4'],
           ['anteil >= 80', 'anteil > 80', 'schnell >= 80']
         ],
         faelle: AF_FAELLE(true),
@@ -2310,7 +2308,7 @@
         bild(v, ev, i, all, x) { return afBild(v, ev, i, all, x, 'ANFORDERUNG ABGEHAKT'); },
         hud(v) { return [['anteil', fmt(v && v.anteil)]]; },
         tipp: 'Prozent heißt: von hundert. Die Zahl der Messungen steht in der Liste, nicht im Code. Und „mindestens“ schließt 80 ein.',
-        erklaerung: '`schnell * 100 / LÄNGE(ladezeiten)` ist der Anteil in Prozent, für jede Länge der Liste. Ohne `* 100` kommt 0.8 heraus, mit `/ 4` eine Zahl, die nur bei vier Messungen stimmt. `anteil >= 80` schließt genau 80 % ein, `> 80` nicht, und `schnell >= 80` vergleicht die Anzahl schneller Messungen mit einem Prozentwert.'
+        erklaerung: '`schnell * 100 DIV LÄNGE(ladezeiten)` ist der Anteil ganzzahlig in Prozent, für jede Länge der Liste. Ohne `* 100` kommt ganzzahlig 0 heraus, mit `DIV 4` eine Zahl, die nur bei vier Messungen stimmt. `anteil >= 80` schließt genau 80 % ein, `> 80` nicht, und `schnell >= 80` vergleicht die Anzahl schneller Messungen mit einem Prozentwert.'
       }
     ],
     falle: '„Schnell“, „sicher“, „modern“ und „immer erreichbar“ sind Wünsche, keine Anforderungen. Prüfbar wird eine Anforderung erst mit **Messgröße, Grenzwert und Bedingung**: „mindestens 99,5 % Verfügbarkeit im Jahresmittel“.',

@@ -331,8 +331,7 @@
       4: { bild: 'Vor **jeder** Stufe der Blick auf den Höhenmesser: Noch über 0? Dann noch eine Stufe.', beruf: '`SOLANGE` (Java und Python `while`) ist **kopfgesteuert**: Die Bedingung wird vor jedem Durchlauf geprüft. Ist sie gleich am Anfang FALSCH, läuft der Rumpf kein einziges Mal (Fall „Schon am Boden“).' },
       5: { bild: 'Eine Stufe tiefer. Genau diese Zeile sorgt dafür, dass die Bedingung irgendwann FALSCH wird.', beruf: 'Ändert der Rumpf die Variable der Bedingung nicht (oder in die falsche Richtung), entsteht eine **Endlosschleife**. Im Schreibtischtest erkennst du sie daran, dass sich die Werte wiederholen oder immer weiter wachsen.' },
       6: { bild: 'Der Copilot zählt die Stufe mit.' },
-      7: { bild: 'Zurück zum Höhenmesser: Die Bedingung wird neu geprüft.', beruf: '`ENDE SOLANGE` springt zurück zur Bedingung, nicht zur nächsten Zeile. Dafür steht im Player der Pfeil nach oben.' },
-      8: { bild: 'Aufgesetzt. Funkspruch an den Tower.', beruf: 'Nach der Schleife gilt die Bedingung nicht mehr: hier ist `hoehe` 0 oder kleiner. Beim Anflug aus 1000 m landet der Wert bei -200, die Piste fängt das ab.' }
+      8: { bild: 'Aufgesetzt. Funkspruch an den Tower.', beruf: 'Nach der Schleife gilt die Bedingung nicht mehr: hier ist `hoehe` 0 oder kleiner. Beim Anflug aus 1000 m landet der Wert bei -200, die Piste fängt das ab. `ENDE SOLANGE` springt zurück zur Bedingung, nicht zur nächsten Zeile. Dafür steht im Player der Pfeil nach oben.' }
     },
     aufgaben: [
       {
@@ -491,12 +490,16 @@
     if (!z.warn && !z.ok && ev && ev.end && !(x && x.fall && x.fall.aus !== undefined)) z.ok = 'ALLE UFOS PASSIERT, KEIN KONTAKT';
     return z;
   }
-  // Vorschau der Challenge: Der Bordcomputer mit „>“ statt „=“ steigt in Sektor 0 genau auf die Höhe des UFOs
-  function ufoFehlerBild() {
+  // Vorschau der Challenge: Was jede Antwort behauptet (neutral ohne Warn-/OK-Banner)
+  function ufoFehlerBild(k) {
+    const ufos = [1200, 900, 1500, 1200].map((u, n) => ({ id: 'ufo' + n, x: UFO_X(n), von: al(u - 60), bis: al(u + 60), typ: 'ufo', label: u + ' M' }));
+    if (k === 1) return { phase: 'start', x: 0.12, alt: 0, gear: 1, schub: 0, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 30, kt: 14 }, absturz: 0, hindernisse: [], warn: '', ok: '', label: 'STARTET NICHT?' };
+    if (k === 2) return { phase: 'flug', x: UFO_X(1) - 0.08, alt: al(900), gear: 0, schub: 0.6, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 30, kt: 14 }, absturz: 0, hindernisse: ufos.filter((h) => ufoSichtbar(h.x, UFO_X(1) - 0.08)), warn: '', ok: '', label: 'ABBRUCH SEKTOR 1?' };
+    if (k === 3) return { phase: 'flug', x: UFO_X(0) - 0.01, alt: al(1500), gear: 0, schub: 0.8, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 30, kt: 14 }, absturz: 0, hindernisse: ufos.filter((h) => ufoSichtbar(h.x, UFO_X(0) - 0.01)), warn: '', ok: '', label: 'SICHER AUF 1500 M?' };
     return {
       phase: 'flug', x: UFO_X(0) - 0.01, alt: al(1200), gear: 0, schub: 0.8, pitch: 0, skala: { max: MAX, einheit: 'm' }, wind: { dir: 30, kt: 14 }, absturz: 0.3,
-      hindernisse: [1200, 900, 1500, 1200].map((u, n) => ({ id: 'ufo' + n, x: UFO_X(n), von: al(u - 60), bis: al(u + 60), typ: 'ufo', label: u + ' M' })).filter((h) => ufoSichtbar(h.x, UFO_X(0) - 0.01)),
-      warn: 'LÄUFT OHNE MELDUNG, STEIGT ABER IN DAS UFO', ok: '', label: ''
+      hindernisse: ufos.filter((h) => ufoSichtbar(h.x, UFO_X(0) - 0.01)),
+      warn: '', ok: '', label: 'SEKTOR 0 · 1200 M'
     };
   }
   SW.szene({
@@ -543,20 +546,17 @@
         '    print("UFO auf", ufo, "m, wir fliegen auf", hoehe, "m")  @8'
       ]
     },
-    bild(v, ev, i, all, x) { return x && x.wahl !== undefined ? ufoFehlerBild() : ufoBild(v, ev, i, all, x); },
+    bild(v, ev, i, all, x) { return x && x.wahl !== undefined ? ufoFehlerBild(x.wahl) : ufoBild(v, ev, i, all, x); },
     hud(v) { return [['ufo', v.ufo !== undefined ? v.ufo + ' m' : '–'], ['hoehe', v.hoehe !== undefined ? v.hoehe + ' m' : '–']]; },
     metapher: 'Der **Flugschreiber** notiert nach jedem Sektor Höhe und Lage. Genau das ist ein **Schreibtischtest**: eine Tabelle mit einer Spalte je Variable und einer Zeile je Schritt. Wer sie von Hand führt, sieht den Zusammenstoß, bevor das Flugzeug überhaupt startet.',
     beruf: 'Der Schreibtischtest ist Pflichtstoff der Prüfung: Ablauf gegeben, Tabelle ausfüllen, Ausgabe angeben. Im Beruf findest du so Fehler in fremdem Code, bevor du ihn änderst. Und du musst Fehler einordnen: **Syntax** (startet nicht), **Laufzeit** (bricht ab) oder **Logik** (läuft und liefert Falsches).',
     notizen: {
-      1: { bild: 'Der Bordcomputer lädt das Ausweichprogramm.' },
       2: { bild: 'Reiseflughöhe 900 m. Erste Zeile der Tabelle: hoehe = 900.', beruf: 'Im Schreibtischtest bekommt jede Variable eine Spalte. Startwerte stehen in der ersten Zeile.' },
       3: { bild: 'Vier UFOs, eins je Sektor, mit ihrer Höhe.' },
       4: { bild: 'Das Flugzeug nähert sich dem nächsten Sektor, `ufo` ist dessen Höhe.', beruf: 'Bei Schleifen notierst du eine Tabellenzeile pro Durchlauf, immer an derselben Stelle.' },
       5: { bild: 'Steht das UFO genau auf unserer Höhe?', beruf: 'Prüfe mit dem **aktuellen** Wert von `hoehe`, nicht mit dem Startwert. Genau hier verrechnet man sich im Kopf am leichtesten.' },
       6: { bild: 'Ausweichen: 300 m steigen.', beruf: 'Die neue Höhe gilt ab sofort, auch für alle folgenden Sektoren. Darum steht im vierten Sektor wieder ein UFO auf unserer Höhe.' },
-      7: { bild: 'Ende der Entscheidung.' },
       8: { bild: 'Der Flugschreiber notiert: UFO-Höhe und eigene Höhe. Das Flugzeug passiert den Sektor.' },
-      9: { bild: 'Nächster Sektor, bis alle UFOs passiert sind.' },
       10: { bild: 'Alle Sektoren durch, kein Kontakt.' }
     },
     aufgaben: [
@@ -696,12 +696,9 @@
     if (!z.warn) endkontrolle(z, ev, x, 'GELANDET: RICHTIGE REIHENFOLGE');
     return z;
   }
-  // Vorschau der Challenge: Was die gewählte Eigenschaft für die Warteschleife bedeuten würde
+  // Vorschau der Challenge: Was die gewählte Eigenschaft für die Warteschleife bedeuten würde (neutral ohne Banner)
   function schleifenVorschau(k) {
-    const z = { phase: 'flug', x: 0.5, alt: al(1000), gear: 0, schub: 0.6, pitch: 0, kreisen: 1, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, label: 'RUNDE ∞', warn: '', ok: '' };
-    if (k === 0) z.warn = 'KEIN ENDE: hoehe < 0 WIRD NIE WAHR';
-    else z.ok = ['', 'EINDEUTIG: EINE RUNDE, DANN PRÜFEN', 'AUSFÜHRBAR: KREISEN KANN JEDES FLUGZEUG', 'ALLGEMEIN: GILT FÜR JEDEN ANFLUG'][k];
-    return z;
+    return { phase: 'flug', x: 0.5, alt: al(1000), gear: 0, schub: 0.6, pitch: 0, kreisen: 1, skala: { max: MAX, einheit: 'm' }, wind: { dir: 20, kt: 12 }, label: ['ENDLICHKEIT?', 'EINDEUTIGKEIT?', 'AUSFÜHRBARKEIT?', 'ALLGEMEINHEIT?'][k] || 'RUNDE ∞', warn: '', ok: '' };
   }
   SW.szene({
     welt: 'plane', thema: 'pseudo-algo',
@@ -751,9 +748,7 @@
     metapher: 'Die **Checkliste** im Cockpit ist ein Algorithmus: Jede Crew arbeitet sie gleich ab, Punkt für Punkt, und am Ende ist das Flugzeug in der Luft. Niemand improvisiert, niemand überspringt etwas.',
     beruf: 'Ein Algorithmus ist die Logik hinter jedem Programm. In der Prüfung werden seine Eigenschaften abgefragt (eindeutig, endlich, ausführbar, allgemein), und Abläufe werden als Pseudocode, PAP oder Struktogramm verlangt.',
     notizen: {
-      1: { bild: 'Die Checkliste bekommt einen Namen.', beruf: '`ALGORITHMUS Name` … `ENDE` ist der Rahmen. In Java steckt der Ablauf in `main` einer Klasse, Python braucht keine Hülle.' },
-      2: { bild: 'Eine Notiz für die Crew, der Bordcomputer überliest sie.', beruf: 'Ein **Kommentar** (`//`, in Python `#`) erklärt den Code und ändert nichts am Ablauf.' },
-      3: { bild: 'Der Tower meldet die Reiseflughöhe. Die magentafarbene Linie zeigt sie an.', beruf: '**EVA**: **E**ingabe, **V**erarbeitung, **A**usgabe. Die Eingabe macht denselben Ablauf für jeden Flug brauchbar.' },
+      3: { bild: 'Der Tower meldet die Reiseflughöhe. Die magentafarbene Linie zeigt sie an.', beruf: '**EVA**: **E**ingabe, **V**erarbeitung, **A**usgabe. Die Eingabe macht denselben Ablauf für jeden Flug brauchbar. `ALGORITHMUS Name` … `ENDE` ist der Rahmen. In Java steckt der Ablauf in `main` einer Klasse, Python braucht keine Hülle. Ein **Kommentar** (`//`, in Python `#`) erklärt den Code und ändert nichts am Ablauf.' },
       4: { bild: 'Schritt 1: Klappen in Startstellung.', beruf: 'Anweisungen laufen von oben nach unten, jede genau einmal: **Sequenz**.' },
       5: { bild: 'Schritt 2: Vollschub, das Flugzeug rollt an.', beruf: 'Jeder Schritt ist **eindeutig**: Es steht immer fest, was als Nächstes kommt. Gleiche Eingabe, gleiches Ergebnis heißt **Determinismus**.' },
       6: { bild: 'Schritt 3: Abheben.', beruf: 'Jeder Schritt muss sich wirklich ausführen lassen (**Effektivität**). „Abheben, wenn es sich richtig anfühlt“ wäre keiner.' },
@@ -937,7 +932,6 @@
     metapher: 'Eine Variable ist eine **Zeile im Bordbuch**: links der Name, rechts der aktuelle Wert. Wer einen neuen Wert einträgt, streicht den alten durch. Nachlesen kann man ihn danach nicht mehr.',
     beruf: 'Variablen, Datentypen und Zuweisung sind die Grundlage jeder Prüfungsaufgabe. Du musst sagen können, welcher Wert nach einer Folge von Zuweisungen in einer Variable steht, und welchen Typ sie in Java hätte (`String`, `int`, `double`, `boolean`).',
     notizen: {
-      1: { bild: 'Das Bordbuch wird aufgeschlagen.' },
       2: { bild: 'Die Kennung des Flugzeugs: ein Text.', beruf: 'Texte stehen in Anführungszeichen. In Java heißt der Typ `String`.' },
       3: { bild: 'Die Steigrate steht fest: 300 m pro Stufe.', beruf: 'Eine **Konstante** ändert sich nie. Großbuchstaben zeigen das an, Java sichert es mit `final` ab. Python kennt keine echte Konstante, nur die Schreibweise.' },
       4: { bild: 'Der Tower meldet die Starthöhe, das Flugzeug fliegt auf ihr.', beruf: '`EINGABE` liest einen Wert von außen. In Java mit `Scanner`, in Python mit `input()`, dort ist es erst Text und wird mit `int()` zur Zahl.' },
@@ -1126,7 +1120,6 @@
     metapher: 'Ein Text ist eine **Reihe von Leuchtfeuern**: Jedes trägt ein Zeichen und eine Platznummer. Gezählt wird ab 0. Das letzte Feuer hat darum die Nummer Länge minus eins.',
     beruf: 'Index, Länge und das Verketten von Texten kommen in fast jeder Programmieraufgabe vor: Kürzel bilden, Eingaben prüfen, Ausgaben zusammensetzen. Wichtig ist der Rand: Der letzte gültige Index ist immer `LÄNGE - 1`.',
     notizen: {
-      1: { bild: 'Der Funkcomputer startet.' },
       2: { bild: 'Die Kennung erscheint als Reihe von Leuchtfeuern, jedes mit Platznummer.', beruf: 'Ein Text (**String**) ist eine Folge von Zeichen. Das erste Zeichen hat den Index 0.' },
       3: { bild: 'Die freigegebene Höhe ist eine Zahl, kein Text.' },
       4: { bild: 'Sechs Feuer, also sechs Zeichen.', beruf: '`LÄNGE` zählt die Zeichen. Java: `length()`, Python: `len()`. Die Plätze gehen von 0 bis 5.' },
@@ -1370,7 +1363,6 @@
     metapher: 'Wie beim Suchen im Telefonbuch: Man schlägt in der Mitte auf, sieht, ob der Name davor oder dahinter kommt, und vergisst die andere Hälfte. Das klappt nur, weil das Buch **sortiert** ist.',
     beruf: 'Lineare und binäre Suche gehören zu den Standardalgorithmen, die du in der Prüfung lesen, ergänzen und vergleichen können musst. Die binäre Suche braucht eine sortierte Liste und halbiert den Suchbereich mit jedem Vergleich.',
     notizen: {
-      1: { bild: 'Das Flugzeug wartet auf der Startbahn auf seine Freigabe.' },
       2: { bild: 'Sechs vergebene Höhen, als Bänder von unten nach oben.', beruf: 'Die Liste ist **aufsteigend sortiert**. Ohne Sortierung funktioniert die binäre Suche nicht.' },
       3: { bild: 'Der Pilot meldet seine Wunschhöhe.' },
       4: { bild: 'Der Suchbereich beginnt ganz unten …' },
@@ -1384,13 +1376,10 @@
       12: { bild: 'Dann kann die Höhe nur darüber liegen: Die untere Hälfte wird grau.', beruf: '`mitte + 1`, nicht `mitte`: Die Mitte ist schon geprüft. Ohne `+ 1` kann die Suche auf der Stelle treten.' },
       13: { bild: 'Sonst liegt die Mitte darüber:' },
       14: { bild: 'Die obere Hälfte wird grau.' },
-      15: { bild: 'Ende der Entscheidung.' },
-      16: { bild: 'Nächste Runde mit dem halben Bereich.' },
       17: { bild: 'Ist der Platz noch -1?' },
       18: { bild: 'Die Höhe steht nicht in der Liste.' },
       19: { bild: 'Sonst:' },
       20: { bild: 'Freigabe, das Flugzeug startet auf die gefundene Höhe.' },
-      21: { bild: 'Ende der Auswertung.' },
       22: { bild: 'Fertig.' }
     },
     aufgaben: [
@@ -1618,21 +1607,18 @@
     metapher: 'Der Pseudocode ist die **Checkliste im Cockpit**: Jeder Pilot versteht sie, egal welche Maschine er fliegt. Java und Python sind zwei Flugzeugtypen. Die Handgriffe sind dieselben, nur die Schalter heißen anders und sitzen an anderer Stelle.',
     beruf: 'In der Prüfung übersetzt du einzelne Zeilen in beide Richtungen. Hier stehen die Stellen, an denen man sich am häufigsten verschreibt: abwärts zählen (`SCHRITT -250`, Java `hoehe -= 250`, Python `range(1000, -1, -250)`), `SONST WENN` (Java `else if`, Python `elif`) und `NICHT` (Java `!`, Python `not`).',
     notizen: {
-      1: { bild: 'Die Checkliste für den Anflug wird aufgeschlagen.', beruf: 'Java braucht eine Klasse mit `main`, Python beginnt direkt mit der ersten Anweisung. `ALGORITHMUS` und `ENDE` haben in Python kein Gegenstück.' },
-      2: { bild: 'Das Fahrwerk ist noch eingefahren.', beruf: '`FALSCH` heißt in Java `false`, in Python `False` mit großem F. Java will den Typ dazu: `boolean fahrwerk = false;`.' },
+      2: { bild: 'Das Fahrwerk ist noch eingefahren.', beruf: '`FALSCH` heißt in Java `false`, in Python `False` mit großem F. Java will den Typ dazu: `boolean fahrwerk = false;`. Java braucht eine Klasse mit `main`, Python beginnt direkt mit der ersten Anweisung. `ALGORITHMUS` und `ENDE` haben in Python kein Gegenstück.' },
       3: { bild: 'Die Höhenansage zählt **abwärts**: 1000, 750, 500 … bis zum Boden.', beruf: 'Abwärts zählen braucht einen negativen Schritt. Java: `for (int hoehe = 1000; hoehe >= 0; hoehe -= 250)`, die Grenze 0 ist **eingeschlossen** (`>=`). Python: `range(1000, -1, -250)`. Das Ende von `range` ist **ausgeschlossen**, darum `-1`, damit die 0 noch drankommt.' },
       4: { bild: 'Unter 500 m und Fahrwerk noch drin? Dann jetzt ausfahren.', beruf: '`UND` wird `&&` bzw. `and`, `NICHT` wird `!` bzw. `not`. `!fahrwerk` ist WAHR, solange das Fahrwerk **nicht** draußen ist.' },
       5: { bild: 'Fahrwerk raus. Ab jetzt ist die Bedingung FALSCH, es wird nicht zweimal ausgefahren.' },
       6: { bild: 'Ansage an den Tower.' },
-      7: { bild: 'Ende der ersten Entscheidung. Java schließt mit `}`, Python mit dem Ende der Einrückung.' },
       8: { bild: 'Über 500 m: noch im Anflug.', beruf: 'Eine Kette aus Entscheidungen: Es läuft **genau ein** Zweig, der erste, dessen Bedingung WAHR ist.' },
       9: { bild: 'Ansage: Höhe und Phase.', beruf: 'Java verbindet Zahl und Text mit `+` und braucht das Leerzeichen selbst (`" m Anflug"`). Python trennt die Werte von `print` mit Komma und setzt das Leerzeichen allein.' },
       10: { bild: 'Unter 500 m, aber noch in der Luft: Endanflug.', beruf: '`SONST WENN` heißt in Java `else if`, in Python `elif`. Ein zweites `if` an dieser Stelle wäre eine **neue** Entscheidung und würde unter Umständen zusätzlich laufen.' },
       11: { bild: 'Ansage im Endanflug.' },
       12: { bild: 'Weder über 500 m noch über 0 m: Die Räder sind auf der Piste.', beruf: '`SONST` fängt alles ab, was keine Bedingung davor erfüllt hat. In Python steht `else:` mit Doppelpunkt.' },
       13: { bild: 'Aufgesetzt.' },
-      15: { bild: 'Nächste Ansage, 250 m tiefer.', beruf: 'Am Schleifenende rechnet Java `hoehe -= 250` und prüft dann `hoehe >= 0`. Python holt einfach den nächsten Wert aus `range`.' },
-      16: { bild: 'Checkliste abgearbeitet. Pseudocode, Java und Python haben dieselben Ansagen gemacht.' }
+      16: { bild: 'Checkliste abgearbeitet. Pseudocode, Java und Python haben dieselben Ansagen gemacht.', beruf: 'Am Schleifenende rechnet Java `hoehe -= 250` und prüft dann `hoehe >= 0`. Python holt einfach den nächsten Wert aus `range`.' }
     },
     aufgaben: [
       {

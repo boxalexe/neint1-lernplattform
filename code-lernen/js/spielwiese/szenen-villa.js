@@ -81,8 +81,8 @@
       const f = (vo && vo.f) || {}, liste = Object.values(f).find((w) => Array.isArray(w) && w.some(istObj));
       const name = vo && vo.zeiger.length ? vo.zeiger[0] + ' : ' + alle[id].obj : alle[id].obj + '#' + id;
       let blase = '';
-      if (ev && ev.rueck && ev.rueck.von && ev.rueck.von.id === id && !ev.rueck.ctor && typeof ev.rueck.wert === 'string') blase = kurzText(ev.rueck.wert, 34);
-      else if (ev && ev.ruf && ev.ruf.an && ev.ruf.an.id === id) blase = ev.ruf.ctor ? 'wird gebaut …' : ev.ruf.methode + '()';
+      if (vo && ev && ev.rueck && ev.rueck.von && ev.rueck.von.id === id && !ev.rueck.ctor && typeof ev.rueck.wert === 'string') blase = kurzText(ev.rueck.wert, 34);
+      else if (vo && ev && ev.ruf && ev.ruf.an && ev.ruf.an.id === id) blase = ev.ruf.ctor ? 'wird gebaut …' : ev.ruf.methode + '()';
       z.villen.push({
         id: 'o' + id, x: xs[id], s, name, typ: (o.typ || {})[alle[id].obj], schild: nurName ? [] : schildVon(vo), farbe: FARBEN[k % FARBEN.length],
         zimmer: typeof f.zimmer === 'number' ? f.zimmer : liste ? liste.length * 2 : 4,
@@ -525,8 +525,8 @@
     },
     aufgaben: [
       {
-        titel: 'Komposition: Die Villa baut ihre Zimmer',
-        text: 'Ein Zimmer gibt es nicht ohne Haus. Die Villa soll ihre Zimmer darum **selbst erzeugen** und in einer eigenen Liste halten (`Zimmer[0..*]`: null bis beliebig viele). Gib der Liste einen leeren Startwert und schreib `zimmerBauen(name)` so, dass ein neues `Zimmer`-Objekt angehängt wird. Am Ende fällt die Referenz `v` weg. Achte auf der Bühne darauf, was dann mit den Zimmern passiert.',
+        titel: 'Komposition: Zimmer bauen und abreißen',
+        text: 'Ein Zimmer gibt es nicht ohne Haus. Die Villa soll ihre Zimmer darum **selbst erzeugen** und in einer eigenen Liste halten (`Zimmer[0..*]`: null bis beliebig viele). Gib der Liste einen leeren Startwert und schreib `zimmerBauen(name)` so, dass ein neues `Zimmer`-Objekt angehängt wird. Die letzte Zeile (`v <- NICHTS`) reißt die Villa danach absichtlich ab – achte auf der Bühne darauf, dass die Zimmer mit verschwinden.',
         geruest: ['KLASSE Zimmer', '  - name: String', '  KONSTRUKTOR Zimmer(name: String)', '    DIESES.name <- name', '  ENDE KONSTRUKTOR', 'ENDE KLASSE', 'KLASSE Villa', '  - adresse: String', '  - zimmer: Zimmer[0..*] <- ...', '  KONSTRUKTOR Villa(adresse: String)', '    DIESES.adresse <- adresse', '  ENDE KONSTRUKTOR', '  + METHODE zimmerBauen(name: String)', '    ...', '  ENDE METHODE', '  + METHODE anzahl(): int', '    GIB ZURÜCK LÄNGE(zimmer)', '  ENDE METHODE', 'ENDE KLASSE', 'v <- NEU Villa("Ocean Drive 1")', 'v.zimmerBauen("Salon")', 'v.zimmerBauen("Pool-Lounge")', 'AUSGABE v.anzahl(), "Zimmer"', 'v <- NICHTS'].join('\n'),
         vorschlaege: [
           ['[]', 'NICHTS'],
@@ -821,8 +821,7 @@
     metapher: 'Eine Funktion ist der **Preisrechner im Büro der Vermietung**: Zimmerzahl und Pool hinein, der Nachtpreis heraus. Wer rechnet, bekommt einen eigenen **Notizzettel**. Braucht der Rechner den Grundpreis, fragt er einen Kollegen, dessen Zettel kommt obendrauf. Ist die Antwort da, wird der Zettel weggeworfen.',
     beruf: 'Funktionen machen Code wiederverwendbar und testbar: eine Regel, ein Name, beliebig viele Aufrufe. Prüfungsrelevant sind **Parameter** und **Argumente**, der **Rückgabewert**, der **frühe Ausstieg** mit `GIB ZURÜCK` und dass **lokale Variablen** nach dem Aufruf weg sind.',
     notizen: {
-      1: { bild: 'Das Vermietungsbüro öffnet. Die Funktionen sind beschrieben, gerechnet wird erst beim Aufruf.', beruf: 'Der Block von `FUNKTION` bis `ENDE FUNKTION` wird beim Durchlauf übersprungen. Er läuft erst, wenn ihn jemand aufruft.' },
-      2: { bild: 'Der Kollege für den Grundpreis bekommt seinen eigenen Zettel, nur mit `zimmer`.', beruf: 'Jeder Aufruf hat **eigene** Parameter. `zimmer` hier ist nicht dieselbe Variable wie `zimmer` in `nachtpreis`, sie hat nur denselben Wert bekommen.' },
+      2: { bild: 'Das Vermietungsbüro öffnet: `FUNKTION` bis `ENDE FUNKTION` wird beim Durchlauf erst übersprungen. Beim Aufruf bekommt der Kollege für den Grundpreis seinen eigenen Zettel, nur mit `zimmer`.', beruf: 'Der Block von `FUNKTION` bis `ENDE FUNKTION` läuft erst beim Aufruf. Jeder Aufruf hat **eigene** Parameter: `zimmer` hier ist nicht dieselbe Variable wie `zimmer` in `nachtpreis`, sie hat nur denselben Wert bekommen.' },
       3: { bild: 'Grundpreis: 150 Euro pro Zimmer. Die Antwort geht zurück, der Zettel fliegt weg.', beruf: '`GIB ZURÜCK` beendet die Funktion **sofort** und liefert den Wert an die Stelle, an der sie aufgerufen wurde.' },
       5: { bild: 'Ein Aufruf beginnt: Die Werte 8 und WAHR landen auf einem neuen Zettel.', beruf: '`zimmer` und `pool` sind **Parameter**, die Werte beim Aufruf (`8`, `WAHR`) heißen **Argumente**. Java will für jeden Parameter einen Typ: `int zimmer, boolean pool`.' },
       6: { bild: 'Der Preisrechner fragt den Kollegen. Ein zweiter Zettel liegt jetzt oben auf dem Stapel.', beruf: 'Eine Funktion darf andere Funktionen aufrufen. Der Rechner merkt sich dafür einen **Aufrufstapel**: Was zuletzt aufgerufen wurde, ist zuerst fertig.' },
@@ -1082,8 +1081,7 @@
     metapher: 'Die Liste ist das **Zimmerverzeichnis am Eingang**: Jedes Zimmer hat eine Platznummer, das erste die 0. Pseudocode, Java und Python lesen dasselbe Verzeichnis, nur mit anderer Handschrift.',
     beruf: 'Listen sind in jeder Prüfung dabei. Merke dir die Übersetzungen: `l[i]` bleibt in Python `l[i]`, in einer Java-`ArrayList` wird es `l.get(i)`. `LÄNGE(l)` heißt `len(l)` bzw. `l.size()`, beim festen Java-Array `l.length`. `ANHÄNGEN` wird `append` bzw. `add`, `FÜR JEDES` wird `for z in l` bzw. `for (String z : l)`.',
     notizen: {
-      1: { bild: 'Das Zimmerverzeichnis wird aufgeschlagen.' },
-      2: { bild: 'Vier Zimmer, Platz 0 bis 3.', beruf: 'Java kennt **Arrays** mit fester Länge (`String[]`) und **Listen**, die wachsen können (`ArrayList`). Weil gleich ein Zimmer dazukommt, braucht es hier die Liste. Python hat nur die wachsende Liste.' },
+      2: { bild: 'Das Zimmerverzeichnis wird aufgeschlagen: vier Zimmer, Platz 0 bis 3.', beruf: 'Java kennt **Arrays** mit fester Länge (`String[]`) und **Listen**, die wachsen können (`ArrayList`). Weil gleich ein Zimmer dazukommt, braucht es hier die Liste. Python hat nur die wachsende Liste.' },
       3: { bild: 'Platz 0: das erste Zimmer.', beruf: 'Der Index beginnt in allen drei Sprachen bei 0. Java liest aus einer Liste mit `get(0)`, eckige Klammern gibt es dort nur beim Array.' },
       4: { bild: 'Das letzte Zimmer steht auf Platz Länge minus 1.', beruf: 'Bei 4 Einträgen ist der letzte Index 3. Java: `zimmer.get(zimmer.size() - 1)`, Python: `zimmer[len(zimmer) - 1]` oder kurz `zimmer[-1]`.' },
       5: { bild: 'Ein Zimmer kommt dazu, hinten an die Liste.', beruf: '`ANHÄNGEN` heißt in Java `add`, in Python `append`. Ein Java-Array könnte das nicht, seine Länge steht beim Anlegen fest.' },
@@ -1350,11 +1348,7 @@
     metapher: 'Der **Alarmcode** steckt im Tresor der Villa (`-`, privat). Von außen gibt es nur die Klingel mit Zahlenfeld, die öffentliche Methode `entsperren`. Sie prüft jede Eingabe, darum kann niemand die Anlage umgehen. Das **Neonschild** über dem Anwesen gehört keiner einzelnen Villa: Es gibt es genau einmal, und jede neue Villa zählt dort eins hoch.',
     beruf: '**Kapselung** (Geheimnisprinzip): Daten sind privat, von außen geht es nur über die **Schnittstelle**, die öffentlichen Methoden. So gilt eine Regel an genau einer Stelle. **Klassenattribute** (`{static}`, im UML unterstrichen) gibt es einmal pro Klasse, **Instanzattribute** einmal pro Objekt.',
     notizen: {
-      1: { bild: 'Der Bauplan wird beschrieben: die Klasse Villa.' },
-      2: { bild: 'Das Neonschild über dem Anwesen: Es gibt es nur einmal.', beruf: '`STATISCH` bzw. `{static}`: Das Attribut gehört der **Klasse**, nicht dem Objekt. Im UML-Kasten steht es **unterstrichen**. Java `static int anzahl`, Python ein Attribut direkt in der Klasse.' },
-      3: { bild: 'Jede Villa wird eine eigene Adresse haben.', beruf: '`-` heißt **private**: nur Methoden der eigenen Klasse dürfen lesen und schreiben.' },
-      4: { bild: 'Der Alarmcode: im Tresor, von außen unsichtbar.', beruf: 'Ein Geheimnis gehört immer in ein privates Attribut. Java prüft `private` schon beim Übersetzen. Python kennt kein echtes `private`, der Unterstrich `_alarm_code` ist eine feste Abmachung: Finger weg von außen.' },
-      5: { bild: 'Der Bautrupp richtet eine neue Villa ein.', beruf: 'Der **Konstruktor** darf private Attribute setzen, er gehört ja zur Klasse.' },
+      5: { bild: 'Der Bautrupp richtet eine neue Villa ein. Über dem Anwesen gibt es ein Neonschild (`STATISCH`), dazu private Attribute für Adresse und Alarmcode.', beruf: 'Der **Konstruktor** darf private Attribute (`-`) setzen: Java prüft `private`, Python nutzt `_alarm_code` per Abmachung. `{static}` / `STATISCH` gehört der **Klasse**, nicht dem Objekt (im UML **unterstrichen**).' },
       7: { bild: 'Der Code kommt in den Tresor.' },
       8: { bild: 'Das Neonschild zählt eins hoch, für das ganze Anwesen.', beruf: 'Alle Objekte teilen sich dieses eine Attribut. Darum schreibt man es mit dem Klassennamen: `Villa.anzahl`.' },
       10: { bild: 'Jemand klingelt und tippt einen Code.', beruf: '`+ entsperren(...)` ist die **Schnittstelle** nach außen. Sie liest den privaten Code, verrät ihn aber nicht: Zurück kommt nur „Tür offen“ oder „Alarm!“.' },
@@ -1653,13 +1647,10 @@
     metapher: 'Der Architekt zeichnet die **Villa** einmal. Für die **Strandvilla** legt er nur ein Zusatzblatt dazu: „wie Villa, aber die Reinigung kostet 60 Euro mehr, wegen Sand“. Alles andere gilt weiter. Das Zusatzblatt zeigt mit einem Pfeil auf den Hauptplan, denn jede Strandvilla ist eine Villa, aber nicht jede Villa steht am Strand.',
     beruf: '**Vererbung** modelliert „ist-ein“: Die **Unterklasse** übernimmt Attribute und Methoden der **Oberklasse** und ergänzt oder **überschreibt** nur, was anders ist. Im UML zeigt eine durchgezogene Linie mit **hohler Dreiecksspitze** von der Unter- zur Oberklasse. Konstruktoren werden nicht vererbt: Die Unterklasse ruft den der Oberklasse auf (`OBERKLASSE(…)`, Java `super(…)`).',
     notizen: {
-      1: { bild: 'Der Hauptplan: die Klasse Villa.' },
-      2: { bild: 'Die Adresse, mit `#` geschützt.', beruf: '`#` heißt **protected**: von außen gesperrt, aber die eigenen Unterklassen dürfen zugreifen. Java `protected`, Python schreibt dafür `_adresse`.' },
-      4: { bild: 'Der Bautrupp für jede Villa.' },
+      4: { bild: 'Der Bautrupp für jede Villa. Die Adresse ist mit `#` geschützt.', beruf: '`#` heißt **protected**: von außen gesperrt, aber die eigenen Unterklassen dürfen zugreifen. Java `protected`, Python schreibt dafür `_adresse`.' },
       8: { bild: 'Reinigung einer Villa: 40 Euro pro Zimmer.' },
       11: { bild: '`info()` fragt nach der Reinigung und baut einen Satz daraus.' },
-      15: { bild: 'Das Zusatzblatt: StrandVilla, mit Pfeil zum Hauptplan.', beruf: '`ERBT VON` ist der Vererbungspfeil im UML, in Java `extends`, in Python die Oberklasse in Klammern. Vorher immer der Test: Ist eine StrandVilla eine Villa? Ja, also passt Vererbung.' },
-      16: { bild: 'Die Strandvilla bekommt einen eigenen Konstruktor.', beruf: '**Konstruktoren werden nicht vererbt.** Darum steht `+ StrandVilla(adresse, zimmer)` im UML-Kasten der Unterklasse, obwohl die Villa schon einen hat.' },
+      16: { bild: 'Die Strandvilla (`ERBT VON Villa`) bekommt einen eigenen Konstruktor.', beruf: '`ERBT VON` ist der Vererbungspfeil im UML (Java `extends`, Python Oberklasse in Klammern; Test: ist-ein). **Konstruktoren werden nicht vererbt**, darum steht `+ StrandVilla(adresse, zimmer)` im UML-Kasten der Unterklasse.' },
       17: { bild: 'Der Villa-Bautrupp baut den geerbten Teil: Adresse und Zimmer.', beruf: '`OBERKLASSE(…)` bzw. `super(…)` ruft den Konstruktor der Oberklasse. So setzt eine Stelle die gemeinsamen Attribute, nicht zwei.' },
       19: { bild: 'Nur das steht neu auf dem Zusatzblatt: eine eigene Reinigung.', beruf: '**Überschreiben**: gleicher Name, gleiche Parameter, neuer Inhalt. Java markiert das mit `@Override`. Im UML steht die Methode deshalb in der Unterklasse noch einmal, `info()` dagegen nicht.' },
       20: { bild: 'Strand: 40 Euro pro Zimmer plus 60 Euro für den Sand.' },
@@ -2018,12 +2009,11 @@
     metapher: 'Die **Unterkunft** ist ein **Bausatz, dem ein Teil fehlt**: Name und Angebotsschild liegen bei, nur die Preistafel muss jede Bauart selbst beisteuern. Aus einem unvollständigen Bausatz baut niemand ein Haus. Der Vermieter geht dann von Tür zu Tür und fragt überall dasselbe: „Was kosten drei Nächte?“ Jedes Haus antwortet auf seine Art.',
     beruf: '**Polymorphie** heißt: derselbe Aufruf (`u.angebot(3)`), verschiedene Klassen, jede reagiert auf ihre Art. Das ersetzt WENN-Ketten wie „WENN Art = Villa … SONST WENN …“. Eine **abstrakte Klasse** (UML: Name kursiv oder `{abstract}`) teilt Attribute und fertigen Code, lässt aber einzelne **abstrakte Methoden** ohne Rumpf. Von ihr gibt es kein Objekt.',
     notizen: {
-      1: { bild: 'Der Bausatz Unterkunft: Er wird nie selbst gebaut.', beruf: '`ABSTRAKTE KLASSE` ist in Java `abstract class`, in Python eine Klasse, die von `ABC` erbt. Im UML steht der Name **kursiv** oder mit `{abstract}`.' },
-      3: { bild: 'Die Preistafel fehlt im Bausatz.', beruf: 'Eine **abstrakte Methode** hat nur den Kopf, keinen Rumpf. Jede konkrete Unterklasse **muss** sie ausfüllen, sonst meldet schon der Compiler einen Fehler.' },
-      4: { bild: 'Das Angebotsschild ist fertig dabei und fragt nach dem Preis.', beruf: 'Fertiger Code in der abstrakten Klasse darf die abstrakte Methode aufrufen. Welche Version läuft, entscheidet zur Laufzeit das Objekt.' },
-      8: { bild: 'Die Villa füllt die Preistafel aus: 900 Euro pro Nacht.' },
-      13: { bild: 'Das Strandhaus: 500 Euro pro Nacht plus 150 Euro Endreinigung.' },
-      18: { bild: 'Das Penthouse: 1200 Euro pro Nacht.' },
+      4: { bild: 'Der Bausatz `Unterkunft` wird nie selbst gebaut: Das Angebotsschild ist fertig dabei und fragt nach der fehlenden Preistafel `preis()`.', beruf: '`ABSTRAKTE KLASSE` (Java `abstract class`, Python `ABC`, UML kursiv/`{abstract}`) darf fertige Methoden haben. Eine **abstrakte Methode** hat keinen Rumpf; jede konkrete Unterklasse **muss** sie ausfüllen, sonst meldet schon der Compiler einen Fehler.' },
+      5: { bild: 'Das Angebotsschild ruft die abstrakte Methode `preis()` auf.', beruf: 'Welche Version von `preis()` läuft, entscheidet zur Laufzeit das Objekt.' },
+      9: { bild: 'Die Villa füllt die Preistafel aus: 900 Euro pro Nacht.' },
+      14: { bild: 'Das Strandhaus: 500 Euro pro Nacht plus 150 Euro Endreinigung.' },
+      19: { bild: 'Das Penthouse: 1200 Euro pro Nacht.' },
       23: { bild: 'Drei Häuser verschiedener Bauart in einer Liste.', beruf: 'Die Liste ist vom Typ der Oberklasse (Java `Unterkunft[]`). Jedes Element **ist eine** Unterkunft, darum passen alle hinein.' },
       24: { bild: 'Der Vermieter geht von Haus zu Haus, `u` zeigt auf das aktuelle.' },
       25: { bild: 'Dieselbe Frage an jedes Haus. Die Antwort kommt aus der Preistafel genau dieses Hauses.', beruf: 'Keine WENN-Kette: Kommt morgen ein Baumhaus dazu, entsteht eine neue Klasse, und an dieser Schleife ändert sich keine Zeile.' }
@@ -2431,11 +2421,9 @@
     metapher: 'Die Neon-Tafel an der Rezeption ist das **Drehbuch** des Check-ins. Oben stehen die Mitspieler, darunter läuft für jeden eine gestrichelte **Lebenslinie** nach unten: Die Zeit läuft von oben nach unten. Jede Frage ist ein Pfeil hin, jede Antwort ein gestrichelter Pfeil zurück. Wo der Concierge je nach Lage anders handelt, steht ein Rahmen mit zwei Fächern: **alt**.',
     beruf: 'Ein **Sequenzdiagramm** zeigt den zeitlichen Ablauf zwischen Objekten (`:Villa` = ein Objekt der Klasse Villa). Synchroner Aufruf: durchgezogene Linie mit gefüllter Spitze, der Aufrufer wartet. Rückgabe: gestrichelte Linie. Ein **Selbstaufruf** (`vormerken`) ist ein Pfeil zurück auf die eigene Lebenslinie. Rahmen: `alt` = `if/else` (zwei Fächer, getrennt durch eine gestrichelte Linie), `opt` = `if` ohne `else`, `loop` = Schleife.',
     notizen: {
-      1: { bild: 'Die Villa kennt ihre freien Zimmer.' },
-      3: { bild: 'istFrei() antwortet mit WAHR oder FALSCH.' },
+      3: { bild: 'Die Villa kennt ihre freien Zimmer. `istFrei()` antwortet mit WAHR oder FALSCH.' },
       6: { bild: 'belegen() zieht ein Zimmer ab und gibt den Schlüssel heraus.' },
-      11: { bild: 'Der Concierge kennt seine Villa: eine Assoziation, über die er Nachrichten schicken kann.' },
-      14: { bild: 'Der Gast ruft einchecken() auf und wartet auf die Antwort.', beruf: 'Der erste Pfeil kommt vom Akteur links. Der Aufrufer wartet, bis die gestrichelte Antwort zurückkommt.' },
+      14: { bild: 'Der Concierge kennt seine Villa (Assoziation). Der Gast ruft einchecken() auf und wartet auf die Antwort.', beruf: 'Der erste Pfeil kommt vom Akteur links. Der Aufrufer wartet, bis die gestrichelte Antwort zurückkommt.' },
       15: { bild: 'Pfeil zur Villa: istFrei(). Die Antwort entscheidet, welches Fach des alt-Rahmens läuft.', beruf: 'Die Bedingung des `WENN` steht im Diagramm als Wächter in eckigen Klammern: `[villa.istFrei()]`.' },
       16: { bild: 'Oberes Fach des alt-Rahmens: Pfeil zur Villa, belegen().' },
       18: { bild: 'Unteres Fach [else]: Der Concierge ruft seine eigene Methode auf, ein Pfeil auf die eigene Lebenslinie.', beruf: 'Selbstaufruf: Pfeil, der an derselben Lebenslinie startet und endet. Private Hilfsmethoden erscheinen genau so.' },
@@ -2701,7 +2689,8 @@
     { z: 14, msg: 'Verb „berechnet den Rabatt“: Nur die Regel kennt Grenze und Prozentsatz, also rechnet sie selbst.', zeig: ['wRabatt', 'Rabattregel.rabatt'] },
     { z: 26, msg: '„nutzt die Regel der Saison“: Die Buchung speichert die Regel nicht, sie bekommt sie beim Rechnen als Parameter. Das ist eine Abhängigkeit, gestrichelt mit «benutzt».', zeig: ['wNutzt', 'abh'] },
     { z: 32, msg: 'Probe: 7 Nächte zu 400 Euro sind 2800, ab 7 Nächten 10 % Rabatt: 2520.', zeig: ['aus'], aus: 'Betrag: 2520' },
-    { z: 34, msg: 'Die Villa wird teurer, 500 pro Nacht. Die offene Buchung rechnet sofort mit dem neuen Preis: 3500 minus 350.', zeig: ['aus'], aus: 'Neuer Betrag: 3150' }
+    { z: 33, msg: 'villa.setPreis(500): Der Preis ändert sich an genau einer Stelle, in der Villa.', zeig: ['Villa.setPreis'] },
+    { z: 34, msg: 'Die offene Buchung rechnet sofort mit dem neuen Preis: 3500 minus 350.', zeig: ['aus'], aus: 'Neuer Betrag: 3150' }
   ];
   const veStand = (i) => {
     const sicht = new Set(), hl = new Set(); let aus = [];
@@ -2724,7 +2713,7 @@
     '  - prozent: int',
     '  + METHODE rabatt(betrag: int, naechte: int): int',
     '    WENN naechte >= abNaechten DANN',
-    '      GIB ZURÜCK betrag * prozent / 100',
+    '      GIB ZURÜCK betrag * prozent DIV 100',
     '    ENDE WENN',
     '    GIB ZURÜCK 0',
     '  ENDE METHODE',
@@ -2928,7 +2917,7 @@
         geruest: VE_KLASSE.slice(0, 14).concat(['    WENN ... DANN', '      GIB ZURÜCK ...'], VE_KLASSE.slice(16), VE_HAUPT).join('\n'),
         vorschlaege: [
           ['naechte >= abNaechten', 'naechte > abNaechten', 'betrag >= abNaechten'],
-          ['betrag * prozent / 100', 'betrag - prozent', 'prozent / 100']
+          ['betrag * prozent DIV 100', 'betrag - prozent', 'prozent DIV 100']
         ],
         faelle: [
           { name: '7 Nächte', aus: 'Betrag: 2520\nNeuer Betrag: 3150' },
@@ -2940,7 +2929,7 @@
         bild(v, ev, i, all, x) { return veLauf(v, ev, i, all, x, 'DIE REGEL RECHNET SELBST'); },
         hud(v, ev) { return veHud(v, ev); },
         tipp: '„Ab 7 Nächten“ schließt die 7 ein. Der Rabatt hängt an der Zahl der Nächte, nicht am Betrag. Und die Methode gibt den Rabatt zurück, nicht den Endpreis: Abgezogen wird in der Buchung.',
-        erklaerung: '`naechte >= abNaechten` gewährt den Rabatt ab genau 7 Nächten, `>` erst ab 8. `betrag >= abNaechten` vergleicht Euro mit Nächten, das ist praktisch immer wahr, und auch 6 Nächte bekämen Rabatt. `betrag * prozent / 100` sind 10 % vom Grundpreis. `betrag - prozent` liefert fast den ganzen Betrag als Rabatt, `prozent / 100` nur 0,1 Euro.'
+        erklaerung: '`naechte >= abNaechten` gewährt den Rabatt ab genau 7 Nächten, `>` erst ab 8. `betrag >= abNaechten` vergleicht Euro mit Nächten, das ist praktisch immer wahr, und auch 6 Nächte bekämen Rabatt. `betrag * prozent DIV 100` sind 10 % vom Grundpreis. `betrag - prozent` liefert fast den ganzen Betrag als Rabatt, `prozent DIV 100` liefert ganzzahlig sogar 0 Euro.'
       },
       {
         titel: 'Ein Preis, eine Stelle',

@@ -21,13 +21,12 @@
     const z = { laeuft: 0.2, teile: [], warn: '', ok: '', ablagen: [],
       stationen: [{ id: 'montage', x: MONTAGE_X, name: 'MONTAGE', anzeige: 'PLAN PRÜFEN', led: 'gelb', scan: 0 }] };
     if (k === 0) {
-      ['0,3 Nm', '0,9 Nm', '0,5 Nm'].forEach((l, n) => z.teile.push({ id: 'pc' + n, typ: 'board', x: 440 + n * 190, label: l, status: n === 1 ? 'defekt' : 'ok' }));
-      z.stationen[0].anzeige = 'NACH GEFÜHL?'; z.stationen[0].led = 'rot'; z.warn = 'NICHT EINDEUTIG: JEDER PC WIRD ANDERS';
+      ['0,3 Nm', '0,9 Nm', '0,5 Nm'].forEach((l, n) => z.teile.push({ id: 'pc' + n, typ: 'board', x: 440 + n * 190, label: l, status: 'ok' }));
+      z.stationen[0].anzeige = 'NACH GEFÜHL?';
     } else {
       const text = ['GEHÄUSE ZU', '32 GB: 2 RIEGEL', 'TEST 1 VON 3'][k - 1];
       MONTAGE.forEach((p, n) => z.teile.push({ id: p.id, typ: p.typ, x: VERBAUT[n], label: n ? p.label || '16 GB' : '' }));
-      z.stationen[0].anzeige = text; z.stationen[0].led = 'gruen';
-      z.ok = ['KLARER SCHRITT AN FESTER STELLE', 'EINDEUTIG: FÜR JEDE BESTELLUNG FESTGELEGT', 'ENDET NACH HÖCHSTENS DREI TESTS'][k - 1];
+      z.stationen[0].anzeige = text;
     }
     return z;
   }
@@ -96,9 +95,7 @@
     metapher: 'Der **Montageplan** an der Station ist der Algorithmus: Wer ihn befolgt, baut immer denselben PC. Das **Band** ist der Ablauf, die **Station** führt einen Schritt nach dem anderen aus.',
     beruf: 'Ein Algorithmus ist die Logik hinter jedem Programm: Login, Navigation, Bestellabwicklung. In der Prüfung werden seine Eigenschaften abgefragt (eindeutig, endlich, ausführbar, allgemein), und Abläufe werden als Pseudocode, PAP oder Struktogramm verlangt.',
     notizen: {
-      1: { bild: 'Der Plan bekommt einen Namen: PC-Montage.', beruf: '`ALGORITHMUS Name` … `ENDE` ist der Rahmen. In Java steckt der Ablauf in `main` einer Klasse, Python braucht keine Hülle.' },
-      2: { bild: 'Eine Notiz für die Kollegen am Band. Die Maschine überliest sie.', beruf: 'Ein **Kommentar** (`//`, in Python `#`) erklärt den Code und ändert nichts am Ablauf.' },
-      3: { bild: 'Der Auftrag kommt rein: So viel RAM wurde bestellt.', beruf: '**EVA**: **E**ingabe, **V**erarbeitung, **A**usgabe. Jeder Algorithmus nimmt etwas entgegen, verarbeitet es und liefert ein Ergebnis.' },
+      3: { bild: 'Der Auftrag kommt rein: So viel RAM wurde bestellt.', beruf: '**EVA**: **E**ingabe, **V**erarbeitung, **A**usgabe. Jeder Algorithmus nimmt etwas entgegen, verarbeitet es und liefert ein Ergebnis. `ALGORITHMUS Name` … `ENDE` ist der Rahmen. In Java steckt der Ablauf in `main` einer Klasse, Python braucht keine Hülle. Ein **Kommentar** (`//`, in Python `#`) erklärt den Code und ändert nichts am Ablauf.' },
       4: { bild: 'Schritt 1: Das Mainboard fährt unter die Station.', beruf: 'Anweisungen laufen von oben nach unten, jede genau einmal: Das heißt **Sequenz**.' },
       5: { bild: 'Schritt 2: Die CPU sitzt im Sockel.', beruf: 'Jeder Schritt ist **eindeutig**: Es steht immer fest, was als Nächstes kommt. Gleiche Eingabe, gleiches Ergebnis heißt **Determinismus**.' },
       6: { bild: 'Schritt 3: RAM nach Bestellung.', beruf: 'Derselbe Plan baut 16 oder 32 GB. Ein Algorithmus löst eine ganze **Klasse** von Aufgaben, nicht nur einen Einzelfall: **Generalität**.' },
@@ -294,9 +291,7 @@
     metapher: 'Der **Etikettendrucker** ist die Ausgabe: Jede `AUSGABE` druckt genau eine Zeile, in der Reihenfolge, in der die Anweisungen stehen. Was in Anführungszeichen steht, druckt er wörtlich ab.',
     beruf: 'Ausgaben sind das, was Nutzer sehen: Bestellbestätigung, Lieferschein, Fehlermeldung, Logzeile. In der Prüfung musst du oft vorhersagen, was ein Ablauf ausgibt. Dafür zählt jedes Leerzeichen und jede Zeile.',
     notizen: {
-      1: { bild: 'Der Druckauftrag bekommt einen Namen.', beruf: 'Der Rahmen `ALGORITHMUS … ENDE` sagt, wo der Ablauf beginnt und aufhört.' },
-      2: { bild: 'Eine Notiz für die Kollegen, auf dem Etikett erscheint sie nicht.', beruf: 'Kommentare (`//`, Python `#`) sind für Menschen. Der Ablauf überspringt sie.' },
-      3: { bild: 'Zeile 1 des Etiketts: der Absender.', beruf: 'Text steht in **Anführungszeichen**, gedruckt wird er ohne sie. Jede `AUSGABE` beginnt eine neue Zeile.' },
+      3: { bild: 'Zeile 1 des Etiketts: der Absender.', beruf: 'Text steht in **Anführungszeichen**, gedruckt wird er ohne sie. Jede `AUSGABE` beginnt eine neue Zeile. Der Rahmen `ALGORITHMUS … ENDE` sagt, wo der Ablauf beginnt und aufhört. Kommentare (`//`, Python `#`) sind für Menschen. Der Ablauf überspringt sie.' },
       4: { bild: 'Zeile 2: Text und Zahl, dazwischen ein Leerzeichen.', beruf: 'Das **Komma** trennt die Teile und wird beim Drucken zum Leerzeichen. Zahlen stehen ohne Anführungszeichen.' },
       5: { bild: 'Zeile 3: drei Teile, zwei Leerzeichen.', beruf: 'Java hat kein Komma in der Ausgabe: Dort klebt `+` die Teile zusammen, das Leerzeichen schreibst du selbst. Python setzt es bei `print(a, b)` automatisch.' },
       6: { bild: 'Zeile 4: das Gewicht.' },
@@ -866,7 +861,6 @@
     metapher: 'Die **Weiche** im Paketzentrum: Jedes Paket fährt genau einen Weg, nie zwei. Der Prüfstand fragt von oben nach unten und nimmt die **erste** Bedingung, die stimmt. Der **Greifarm** führt die Entscheidung aus und legt die Karte auf die passende Palette.',
     beruf: 'Entscheidungen steuern jede Software: Versandkosten nach Warenwert, Zugriff nach Rolle, Ampel nach Messwert. In der Prüfung kommen Grenzfälle dran: Was passiert bei genau 75 Grad? Dafür muss man `>` und `>=` sicher lesen.',
     notizen: {
-      1: { bild: 'Der Prüfstand bekommt sein Programm.' },
       2: { bild: 'Die GPU fährt in den Prüfstand, das Display zeigt ihre Temperatur unter Last.', beruf: '`EINGABE` liest den Messwert ein. Geprüft wird mit mehreren Fällen, darunter dem Grenzfall 75.' },
       3: { bild: 'Erste Frage der Weiche: über 90 Grad?', beruf: 'Die Bedingung ergibt **WAHR** oder **FALSCH**. Nur bei WAHR läuft der eingerückte Block darunter.' },
       4: { bild: 'Zu heiß: Der Greifarm packt zu, Ziel Ausschuss.' },
@@ -874,8 +868,7 @@
       6: { bild: 'Warm, aber nicht kaputt: ab zur Nacharbeit.' },
       7: { bild: 'Keine Frage traf zu: Der SONST-Zweig fängt alles Übrige.', beruf: '`SONST` hat keine Bedingung. Es ist der Weg für alles, was oben nicht passte.' },
       8: { bild: 'Kühl genug: Die Karte geht in den Versand.' },
-      9: { bild: 'Die Weiche ist durch, genau ein Zweig ist gelaufen.', beruf: 'In Java schließt `}` den Block, in Python endet er mit der Einrückung. `SONST WENN` heißt dort `else if` bzw. `elif`.' },
-      10: { bild: 'Der Greifarm legt die Karte ab, das Protokoll wird gedruckt.' },
+      10: { bild: 'Der Greifarm legt die Karte ab, das Protokoll wird gedruckt.', beruf: 'In Java schließt `}` den Block, in Python endet er mit der Einrückung. `SONST WENN` heißt dort `else if` bzw. `elif`.' },
       11: { bild: 'Fertig. Die nächste Karte kann kommen.' }
     },
     aufgaben: [
@@ -1113,17 +1106,14 @@
     metapher: 'Der **Kommissionierer mit Pickliste**: Er geht die Liste von oben nach unten durch, greift jedes Teil genau einmal und hakt es ab. Wie lang die Liste ist, muss er vorher nicht wissen. Der **Greifarm** ist hier dieser Kommissionierer, die Variable `teil` ist das, was er gerade in der Hand hält.',
     beruf: 'Schleifen arbeiten Listen ab: Warenkörbe, Bestellungen, Logzeilen, Messwerte. In der Prüfung musst du Schleifen von Hand durchspielen und sagen, wie oft der Rumpf läuft und welchen Wert ein Zähler am Ende hat.',
     notizen: {
-      1: { bild: 'Der Greifarm bekommt seinen Auftrag.' },
       2: { bild: 'Die Pickliste: vier Teile liegen auf dem Band, jedes mit seinem Index.', beruf: 'Eine **Liste** hält mehrere Werte in fester Reihenfolge. Der Index beginnt bei 0. Java nimmt hier ein Array `String[]`, Python eine Liste.' },
       3: { bild: 'Der Zähler für alle Teile startet bei 0.', beruf: 'Ein **Zähler** braucht seinen Startwert **vor** der Schleife. Stünde `gepickt <- 0` in der Schleife, finge er bei jedem Teil wieder bei 0 an.' },
       4: { bild: 'Ein zweiter Zähler nur für RAM.' },
       5: { bild: 'Der Greifarm greift das nächste Teil. Sein Name steht oben am Arm.', beruf: '`FÜR JEDES teil IN auftrag` setzt `teil` nacheinander auf jedes Element. Java schreibt `for (String teil : auftrag)`, Python `for teil in auftrag:`.' },
       6: { bild: 'Prüfung am angehobenen Teil: Ist es RAM?', beruf: 'Texte vergleichst du in Java mit `equals`, nicht mit `==`. `==` vergleicht dort, ob es dasselbe Objekt ist, nicht ob der Text gleich ist.' },
       7: { bild: 'RAM kommt auf den eigenen Stapel, der RAM-Zähler steigt.' },
-      8: { bild: 'Ende der Prüfung.' },
       9: { bild: 'Abgelegt und abgehakt: Der Gesamtzähler steigt.', beruf: '`gepickt <- gepickt + 1` ist das Zählmuster: alter Wert plus eins zurück ins selbe Fach.' },
-      10: { bild: 'Weiter zum nächsten Teil, bis die Liste durch ist.', beruf: 'Die Schleife endet von selbst, wenn jedes Element einmal dran war. Eine Endlosschleife kann es mit `FÜR JEDES` nicht geben.' },
-      11: { bild: 'Die Packliste: wie viele Teile, davon wie viele RAM.' },
+      11: { bild: 'Die Packliste: wie viele Teile, davon wie viele RAM.', beruf: 'Die Schleife endet von selbst, wenn jedes Element einmal dran war. Eine Endlosschleife kann es mit `FÜR JEDES` nicht geben.' },
       12: { bild: 'Fertig. Zwei saubere Stapel.' }
     },
     aufgaben: [
@@ -1320,12 +1310,10 @@
     const g = SORT_START.slice(), tausch = [(a, b) => a < b, (a, b) => a > b, (a, b) => a === b, (a, b) => a !== b][k];
     for (let r = 1; r < g.length; r++) for (let i = 0; i < g.length - 1; i++) if (tausch(g[i], g[i + 1])) { const t = g[i]; g[i] = g[i + 1]; g[i + 1] = t; }
     const z = { laeuft: 0, bannerY: 44, teile: [], warn: '', ok: '', stationen: [], ablagen: [], greifer: Object.assign({}, SORT_PARK), paletten: [{ id: 'pal', x: STAPEL_X, name: 'STAPEL' }] };
-    let h = H.palette, kippt = '';
-    g.forEach((w, n) => {
-      if (n > 0 && w > g[n - 1] && !kippt) kippt = 'STAPEL KIPPT: ' + w + ' G AUF ' + g[n - 1] + ' G';
+    let h = H.palette;
+    g.forEach((w) => {
       z.teile.push({ id: 'g' + SORT_START.indexOf(w), typ: 'karton', x: STAPEL_X, hoch: h, label: w + ' g', labelSeite: true }); h += H.karton || 40;
     });
-    if (kippt) z.warn = kippt; else z.ok = 'SCHWERSTES UNTEN: DER STAPEL STEHT';
     return z;
   }
   SW.szene({
@@ -1399,8 +1387,6 @@
     metapher: 'Zwei Kartons tauschen auf einem vollen Band: Einer muss kurz **in die Luft**, sonst ist kein Platz. Der Greifarm hebt ihn an, der Nachbar rückt nach, der Arm setzt ab. Die Hand des Greifarms ist das **Hilfsfach** `tmp`. Nach jeder Runde ist der leichteste Karton ganz nach hinten gewandert, wie eine Blase im Wasser nach oben steigt.',
     beruf: 'Sortieren steckt hinter jeder Liste „nach Preis“ oder „nach Datum“. Im Projekt nutzt du die fertigen Sortierfunktionen, in der Prüfung wird Bubble Sort von Hand durchgespielt und programmiert: zwei Schleifen, Nachbarvergleich, Tausch mit Hilfsvariable.',
     notizen: {
-      1: { bild: 'Der Greifarm bekommt sein Programm.' },
-      2: { bild: 'Eine Notiz: Absteigend sortieren, damit das schwerste Teil zuerst gestapelt wird.' },
       3: { bild: 'Vier Kartons liegen ungeordnet auf dem Band, jeder mit seinem Index.', beruf: 'Gewichte in Gramm als ganze Zahlen: Vergleiche bleiben exakt.' },
       4: { bild: 'Wie viele Kartons sind es? Vier.' },
       5: { bild: 'Eine neue Runde beginnt.', beruf: '`n - 1` Runden genügen: Nach jeder Runde steht mindestens ein weiterer Karton an seinem endgültigen Platz.' },
@@ -1409,12 +1395,8 @@
       8: { bild: 'Der Greifarm hebt den linken Karton an. Seine Hand ist jetzt `tmp`.', beruf: 'Ohne Hilfsvariable wäre der linke Wert in der nächsten Zeile überschrieben und verloren.' },
       9: { bild: 'Der rechte Nachbar rückt in die Lücke.' },
       10: { bild: 'Der Arm setzt den Karton rechts ab. Getauscht.', beruf: 'Tauschen heißt immer: **sichern, überschreiben, zurückschreiben**.' },
-      11: { bild: 'Ende des Vergleichs.' },
-      12: { bild: 'Die Runde ist durch, hinten steht ein Karton an seinem Platz.' },
-      13: { bild: 'Alle Runden sind durch: absteigend sortiert.' },
       14: { bild: 'Jetzt wird gestapelt, in sortierter Reihenfolge.' },
       15: { bild: 'Der Greifarm setzt den nächsten Karton auf den Stapel.' },
-      16: { bild: 'Der Stapel ist komplett.' },
       17: { bild: 'Fertig: das schwerste Teil unten, das leichteste oben.' }
     },
     aufgaben: [
@@ -1623,14 +1605,11 @@
     metapher: 'Eine Funktion ist ein **Getränkeautomat**: Oben gibst du etwas hinein (die **Parameter**), drinnen läuft ein Ablauf, unten kommt ein Ergebnis heraus (der **Rückgabewert**). Derselbe Automat bedient jeden Kunden. Seine **Zahnräder** (lokale Variablen) gibt es nur im Automaten, und nur, solange er läuft.',
     beruf: 'Funktionen machen Code wiederverwendbar und prüfbar: Versandkosten, Rabatte, Steuern stehen in genau einer Funktion. In der Prüfung musst du Parameter, Rückgabewert und Aufruf auseinanderhalten und sagen, welche Variable wo existiert.',
     notizen: {
-      1: { bild: 'Die Halle bekommt einen Kartonautomaten.' },
       2: { bild: 'Der Bauplan des Automaten: zwei Einwürfe, teile und proKarton.', beruf: 'Der Kopf legt Name und **Parameter** fest. Aufgeschrieben läuft noch nichts: Der Ablauf überspringt den Block bis zum ersten Aufruf.' },
       3: { bild: 'Drinnen: So viele Kartons werden voll.', beruf: '`anzahl` ist eine **lokale Variable**. Sie entsteht beim Aufruf und verschwindet mit `GIB ZURÜCK`.' },
       4: { bild: 'Bleibt ein Rest übrig?' },
       5: { bild: 'Für den Rest gibt es einen Karton mehr.' },
-      6: { bild: 'Ende der Prüfung.' },
       7: { bild: 'Unten fällt das Ergebnis heraus, die Zahnräder stehen still.', beruf: '`GIB ZURÜCK` beendet die Funktion sofort und liefert den Wert an die Stelle des Aufrufs. In Java und Python: `return`.' },
-      8: { bild: 'Ende des Bauplans.' },
       9: { bild: 'Erster Auftrag: 7 Teile, 3 pro Karton. Der Automat läuft.', beruf: '7 und 3 sind die **Argumente**: die Werte beim Aufruf. Sie landen in der Reihenfolge in den Parametern, 7 in teile, 3 in proKarton.' },
       10: { bild: 'Derselbe Automat, ein anderer Auftrag: 8 Teile, 4 pro Karton.', beruf: 'Einmal schreiben, beliebig oft aufrufen. Ändert sich die Regel, ändert sich eine Stelle.' },
       11: { bild: 'Die Ergebnisse liegen in den globalen Fächern a und b.' },
@@ -1769,12 +1748,11 @@
     };
   }
   const zerlegeBild = scannerBild({ text: 'zeile', titel: 'ETIKETT', faecher: ['aktuell'], liste: 'teile', fertig: (v) => 'ZERLEGT IN ' + v.teile.length + ' TEILE' });
-  // Vorschau der Challenge: zwei Fächer in der Reihenfolge, die die Antwort behauptet
+  // Vorschau der Challenge: zwei Fächer in der Reihenfolge, die die Antwort behauptet (neutral ohne Banner)
   function faecherVorschau(k) {
+    if (k === 2) return { laeuft: 0, teile: [], warn: '', ok: '', ablagen: [], stationen: [{ id: 'st', x: 480, name: 'VERGLEICH', anzeige: 'FEHLER?', led: 'gelb', scan: 0 }] };
     const reihe = k === 1 ? ['Fach 9', 'Fach 10'] : ['Fach 10', 'Fach 9'];
-    const z = { laeuft: 0, teile: reihe.map((t, n) => ({ id: t, typ: 'karton', x: 380 + n * 200, label: '"' + t + '"', index: n })), warn: '', ok: '', ablagen: [], stationen: [] };
-    if (k === 0) z.ok = 'ALS TEXT: "1" KOMMT VOR "9"'; else z.warn = ['', 'SO SORTIERT NUR EINE ZAHL', 'TEXTE LASSEN SICH VERGLEICHEN', 'DIE LÄNGE ENTSCHEIDET HIER NICHT'][k];
-    return z;
+    return { laeuft: 0, teile: reihe.map((t, n) => ({ id: t, typ: 'karton', x: 380 + n * 200, label: '"' + t + '"', index: n })), warn: '', ok: '', ablagen: [], stationen: [] };
   }
   SW.szene({
     welt: 'factory', thema: 'pseudo-texte',
@@ -1850,7 +1828,6 @@
     metapher: 'Der **Scanner** fährt über das Etikett wie ein Finger über eine Zeile: ein Zeichen nach dem anderen. Was er liest, sammelt er in der Hand (`aktuell`). Kommt ein Semikolon, legt er das Gesammelte in einen Karton (die Liste `teile`) und fängt mit leerer Hand neu an.',
     beruf: 'Werte, die durch ein festes Zeichen getrennt sind, sind das häufigste Austauschformat: CSV-Exporte, Logzeilen, Barcodes. In Java und Python heißt der fertige Befehl `split`. In der Prüfung baust du ihn selbst, wenn die Aufgabe „ohne Bibliotheksfunktionen“ sagt.',
     notizen: {
-      1: { bild: 'Der Scanner bekommt sein Programm.' },
       2: { bild: 'Das Etikett: drei Werte, zwei Semikolons.', beruf: 'Ein Text (**String**) ist eine Folge von Zeichen. Index 0 ist das erste Zeichen.' },
       3: { bild: 'Eine leere Liste für die fertigen Stücke.' },
       4: { bild: 'Eine leere Hand: noch kein Zeichen gesammelt.', beruf: '`""` ist der **leere Text**, kein Leerzeichen.' },
@@ -1860,12 +1837,9 @@
       8: { bild: 'Die Hand ist wieder leer.' },
       9: { bild: 'Kein Semikolon:' },
       10: { bild: 'Das Zeichen kommt hinten an das Gesammelte.', beruf: '`+` hängt Texte aneinander. Hinten anfügen hält die Reihenfolge.' },
-      11: { bild: 'Ende der Entscheidung.' },
-      12: { bild: 'Das Etikett ist gelesen.' },
       13: { bild: 'Das letzte Stück hat kein Semikolon dahinter: Es muss nach der Schleife in die Liste.', beruf: 'Der Klassiker unter den Prüfungsfehlern: Ohne diese Zeile fehlt das letzte Stück.' },
       14: { bild: 'Jetzt jedes Stück einzeln ausgeben.' },
       15: { bild: 'Ein Stück pro Zeile.' },
-      16: { bild: 'Alle Stücke ausgegeben.' },
       17: { bild: 'Drei Werte, zwei Semikolons.', beruf: '`LÄNGE` funktioniert für Listen und Texte: Java `size()` bzw. `length()`, Python `len()`.' },
       18: { bild: 'Fertig.' }
     },
@@ -2098,7 +2072,6 @@
     metapher: 'Ein **Schreibtischtest** ist ein Prüfprotokoll: eine Spalte je Variable, eine Zeile je Schritt, der etwas ändert. Du spielst den Rechner mit Stift und Papier. Was im Protokoll steht, muss der Rechner später genauso tun, sonst stimmt der Code nicht oder dein Kopf.',
     beruf: 'Pflichtstoff der Prüfung: Code gegeben, Tabelle ausfüllen, Ausgabe angeben. Eingetragen wird nur, was sich in diesem Schritt ändert, die Zeilennummer sagt, welche Anweisung es war. Im Beruf ersetzt dasselbe Vorgehen oft den Debugger: Kontrollausgaben zeigen, ob der Ablauf so läuft wie gedacht.',
     notizen: {
-      1: { bild: 'Das Protokoll ist noch leer. Spalten: menge, bestand, abgelehnt.' },
       2: { bild: 'Fünf Kartons im Lager. Erste Protokollzeile: Zeile 2, bestand = 5.', beruf: 'Jede Zuweisung an eine beobachtete Variable ist eine neue Zeile im Protokoll.' },
       3: { bild: 'Drei Entnahmen stehen an. Die Liste bekommt keine Spalte, sie ändert sich nie.', beruf: 'Ins Protokoll gehören die Variablen, die sich ändern. Konstante Eingaben schreibst du einmal darüber.' },
       4: { bild: 'Noch nichts abgelehnt: abgelehnt = 0.' },
@@ -2107,8 +2080,6 @@
       7: { bild: 'Kartons verlassen das Lager, der neue Bestand steht im Protokoll.' },
       8: { bild: 'Nicht genug da:' },
       9: { bild: 'Die Entnahme wird abgelehnt und gezählt, der Bestand bleibt.', beruf: 'Hier sieht man, warum das Protokoll nur Änderungen einträgt: In der Zeile steht abgelehnt = 1, bei bestand bleibt die Zelle leer. Der Wert ist der letzte darüber.' },
-      10: { bild: 'Ende der Entscheidung.' },
-      11: { bild: 'Nächste Entnahme, bis die Liste durch ist.' },
       12: { bild: 'Das Ergebnis passt zur letzten Zeile jeder Spalte im Protokoll.', beruf: 'Die Ausgabe am Ende ist die Probe: Sie muss zu den letzten Werten im Protokoll passen.' },
       13: { bild: 'Fertig. Das Protokoll hat acht Zeilen.' }
     },
@@ -2262,7 +2233,6 @@
     const z = { laeuft: 0, teile: [], warn: '', ok: '', paletten: [], bannerY: 44,
       ablagen: [{ id: 'java', x: 220, name: 'Java: int kartons', anzahl: j }, { id: 'py', x: 500, name: 'Python: kartons', anzahl: p }],
       stationen: [{ id: 'st', x: 840, name: 'VERSAND', anzeige: '7 TEILE / 2', led: 'aus', scan: 0 }] };
-    if (j === '3.5') z.warn = 'EIN int SPEICHERT KEINE KOMMAZAHL';
     return z;
   }
   SW.szene({
@@ -2326,18 +2296,15 @@
     metapher: 'Pseudocode ist der **Bauplan**, Java und Python sind zwei Werkstätten, die danach bauen. Java ist die Werkstatt mit beschrifteten Fächern: Auf jedem steht, was hinein darf (`int`, `String`, `boolean`). Python legt Teile ins Fach und liest erst beim Herausnehmen, was es ist.',
     beruf: 'In der Prüfung steht der Ablauf oft in Pseudocode, gefragt ist eine Zeile in einer echten Sprache, oder umgekehrt. Merke dir die Übersetzungen: `<-` wird `=`, `=` wird `==` (Texte in Java mit `equals`), `UND` wird `&&` bzw. `and`, `MOD` wird `%`, `DIV` wird `/` bei `int` in Java und `//` in Python.',
     notizen: {
-      1: { bild: 'Der Versand lädt den Ablauf.', beruf: 'Java packt alles in eine Klasse mit `main`, Python beginnt direkt mit der ersten Zeile.' },
-      2: { bild: 'Ein Fach mit Typenschild `String`: Hier liegt Text.', beruf: 'Java: `String kunde = "Kim Berger";` mit Typ und Semikolon. Python: `kunde = "Kim Berger"`, ohne beides.' },
+      2: { bild: 'Ein Fach mit Typenschild `String`: Hier liegt Text.', beruf: 'Java: `String kunde = "Kim Berger";` mit Typ und Semikolon. Python: `kunde = "Kim Berger"`, ohne beides. Java packt alles in eine Klasse mit `main`, Python beginnt direkt mit der ersten Zeile.' },
       3: { bild: 'Das Zielland, auch Text.' },
       4: { bild: 'Ganze Zahl: Typenschild `int`.', beruf: 'Ganze Zahlen sind in Java `int`, Kommazahlen `double`. Python unterscheidet `int` und `float`, schreibt es aber nicht hin.' },
       5: { bild: 'Ein Wahrheitswert: Typenschild `boolean`.', beruf: '`WAHR` heißt in Java `true`, in Python `True` mit großem T.' },
       6: { bild: 'Grundpreis 490 Cent.' },
       7: { bild: 'Geht das Paket ins Ausland?', beruf: 'Ungleich: in Pseudocode und Python `!=`. Texte vergleicht Java mit `equals`, darum `!land.equals("DE")`. Ein `!=` zwischen Texten vergleicht in Java nur, ob es dasselbe Objekt ist.' },
       8: { bild: 'Auslandszuschlag 500 Cent.' },
-      9: { bild: 'Ende der Entscheidung. Java schließt mit `}`, Python hört einfach auf einzurücken.', beruf: 'In Python bestimmt die **Einrückung**, was zum Block gehört. Ein Leerzeichen zu wenig, und die Zeile gehört nicht mehr dazu.' },
-      10: { bild: 'Express und schwer?', beruf: '`UND` heißt in Java `&&`, in Python `and`. `ODER` entsprechend `||` und `or`.' },
+      10: { bild: 'Express und schwer?', beruf: '`UND` heißt in Java `&&`, in Python `and`. `ODER` entsprechend `||` und `or`. In Python bestimmt die **Einrückung**, was zum Block gehört. Ein Leerzeichen zu wenig, und die Zeile gehört nicht mehr dazu.' },
       11: { bild: 'Expresszuschlag für schwere Pakete.' },
-      12: { bild: 'Ende der Entscheidung.' },
       13: { bild: 'Das Etikett wird gedruckt.', beruf: 'Java hängt Texte mit `+` zusammen und braucht die Leerzeichen selbst. Python setzt zwischen die Werte von `print` automatisch ein Leerzeichen.' },
       14: { bild: 'Fertig. Pseudocode, Java und Python liefern dieselbe Zeile.' }
     },

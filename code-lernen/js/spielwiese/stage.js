@@ -549,7 +549,10 @@
 
     function notiz() {
       // die letzte Notiz bis zum aktuellen Schritt bleibt stehen, bis eine neue kommt (nur in der Vorführung, eigener Code hat andere Zeilen)
-      if (R && !R.versuch) for (let k = i; k >= 0; k--) { const n = s.notizen && s.notizen[R.events[k].line + 1]; if (n) return n; }
+      if (R && !R.versuch) {
+        if (i >= 0 && R.events[i] && R.events[i].end && s.notizen && s.notizen[R.pseudo.length]) return s.notizen[R.pseudo.length];
+        for (let k = i; k >= 0; k--) { const n = s.notizen && s.notizen[R.events[k].line + 1]; if (n) return n; }
+      }
       return { bild: s.metapher, beruf: s.beruf };
     }
     function subHtml(ev, z) {
