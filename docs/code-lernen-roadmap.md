@@ -40,6 +40,7 @@ node tools/code-lernen/trace-bauen.js python    # PYTHON setzen, falls nicht im 
 node tools/code-lernen/check.js                 # muss „Keine Fehler. 0 Hinweise.“ melden
 node tools/code-lernen/run-predict.js           # Bugs: Fehler tritt auf, genau eine Korrektur stimmt; Clean Code: alle Varianten gleich
 node tools/code-lernen/pseudo-test.js
+node tools/code-lernen/spielwiese-check.js      # alle 48 Spielwiese-Szenen, JAVAC/JAVA/PYTHON setzen
 node tools/code-lernen/seiten-bauen.js          # statische Seiten und Sitemap
 ```
 

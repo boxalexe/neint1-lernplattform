@@ -6,9 +6,9 @@ nicht. Erst `spielwiese.md` lesen, dann dieses Dokument.
 
 ## Stand
 
-Alle 48 Szenen sind fertig, geprüft und lokal committet. Gepusht wird nur auf ausdrückliche Ansage; bis dahin bleibt die alte
-Spielwiese online. Vor dem Push stehen noch die Schritte aus „Vor dem Livegang“ in `spielwiese.md` an (`?v=`, `SW_V`, Seiten
-neu bauen, Roadmap).
+Alle 48 Szenen sind fertig, geprüft und auf `main` live (19.12.2026). Die Schritte aus „Vor dem Livegang“ in `spielwiese.md`
+sind erledigt: `?v=` und `SW_V` hochgezählt, Seiten neu gebaut, `spielwiese-check.js` steht in der Roadmap unter „Prüfen vor
+jedem Push“. Weitere Änderungen an Szenen zählen `SW_V` in `app.js` hoch.
 
 | Welt | Datei |
 |---|---|
