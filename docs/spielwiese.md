@@ -22,7 +22,7 @@ zeigt die 26 Themen aus FUNDAMENT (Pseudocode 12, PSS 7, OOP & UML 7) in drei an
 - **Fortschritt (zweite Runde):** Eine Szene zählt erst, wenn beide Aufgaben und die Challenge bestanden sind. Teilstand steht in
   `P.simTeil[szenenId] = { a0, a1, c }` und wird im Kopf der Szene angezeigt („1 von 3 bestanden“).
 - **Lesbarkeit:** Nichts überlappt (Bühne, Beschriftungen, Banner), beim Abspielen springt nichts, Tempo ab 0,15×.
-- Der Look der Villa und der Küste ist an Miami-Neon der 80er angelehnt. Der Name „Vice City“ (Marke von Rockstar) kommt nirgends vor, alle
+- Der Look der Villa und der Küste ist an Miami-Neon der 80er angelehnt. Namen fremder Spiele oder Marken kommen nirgends vor, alle
   Grafiken sind selbst gezeichnet (Canvas), keine fremden Assets.
 
 ## Routing
