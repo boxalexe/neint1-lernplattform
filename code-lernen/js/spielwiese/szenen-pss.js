@@ -2533,4 +2533,203 @@
       erklaerung: 'Gegen Scope Creep hilft ein fester Weg für jeden neuen Wunsch: dokumentieren, schätzen, freigeben lassen, dann erst einplanen.'
     }
   });
+
+  /* =====================================================================================================
+   * IT-Fabrik · SDLC: In Phase 4 prüft ein Unit-Test eine einzelne Funktion für sich. pruefe() ruft den Prüfling mit
+   * einer Eingabe auf und vergleicht das Ergebnis mit dem erwarteten Wert, auch genau an der Grenze. Der Leitstand
+   * zeigt Prüfling, Testtabelle und die vier Teststufen.
+   * ===================================================================================================== */
+  const UT_PSEUDO = [
+    'FUNKTION rabattInCent(betrag)',
+    '  WENN betrag >= 10000 DANN',
+    '    GIB ZURÜCK betrag DIV 10',
+    '  ENDE WENN',
+    '  GIB ZURÜCK 0',
+    'ENDE FUNKTION',
+    'FUNKTION pruefe(eingabe, erwartet)',
+    '  ist <- rabattInCent(eingabe)',
+    '  WENN ist = erwartet DANN',
+    '    AUSGABE "OK", eingabe, "->", ist',
+    '    GIB ZURÜCK 1',
+    '  ENDE WENN',
+    '  AUSGABE "FEHLER", eingabe, "->", ist, "statt", erwartet',
+    '  GIB ZURÜCK 0',
+    'ENDE FUNKTION',
+    'ok <- 0',
+    'ok <- ok + pruefe(9999, 0)',
+    'ok <- ok + pruefe(10000, 1000)',
+    'ok <- ok + pruefe(25000, 2500)',
+    'AUSGABE ok, "von 3 Unit-Tests bestanden"'
+  ];
+  const UT_JAVA = (name) => [
+    'public class ' + name + ' {',
+    '    static int rabattInCent(int betrag) {  @1',
+    '        if (betrag >= 10000) {  @2',
+    '            return betrag / 10;  @3',
+    '        }  @4',
+    '        return 0;  @5',
+    '    }  @6',
+    '',
+    '    static int pruefe(int eingabe, int erwartet) {  @7',
+    '        int ist = rabattInCent(eingabe);  @8',
+    '        if (ist == erwartet) {  @9',
+    '            System.out.println("OK " + eingabe + " -> " + ist);  @10',
+    '            return 1;  @11',
+    '        }  @12',
+    '        System.out.println("FEHLER " + eingabe + " -> " + ist + " statt " + erwartet);  @13',
+    '        return 0;  @14',
+    '    }  @15',
+    '',
+    '    public static void main(String[] args) {',
+    '        int ok = 0;  @16',
+    '        ok = ok + pruefe(9999, 0);  @17',
+    '        ok = ok + pruefe(10000, 1000);  @18',
+    '        ok = ok + pruefe(25000, 2500);  @19',
+    '        System.out.println(ok + " von 3 Unit-Tests bestanden");  @20',
+    '    }',
+    '}'
+  ];
+  const UT_PY = [
+    'def rabatt_in_cent(betrag):  @1',
+    '    if betrag >= 10000:  @2',
+    '        return betrag // 10  @3',
+    '    return 0  @5',
+    '',
+    'def pruefe(eingabe, erwartet):  @7',
+    '    ist = rabatt_in_cent(eingabe)  @8',
+    '    if ist == erwartet:  @9',
+    '        print("OK", eingabe, "->", ist)  @10',
+    '        return 1  @11',
+    '    print("FEHLER", eingabe, "->", ist, "statt", erwartet)  @13',
+    '    return 0  @14',
+    '',
+    'ok = 0  @16',
+    'ok = ok + pruefe(9999, 0)  @17',
+    'ok = ok + pruefe(10000, 1000)  @18',
+    'ok = ok + pruefe(25000, 2500)  @19',
+    'print(ok, "von 3 Unit-Tests bestanden")  @20'
+  ];
+  const UT_FAELLE = (mitAus) => [
+    Object.assign({ name: 'Rabatt richtig gebaut' }, mitAus ? { aus: 'OK 9999 -> 0\nOK 10000 -> 1000\nOK 25000 -> 2500\n3 von 3 Unit-Tests bestanden' } : {}),
+    Object.assign({ name: 'Fehler im Prüfling: > statt >=', ersetze: [['betrag >= 10000', 'betrag > 10000']] }, mitAus ? { aus: 'OK 9999 -> 0\nFEHLER 10000 -> 0 statt 1000\nOK 25000 -> 2500\n2 von 3 Unit-Tests bestanden' } : {}),
+    Object.assign({ name: 'Erwartung falsch notiert', ersetze: [['25000, 2500', '25000, 2000']] }, mitAus ? { aus: 'OK 9999 -> 0\nOK 10000 -> 1000\nFEHLER 25000 -> 2500 statt 2000\n2 von 3 Unit-Tests bestanden' } : {})
+  ];
+  const UT_STUFEN = [['unit', 'Unit-Test', 'eine Funktion, Entwickler'], ['integ', 'Integrationstest', 'Teile zusammen'], ['system', 'Systemtest', 'ganzer Shop, Testteam'], ['abnahme', 'Abnahmetest', 'Auftraggeber']];
+  function utBasis(x) {
+    const knoten = [
+      { id: 'pruefling', art: 'system', x: 0, y: 0, w: 260, h: 150, gr: 12, text: 'Prüfling' },
+      { id: 'code', art: 'box', x: 10, y: 26, w: 240, h: 114, gr: 11,
+        text: 'rabattInCent(betrag)\n' + zeile(x, 2, UT_PSEUDO[1]).trim().replace(/^WENN /, 'wenn ').replace(/ DANN$/, ':') + '\n  ' + zeile(x, 3, UT_PSEUDO[2]).trim().replace(/^GIB ZURÜCK /, '') + '\nsonst ' + zeile(x, 5, UT_PSEUDO[4]).trim().replace(/^GIB ZURÜCK /, '') },
+      { id: 'tests', art: 'system', x: 276, y: 0, w: 400, h: 276, gr: 12, text: 'Unit-Tests: pruefe(eingabe, erwartet)' },
+      { id: 'stufen', art: 'system', x: 692, y: 0, w: 236, h: 276, gr: 12, text: 'Teststufen (Phase 4)' }
+    ];
+    UT_STUFEN.forEach(([id, name, wer], j) => knoten.push({ id, art: 'box', x: 702, y: 28 + j * 62, w: 216, h: 52, gr: 11, text: name + '\n' + wer }));
+    return { id: 'tafel', x: 16, y: 34, w: 928, h: 302, titel: 'LEITSTAND · TESTEN IM SOFTWARE-LEBENSZYKLUS', knoten, kanten: [] };
+  }
+  const utFn = (sc) => { const m = sc && sc.name && /^(\w+)\(/.exec(sc.name); return m ? m[1] : null; };
+  function utBild(v, ev, i, all, x, gut) {
+    const t = utBasis(x), k = (id) => t.knoten.find((n) => n.id === id);
+    k('unit').hl = 1;
+    const sc = (ev && !ev.end && ev.scopes) || [], fns = sc.slice(1).map(utFn), g0 = (sc[0] && sc[0].vars) || v || {};
+    const zl = ev && ev.out ? ev.out.replace(/\n$/, '').split('\n').filter((l) => l) : [];
+    const erg = zl.filter((l) => /^(OK|FEHLER) /.test(l));
+    // Testfälle so, wie sie im Code stehen
+    const tests = [17, 18, 19].map((n) => { const m = /pruefe\((-?\d+),\s*(-?\d+)\)/.exec(zeile(x, n, UT_PSEUDO[n - 1]) || ''); return m ? [m[1], m[2]] : null; });
+    let aufrufe = 0;
+    for (let j = 0; all && j <= i && j < all.length; j++) if (/^Aufruf: pruefe\(/.test(all[j].msg || '')) aufrufe++;
+    const pf = sc.find((s) => utFn(s) === 'pruefe'), lauf = pf ? aufrufe - 1 : -1;
+    tests.forEach((tf, j) => {
+      let text = tf ? 'pruefe(' + tf[0] + ', ' + tf[1] + ')' : 'Test ' + (j + 1);
+      if (j < erg.length) text += '\n' + (/^OK/.test(erg[j]) ? 'bestanden: ' : 'durchgefallen: ') + erg[j].replace(/^(OK|FEHLER) /, '');
+      else if (j === lauf) text += '\nist = ' + fmt(pf.vars && pf.vars.ist) + ', erwartet ' + fmt(pf.vars && pf.vars.erwartet);
+      else text += '\nnoch nicht gelaufen';
+      t.knoten.push({ id: 't' + j, art: 'box', x: 290, y: 30 + j * 64, w: 372, h: 54, gr: 11, text, hl: j === lauf ? 1 : 0 });
+    });
+    if (fns.includes('rabattInCent')) k('code').hl = 1;
+    const fertig = zl.find((l) => /Unit-Tests bestanden$/.test(l));
+    t.knoten.push({ id: 'stand', art: 'notiz', x: 290, y: 226, w: 372, h: 42, gr: 11,
+      text: fertig ? 'Ergebnis: ' + fertig : 'ok = ' + fmt(g0.ok) + (erg.length ? ', ' + erg.length + ' von 3 Tests gelaufen' : '') });
+    t.knoten.push({ id: 'merk', art: 'notiz', x: 10, y: 162, w: 240, h: 106, gr: 11,
+      text: 'Ein Unit-Test prüft eine\nFunktion für sich:\nEingabe rein, Ergebnis\nmit dem erwarteten\nWert vergleichen.' });
+    const z = { teile: [], stationen: [], ablagen: [], laeuft: 0, bannerY: 346, warn: '', ok: '', tafel: t };
+    if (x && x.versuch) ende(z, ev, x, gut);
+    return z;
+  }
+  // Challenge: welche Teststufe die Antwort für die Abnahme durch den Betreiber nennt
+  function utVorschau(w) {
+    const t = utBasis(null), k = (id) => t.knoten.find((n) => n.id === id);
+    k(['abnahme', 'unit', 'integ', 'system'][w]).hl = 1;
+    t.knoten.push({ id: 'szene', art: 'notiz', x: 290, y: 30, w: 372, h: 100, gr: 11,
+      text: 'Vor der Übergabe klickt der Shop-Betreiber\nden fertigen Shop selbst durch und\nunterschreibt, dass er den Vertrag erfüllt.\nDie Antwort ordnet das der markierten\nTeststufe zu.' });
+    return { teile: [], stationen: [], ablagen: [], laeuft: 0, bannerY: 346, warn: '', ok: '', tafel: t };
+  }
+  SW.szene({
+    welt: 'factory', thema: 'pss-sdlc',
+    titel: 'Unit-Tests am Leitstand',
+    kurz: 'Im Software-Lebenszyklus kommt nach der Implementierung der **Test**. Die kleinste Stufe ist der **Unit-Test**: Er prüft eine einzelne Funktion für sich. `pruefe` ruft den Prüfling `rabattInCent` mit einer Eingabe auf und vergleicht das Ergebnis mit dem erwarteten Wert. Getestet wird knapp unter der Grenze, genau an der Grenze und weit darüber. Ab 10000 Cent gibt es 10 % Rabatt.',
+    pseudo: UT_PSEUDO.join('\n'),
+    faelle: UT_FAELLE(false),
+    languages: { java: UT_JAVA('RabattTest'), python: UT_PY },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return utVorschau(x.wahl);
+      return utBild(v, ev, i, all, x);
+    },
+    hud(v) { return [['eingabe', fmt(v && v.eingabe)], ['ist', fmt(v && v.ist)], ['erwartet', fmt(v && v.erwartet)], ['ok', fmt(v && v.ok)]]; },
+    metapher: 'Ein Unit-Test ist wie die **Prüfung eines einzelnen Relais auf dem Prüfstand**, bevor es ins Auto kommt: Spannung anlegen und nachsehen, ob es schaltet. Klappt das, kommt der Kabelbaum dran (Integrationstest), dann das ganze Auto (Systemtest), und am Ende die Probefahrt mit dem Kunden (Abnahme).',
+    beruf: 'Die sechs Phasen des SDLC: **Anforderungsanalyse, Entwurf, Implementierung, Test, Deployment, Wartung**. In der Testphase gibt es vier Stufen: **Unit-Test** (eine Methode, Entwickler, automatisch), **Integrationstest** (Zusammenspiel, z. B. Warenkorb und Datenbank), **Systemtest** (ganzer Shop gegen das Pflichtenheft) und **Abnahmetest** (der Auftraggeber). Grenzwerte gehören in jeden Unit-Test: knapp darunter und genau auf der Grenze.',
+    notizen: {
+      2: { bild: 'Der Prüfling: ab 10000 Cent gibt es Rabatt.' },
+      8: { bild: 'Der Test ruft den Prüfling mit seiner Eingabe auf.' },
+      9: { bild: 'Vergleich: Kommt heraus, was erwartet war?' },
+      13: { bild: 'Abweichung: Der Test nennt Eingabe, Ergebnis und Erwartung.', beruf: 'Ein guter Testbericht sagt genau, was schiefging, nicht nur „kaputt“.' },
+      18: { bild: 'Genau auf der Grenze: Hier fällt ein `>` statt `>=` auf.' },
+      20: { bild: 'Zusammenfassung des Testlaufs.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Der Vergleich im Test',
+        text: 'Bau den Test: Ruf den Prüfling mit der Eingabe auf und vergleiche, was herauskommt, mit dem erwarteten Wert. Der Test muss auch einen Fehler im Prüfling finden.',
+        geruest: UT_PSEUDO.slice(0, 7).concat(['  ist <- ...', '  WENN ... DANN'], UT_PSEUDO.slice(9)).join('\n'),
+        vorschlaege: [
+          ['rabattInCent(eingabe)', 'rabattInCent(erwartet)', 'erwartet'],
+          ['ist = erwartet', 'ist = eingabe', 'erwartet = erwartet']
+        ],
+        faelle: UT_FAELLE(true),
+        loesung: UT_PSEUDO.join('\n'),
+        java: ohneMarken(UT_JAVA('Vergleich')), python: ohneMarken(UT_PY),
+        bild(v, ev, i, all, x) { return utBild(v, ev, i, all, x, 'TEST FINDET FEHLER'); },
+        hud(v) { return [['eingabe', fmt(v && v.eingabe)], ['ist', fmt(v && v.ist)], ['erwartet', fmt(v && v.erwartet)]]; },
+        tipp: 'Ein Test, der immer bestanden ist, prüft nichts. Schau dir den Fall mit dem Fehler im Prüfling an: Der Test muss dort durchfallen.',
+        erklaerung: '`ist <- rabattInCent(eingabe)` lässt den Prüfling wirklich rechnen. Mit `rabattInCent(erwartet)` bekommt er die falsche Eingabe, und mit `ist <- erwartet` rechnet er gar nicht mehr. `ist = erwartet` ist der eigentliche Vergleich. `ist = eingabe` vergleicht den Rabatt mit dem Betrag, und `erwartet = erwartet` ist immer wahr: Der Test besteht dann auch mit dem Fehler im Prüfling.'
+      },
+      {
+        titel: 'Genau an der Grenze',
+        text: 'Ab 10000 Cent gibt es 10 % Rabatt. Teste knapp unter der Grenze (9999 Cent, kein Rabatt) und genau auf der Grenze (10000 Cent).',
+        geruest: UT_PSEUDO.slice(0, 16).concat(['ok <- ok + ...', 'ok <- ok + ...'], UT_PSEUDO.slice(18)).join('\n'),
+        vorschlaege: [
+          ['pruefe(9999, 0)', 'pruefe(9999, 999)', 'pruefe(5000, 0)'],
+          ['pruefe(10000, 1000)', 'pruefe(10000, 0)', 'pruefe(1000, 100)']
+        ],
+        faelle: UT_FAELLE(true),
+        loesung: UT_PSEUDO.join('\n'),
+        java: ohneMarken(UT_JAVA('Grenzwerte')), python: ohneMarken(UT_PY),
+        bild(v, ev, i, all, x) { return utBild(v, ev, i, all, x, 'GRENZWERTE GETESTET'); },
+        hud(v) { return [['eingabe', fmt(v && v.eingabe)], ['ist', fmt(v && v.ist)], ['erwartet', fmt(v && v.erwartet)], ['ok', fmt(v && v.ok)]]; },
+        tipp: 'Der erste Wert ist die Eingabe in Cent, der zweite der Rabatt, den du erwartest. Unter 10000 gibt es keinen Rabatt, ab 10000 ein Zehntel.',
+        erklaerung: '`pruefe(9999, 0)` prüft knapp unter der Grenze: kein Rabatt. `pruefe(9999, 999)` erwartet einen Rabatt, den es dort nicht gibt, und `pruefe(5000, 0)` liegt weit weg von der Grenze. `pruefe(10000, 1000)` prüft genau auf der Grenze und findet so ein `>` statt `>=`. `pruefe(10000, 0)` erwartet dort fälschlich keinen Rabatt, und `pruefe(1000, 100)` erwartet Rabatt für 10 €.'
+      }
+    ],
+    falle: 'Ein Test mit falscher Erwartung fällt durch, obwohl der Prüfling stimmt (Fall „Erwartung falsch notiert“). Wenn ein Test rot ist, wird **zuerst geprüft, ob die Erwartung stimmt**, und nicht die Funktion so lange verbogen, bis der Test grün wird.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Vor der Übergabe klickt der Shop-Betreiber den fertigen Shop selbst durch und bestätigt mit seiner Unterschrift, dass der Vertrag erfüllt ist. Welche Teststufe ist das? Beim Auswählen leuchtet sie am Leitstand.',
+      optionen: [
+        { t: 'Abnahmetest', ok: true, warum: 'Der Auftraggeber prüft, ob der fertige Shop den Vertrag erfüllt.' },
+        { t: 'Unit-Test', warum: 'Ein Unit-Test prüft eine einzelne Funktion und läuft beim Entwickler automatisch.' },
+        { t: 'Integrationstest', warum: 'Der prüft das Zusammenspiel von Teilen, z. B. Warenkorb und Datenbank, und wird vom Entwicklerteam gemacht.' },
+        { t: 'Systemtest', warum: 'Den macht das Testteam mit dem ganzen Shop gegen das Pflichtenheft, aber nicht der Auftraggeber.' }
+      ],
+      erklaerung: 'Von klein nach groß: Unit-Test, Integrationstest, Systemtest, Abnahmetest. Nur beim Abnahmetest testet der Auftraggeber selbst.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
