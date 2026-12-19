@@ -2732,4 +2732,213 @@
       erklaerung: 'Von klein nach groß: Unit-Test, Integrationstest, Systemtest, Abnahmetest. Nur beim Abnahmetest testet der Auftraggeber selbst.'
     }
   });
+
+  /* =====================================================================================================
+   * Neon-Villa · SDLC: Dieselben Bauaufgaben einmal in Scrum-Sprints (jeder Sprint hat feste Stunden und endet mit
+   * einem Review) und einmal im Wasserfall (alles nacheinander, eine Abnahme am Ende). Der Bauplan zeigt beide Wege.
+   * ===================================================================================================== */
+  const VS_PSEUDO = [
+    'aufgaben <- ["Zimmer", "Küche", "Pool", "Garten"]',
+    'stunden <- [48, 32, 64, 16]',
+    'SPRINT_STUNDEN <- 80',
+    'sprint <- 1',
+    'rest <- SPRINT_STUNDEN',
+    'summe <- 0',
+    'i <- 0',
+    'FÜR JEDES a IN aufgaben',
+    '  WENN stunden[i] > rest DANN',
+    '    sprint <- sprint + 1',
+    '    rest <- SPRINT_STUNDEN',
+    '  ENDE WENN',
+    '  rest <- rest - stunden[i]',
+    '  summe <- summe + stunden[i]',
+    '  AUSGABE "Sprint " + TEXT(sprint) + ": " + a',
+    '  i <- i + 1',
+    'ENDE FÜR',
+    'AUSGABE "Scrum:", sprint, "Reviews, das erste nach", SPRINT_STUNDEN, "Stunden"',
+    'AUSGABE "Wasserfall: eine Abnahme nach", summe, "Stunden"'
+  ];
+  const VS_JAVA = (name) => [
+    'public class ' + name + ' {',
+    '    public static void main(String[] args) {',
+    '        String[] aufgaben = {"Zimmer", "Küche", "Pool", "Garten"};  @1',
+    '        int[] stunden = {48, 32, 64, 16};  @2',
+    '        final int SPRINT_STUNDEN = 80;  @3',
+    '        int sprint = 1;  @4',
+    '        int rest = SPRINT_STUNDEN;  @5',
+    '        int summe = 0;  @6',
+    '        int i = 0;  @7',
+    '        for (String a : aufgaben) {  @8',
+    '            if (stunden[i] > rest) {  @9',
+    '                sprint = sprint + 1;  @10',
+    '                rest = SPRINT_STUNDEN;  @11',
+    '            }  @12',
+    '            rest = rest - stunden[i];  @13',
+    '            summe = summe + stunden[i];  @14',
+    '            System.out.println("Sprint " + sprint + ": " + a);  @15',
+    '            i = i + 1;  @16',
+    '        }  @17',
+    '        System.out.println("Scrum: " + sprint + " Reviews, das erste nach " + SPRINT_STUNDEN + " Stunden");  @18',
+    '        System.out.println("Wasserfall: eine Abnahme nach " + summe + " Stunden");  @19',
+    '    }',
+    '}'
+  ];
+  const VS_PY = [
+    'aufgaben = ["Zimmer", "Küche", "Pool", "Garten"]  @1',
+    'stunden = [48, 32, 64, 16]  @2',
+    'SPRINT_STUNDEN = 80  @3',
+    'sprint = 1  @4',
+    'rest = SPRINT_STUNDEN  @5',
+    'summe = 0  @6',
+    'i = 0  @7',
+    'for a in aufgaben:  @8',
+    '    if stunden[i] > rest:  @9',
+    '        sprint = sprint + 1  @10',
+    '        rest = SPRINT_STUNDEN  @11',
+    '    rest = rest - stunden[i]  @13',
+    '    summe = summe + stunden[i]  @14',
+    '    print("Sprint " + str(sprint) + ": " + a)  @15',
+    '    i = i + 1  @16',
+    'print("Scrum:", sprint, "Reviews, das erste nach", SPRINT_STUNDEN, "Stunden")  @18',
+    'print("Wasserfall: eine Abnahme nach", summe, "Stunden")  @19'
+  ];
+  const VS_FAELLE = (mitAus) => [
+    Object.assign({ name: 'Sprints mit 80 Stunden' }, mitAus ? { aus: 'Sprint 1: Zimmer\nSprint 1: Küche\nSprint 2: Pool\nSprint 2: Garten\nScrum: 2 Reviews, das erste nach 80 Stunden\nWasserfall: eine Abnahme nach 160 Stunden' } : {}),
+    Object.assign({ name: 'Sprints mit 64 Stunden', ersetze: [['80', '64']] }, mitAus ? { aus: 'Sprint 1: Zimmer\nSprint 2: Küche\nSprint 3: Pool\nSprint 4: Garten\nScrum: 4 Reviews, das erste nach 64 Stunden\nWasserfall: eine Abnahme nach 160 Stunden' } : {}),
+    Object.assign({ name: 'Neuer Wunsch: Sauna', ersetze: [['"Pool", "Garten"', '"Pool", "Garten", "Sauna"'], ['64, 16', '64, 16, 24']] }, mitAus ? { aus: 'Sprint 1: Zimmer\nSprint 1: Küche\nSprint 2: Pool\nSprint 2: Garten\nSprint 3: Sauna\nScrum: 3 Reviews, das erste nach 80 Stunden\nWasserfall: eine Abnahme nach 184 Stunden' } : {})
+  ];
+  const VS_PX = 3; // Pixel pro Stunde in der Wasserfall-Zeile
+  function vsBasis() {
+    const knoten = [
+      { id: 'scrum', art: 'system', x: 0, y: 0, w: 600, h: 196, gr: 12, text: 'Scrum: jeder Sprint liefert ein fertiges Stück' },
+      { id: 'wf', art: 'system', x: 0, y: 206, w: 600, h: 98, gr: 12, text: 'Wasserfall: am Stück, eine Abnahme' }
+    ];
+    return { id: 'tafel', x: 24, y: 54, w: 600, h: 330, titel: 'BAUPLAN · VILLA KOBALT IN SPRINTS ODER AM STÜCK', knoten, kanten: [] };
+  }
+  function vsSprint(t, s, titel, hl) {
+    t.knoten.push({ id: 's' + s, art: 'system', x: 10 + (s - 1) * 147, y: 26, w: 137, h: 162, gr: 10, text: titel, hl: hl ? 0.35 : 0 });
+  }
+  function vsBild(v, ev, i, all, x, gut) {
+    const t = vsBasis(), k = (id) => t.knoten.find((n) => n.id === id);
+    const zl = ev && ev.out ? ev.out.replace(/\n$/, '').split('\n').filter((l) => l) : [];
+    const liste = v && Array.isArray(v.aufgaben) ? v.aufgaben.slice(0, 6) : [], std = v && Array.isArray(v.stunden) ? v.stunden : [];
+    const imSprint = {};
+    zl.forEach((l) => { const m = /^Sprint (\d+): (.*)$/.exec(l); if (m) (imSprint[m[1]] = imSprint[m[1]] || []).push(m[2]); });
+    const aktiv = v && typeof v.sprint === 'number' ? v.sprint : 0;
+    const zeilenNr = ev && !ev.end ? ev.line + 1 : 0, imLauf = zeilenNr >= 8 && zeilenNr <= 16;
+    const n = Math.min(4, Math.max(aktiv, ...Object.keys(imSprint).map(Number), 0));
+    for (let s = 1; s <= n; s++) {
+      const frei = s !== aktiv ? ' · Review' : v && typeof v.rest === 'number' ? ' · frei ' + v.rest + ' h' : '';
+      vsSprint(t, s, 'Sprint ' + s + frei, imLauf && s === aktiv && (zeilenNr === 10 || zeilenNr === 11));
+      (imSprint[s] || []).slice(0, 3).forEach((name, j) => {
+        const idx = liste.indexOf(name);
+        t.knoten.push({ id: 'c' + s + '-' + j, art: 'box', x: 18 + (s - 1) * 147, y: 52 + j * 44, w: 121, h: 38, gr: 11,
+          text: name + '\n' + fmt(std[idx]) + ' h', hl: imLauf && v.a === name && zeilenNr >= 15 ? 1 : 0 });
+      });
+    }
+    // Aufgabe, die gerade geprüft wird und noch keinen Sprint hat
+    if (imLauf && v.a !== undefined && !zl.some((l) => l.endsWith(': ' + v.a)) && n) {
+      t.knoten.push({ id: 'pruef', art: 'notiz', x: 330, y: 208, w: 260, h: 20, gr: 11, text: 'prüft: ' + v.a + ' (' + fmt(std[v.i]) + ' h)' });
+    }
+    // Wasserfall: so viele Aufgaben am Stück, wie summe schon Stunden hat
+    const summe = v && typeof v.summe === 'number' ? v.summe : 0;
+    let lauf = 0;
+    liste.forEach((name, j) => {
+      const h = std[j];
+      if (typeof h !== 'number' || lauf + h > summe) return;
+      t.knoten.push({ id: 'w' + j, art: 'box', x: 10 + lauf * VS_PX, y: 234, w: h * VS_PX - 4, h: 32, gr: 10, text: name });
+      lauf += h;
+    });
+    t.knoten.push({ id: 'abn', art: 'text', x: 10, y: 272, w: 580, h: 22, gr: 11, farbe: 'leise',
+      text: 'summe = ' + fmt(v && v.summe) + ' h' + (zl.some((l) => /^Wasserfall/.test(l)) ? ', erst dann sieht die Vermieterin die Villa' : '') });
+    if (zl.some((l) => /^Scrum:/.test(l)) && !zl.some((l) => /^Wasserfall/.test(l))) k('scrum').hl = 0.35;
+    if (zl.some((l) => /^Wasserfall/.test(l))) k('wf').hl = 0.35;
+    const fertig = Object.values(imSprint).reduce((s, a) => s + a.length, 0);
+    const villen = [{ id: 'kobalt', x: 790, s: 1, name: 'Villa Kobalt', typ: 'villa', farbe: '#ff3df0', zimmer: Math.min(6, fertig),
+      schild: ['fertig: ' + fertig + ' von ' + liste.length].concat(aktiv ? ['Sprint ' + aktiv] : []), hl: imLauf && zeilenNr === 15 ? 1 : 0 }];
+    const z = { tafel: t, villen, warn: '', ok: '' };
+    if (x && x.versuch) ende(z, ev, x, gut);
+    return z;
+  }
+  // Challenge: welches Vorgehen die Antwort für den Bau mit festen Vorgaben wählt
+  function vsVorschau(w) {
+    const t = vsBasis(), k = (id) => t.knoten.find((n) => n.id === id);
+    vsSprint(t, 1, 'Sprint 1 · Review'); vsSprint(t, 2, 'Sprint 2 · Review');
+    [['Zimmer', 1, 0], ['Küche', 1, 1], ['Pool', 2, 0], ['Garten', 2, 1]].forEach(([n, s, j]) => t.knoten.push({ id: 'c' + n, art: 'box', x: 18 + (s - 1) * 147, y: 52 + j * 44, w: 121, h: 38, gr: 11, text: n }));
+    let lauf = 0;
+    [['Zimmer', 48], ['Küche', 32], ['Pool', 64], ['Garten', 16]].forEach(([n, h]) => { t.knoten.push({ id: 'w' + n, art: 'box', x: 10 + lauf * VS_PX, y: 234, w: h * VS_PX - 4, h: 32, gr: 10, text: n }); lauf += h; });
+    if (w === 0) k('wf').hl = 0.35;
+    else if (w === 1) k('scrum').hl = 0.35;
+    else t.knoten.push({ id: 'claim', art: 'notiz', x: 310, y: 40, w: 280, h: 60, gr: 11, hl: 0.35,
+      text: w === 2 ? 'Laut Antwort: kein Plan, einfach\nlosbauen und Fehler flicken' : 'Laut Antwort: erst bauen, die\nVorgaben danach aufschreiben' });
+    return { tafel: t, villen: [], warn: '', ok: '' };
+  }
+  SW.szene({
+    welt: 'villa', thema: 'pss-sdlc',
+    titel: 'Villa Kobalt: Sprints oder am Stück',
+    kurz: 'Vier Bauaufgaben für die Villa Kobalt, jede mit geschätzten Stunden. Mit **Scrum** kommen sie in **Sprints** zu je 80 Stunden. Passt eine Aufgabe nicht mehr hinein, beginnt der nächste Sprint, und nach jedem Sprint sieht die Vermieterin beim **Review**, was fertig ist. Im **Wasserfall** läuft alles nacheinander, und die Vermieterin sieht die Villa erst bei der **Abnahme** am Ende.',
+    pseudo: VS_PSEUDO.join('\n'),
+    faelle: VS_FAELLE(false),
+    languages: { java: VS_JAVA('Sprints'), python: VS_PY },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return vsVorschau(x.wahl);
+      return vsBild(v, ev, i, all, x);
+    },
+    hud(v) { return [['a', fmt(v && v.a)], ['sprint', fmt(v && v.sprint)], ['rest', v && typeof v.rest === 'number' ? v.rest + ' h' : '–'], ['summe', v && typeof v.summe === 'number' ? v.summe + ' h' : '–']]; },
+    metapher: 'Der Wasserfall ist wie ein **Hausbau mit Schlüsselübergabe**: Die Vermieterin bekommt die Villa erst, wenn alles fertig ist. Scrum ist wie ein **Umbau Raum für Raum**: Nach jeder Etappe geht sie durch, und wenn ihr noch eine Sauna einfällt, kommt die einfach in eine spätere Etappe.',
+    beruf: 'Der **SDLC** hat sechs Phasen: Anforderungsanalyse, Entwurf, Implementierung, Test, Deployment und Wartung. Im **Wasserfallmodell** laufen sie streng nacheinander, Änderungen sind teuer. Das passt, wenn die Anforderungen von Anfang an feststehen. In **Scrum** liefert jeder Sprint (1 bis 4 Wochen) ein lauffähiges Stück, der Kunde ist bei jedem Review dabei, und neue Wünsche kommen ins Backlog.',
+    notizen: {
+      3: { bild: 'Jeder Sprint hat dieselbe feste Zeit.' },
+      9: { bild: 'Passt die Aufgabe nicht mehr in die freie Zeit, beginnt ein neuer Sprint.', beruf: 'Ein Sprint wird nicht verlängert, die Aufgabe wartet auf den nächsten.' },
+      13: { bild: 'Die Aufgabe verbraucht Zeit im laufenden Sprint.' },
+      14: { bild: 'Im Wasserfall zählen nur die Stunden bis zur einen Abnahme.' },
+      18: { bild: 'Mit Scrum sieht die Vermieterin schon nach dem ersten Sprint etwas Fertiges.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Der nächste Sprint',
+        text: 'Passt eine Aufgabe nicht mehr in die freie Zeit des laufenden Sprints, beginnt der nächste Sprint mit voller Zeit. Was genau hineinpasst, bleibt im laufenden Sprint.',
+        geruest: VS_PSEUDO.slice(0, 8).concat(['  WENN ... DANN', VS_PSEUDO[9], '    rest <- ...'], VS_PSEUDO.slice(11)).join('\n'),
+        vorschlaege: [
+          ['stunden[i] > rest', 'stunden[i] >= rest', 'rest > 0'],
+          ['SPRINT_STUNDEN', '0', 'rest + SPRINT_STUNDEN']
+        ],
+        faelle: VS_FAELLE(true),
+        loesung: VS_PSEUDO.join('\n'),
+        java: ohneMarken(VS_JAVA('NeuerSprint')), python: ohneMarken(VS_PY),
+        bild(v, ev, i, all, x) { return vsBild(v, ev, i, all, x, 'SPRINTS RICHTIG GEPLANT'); },
+        hud(v) { return [['a', fmt(v && v.a)], ['sprint', fmt(v && v.sprint)], ['rest', v && typeof v.rest === 'number' ? v.rest + ' h' : '–']]; },
+        tipp: 'Die Küche braucht 32 Stunden, und im ersten Sprint sind nach dem Zimmer genau 32 frei. Sie passt also noch hinein. Ein neuer Sprint startet mit seiner vollen Zeit, nicht mit dem Rest des alten.',
+        erklaerung: '`stunden[i] > rest` startet einen neuen Sprint nur, wenn die Aufgabe wirklich nicht mehr passt. Mit `>=` fliegt die Küche raus, obwohl sie genau passt, und `rest > 0` startet gleich beim ersten Zimmer einen neuen Sprint. `rest <- SPRINT_STUNDEN` gibt dem neuen Sprint seine volle Zeit. Mit `0` ist er sofort überbucht, und `rest + SPRINT_STUNDEN` schiebt die Reststunden des alten Sprints in den neuen.'
+      },
+      {
+        titel: 'Review oder Abnahme',
+        text: 'Zähle für den Wasserfall die Stunden aller Aufgaben zusammen, bis zur einen Abnahme. Gib für Scrum aus, nach wie vielen Stunden die Vermieterin das erste Review sieht.',
+        geruest: VS_PSEUDO.slice(0, 13).concat(['  summe <- ...'], VS_PSEUDO.slice(14, 17), ['AUSGABE "Scrum:", sprint, "Reviews, das erste nach", ..., "Stunden"', VS_PSEUDO[18]]).join('\n'),
+        vorschlaege: [
+          ['summe + stunden[i]', 'summe + 1', 'stunden[i]'],
+          ['SPRINT_STUNDEN', 'summe', 'rest']
+        ],
+        faelle: VS_FAELLE(true),
+        loesung: VS_PSEUDO.join('\n'),
+        java: ohneMarken(VS_JAVA('Review')), python: ohneMarken(VS_PY),
+        bild(v, ev, i, all, x) { return vsBild(v, ev, i, all, x, 'BEIDE WEGE GERECHNET'); },
+        hud(v) { return [['a', fmt(v && v.a)], ['summe', v && typeof v.summe === 'number' ? v.summe + ' h' : '–']]; },
+        tipp: 'Der Wasserfall braucht die Summe aller Stunden. Das erste Review kommt am Ende des ersten Sprints, und der dauert immer gleich lang.',
+        erklaerung: '`summe + stunden[i]` zählt alle Stunden bis zur Abnahme. `summe + 1` zählt nur Aufgaben, und `stunden[i]` behält nur die letzte. Das erste Review kommt nach einem vollen Sprint, also nach `SPRINT_STUNDEN`. Mit `summe` stünde dort die Zeit bis zum Ende des ganzen Baus, und `rest` ist die freie Zeit, die im letzten Sprint übrig bleibt.'
+      }
+    ],
+    falle: 'Scrum ist nicht „ohne Plan“. Jeder Sprint hat eine **feste Länge** und einen geplanten Inhalt, und der Sprint wird nicht verlängert, wenn etwas nicht passt. Agil heißt: Neue Wünsche (die Sauna) kommen ins Backlog und in einen späteren Sprint, nicht mitten in den laufenden.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Eine Villa wird nach Bauauflagen der Gemeinde gebaut: Alle Vorgaben stehen vorher fest und ändern sich nicht. Welches Vorgehen passt am besten? Beim Auswählen leuchtet auf dem Bauplan, was die Antwort wählt.',
+      optionen: [
+        { t: 'Wasserfall: Phasen nacheinander, jede wird abgenommen, Abnahme am Ende', ok: true, warum: 'Feste Anforderungen lassen sich sauber in Phasen planen und abnehmen.' },
+        { t: 'Scrum mit Sprints, weil agil immer die bessere Wahl ist', warum: 'Scrum lohnt sich, wenn sich Anforderungen weiterentwickeln. Hier ändert sich nichts, was ein Review umplanen müsste.' },
+        { t: 'Ohne Plan losbauen und Fehler flicken, wenn sie auftauchen', warum: 'Das ist Code-and-Fix: kein Vorgehensmodell, sondern das, wovor beide Modelle schützen.' },
+        { t: 'Erst bauen und die Vorgaben danach aufschreiben', warum: 'Die Anforderungsanalyse ist Phase 1. Wer danach erst aufschreibt, prüft gegen nichts.' }
+      ],
+      erklaerung: 'Wasserfall, wenn die Anforderungen von Anfang an feststehen (z. B. behördliche Vorgaben). Scrum, wenn sie sich mit dem Projekt weiterentwickeln (z. B. ein neuer Onlineshop).'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
