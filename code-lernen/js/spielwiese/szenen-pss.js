@@ -1264,7 +1264,7 @@
     },
     hud(v) { return [['Tank', v && v.tank !== undefined ? v.tank + ' kg' : '–'], ['Flugzeit', v && v.stunden !== undefined ? v.stunden + ' h' : '–']]; },
     metapher: 'Die drei Fehlerarten sind drei Arten, nicht anzukommen. **Syntaxfehler**: Der Flugplan ist unleserlich, der Tower gibt den Start gar nicht erst frei. **Laufzeitfehler**: Beim Rollen fehlt plötzlich etwas, das es nicht gibt (ein dritter Tank), es wird abgebrochen. **Logischer Fehler**: Alles läuft glatt, aber die Rechnung stimmt nicht, und das Flugzeug startet mit zu wenig Sprit.',
-    beruf: 'Prüfungsklassiker: Fehlerart zuordnen. Syntaxfehler findet der Compiler oder der Interpreter **vor** dem Lauf (fehlende Klammer, fehlendes Komma). Laufzeitfehler treten **während** des Laufs auf (Index außerhalb, Division durch null, Text statt Zahl). Logische Fehler findet nur ein **Test**, der das Ergebnis mit dem erwarteten vergleicht.',
+    beruf: 'Prüfungsklassiker: Fehlerart zuordnen. Syntaxfehler findet der Compiler beim Übersetzen, Python und dieser Pseudocode **vor** dem Lauf (fehlende Klammer, fehlendes Komma). Laufzeitfehler treten **während** des Laufs auf (Index außerhalb, Division durch null, Text statt Zahl). Logische Fehler findet nur ein **Test**, der das Ergebnis mit dem erwarteten vergleicht.',
     notizen: {
       1: { bild: 'Zwei Tanks: Stelle 0 und Stelle 1. Eine Stelle 2 gibt es nicht.' },
       4: { bild: 'Beide Tanks zusammen.', beruf: '`tanks[2]` wäre ein Laufzeitfehler: Der Code ist korrekt geschrieben, scheitert aber beim Ausführen.' },
@@ -1306,7 +1306,7 @@
         erklaerung: '`stunden >= 4` gibt bei genau 4 Stunden frei, `stunden > 4` nicht: ein **logischer Fehler**. `stunden => 4` ist kein Vergleich, das ist ein **Syntaxfehler**. Im Nein-Zweig gehört „erst tanken“ hin, „Start frei“ wäre **logisch** falsch. Fehlt das Komma nach `"Flugzeit:"`, ist das ein **Syntaxfehler**, und der fällt sogar dann auf, wenn diese Zeile gar nicht laufen würde: Der Interpreter prüft das ganze Programm vor dem Start.'
       }
     ],
-    falle: 'Auch ein **Interpreter** prüft die Schreibweise des ganzen Programms, bevor er die erste Zeile ausführt. Ein Syntaxfehler in Zeile 9 verhindert darum auch Zeile 1. Ein Laufzeitfehler dagegen kommt erst, wenn die Zeile dran ist, und alles davor ist schon gelaufen.',
+    falle: 'Auch **Python** und der Interpreter dieses Pseudocodes prüfen die Schreibweise des ganzen Programms, bevor sie die erste Zeile ausführen. Ein Syntaxfehler in Zeile 9 verhindert darum auch Zeile 1. Ein Laufzeitfehler dagegen kommt erst, wenn die Zeile dran ist, und alles davor ist schon gelaufen. Nur ein streng zeilenweiser Interpreter, etwa eine Shell, stolpert über den Syntaxfehler erst in seiner Zeile.',
     challenge: {
       typ: 'wahl',
       frage: 'Der Bordcomputer bekommt die Java-Fassung der Flugzeit-Rechnung. Wie kommt sie zum Laufen? Beim Auswählen zeigt das Klemmbrett den Weg, den die Antwort beschreibt.',
