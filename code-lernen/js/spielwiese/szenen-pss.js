@@ -2326,4 +2326,211 @@
       erklaerung: 'Testerfrage: Kann ich es messen und mit Ja oder Nein abhaken? Fehlt eine Zahl, eine Grenze oder eine klare Bedingung, ist die Anforderung noch zu schwammig.'
     }
   });
+
+  /* =====================================================================================================
+   * Neon-Villa · Anforderungen: Die Vermieterin schreibt ihre Wünsche als User Story (Rolle, Ziel, Nutzen).
+   * Neue Wünsche landen nur im Sprint, wenn sie freigegeben sind und in die freie Zeit passen, sonst im Backlog:
+   * das Gegenmittel gegen Scope Creep. Der Bauplan ist das Sprint-Board, die Villa zeigt, was gebaut wird.
+   * ===================================================================================================== */
+  const VA_PSEUDO = [
+    'FUNKTION story(rolle, ziel, nutzen)',
+    '  GIB ZURÜCK "Als " + rolle + " möchte ich " + ziel + ", damit " + nutzen',
+    'ENDE FUNKTION',
+    'AUSGABE story("Gast", "die Poolheizung mitbuchen", "das Wasser warm ist")',
+    'wuensche <- ["Poolheizung", "Live-Chat", "Bonusprogramm"]',
+    'stunden <- [8, 12, 30]',
+    'freigabe <- ["ja", "nein", "ja"]',
+    'frei <- 36',
+    'i <- 0',
+    'FÜR JEDES w IN wuensche',
+    '  WENN freigabe[i] = "ja" UND stunden[i] <= frei DANN',
+    '    frei <- frei - stunden[i]',
+    '    AUSGABE "Sprint:", w',
+    '  SONST',
+    '    AUSGABE "Backlog:", w',
+    '  ENDE WENN',
+    '  i <- i + 1',
+    'ENDE FÜR',
+    'AUSGABE "Rest:", frei, "Stunden"'
+  ];
+  const VA_JAVA = (name) => [
+    'public class ' + name + ' {',
+    '    static String story(String rolle, String ziel, String nutzen) {  @1',
+    '        return "Als " + rolle + " möchte ich " + ziel + ", damit " + nutzen;  @2',
+    '    }  @3',
+    '',
+    '    public static void main(String[] args) {',
+    '        System.out.println(story("Gast", "die Poolheizung mitbuchen", "das Wasser warm ist"));  @4',
+    '        String[] wuensche = {"Poolheizung", "Live-Chat", "Bonusprogramm"};  @5',
+    '        int[] stunden = {8, 12, 30};  @6',
+    '        String[] freigabe = {"ja", "nein", "ja"};  @7',
+    '        int frei = 36;  @8',
+    '        int i = 0;  @9',
+    '        for (String w : wuensche) {  @10',
+    '            if (freigabe[i].equals("ja") && stunden[i] <= frei) {  @11',
+    '                frei = frei - stunden[i];  @12',
+    '                System.out.println("Sprint: " + w);  @13',
+    '            } else {  @14',
+    '                System.out.println("Backlog: " + w);  @15',
+    '            }  @16',
+    '            i = i + 1;  @17',
+    '        }  @18',
+    '        System.out.println("Rest: " + frei + " Stunden");  @19',
+    '    }',
+    '}'
+  ];
+  const VA_PY = [
+    'def story(rolle, ziel, nutzen):  @1',
+    '    return "Als " + rolle + " möchte ich " + ziel + ", damit " + nutzen  @2',
+    '',
+    'print(story("Gast", "die Poolheizung mitbuchen", "das Wasser warm ist"))  @4',
+    'wuensche = ["Poolheizung", "Live-Chat", "Bonusprogramm"]  @5',
+    'stunden = [8, 12, 30]  @6',
+    'freigabe = ["ja", "nein", "ja"]  @7',
+    'frei = 36  @8',
+    'i = 0  @9',
+    'for w in wuensche:  @10',
+    '    if freigabe[i] == "ja" and stunden[i] <= frei:  @11',
+    '        frei = frei - stunden[i]  @12',
+    '        print("Sprint:", w)  @13',
+    '    else:  @14',
+    '        print("Backlog:", w)  @15',
+    '    i = i + 1  @17',
+    'print("Rest:", frei, "Stunden")  @19'
+  ];
+  const VA_STORY = 'Als Gast möchte ich die Poolheizung mitbuchen, damit das Wasser warm ist';
+  const VA_FAELLE = (mitAus) => [
+    Object.assign({ name: 'Sprint mit 36 Stunden' }, mitAus ? { aus: [VA_STORY, 'Sprint: Poolheizung', 'Backlog: Live-Chat', 'Backlog: Bonusprogramm', 'Rest: 28 Stunden'].join('\n') } : {}),
+    Object.assign({ name: 'Sprint mit 40 Stunden', ersetze: [['36', '40']] }, mitAus ? { aus: [VA_STORY, 'Sprint: Poolheizung', 'Backlog: Live-Chat', 'Sprint: Bonusprogramm', 'Rest: 2 Stunden'].join('\n') } : {}),
+    Object.assign({ name: 'Live-Chat freigegeben', ersetze: [['"ja", "nein", "ja"', '"ja", "ja", "ja"']] }, mitAus ? { aus: [VA_STORY, 'Sprint: Poolheizung', 'Sprint: Live-Chat', 'Backlog: Bonusprogramm', 'Rest: 16 Stunden'].join('\n') } : {})
+  ];
+  const VA_SP = { neu: 0, sprint: 205, backlog: 410 };
+  function vaBasis(frei) {
+    const knoten = [
+      { id: 'story', art: 'box', x: 0, y: 0, w: 600, h: 78, gr: 11, text: 'User Story: Rolle, Ziel, Nutzen\n(noch nicht geschrieben)' },
+      { id: 'neu', art: 'system', x: VA_SP.neu, y: 88, w: 190, h: 216, gr: 12, text: 'Neue Wünsche' },
+      { id: 'sprint', art: 'system', x: VA_SP.sprint, y: 88, w: 190, h: 216, gr: 12, text: 'Sprint · frei ' + (typeof frei === 'number' ? frei + ' h' : '–') },
+      { id: 'backlog', art: 'system', x: VA_SP.backlog, y: 88, w: 190, h: 216, gr: 12, text: 'Backlog · wartet' }
+    ];
+    return { id: 'tafel', x: 24, y: 54, w: 600, h: 330, titel: 'BAUPLAN · SPRINT-BOARD DER VILLA AZUR', knoten, kanten: [] };
+  }
+  const vaKarte = (t, spalte, k, id, text, hl) => t.knoten.push({ id: 'k-' + id, art: 'box', x: VA_SP[spalte] + 10, y: 114 + k * 62, w: 170, h: 54, gr: 11, text, hl: hl ? 1 : 0 });
+  // Die Story so, wie der Code sie ausgegeben hat, nach Rolle, Ziel und Nutzen zerlegt
+  function vaStory(zl) {
+    const m = /^Als (.*?) möchte ich (.*?)(?:, damit (.*))?$/.exec(zl || '');
+    if (!m) return 'User Story, wie ausgegeben:\n' + (zl || '–');
+    return 'Rolle: ' + m[1] + '\nZiel: ' + m[2] + '\nNutzen: ' + (m[3] !== undefined ? m[3] : 'fehlt, kein „damit“');
+  }
+  function vaVilla(sprint, frei, hl) {
+    const s = sprint.length ? sprint.map((n) => 'baut: ' + n) : ['Sprint noch leer'];
+    return [{ id: 'azur', x: 790, s: 1, name: 'Villa Azur', typ: 'villa', farbe: '#3df0ff', schild: s.concat(typeof frei === 'number' ? ['frei: ' + frei + ' h'] : []), hl: hl ? 1 : 0, zimmer: 4 }];
+  }
+  function vaBild(v, ev, i, all, x, gut) {
+    const sc = (ev && ev.scopes) || [], g0 = (sc[0] && sc[0].vars) || v || {}, fn = sc.length > 1 ? sc[sc.length - 1] : null;
+    const t = vaBasis(g0.frei), k = (id) => t.knoten.find((n) => n.id === id);
+    const zl = ev && ev.out ? ev.out.replace(/\n$/, '').split('\n').filter((l) => l) : [];
+    if (zl.length) k('story').text = vaStory(zl[0]);
+    if (fn) {
+      const fv = fn.vars || {};
+      k('story').text = 'story(rolle, ziel, nutzen) läuft:\nrolle = ' + fmt(fv.rolle) + '\nziel = ' + fmt(fv.ziel) + '\nnutzen = ' + fmt(fv.nutzen);
+      k('story').hl = 1;
+    } else if (ev && !ev.end && ev.line === 3) k('story').hl = 1;
+    const liste = Array.isArray(g0.wuensche) ? g0.wuensche.slice(0, 3) : [];
+    const wohin = {};
+    zl.forEach((l) => { const m = /^(Sprint|Backlog): (.*)$/.exec(l); if (m) wohin[m[2]] = m[1].toLowerCase(); });
+    const zaehl = { neu: 0, sprint: 0, backlog: 0 }, sprint = [];
+    const imLauf = ev && !ev.end && ev.line >= 9 && ev.line <= 16;
+    liste.forEach((n, j) => {
+      const sp = wohin[n] || 'neu';
+      if (sp === 'sprint') sprint.push(n);
+      const h = Array.isArray(g0.stunden) ? g0.stunden[j] : undefined, f = Array.isArray(g0.freigabe) ? g0.freigabe[j] : undefined;
+      vaKarte(t, sp, zaehl[sp]++, j, n + '\n' + fmt(h) + ' h · Freigabe: ' + (f === undefined ? '–' : f), imLauf && g0.w === n);
+    });
+    if (imLauf && ev.line === 10) k('sprint').hl = 0.35;
+    const zuletzt = zl[zl.length - 1] || '';
+    const z = { tafel: t, villen: vaVilla(sprint, g0.frei, imLauf && /^Sprint:/.test(zuletzt) && ev.line === 12), warn: '', ok: '' };
+    if (x && x.versuch) ende(z, ev, x, gut);
+    return z;
+  }
+  // Challenge: wo der neue Wunsch mitten im Sprint laut Antwort landet
+  function vaVorschau(w) {
+    const t = vaBasis(28);
+    t.knoten[0].text = vaStory(VA_STORY);
+    vaKarte(t, 'sprint', 0, 0, 'Poolheizung\n8 h · Freigabe: ja');
+    vaKarte(t, 'backlog', 0, 1, 'Live-Chat\n12 h · Freigabe: nein');
+    vaKarte(t, 'backlog', 1, 2, 'Bonusprogramm\n30 h · Freigabe: ja');
+    const neu = [['backlog', 2, 'Whirlpool\n14 h geschätzt · wartet'], ['sprint', 1, 'Whirlpool\nsofort, ungeschätzt'],
+      ['neu', 0, 'Whirlpool\nabgelehnt, nicht notiert'], ['sprint', 1, 'Whirlpool\neingebaut, ohne Tests']][w];
+    vaKarte(t, neu[0], neu[1], 'neu', neu[2], true);
+    return { tafel: t, villen: vaVilla(['Poolheizung'], 28, false), warn: '', ok: '' };
+  }
+  SW.szene({
+    welt: 'villa', thema: 'pss-anforderungen',
+    titel: 'Wünsche für die Villa Azur',
+    kurz: 'Die Vermieterin der Villa Azur hat Wünsche. Zuerst schreibt der Code einen davon als **User Story**: *Als* Rolle *möchte ich* Ziel, *damit* Nutzen. Dann prüft er die neuen Wünsche: In den laufenden Sprint kommt nur, was **freigegeben** ist und in die **freie Zeit** passt. Alles andere wartet im Backlog. So bleibt der Sprint planbar, statt durch Scope Creep immer weiter zu wachsen.',
+    pseudo: VA_PSEUDO.join('\n'),
+    faelle: VA_FAELLE(false),
+    languages: { java: VA_JAVA('Wuensche'), python: VA_PY },
+    bild(v, ev, i, all, x) {
+      if (x && x.wahl !== undefined) return vaVorschau(x.wahl);
+      return vaBild(v, ev, i, all, x);
+    },
+    hud(v) { return [['w', fmt(v && v.w)], ['i', fmt(v && v.i)], ['frei', v && typeof v.frei === 'number' ? v.frei + ' h' : '–']]; },
+    metapher: 'Der Sprint ist wie ein **Koffer für eine Woche Urlaub**: Er hat ein festes Volumen. Wer kurz vor der Abfahrt noch den Sonnenschirm hineinstopft, muss etwas anderes herausnehmen oder einen größeren Koffer kaufen. Einfach immer weiter stopfen geht nicht, dann platzt er.',
+    beruf: 'Eine **User Story** beschreibt eine funktionale Anforderung aus Sicht der Nutzer: **Rolle, Ziel, Nutzen**. **Scope Creep** ist die schleichende Ausweitung des Umfangs, wenn neue Wünsche ohne Anpassung von Zeit und Budget übernommen werden. Das Gegenmittel steht im Code: jeder neue Wunsch wird **dokumentiert, geschätzt und erst nach Freigabe eingeplant**.',
+    notizen: {
+      2: { bild: 'Die Story setzt Rolle, Ziel und Nutzen in das feste Muster.' },
+      4: { bild: 'Die Story steht oben auf dem Board, zerlegt in ihre drei Teile.' },
+      8: { bild: 'Die freie Zeit des Sprints in Stunden.' },
+      11: { bild: 'Beide Bedingungen müssen gelten: freigegeben und passt noch hinein.', beruf: 'Ohne die Freigabe wäre das Scope Creep: Der Wunsch passt zwar, aber niemand hat ihn eingeplant.' },
+      12: { bild: 'Was in den Sprint kommt, verbraucht seine geschätzten Stunden.' },
+      15: { bild: 'Nicht freigegeben oder zu groß: Der Wunsch wartet im Backlog, er geht nicht verloren.' }
+    },
+    aufgaben: [
+      {
+        titel: 'Rolle, Ziel, Nutzen',
+        text: 'Schreib die User Story im festen Muster: „Als Gast möchte ich die Poolheizung mitbuchen, damit das Wasser warm ist“. Ergänze den Rest des Satzes und rufe die Funktion richtig auf.',
+        geruest: ['FUNKTION story(rolle, ziel, nutzen)', '  GIB ZURÜCK "Als " + rolle + " möchte ich " + ...', 'ENDE FUNKTION', 'AUSGABE ...'].concat(VA_PSEUDO.slice(4)).join('\n'),
+        vorschlaege: [
+          ['ziel + ", damit " + nutzen', 'nutzen + ", damit " + ziel', 'ziel + nutzen'],
+          ['story("Gast", "die Poolheizung mitbuchen", "das Wasser warm ist")', 'story("die Poolheizung mitbuchen", "Gast", "das Wasser warm ist")', 'story("Gast", "die Poolheizung mitbuchen")']
+        ],
+        faelle: VA_FAELLE(true),
+        loesung: VA_PSEUDO.join('\n'),
+        java: ohneMarken(VA_JAVA('Story')), python: ohneMarken(VA_PY),
+        bild(v, ev, i, all, x) { return vaBild(v, ev, i, all, x, 'USER STORY STEHT'); },
+        hud(v) { return [['w', fmt(v && v.w)], ['frei', v && typeof v.frei === 'number' ? v.frei + ' h' : '–']]; },
+        tipp: 'Nach „möchte ich“ kommt das Ziel, nach „damit“ der Nutzen. Die Argumente stehen in derselben Reihenfolge wie die Parameter.',
+        erklaerung: '`ziel + ", damit " + nutzen` vervollständigt das Muster Rolle, Ziel, Nutzen. Mit `nutzen + ", damit " + ziel` sind Ziel und Nutzen vertauscht, und `ziel + nutzen` klebt beides ohne „damit“ zusammen. Beim Aufruf landen die Argumente der Reihe nach in `rolle`, `ziel` und `nutzen`. Vertauscht wird die Poolheizung zur Rolle, und mit nur zwei Argumenten fehlt der Nutzen.'
+      },
+      {
+        titel: 'Kein Scope Creep',
+        text: 'In den Sprint kommt ein Wunsch nur, wenn er freigegeben ist und in die freie Zeit passt. Dann verbraucht er seine geschätzten Stunden.',
+        geruest: VA_PSEUDO.slice(0, 10).concat(['  WENN ... DANN', '    frei <- ...'], VA_PSEUDO.slice(12)).join('\n'),
+        vorschlaege: [
+          ['freigabe[i] = "ja" UND stunden[i] <= frei', 'stunden[i] <= frei', 'freigabe[i] = "ja"'],
+          ['frei - stunden[i]', 'frei - 1', 'stunden[i]']
+        ],
+        faelle: VA_FAELLE(true),
+        loesung: VA_PSEUDO.join('\n'),
+        java: ohneMarken(VA_JAVA('Sprint')), python: ohneMarken(VA_PY),
+        bild(v, ev, i, all, x) { return vaBild(v, ev, i, all, x, 'SPRINT BLEIBT PLANBAR'); },
+        hud(v) { return [['w', fmt(v && v.w)], ['i', fmt(v && v.i)], ['frei', v && typeof v.frei === 'number' ? v.frei + ' h' : '–']]; },
+        tipp: 'Zwei Fragen an jeden Wunsch: Hat die Vermieterin ihn freigegeben? Passt er noch in die freie Zeit? Und was in den Sprint kommt, kostet seine Stunden.',
+        erklaerung: '`freigabe[i] = "ja" UND stunden[i] <= frei` verlangt beides. Nur mit `stunden[i] <= frei` rutscht der nicht freigegebene Live-Chat in den Sprint, das ist Scope Creep. Nur mit der Freigabe passt das Bonusprogramm nicht mehr hinein, und die freie Zeit wird negativ. `frei - stunden[i]` zieht die geschätzten Stunden ab. `frei - 1` zählt nur Wünsche, und `stunden[i]` ersetzt die freie Zeit durch die Größe des Wunsches.'
+      }
+    ],
+    falle: 'Ein neuer Wunsch ist nicht schlecht, und Scope Creep heißt nicht „Wünsche ablehnen“. Gefährlich ist, ihn **ohne Schätzung und Freigabe** in den laufenden Sprint zu nehmen. Er wird aufgeschrieben, geschätzt und wartet im Backlog, bis er eingeplant ist.',
+    challenge: {
+      typ: 'wahl',
+      frage: 'Mitten im Sprint ruft die Vermieterin an: Sie will noch schnell eine Whirlpool-Steuerung. Was macht das Team? Beim Auswählen zeigt das Board, wo der Wunsch laut Antwort landet.',
+      optionen: [
+        { t: 'Aufschreiben, schätzen und im Backlog lassen, bis er freigegeben und eingeplant ist', ok: true, warum: 'Der Wunsch geht nicht verloren, und der laufende Sprint bleibt planbar.' },
+        { t: 'Sofort in den laufenden Sprint nehmen, sie ist schließlich die Kundin', warum: 'Ohne Schätzung und ohne mehr Zeit wächst der Sprint unkontrolliert: genau das ist Scope Creep.' },
+        { t: 'Ablehnen und nicht notieren, der Plan steht fest', warum: 'Neue Wünsche sind erlaubt. Sie werden dokumentiert und später eingeplant, nicht weggeworfen.' },
+        { t: 'Einbauen und dafür die Tests weglassen, dann passt die Zeit wieder', warum: 'Die Zeit passt nur auf dem Papier. Ungetesteter Code kommt später als Fehler zurück.' }
+      ],
+      erklaerung: 'Gegen Scope Creep hilft ein fester Weg für jeden neuen Wunsch: dokumentieren, schätzen, freigeben lassen, dann erst einplanen.'
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
