@@ -1948,14 +1948,14 @@ const POOLS = {
     "e": "Private Adressbereiche wie 10.0.0.0/8, 172.16.0.0/12 und 192.168.0.0/16 werden im Internet nicht geroutet und sind nur im lokalen Netz gültig."
    },
    {
-    "q": "Auf welchem IEEE-Standard basiert Wi-Fi 6?",
+    "q": "Auf welchem IEEE-Standard basiert Wi-Fi 7?",
     "o": [
-     { "t": "802.11ax", "ok": true },
+     { "t": "802.11be", "ok": true },
+     { "t": "802.11ax", "ok": false },
      { "t": "802.11ac", "ok": false },
-     { "t": "802.11n", "ok": false },
-     { "t": "802.11g", "ok": false }
+     { "t": "802.11n", "ok": false }
     ],
-    "e": "Wi-Fi 6 ist die Marketingbezeichnung für den Standard 802.11ax."
+    "e": "Wi-Fi 7 ist der Marketingname, 802.11be die Norm dahinter, wie Modellname und Typnummer beim Auto. Geräte werden seit Januar 2024 als Wi-Fi 7 zertifiziert, die IEEE-Norm erschien im Juli 2025. Der Vorgänger 802.11ax heißt Wi-Fi 6."
    },
    {
     "q": "Warum wird für WLAN-Clients häufig ein eigenes Subnetz oder VLAN eingerichtet?",
@@ -14916,7 +14916,7 @@ const POOLS = {
       "ok": false
      }
     ],
-    "e": "Üblich sind 2,4 und 5 GHz; Wi-Fi 6E ergänzt das 6-GHz-Band."
+    "e": "Üblich sind 2,4 und 5 GHz. Das 6-GHz-Band kam mit Wi-Fi 6E dazu, Wi-Fi 7 (seit Januar 2024) nutzt alle drei Bänder."
    },
    {
     "q": "Welcher Vorteil kennzeichnet das 5-GHz-Band?",
@@ -15249,11 +15249,15 @@ const POOLS = {
     "e": "Band Steering lenkt Clients auf das weniger ausgelastete/schnellere 5-GHz-Band."
    },
    {
-    "q": "Welcher WLAN-Standard bringt Wi-Fi 6?",
+    "q": "Welcher WLAN-Standard bringt Wi-Fi 7?",
     "o": [
      {
-      "t": "IEEE 802.11ax",
+      "t": "IEEE 802.11be",
       "ok": true
+     },
+     {
+      "t": "IEEE 802.11ax",
+      "ok": false
      },
      {
       "t": "IEEE 802.11ac",
@@ -15262,13 +15266,9 @@ const POOLS = {
      {
       "t": "IEEE 802.11n",
       "ok": false
-     },
-     {
-      "t": "IEEE 802.11g",
-      "ok": false
      }
     ],
-    "e": "Wi-Fi 6 = 802.11ax. Vorher: Wi-Fi 5 = 802.11ac, Wi-Fi 4 = 802.11n."
+    "e": "Wi-Fi 7 = 802.11be, zertifiziert seit Januar 2024, als IEEE-Norm veröffentlicht im Juli 2025. Vorher: Wi-Fi 6 = 802.11ax, Wi-Fi 5 = 802.11ac, Wi-Fi 4 = 802.11n."
    },
    {
     "q": "Was ist SSID-Hiding und welchen Schutz bietet es wirklich?",
@@ -20097,6 +20097,653 @@ const POOLS = {
    }
   ]
  },
+ "pseudo": {
+  "name": "Pseudocode",
+  "q": [
+   {
+    "q": "Was beschreibt Pseudocode am besten?",
+    "o": [
+     { "t": "Einen Ablauf in lesbarer Form, unabhängig von einer Programmiersprache", "ok": true },
+     { "t": "Einen Ablauf in Maschinenbefehlen, abhängig vom jeweiligen Prozessor", "ok": false },
+     { "t": "Einen Ablauf in genormten Symbolen, verbunden durch gerichtete Pfeile", "ok": false },
+     { "t": "Einen Ablauf in kompilierter Form, ausführbar ohne weitere Übersetzung", "ok": false }
+    ],
+    "e": "Pseudocode ist wie ein Kochrezept: Jeder Koch versteht die Schritte, egal an welchem Herd er steht. Er beschreibt die Logik mit Schlüsselwörtern wie WENN und SOLANGE, läuft aber auf keinem Rechner direkt. Genormte Symbole mit Pfeilen gehören zum Programmablaufplan."
+   },
+   {
+    "q": "Welche Anweisung übernimmt eine Eingabe des Benutzers in die Variable <code>alter</code>?",
+    "o": [
+     { "t": "<code>LIES alter</code>", "ok": true },
+     { "t": "<code>SCHREIBE alter</code>", "ok": false },
+     { "t": "<code>RÜCKGABE alter</code>", "ok": false },
+     { "t": "<code>SETZE alter = 0</code>", "ok": false }
+    ],
+    "e": "Die Blickrichtung ist die des Programms: LIES holt einen Wert herein, SCHREIBE gibt einen Wert hinaus. RÜCKGABE reicht einen Wert an den Aufrufer einer Funktion, und SETZE belegt die Variable mit einem festen Wert, ohne jemanden zu fragen."
+   },
+   {
+    "q": "In welcher Reihenfolge wird die Zuweisung <code>preis = preis * 2</code> abgearbeitet?",
+    "o": [
+     { "t": "Erst wird rechts gerechnet, dann links gespeichert", "ok": true },
+     { "t": "Erst wird links gespeichert, dann rechts gerechnet", "ok": false },
+     { "t": "Erst werden beide Seiten verglichen, dann verdoppelt", "ok": false },
+     { "t": "Erst wird preis geleert, dann rechts neu berechnet", "ok": false }
+    ],
+    "e": "Das Gleichheitszeichen ist hier ein Befehl und keine Gleichung. Man nimmt den Zettel aus der Schublade preis, rechnet damit und legt den neuen Zettel in dieselbe Schublade zurück. Steht dort 10, wird erst 10 * 2 = 20 berechnet und dann die 20 gespeichert."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">punkte = 10\nbonus = punkte\npunkte = 15\nSCHREIBE bonus</code>",
+    "o": [
+     { "t": "10", "ok": true },
+     { "t": "15", "ok": false },
+     { "t": "25", "ok": false },
+     { "t": "20", "ok": false }
+    ],
+    "e": "Eine Zuweisung kopiert den Wert in diesem Moment, wie ein Foto. Als bonus belegt wird, steht punkte auf 10. Dass punkte später auf 15 springt, ändert das fertige Foto nicht mehr."
+   },
+   {
+    "q": "Welche Werte gibt der Pseudocode aus?<code class=\"pc\">x = 4\ny = 9\nx = y\ny = x\nSCHREIBE x, y</code>",
+    "o": [
+     { "t": "9 und 9", "ok": true },
+     { "t": "9 und 4", "ok": false },
+     { "t": "4 und 9", "ok": false },
+     { "t": "4 und 4", "ok": false }
+    ],
+    "e": "In Zeile 3 überschreibt die 9 den alten Wert von x, die 4 ist damit verloren. Zeile 4 kopiert dann 9 auf 9. Wer Wasser und Saft zwischen zwei Gläsern tauschen will, braucht ein drittes Glas. Im Code ist das eine Hilfsvariable."
+   },
+   {
+    "q": "Die Werte von a und b sollen getauscht werden. Welche Anweisung gehört in die Lücke?<code class=\"pc\">hilf = a\na = b\n___</code>",
+    "o": [
+     { "t": "<code>b = hilf</code>", "ok": true },
+     { "t": "<code>b = a</code>", "ok": false },
+     { "t": "<code>a = hilf</code>", "ok": false },
+     { "t": "<code>hilf = b</code>", "ok": false }
+    ],
+    "e": "hilf ist wie ein drittes Glas beim Umfüllen und bewahrt den alten Wert von a auf. Nach Zeile 2 steht in a schon der Wert von b, also muss b den geretteten Wert aus hilf bekommen. Mit b = a hätten beide denselben Wert, mit a = hilf stünde in a wieder der Anfangswert."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">a = 3\nb = a + 2\na = b * 2\nb = a - b\nSCHREIBE b</code>",
+    "o": [
+     { "t": "5", "ok": true },
+     { "t": "-2", "ok": false },
+     { "t": "10", "ok": false },
+     { "t": "3", "ok": false }
+    ],
+    "e": "Zeile für Zeile: a ist 3, b wird 5, a wird 10, b wird 10 - 5 = 5. Die -2 kommt heraus, wenn man in der letzten Rechnung noch mit dem alten a = 3 arbeitet. Beim Schreibtischtest gilt immer der zuletzt eingetragene Wert der Spalte."
+   },
+   {
+    "q": "Die Variablen a und b enthalten Zeichenketten, das Pluszeichen verkettet sie. Was wird ausgegeben?<code class=\"pc\">a = \"3\"\nb = \"4\"\nSCHREIBE a + b</code>",
+    "o": [
+     { "t": "34", "ok": true },
+     { "t": "7", "ok": false },
+     { "t": "12", "ok": false },
+     { "t": "43", "ok": false }
+    ],
+    "e": "Die Anführungszeichen machen aus den Ziffern Text. Text wird aneinandergehängt wie Waggons an einen Zug, erst die 3, dahinter die 4. Ohne Anführungszeichen wären es Zahlen, und die Ausgabe wäre 7. Deshalb müssen eingelesene Texte vor dem Rechnen in Zahlen umgewandelt werden."
+   },
+   {
+    "q": "Welchen Wert hat x nach der Anweisung <code>x = 19 DIV 5</code>?",
+    "o": [
+     { "t": "3", "ok": true },
+     { "t": "4", "ok": false },
+     { "t": "3,8", "ok": false },
+     { "t": "0", "ok": false }
+    ],
+    "e": "DIV fragt: Wie viele volle Kisten bekomme ich? 19 Flaschen füllen drei 5er-Kisten, die vierte wird nicht voll und zählt nicht. Bei positiven Zahlen fällt der Rest also einfach weg, aufgerundet wird nie. Die übrigen 4 Flaschen liefert 19 MOD 5."
+   },
+   {
+    "q": "Welchen Wert hat x nach der Anweisung <code>x = 23 MOD 4</code>?",
+    "o": [
+     { "t": "3", "ok": true },
+     { "t": "5", "ok": false },
+     { "t": "5,75", "ok": false },
+     { "t": "6", "ok": false }
+    ],
+    "e": "MOD fragt nach dem, was übrig bleibt: 23 Flaschen füllen fünf 4er-Kisten mit 20 Flaschen, 3 bleiben stehen. Die 5 ist das Ergebnis von 23 DIV 4, die 5,75 das der normalen Division."
+   },
+   {
+    "q": "Welche Bedingung ist genau dann wahr, wenn die ganze Zahl n gerade ist?",
+    "o": [
+     { "t": "<code>n MOD 2 = 0</code>", "ok": true },
+     { "t": "<code>n DIV 2 = 0</code>", "ok": false },
+     { "t": "<code>n MOD 2 = 1</code>", "ok": false },
+     { "t": "<code>n DIV 2 = 1</code>", "ok": false }
+    ],
+    "e": "Eine gerade Anzahl Bonbons lässt sich restlos auf zwei Kinder verteilen, der Rest bei Teilung durch 2 ist also 0. MOD liefert genau diesen Rest. n MOD 2 = 1 trifft auf die ungeraden Zahlen zu. DIV zählt nur, wie viele Bonbons jedes Kind bekommt."
+   },
+   {
+    "q": "Eine Dauer m in Minuten soll in volle Stunden und restliche Minuten zerlegt werden. Welche Anweisungen passen?",
+    "o": [
+     { "t": "<code>std = m DIV 60</code><br><code>rest = m MOD 60</code>", "ok": true },
+     { "t": "<code>std = m MOD 60</code><br><code>rest = m DIV 60</code>", "ok": false },
+     { "t": "<code>std = m DIV 60</code><br><code>rest = m DIV 60</code>", "ok": false },
+     { "t": "<code>std = m MOD 60</code><br><code>rest = m MOD 60</code>", "ok": false }
+    ],
+    "e": "DIV und MOD arbeiten als Paar: DIV liefert die vollen Portionen, MOD den Rest. Bei 135 Minuten sind das 135 DIV 60 = 2 Stunden und 135 MOD 60 = 15 Minuten. Dasselbe Muster zerlegt Cent in Euro oder Stückzahlen in volle Kartons."
+   },
+   {
+    "q": "Welchen Wert hat x nach der Anweisung <code>x = 2 + 3 * 4 - 6 / 2</code>?",
+    "o": [
+     { "t": "11", "ok": true },
+     { "t": "17", "ok": false },
+     { "t": "7", "ok": false },
+     { "t": "4", "ok": false }
+    ],
+    "e": "Punkt vor Strich gilt auch im Pseudocode: 3 * 4 = 12 und 6 / 2 = 3, danach 2 + 12 - 3 = 11. Wer stur von links nach rechts rechnet, landet bei 7. Klammern gehen vor allem anderen, so wie der Polizist auf der Kreuzung mehr gilt als die Ampel."
+   },
+   {
+    "q": "Welcher Ausdruck liefert die letzte Ziffer einer positiven ganzen Zahl n?",
+    "o": [
+     { "t": "<code>n MOD 10</code>", "ok": true },
+     { "t": "<code>n DIV 10</code>", "ok": false },
+     { "t": "<code>n - 10</code>", "ok": false },
+     { "t": "<code>n / 10</code>", "ok": false }
+    ],
+    "e": "Beim Teilen durch 10 bleibt immer genau die letzte Stelle übrig: 4827 MOD 10 = 7. Das Gegenstück 4827 DIV 10 = 482 schneidet diese Stelle ab, wie eine Scheibe vom Brot. Beide im Wechsel zerlegen eine Zahl Ziffer für Ziffer, so entsteht zum Beispiel die Quersumme."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">betrag = 100\nWENN betrag &gt; 100 DANN\n  rabatt = 10\nSONST WENN betrag &gt;= 50 DANN\n  rabatt = 5\nSONST\n  rabatt = 0\nENDE WENN\nSCHREIBE rabatt</code>",
+    "o": [
+     { "t": "5", "ok": true },
+     { "t": "10", "ok": false },
+     { "t": "0", "ok": false },
+     { "t": "15", "ok": false }
+    ],
+    "e": "100 &gt; 100 ist falsch, denn 100 ist nicht größer als sich selbst. Die nächste Prüfung 100 &gt;= 50 trifft zu, also 5. Sollte der hohe Rabatt schon ab 100 gelten, müsste oben &gt;= stehen. Es ist wie bei der Mindestgröße an der Achterbahn: Wer genau auf dem Strich liegt, kommt nur mit &gt;= hinein."
+   },
+   {
+    "q": "Bei 95 Punkten erscheint nie die Ausgabe „sehr gut“. Woran liegt das?<code class=\"pc\">WENN punkte &gt;= 50 DANN\n  SCHREIBE \"bestanden\"\nSONST WENN punkte &gt;= 90 DANN\n  SCHREIBE \"sehr gut\"\nSONST\n  SCHREIBE \"nicht bestanden\"\nENDE WENN</code>",
+    "o": [
+     { "t": "Die erste Bedingung trifft bereits zu", "ok": true },
+     { "t": "Die zweite Bedingung ist bei 95 falsch", "ok": false },
+     { "t": "Der letzte Zweig ersetzt die Ausgabe", "ok": false },
+     { "t": "Die Variable wird vorher überschrieben", "ok": false }
+    ],
+    "e": "Eine WENN-Kette ist wie ein Sieb mit mehreren Lagen: Was oben hängen bleibt, kommt unten nie an. 95 &gt;= 50 ist wahr, damit ist die Kette fertig. Deshalb gehört die strengste Bedingung nach oben, hier also erst &gt;= 90 und dann &gt;= 50."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">x = 5\nWENN x &gt; 3 DANN\n  x = x + 2\nENDE WENN\nWENN x &gt; 6 DANN\n  x = x * 2\nENDE WENN\nSCHREIBE x</code>",
+    "o": [
+     { "t": "14", "ok": true },
+     { "t": "7", "ok": false },
+     { "t": "10", "ok": false },
+     { "t": "12", "ok": false }
+    ],
+    "e": "Hier stehen zwei getrennte Prüfungen und keine SONST-Kette, also kommt man an beiden vorbei wie an zwei Kontrollen hintereinander. Die erste macht aus 5 eine 7. Die zweite sieht schon die neue 7, 7 &gt; 6 ist wahr, also 14. Mit SONST WENN wäre nach der ersten Schluss gewesen und es bliebe bei 7."
+   },
+   {
+    "q": "Welche Ausgabe erzeugt der Pseudocode?<code class=\"pc\">bestand = 8\nbestellt = WAHR\nWENN bestand &lt; 10 DANN\n  WENN bestellt DANN\n    SCHREIBE \"abwarten\"\n  SONST\n    SCHREIBE \"nachbestellen\"\n  ENDE WENN\nSONST\n  SCHREIBE \"ausreichend\"\nENDE WENN</code>",
+    "o": [
+     { "t": "abwarten", "ok": true },
+     { "t": "nachbestellen", "ok": false },
+     { "t": "ausreichend", "ok": false },
+     { "t": "keine Ausgabe", "ok": false }
+    ],
+    "e": "Verschachtelte Bedingungen sind wie ein Raum im Raum: In den inneren kommt nur, wer die äußere Tür passiert hat. 8 &lt; 10 ist wahr, also hinein. Dort ist bestellt wahr, also „abwarten“. Das letzte SONST gehört zur äußeren Tür, das zeigt die Einrückung."
+   },
+   {
+    "q": "Zulässig sind Temperaturen t von 18 bis 27 Grad, beide Grenzen eingeschlossen. Welche Bedingung passt?",
+    "o": [
+     { "t": "<code>t &gt;= 18 UND t &lt;= 27</code>", "ok": true },
+     { "t": "<code>t &gt;= 18 ODER t &lt;= 27</code>", "ok": false },
+     { "t": "<code>t &gt; 18 UND t &lt; 27</code>", "ok": false },
+     { "t": "<code>t &lt;= 18 UND t &gt;= 27</code>", "ok": false }
+    ],
+    "e": "Ein Bereich hat zwei Leitplanken, und beide müssen halten, deshalb UND. Mit ODER wäre jede Temperatur erlaubt, denn auch 40 Grad sind mindestens 18. Mit &gt; und &lt; fielen genau 18 und 27 heraus, obwohl sie eingeschlossen sein sollen."
+   },
+   {
+    "q": "Gemeldet werden soll, wenn die Temperatur t außerhalb von 18 bis 27 Grad liegt. Welche Bedingung passt?",
+    "o": [
+     { "t": "<code>t &lt; 18 ODER t &gt; 27</code>", "ok": true },
+     { "t": "<code>t &lt; 18 UND t &gt; 27</code>", "ok": false },
+     { "t": "<code>t &gt; 18 ODER t &lt; 27</code>", "ok": false },
+     { "t": "<code>t &gt; 18 UND t &lt; 27</code>", "ok": false }
+    ],
+    "e": "Von der Straße kommt man links oder rechts ab, nie auf beiden Seiten gleichzeitig. Deshalb ODER. Mit UND müsste t zugleich unter 18 und über 27 liegen, das schafft keine Zahl. Es ist das Gegenstück zur Prüfung auf „innerhalb“, dort steht UND."
+   },
+   {
+    "q": "Welche Bedingung ist das genaue Gegenteil von <code>punkte &gt;= 50</code>?",
+    "o": [
+     { "t": "<code>punkte &lt; 50</code>", "ok": true },
+     { "t": "<code>punkte &lt;= 50</code>", "ok": false },
+     { "t": "<code>punkte &gt; 50</code>", "ok": false },
+     { "t": "<code>punkte ≠ 50</code>", "ok": false }
+    ],
+    "e": "Ein Zaun teilt die Wiese in zwei Seiten, und jede Zahl steht auf genau einer. Die 50 gehört schon zu &gt;= 50, darf auf der anderen Seite also nicht noch einmal auftauchen. Genau das passiert bei &lt;= 50. Die Paare lauten: &gt;= und &lt;, &gt; und &lt;=, = und ≠."
+   },
+   {
+    "q": "Welche Bedingung ist gleichwertig zu <code>NICHT (a UND b)</code>?",
+    "o": [
+     { "t": "<code>NICHT a ODER NICHT b</code>", "ok": true },
+     { "t": "<code>NICHT a UND NICHT b</code>", "ok": false },
+     { "t": "<code>NICHT a ODER b</code>", "ok": false },
+     { "t": "<code>a ODER NICHT b</code>", "ok": false }
+    ],
+    "e": "„Es sind nicht beide Schlüssel da“ heißt: Der eine fehlt oder der andere fehlt. Zieht man NICHT in die Klammer, kippt UND zu ODER. Umgekehrt wird aus NICHT (a ODER b) der Ausdruck NICHT a UND NICHT b. Das sind die Regeln von De Morgan."
+   },
+   {
+    "q": "Es gilt a = WAHR, b = FALSCH und c = WAHR. Welcher Ausdruck ergibt WAHR?",
+    "o": [
+     { "t": "<code>NICHT b UND c</code>", "ok": true },
+     { "t": "<code>NICHT a ODER b</code>", "ok": false },
+     { "t": "<code>NICHT c UND a</code>", "ok": false },
+     { "t": "<code>NICHT a UND c</code>", "ok": false }
+    ],
+    "card": false,
+    "e": "NICHT klebt wie ein Minuszeichen direkt am nächsten Wert und wird zuerst ausgewertet. NICHT b ist WAHR, c ist WAHR, mit UND verbunden also WAHR. Die drei anderen beginnen mit NICHT a oder NICHT c, also mit FALSCH, und was dahinter steht, rettet das Ergebnis nicht."
+   },
+   {
+    "q": "Wie oft wird der Rumpf der Schleife durchlaufen?<code class=\"pc\">i = 1\nSOLANGE i &lt;= 10 WIEDERHOLE\n  i = i + 3\nENDE SOLANGE</code>",
+    "o": [
+     { "t": "4-mal", "ok": true },
+     { "t": "3-mal", "ok": false },
+     { "t": "10-mal", "ok": false },
+     { "t": "5-mal", "ok": false }
+    ],
+    "e": "Vor den Durchläufen hat i die Werte 1, 4, 7 und 10, das sind vier. Die 10 zählt mit, weil &lt;= dasteht. Danach ist i = 13 und die Bedingung falsch. Mit &lt; statt &lt;= wären es nur drei Durchläufe. Am sichersten ist die Strichliste: Werte hinschreiben und abzählen."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">n = 20\nSOLANGE n &gt; 3 WIEDERHOLE\n  n = n DIV 2\nENDE SOLANGE\nSCHREIBE n</code>",
+    "o": [
+     { "t": "2", "ok": true },
+     { "t": "3", "ok": false },
+     { "t": "5", "ok": false },
+     { "t": "2,5", "ok": false }
+    ],
+    "e": "n läuft über 20, 10, 5 und 2. Bei 5 ist die Bedingung noch wahr, also wird ein letztes Mal halbiert, 5 DIV 2 = 2. Die Schleife ist wie ein Bus, der nur an Haltestellen stoppt: Geprüft wird vor jeder Fahrt, und die letzte Fahrt darf über die 3 hinausgehen."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">x = 10\nWIEDERHOLE\n  x = x + 1\nBIS x &gt; 5\nSCHREIBE x</code>",
+    "o": [
+     { "t": "11", "ok": true },
+     { "t": "10", "ok": false },
+     { "t": "6", "ok": false },
+     { "t": "5", "ok": false }
+    ],
+    "e": "Die fußgesteuerte Schleife kontrolliert erst am Ausgang, wie ein Parkhaus mit Schranke bei der Ausfahrt: Eine Runde dreht man auf jeden Fall. Aus 10 wird 11, dann erst wird geprüft. 11 &gt; 5 ist wahr, also Schluss. Das Gegenstück mit Prüfung im Kopf kann ganz ohne Durchlauf enden."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">x = 10\nSOLANGE x &lt; 5 WIEDERHOLE\n  x = x + 1\nENDE SOLANGE\nSCHREIBE x</code>",
+    "o": [
+     { "t": "10", "ok": true },
+     { "t": "11", "ok": false },
+     { "t": "5", "ok": false },
+     { "t": "4", "ok": false }
+    ],
+    "e": "Die kopfgesteuerte Schleife hat einen Türsteher vor dem Eingang. 10 &lt; 5 ist falsch, also kommt niemand hinein und x bleibt bei 10. Null Durchläufe sind hier ein völlig normales Ergebnis. Eine fußgesteuerte Schleife liefe dagegen mindestens einmal."
+   },
+   {
+    "q": "Die Schleife <code>SOLANGE x &lt; 10</code> wird in <code>WIEDERHOLE … BIS</code> umgeschrieben. Welche Bedingung gehört hinter BIS?",
+    "o": [
+     { "t": "<code>x &gt;= 10</code>", "ok": true },
+     { "t": "<code>x &gt; 10</code>", "ok": false },
+     { "t": "<code>x &lt;= 10</code>", "ok": false },
+     { "t": "<code>x &lt; 10</code>", "ok": false }
+    ],
+    "e": "SOLANGE nennt den Grund weiterzumachen, BIS den Grund aufzuhören. Also wird die Bedingung ins genaue Gegenteil gedreht: aus &lt; wird &gt;=. „Iss, solange du Hunger hast“ und „Iss, bis du satt bist“ meinen dasselbe Ende. Ein Unterschied bleibt: Mit BIS läuft der Rumpf mindestens einmal."
+   },
+   {
+    "q": "Eine PIN wird mindestens einmal abgefragt und bei falscher Eingabe erneut. Welche Schleife bildet das direkt ab?",
+    "o": [
+     { "t": "Die fußgesteuerte Schleife", "ok": true },
+     { "t": "Die kopfgesteuerte Schleife", "ok": false },
+     { "t": "Die zählergesteuerte Schleife", "ok": false },
+     { "t": "Die verschachtelte Schleife", "ok": false }
+    ],
+    "e": "Erst klingeln, dann nachsehen, ob jemand öffnet: Vor der ersten Eingabe gibt es nichts zu prüfen. Also WIEDERHOLE … BIS die PIN stimmt. Eine kopfgesteuerte Schleife bräuchte vorab eine Eingabe oder einen künstlichen Startwert, eine Zählschleife eine feste Anzahl."
+   },
+   {
+    "q": "Zwölf Monatsumsätze werden nacheinander addiert. Welche Schleife passt am besten?",
+    "o": [
+     { "t": "Die zählergesteuerte Schleife", "ok": true },
+     { "t": "Die fußgesteuerte Schleife", "ok": false },
+     { "t": "Die kopfgesteuerte Schleife", "ok": false },
+     { "t": "Die verschachtelte Schleife", "ok": false }
+    ],
+    "e": "Die Anzahl steht vorher fest, wie bei den Türchen im Adventskalender. Genau dafür gibt es FÜR i VON … BIS …: Startwert, Endwert und Weiterzählen stehen in einer Zeile, das Hochzählen kann nicht vergessen werden. Kopf- und fußgesteuerte Schleifen passen, wenn das Ende von einem Ereignis abhängt."
+   },
+   {
+    "q": "Welche Werte gibt der Pseudocode nacheinander aus?<code class=\"pc\">FÜR i VON 5 ABWÄRTS BIS 2 WIEDERHOLE\n  SCHREIBE i\nENDE FÜR</code>",
+    "o": [
+     { "t": "5, 4, 3, 2", "ok": true },
+     { "t": "5, 4, 3", "ok": false },
+     { "t": "4, 3, 2", "ok": false },
+     { "t": "2, 3, 4, 5", "ok": false }
+    ],
+    "e": "Beide Grenzen gehören bei der Zählschleife dazu, auch rückwärts. Man geht die Treppe von Stufe 5 bis Stufe 2 hinunter und betritt beide. Bei einer Schleife mit SOLANGE i &gt; 2 würde die 2 dagegen fehlen."
+   },
+   {
+    "q": "Wie oft läuft der Rumpf der Schleife <code>FÜR i VON 3 BIS 11 WIEDERHOLE</code>?",
+    "o": [
+     { "t": "9-mal", "ok": true },
+     { "t": "8-mal", "ok": false },
+     { "t": "7-mal", "ok": false },
+     { "t": "11-mal", "ok": false }
+    ],
+    "e": "Gerechnet wird Ende minus Anfang plus 1, also 11 - 3 + 1 = 9. Dahinter steckt der Zaunpfahlfehler: Zwischen Pfahl 3 und Pfahl 11 liegen 8 Felder, aber es stehen dort 9 Pfähle. Die Schleife zählt Pfähle."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">n = 0\nFÜR i VON 1 BIS 3 WIEDERHOLE\n  FÜR j VON 1 BIS i WIEDERHOLE\n    n = n + 1\n  ENDE FÜR\nENDE FÜR\nSCHREIBE n</code>",
+    "o": [
+     { "t": "6", "ok": true },
+     { "t": "9", "ok": false },
+     { "t": "3", "ok": false },
+     { "t": "4", "ok": false }
+    ],
+    "e": "Die innere Schleife läuft nur bis i, sie wird also mit jeder Runde länger: 1, dann 2, dann 3 Durchläufe, zusammen 6. Legt man die Durchläufe als Steine hin, entsteht eine Treppe und kein volles Quadrat. Das Quadrat mit 9 Steinen käme heraus, wenn innen fest BIS 3 stünde."
+   },
+   {
+    "q": "Was geschieht beim Ausführen dieses Pseudocodes?<code class=\"pc\">i = 10\nSOLANGE i &gt; 0 WIEDERHOLE\n  SCHREIBE i\n  i = i + 1\nENDE SOLANGE</code>",
+    "o": [
+     { "t": "i wächst und die Schleife endet nie", "ok": true },
+     { "t": "i sinkt und die Schleife endet bei 0", "ok": false },
+     { "t": "i bleibt 10 und die Schleife läuft einmal", "ok": false },
+     { "t": "i wird 0 und die Schleife entfällt", "ok": false }
+    ],
+    "e": "Die Schleife soll bei 0 aufhören, zählt aber in die andere Richtung: 10, 11, 12 und so weiter. Man will nach Süden und fährt auf der Autobahn nach Norden. Richtig wäre i = i - 1. Bei jeder Schleife lohnt die Frage: Bewegt sich die Variable auf das Ende zu?"
+   },
+   {
+    "q": "Das Programm soll das Produkt der Zahlen 1 bis 4 berechnen. Welchen Wert gibt es tatsächlich aus?<code class=\"pc\">p = 0\nFÜR i VON 1 BIS 4 WIEDERHOLE\n  p = p * i\nENDE FÜR\nSCHREIBE p</code>",
+    "o": [
+     { "t": "0", "ok": true },
+     { "t": "24", "ok": false },
+     { "t": "10", "ok": false },
+     { "t": "4", "ok": false }
+    ],
+    "e": "Null mal irgendetwas bleibt null, da helfen auch vier Runden nichts. Ein Produkt braucht den Startwert 1, dann ergibt sich 24. Eine Summe startet dagegen mit 0. Der Startwert ist wie die leere Waage vor dem Wiegen: Er darf das Ergebnis nicht verfälschen."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">kapital = 100\njahre = 0\nSOLANGE kapital &lt; 200 WIEDERHOLE\n  kapital = kapital * 1.5\n  jahre = jahre + 1\nENDE SOLANGE\nSCHREIBE jahre</code>",
+    "o": [
+     { "t": "2", "ok": true },
+     { "t": "1", "ok": false },
+     { "t": "3", "ok": false },
+     { "t": "4", "ok": false }
+    ],
+    "e": "Der Start liegt bei 100, nach Jahr 1 sind es 150, nach Jahr 2 sind es 225. Jetzt ist 225 &lt; 200 falsch, die Schleife endet mit jahre = 2. Die Variable jahre ist eine Strichliste am Rand: Pro Runde kommt genau ein Strich dazu, egal wie stark das Kapital wächst."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">n = 372\ns = 0\nSOLANGE n &gt; 0 WIEDERHOLE\n  s = s + n MOD 10\n  n = n DIV 10\nENDE SOLANGE\nSCHREIBE s</code>",
+    "o": [
+     { "t": "12", "ok": true },
+     { "t": "10", "ok": false },
+     { "t": "3", "ok": false },
+     { "t": "9", "ok": false }
+    ],
+    "e": "Die Zahl wird wie ein Brot von hinten aufgeschnitten: MOD 10 greift die letzte Scheibe, DIV 10 lässt den Rest liegen. Runde 1: s = 2, n = 37. Runde 2: s = 9, n = 3. Runde 3: s = 12, n = 0. Berechnet wird also die Quersumme 3 + 7 + 2."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">a = 48\nb = 18\nSOLANGE b &gt; 0 WIEDERHOLE\n  r = a MOD b\n  a = b\n  b = r\nENDE SOLANGE\nSCHREIBE a</code>",
+    "o": [
+     { "t": "6", "ok": true },
+     { "t": "18", "ok": false },
+     { "t": "12", "ok": false },
+     { "t": "0", "ok": false }
+    ],
+    "e": "Die Werte rücken jede Runde einen Platz auf. a und b sind erst 48 und 18, dann 18 und 12, dann 12 und 6, dann 6 und 0. Jetzt endet die Schleife mit a = 6. Das ist der größte gemeinsame Teiler, also die größte quadratische Fliese, die eine Fläche von 48 mal 18 ohne Verschnitt füllt."
+   },
+   {
+    "q": "Eine PIN wird geprüft, n zählt die Versuche. Wann endet die Schleife?<code class=\"pc\">n = 0\nok = FALSCH\nSOLANGE n &lt; 3 UND NICHT ok WIEDERHOLE\n  n = n + 1\n  ok = pinPruefen()\nENDE SOLANGE</code>",
+    "o": [
+     { "t": "Nach drei Versuchen oder bei Erfolg", "ok": true },
+     { "t": "Nach drei Versuchen und mit Erfolg", "ok": false },
+     { "t": "Immer erst nach dem dritten Versuch", "ok": false },
+     { "t": "Immer erst nach korrekter Eingabe", "ok": false }
+    ],
+    "e": "Zum Weitermachen müssen beide Teile wahr sein, wie bei einer Kette mit zwei Gliedern. Reißt eines, ist Schluss. Aus dem UND im Kopf wird für das Ende also ein ODER. So wird nach drei Fehlversuchen gestoppt, und bei richtiger PIN geht es sofort weiter."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">FÜR i VON 1 BIS 2 WIEDERHOLE\n  summe = 0\n  FÜR j VON 1 BIS 3 WIEDERHOLE\n    summe = summe + j\n  ENDE FÜR\nENDE FÜR\nSCHREIBE summe</code>",
+    "o": [
+     { "t": "6", "ok": true },
+     { "t": "12", "ok": false },
+     { "t": "3", "ok": false },
+     { "t": "9", "ok": false }
+    ],
+    "e": "summe = 0 steht innerhalb der äußeren Schleife. Zu Beginn jeder Runde wird der Eimer also ausgekippt. Nach Runde 2 liegt nur deren Inhalt darin: 1 + 2 + 3 = 6. Stünde die Zeile vor der äußeren Schleife, käme 12 heraus."
+   },
+   {
+    "q": "Wie viele Ausgaben erzeugt der Pseudocode insgesamt?<code class=\"pc\">FÜR i VON 1 BIS 4 WIEDERHOLE\n  WENN i MOD 2 = 0 DANN\n    SCHREIBE i\n  ENDE WENN\nENDE FÜR\nSCHREIBE \"fertig\"</code>",
+    "o": [
+     { "t": "3", "ok": true },
+     { "t": "2", "ok": false },
+     { "t": "1", "ok": false },
+     { "t": "4", "ok": false }
+    ],
+    "e": "In der Schleife kommen nur die geraden Werte 2 und 4 durch. „fertig“ steht hinter ENDE FÜR und erscheint deshalb genau einmal, zusammen also 3. Was eingerückt ist, gehört zum Spiel und wiederholt sich. Was danach steht, ist der Abpfiff."
+   },
+   {
+    "q": "Der Index beginnt bei 0. Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">a = [7, 4, 9, 2]\nSCHREIBE a[1] + a[3]</code>",
+    "o": [
+     { "t": "6", "ok": true },
+     { "t": "16", "ok": false },
+     { "t": "13", "ok": false },
+     { "t": "11", "ok": false }
+    ],
+    "e": "Es ist wie im Aufzug: Das Erdgeschoss hat die 0. Auf Index 1 steht damit die 4 und auf Index 3 die 2, zusammen 6. Wer bei 1 zu zählen beginnt, greift zu 7 und 9 und kommt auf 16."
+   },
+   {
+    "q": "Ein Array <code>werte</code> hat n Elemente, der Index beginnt bei 0. Wie greift man auf das letzte Element zu?",
+    "o": [
+     { "t": "<code>werte[n - 1]</code>", "ok": true },
+     { "t": "<code>werte[n]</code>", "ok": false },
+     { "t": "<code>werte[n + 1]</code>", "ok": false },
+     { "t": "<code>werte[n - 2]</code>", "ok": false }
+    ],
+    "e": "Weil die Zählung bei 0 beginnt, liegt der letzte Index immer um eins unter der Anzahl. Bei vier Elementen sind es die Plätze 0, 1, 2 und 3. werte[n] greift schon neben das Regal, in vielen Sprachen ist das ein Laufzeitfehler."
+   },
+   {
+    "q": "Die Summe aller Elemente soll berechnet werden, der Index beginnt bei 0. Welchen Fehler enthält der Pseudocode?<code class=\"pc\">werte = [4, 8, 6]\nsumme = 0\nFÜR i VON 1 BIS 2 WIEDERHOLE\n  summe = summe + werte[i]\nENDE FÜR\nSCHREIBE summe</code>",
+    "o": [
+     { "t": "Das erste Element wird ausgelassen", "ok": true },
+     { "t": "Das letzte Element wird ausgelassen", "ok": false },
+     { "t": "Ein Element wird doppelt addiert", "ok": false },
+     { "t": "Ein Zugriff liegt hinter dem Array", "ok": false }
+    ],
+    "e": "i startet bei 1, der erste Wert liegt aber auf Index 0. Der Postbote geht am ersten Haus vorbei und klingelt nur bei 8 und 6, die Ausgabe ist 14 statt 18. Das Ende stimmt, denn Index 2 ist der letzte Platz. Richtig wäre FÜR i VON 0 BIS 2."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">werte = [12, 5, 8, 20, 3]\nn = 0\nFÜR JEDE w IN werte\n  WENN w &gt;= 8 DANN\n    n = n + 1\n  ENDE WENN\nENDE FÜR\nSCHREIBE n</code>",
+    "o": [
+     { "t": "3", "ok": true },
+     { "t": "2", "ok": false },
+     { "t": "40", "ok": false },
+     { "t": "5", "ok": false }
+    ],
+    "e": "Der Türsteher drückt pro Gast einmal auf den Zähler, egal wie groß der Gast ist: n = n + 1 zählt also Treffer. Treffer sind 12, 8 und 20, die 8 gehört wegen &gt;= dazu. Die Summe 40 käme mit n = n + w heraus."
+   },
+   {
+    "q": "Gesucht ist der kleinste Wert. Welchen Wert gibt der Pseudocode tatsächlich aus?<code class=\"pc\">werte = [14, 9, 21]\nmin = 0\nFÜR JEDE w IN werte\n  WENN w &lt; min DANN\n    min = w\n  ENDE WENN\nENDE FÜR\nSCHREIBE min</code>",
+    "o": [
+     { "t": "0", "ok": true },
+     { "t": "9", "ok": false },
+     { "t": "14", "ok": false },
+     { "t": "21", "ok": false }
+    ],
+    "e": "Kein Wert ist kleiner als 0, also wird min nie ersetzt. Der Startwert ist ein erfundener Weltrekord, den kein echter Läufer unterbieten kann. Richtig ist min = werte[0]: Der erste Läufer hält den Rekord, bis ein schnellerer kommt."
+   },
+   {
+    "q": "Das größte Element soll ermittelt werden. Welcher Operator gehört in die Lücke?<code class=\"pc\">max = werte[0]\nFÜR JEDE w IN werte\n  WENN w ___ max DANN\n    max = w\n  ENDE WENN\nENDE FÜR</code>",
+    "o": [
+     { "t": "<code>&gt;</code>", "ok": true },
+     { "t": "<code>&lt;</code>", "ok": false },
+     { "t": "<code>=</code>", "ok": false },
+     { "t": "<code>&lt;=</code>", "ok": false }
+    ],
+    "e": "max ist der amtierende Champion. Er wird nur abgelöst, wenn der Herausforderer größer ist, also bei w &gt; max. Mit &lt; bliebe am Ende der kleinste Wert übrig. Die Suche nach dem Minimum hat also denselben Aufbau, nur das Zeichen dreht sich um."
+   },
+   {
+    "q": "Der Index beginnt bei 0. Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">zahlen = [5, 8, 3, 8]\npos = -1\nFÜR i VON 0 BIS 3 WIEDERHOLE\n  WENN zahlen[i] = 8 DANN\n    pos = i\n  ENDE WENN\nENDE FÜR\nSCHREIBE pos</code>",
+    "o": [
+     { "t": "3", "ok": true },
+     { "t": "1", "ok": false },
+     { "t": "-1", "ok": false },
+     { "t": "8", "ok": false }
+    ],
+    "e": "Auf dem Merkzettel pos ist nur Platz für einen Eintrag, und die Schleife sucht nach dem ersten Fund weiter. Bei i = 1 wird eine 1 notiert, bei i = 3 wird sie durch die 3 ersetzt. Am Ende steht dort die letzte Fundstelle. Der Startwert -1 bedeutet „nicht gefunden“."
+   },
+   {
+    "q": "Wie sieht das Array nach diesem einen Durchgang aus?<code class=\"pc\">a = [5, 3, 8, 1]\nFÜR i VON 0 BIS 2 WIEDERHOLE\n  WENN a[i] &gt; a[i + 1] DANN\n    tausche a[i] mit a[i + 1]\n  ENDE WENN\nENDE FÜR</code>",
+    "o": [
+     { "t": "[3, 5, 1, 8]", "ok": true },
+     { "t": "[1, 3, 5, 8]", "ok": false },
+     { "t": "[3, 5, 8, 1]", "ok": false },
+     { "t": "[5, 3, 1, 8]", "ok": false }
+    ],
+    "e": "5 und 3 tauschen, 5 und 8 bleiben, 8 und 1 tauschen. Die größte Zahl steigt wie eine Luftblase bis ans Ende, daher der Name Bubblesort. Ganz sortiert ist das Array erst nach weiteren Durchgängen, denn die 1 rückt pro Durchgang nur einen Platz nach vorn."
+   },
+   {
+    "q": "Der Index beginnt bei 0. Wie sieht das Array am Ende aus?<code class=\"pc\">a = [1, 2, 3, 4]\nFÜR i VON 1 BIS 3 WIEDERHOLE\n  a[i] = a[i - 1]\nENDE FÜR\nSCHREIBE a</code>",
+    "o": [
+     { "t": "[1, 1, 1, 1]", "ok": true },
+     { "t": "[1, 1, 2, 3]", "ok": false },
+     { "t": "[2, 3, 4, 4]", "ok": false },
+     { "t": "[1, 2, 3, 4]", "ok": false }
+    ],
+    "e": "Das ist stille Post: Jeder gibt weiter, was er gerade gehört hat. a[1] bekommt die 1, a[2] liest bereits diesen neuen Wert, a[3] ebenso. Wer die Werte wirklich um einen Platz verschieben will, läuft von hinten nach vorn und erhält [1, 1, 2, 3]."
+   },
+   {
+    "q": "Der Durchschnitt aller Werte soll berechnet werden. Welcher Ausdruck gehört in die Lücke?<code class=\"pc\">summe = 0\nFÜR JEDE w IN werte\n  summe = summe + w\nENDE FÜR\nschnitt = ___</code>",
+    "o": [
+     { "t": "<code>summe / LÄNGE(werte)</code>", "ok": true },
+     { "t": "<code>summe * LÄNGE(werte)</code>", "ok": false },
+     { "t": "<code>summe - LÄNGE(werte)</code>", "ok": false },
+     { "t": "<code>summe DIV werte[0]</code>", "ok": false }
+    ],
+    "e": "Beim Durchschnitt kommt alles in einen Topf und wird gleichmäßig verteilt. Der Topf ist summe, verteilt wird auf die Anzahl der Werte. LÄNGE(werte) passt sich an, wenn Werte dazukommen, eine feste Zahl nicht. Bei einem leeren Array würde durch 0 geteilt, das prüft man vorher ab."
+   },
+   {
+    "q": "Zeilen- und Spaltenindex beginnen bei 0. Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">m = [[1, 2, 3], [4, 5, 6]]\nSCHREIBE m[1][2]</code>",
+    "o": [
+     { "t": "6", "ok": true },
+     { "t": "2", "ok": false },
+     { "t": "5", "ok": false },
+     { "t": "3", "ok": false }
+    ],
+    "e": "Erst die Zeile, dann die Spalte, wie Reihe und Sitz im Kino. Reihe 1 ist wegen der Zählung ab 0 die zweite, also [4, 5, 6]. Sitz 2 ist darin der dritte Platz, dort steht die 6. Wer ab 1 zählt, landet bei der 2."
+   },
+   {
+    "q": "Welche Voraussetzung muss eine Liste für die binäre Suche erfüllen?",
+    "o": [
+     { "t": "Die Werte sind sortiert", "ok": true },
+     { "t": "Die Werte sind ganzzahlig", "ok": false },
+     { "t": "Die Werte sind eindeutig", "ok": false },
+     { "t": "Die Werte sind positiv", "ok": false }
+    ],
+    "e": "Im Telefonbuch schlägt man die Mitte auf und weiß sofort, in welcher Hälfte der Name steht. Das klappt nur, weil es sortiert ist. So halbiert sich der Suchbereich mit jedem Schritt. In einer unsortierten Liste bleibt die lineare Suche, also Element für Element."
+   },
+   {
+    "q": "Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">FUNKTION f(x)\n  WENN x &gt; 10 DANN\n    RÜCKGABE x - 10\n  ENDE WENN\n  RÜCKGABE x * 2\nENDE FUNKTION\nSCHREIBE f(12) + f(4)</code>",
+    "o": [
+     { "t": "10", "ok": true },
+     { "t": "32", "ok": false },
+     { "t": "8", "ok": false },
+     { "t": "2", "ok": false }
+    ],
+    "e": "RÜCKGABE ist die Haltestelle, an der man aussteigt: Was danach auf der Strecke liegt, sieht man nicht mehr. f(12) erfüllt die Bedingung und liefert 2, die Zeile x * 2 wird nicht mehr erreicht. f(4) überspringt den Block und liefert 8. Zusammen ergibt das 10."
+   },
+   {
+    "q": "Was unterscheidet RÜCKGABE von SCHREIBE?",
+    "o": [
+     { "t": "RÜCKGABE geht an den Aufrufer, SCHREIBE an die Ausgabe", "ok": true },
+     { "t": "RÜCKGABE geht an die Ausgabe, SCHREIBE an den Aufrufer", "ok": false },
+     { "t": "RÜCKGABE gilt nur für Zahlen, SCHREIBE nur für Texte", "ok": false },
+     { "t": "RÜCKGABE startet eine Funktion, SCHREIBE beendet sie", "ok": false }
+    ],
+    "e": "RÜCKGABE reicht das Ergebnis über den Tresen, der Aufrufer kann damit weiterrechnen. SCHREIBE hängt es ans Schwarze Brett: Man kann es lesen, aber das Programm hat nichts in der Hand. Außerdem beendet RÜCKGABE die Funktion, SCHREIBE nicht."
+   },
+   {
+    "q": "Eine Funktion ist als <code>flaeche(breite, hoehe)</code> definiert. Wie heißen die Werte 4 und 6 im Aufruf <code>flaeche(4, 6)</code>?",
+    "o": [
+     { "t": "Argumente", "ok": true },
+     { "t": "Rückgabewerte", "ok": false },
+     { "t": "Attribute", "ok": false },
+     { "t": "Konstruktoren", "ok": false }
+    ],
+    "e": "breite und hoehe sind die Parameter, also die beschrifteten Fächer in der Definition. 4 und 6 sind die Argumente, also das, was beim Aufruf in die Fächer gelegt wird. Der Rückgabewert wäre das Ergebnis, hier die Fläche 24. Attribute und Konstruktoren gehören zu Klassen."
+   },
+   {
+    "q": "Parameter werden als Kopie übergeben. Welchen Wert gibt der Pseudocode aus?<code class=\"pc\">FUNKTION plusZehn(x)\n  x = x + 10\n  RÜCKGABE x\nENDE FUNKTION\nx = 5\ny = plusZehn(x)\nSCHREIBE x</code>",
+    "o": [
+     { "t": "5", "ok": true },
+     { "t": "15", "ok": false },
+     { "t": "10", "ok": false },
+     { "t": "25", "ok": false }
+    ],
+    "e": "Die Funktion bekommt eine Fotokopie und kritzelt nur auf dieser herum. Das Original x bleibt 5. Die 15 landet in y, weil sie zurückgegeben und dort gespeichert wird. Gleicher Name heißt nicht gleiche Variable: Das x in der Funktion ist lokal."
+   },
+   {
+    "q": "Welchen Wert liefert der Aufruf <code>f(4)</code>?<code class=\"pc\">FUNKTION f(n)\n  WENN n = 0 DANN\n    RÜCKGABE 0\n  ENDE WENN\n  RÜCKGABE n + f(n - 1)\nENDE FUNKTION</code>",
+    "o": [
+     { "t": "10", "ok": true },
+     { "t": "24", "ok": false },
+     { "t": "4", "ok": false },
+     { "t": "7", "ok": false }
+    ],
+    "e": "f(4) wartet auf f(3), das wartet auf f(2) und so weiter, wie ineinander gesteckte Matroschkas. Die kleinste ist f(0) = 0. Dann wird von innen nach außen addiert: 0 + 1 + 2 + 3 + 4 = 10. Ohne die Abbruchbedingung n = 0 gäbe es keine kleinste Puppe und die Aufrufe hörten nie auf."
+   },
+   {
+    "q": "Welche Werte stehen beim Schreibtischtest nacheinander in der Spalte a?<code class=\"pc\">a = 2\nb = 5\nSOLANGE b &gt; 0 WIEDERHOLE\n  a = a + b\n  b = b - 2\nENDE SOLANGE</code>",
+    "o": [
+     { "t": "2, 7, 10, 11", "ok": true },
+     { "t": "2, 7, 10, 13", "ok": false },
+     { "t": "2, 5, 8, 11", "ok": false },
+     { "t": "2, 7, 12, 17", "ok": false }
+    ],
+    "e": "b läuft über 5, 3, 1 und -1. Also a = 2, dann 2 + 5 = 7, dann 7 + 3 = 10, dann 10 + 1 = 11. Bei b = -1 ist Schluss. Die Tabelle ist ein Kassenbuch: Jede Zeile hält fest, was nach der Buchung gilt, und die nächste Rechnung nimmt nur diese Werte."
+   },
+   {
+    "q": "Eine Anleitung enthält den Schritt „Erhöhe den Preis ein wenig“. Welche Eigenschaft eines Algorithmus fehlt?",
+    "o": [
+     { "t": "Die Eindeutigkeit", "ok": true },
+     { "t": "Die Endlichkeit", "ok": false },
+     { "t": "Die Allgemeinheit", "ok": false },
+     { "t": "Die Terminierung", "ok": false }
+    ],
+    "e": "„Ein wenig“ versteht jeder anders, wie „eine Prise Salz“ im Rezept. Ein Algorithmus muss so formuliert sein, dass jeder denselben Schritt ausführt, etwa „Erhöhe den Preis um 5 Prozent“. Endlichkeit und Terminierung betreffen das Aufhören, Allgemeinheit die Gültigkeit für viele Eingaben."
+   },
+   {
+    "q": "Welche Darstellung zeigt einen Algorithmus als ineinander geschachtelte Blöcke ohne Pfeile?",
+    "o": [
+     { "t": "Das Struktogramm", "ok": true },
+     { "t": "Der Programmablaufplan", "ok": false },
+     { "t": "Das Sequenzdiagramm", "ok": false },
+     { "t": "Das Klassendiagramm", "ok": false }
+    ],
+    "e": "Das Struktogramm nach Nassi und Shneiderman stapelt Blöcke wie Schubladen in einem Schrank, gelesen wird von oben nach unten. Weil es keine Pfeile gibt, sind wilde Sprünge gar nicht darstellbar. Der Programmablaufplan verbindet seine Symbole dagegen mit Pfeilen."
+   },
+   {
+    "q": "Welches Symbol steht im Programmablaufplan für eine WENN-Verzweigung?",
+    "o": [
+     { "t": "Die Raute", "ok": true },
+     { "t": "Das Rechteck", "ok": false },
+     { "t": "Das Parallelogramm", "ok": false },
+     { "t": "Das Oval", "ok": false }
+    ],
+    "e": "Die Raute ist die Weggabelung: ein Weg hinein, zwei hinaus, beschriftet mit ja und nein. Das Rechteck steht für eine Verarbeitung wie x = x + 1, das Parallelogramm für Ein- und Ausgabe, das Oval für Start und Ende."
+   },
+   {
+    "q": "Welche Anweisung steht im Programmablaufplan in einem Parallelogramm?",
+    "o": [
+     { "t": "<code>LIES menge</code>", "ok": true },
+     { "t": "<code>WENN menge &gt; 10</code>", "ok": false },
+     { "t": "<code>menge = menge + 1</code>", "ok": false },
+     { "t": "<code>ENDE</code>", "ok": false }
+    ],
+    "card": false,
+    "e": "Das Parallelogramm ist die Durchreiche zwischen Mensch und Programm, dort stehen Ein- und Ausgaben wie LIES und SCHREIBE. Die Prüfung gehört in eine Raute, die Rechnung in ein Rechteck und das Ende in ein Oval."
+   },
+   {
+    "q": "Welche zwei Testwerte prüfen die Grenze der Bedingung <code>alter &gt;= 18</code> am genauesten?",
+    "o": [
+     { "t": "17 und 18", "ok": true },
+     { "t": "18 und 19", "ok": false },
+     { "t": "16 und 17", "ok": false },
+     { "t": "10 und 30", "ok": false }
+    ],
+    "e": "Eine Grenze testet man direkt am Zaun, mit einem Fuß auf jeder Seite: 17 muss abgelehnt werden, 18 muss durchkommen. Steht versehentlich &gt; statt &gt;= im Code, fällt das nur bei der 18 auf. 10 und 30 liefern in beiden Fällen dasselbe Ergebnis."
+   }
+  ]
+ },
  "projekt": {
   "name": "Projektmanagement",
   "q": [
@@ -23328,7 +23975,7 @@ const CAT_GROUPS = [
   { id:'sys', titel:'Systeme, Storage & Virtualisierung',
     keys:['os','virt','hyperv','storage','raid','diagnose','medien','hardware'] },
   { id:'dev', titel:'Softwareentwicklung & Grundlagen',
-    keys:['sql','oop','zahlen','speicher','logik','ki'] },
+    keys:['sql','oop','pseudo','zahlen','speicher','logik','ki'] },
   { id:'bwl', titel:'BWL, Prozesse & Recht',
     keys:['projekt','qm','epk','itil','kalkulation','vertraege','arbeit','markt','marketing','kommunikation','doku'] },
 ];
@@ -24121,6 +24768,7 @@ function baueDruckDokument(karten){
     '.text{flex:1 1 auto;overflow:hidden;font-size:12pt;line-height:1.3;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}' +
     '.frage .text{font-weight:600}' +
     '.text code{font-family:Consolas,"Courier New",monospace;font-size:.92em}' +
+    '.text code.pc{display:block;white-space:pre-wrap;margin-top:2mm;font-weight:400;hyphens:none;-webkit-hyphens:none}' +
     '.linie{position:absolute;pointer-events:none}' +
     '.senk{top:0;bottom:0;width:0}' +
     '.waag{left:0;right:0;height:0}' +
@@ -25065,8 +25713,9 @@ const GLOSSAR = [{"a":"2FA","f":"Zwei-Faktor-Authentifizierung","d":"Anmeldung m
 {"a":"XOR","f":"Exclusive Or (Exklusiv-Oder)","d":"Logische Verknüpfung: Ausgang 1, wenn die Eingänge verschieden sind. Erkennt Bit-Änderungen."},
 {"a":"XNOR","f":"Exclusive Not Or","d":"Negiertes XOR: Ausgang 1, wenn beide Eingänge gleich sind — die Gleichheitsprüfung."},
 {"a":"802.1Q","f":"VLAN-Tagging-Standard","d":"IEEE-Norm, die einen 4-Byte-Tag mit VLAN-ID in den Ethernet-Frame einfügt. Grundlage für VLANs über Trunk-Ports."},
-{"a":"IEEE 802.11","f":"WLAN-Standardfamilie","d":"Standardfamilie für drahtlose WLAN-Netzwerke. Buchstaben-Zusätze wie ax oder r bezeichnen konkrete Ausbaustufen und Erweiterungen."},
-{"a":"802.11ax","f":"Wi-Fi 6","d":"WLAN-Standard nach 802.11ac. Höhere Effizienz und Durchsatz, besonders in dichten Umgebungen mit vielen Geräten."},
+{"a":"IEEE 802.11","f":"WLAN-Standardfamilie","d":"Standardfamilie für drahtlose WLAN-Netzwerke. Buchstaben-Zusätze wie be oder r bezeichnen konkrete Ausbaustufen und Erweiterungen."},
+{"a":"802.11ax","f":"Wi-Fi 6","d":"WLAN-Standard nach 802.11ac und Vorgänger von 802.11be. Höhere Effizienz und Durchsatz, besonders in dichten Umgebungen mit vielen Geräten."},
+{"a":"802.11be","f":"Wi-Fi 7","d":"Aktueller WLAN-Standard nach 802.11ax. Zertifiziert seit Januar 2024, als IEEE-Norm veröffentlicht im Juli 2025. Kanäle bis 320 MHz und mehrere Bänder gleichzeitig pro Gerät (Multi-Link Operation)."},
 {"a":"802.11r","f":"Fast BSS Transition (Fast Roaming)","d":"WLAN-Erweiterung für nahtlosen Wechsel zwischen Access Points ohne erneute vollständige Anmeldung."},
 {"a":"AH","f":"Authentication Header","d":"IPsec-Protokoll, das Authentizität und Integrität sichert, aber nicht verschlüsselt. Gegenstück: ESP."},
 {"a":"Auto-Negotiation","f":"Automatische Aushandlung","d":"Zwei Ethernet-Ports einigen sich selbsttätig auf die höchste gemeinsame Geschwindigkeit und den Duplex-Modus."},
@@ -25701,7 +26350,7 @@ renderLib(GLOSSAR_SORTED);
     "r-vlan": ["VLAN","Trunk","VLAN-Hopping","MAC-Spoofing","802.1X","Trunk-Port","Access-Port","DTP","ACL","Port Security","Management-VLAN","Layer-3-Switch","Broadcastdomäne"],
     "r-voip": ["VoIP","SIP","RTP","QoS"],
     "r-vpn": ["IPsec","IKE","IKEv2","ISAKMP","ESP","AH","L2TP","OpenVPN","Diffie-Hellman","PFS"],
-    "r-wlan": ["SSID","PSK","4-Way-Handshake","SAE","Roaming","Band Steering","IEEE 802.11","Wireless Controller"],
+    "r-wlan": ["SSID","PSK","4-Way-Handshake","SAE","Roaming","Band Steering","IEEE 802.11","802.11be","Wireless Controller"],
     "r-zahlen": ["MSB","LSB","Nibble","Zweierkomplement"],
     "r-vertraege": ["Kaufvertrag","Werkvertrag","Dienstvertrag","Leasing","Lieferverzug","Nacherfüllung","Mietvertrag","CAL","OEM-Lizenz","Volumenlizenz","Freeware","Shareware","Open Source","Copyleft","GPL","Upgrade"],
     "r-markt": ["Polypol","Oligopol","Monopol","Monopson","Primärer Sektor","Tertiärer Sektor","Inflation","Deflation","Stagflation","Kaufkraft","Disinflation","Reallohn","Verbraucherpreisindex","Angebotsschock","Quintärer Sektor","Quartärer Sektor","Konjunktur","Rezession","Hochkonjunktur","Magisches Viereck","Leitzins"],

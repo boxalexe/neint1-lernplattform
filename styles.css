@@ -173,6 +173,7 @@ tr:hover td{background:rgba(34,211,238,0.03)}
 .q{margin-bottom:24px;padding-bottom:24px;border-bottom:1px dashed var(--border)}
 .q:last-of-type{border-bottom:none}
 .q-text{font-weight:600;color:#eaf2f8;margin-bottom:12px;font-size:1rem}
+.q-text .pc,.pd-q .pc{display:block;white-space:pre;overflow-x:auto;margin-top:10px;padding:10px 12px;font-weight:400;font-size:.86rem;line-height:1.55}
 .q-text .num{color:var(--cyan);font-family:'DM Mono',monospace;margin-right:8px}
 .opt{display:flex;align-items:flex-start;gap:10px;background:var(--panel-2);border:1px solid var(--border);border-radius:4px;padding:11px 14px;margin-bottom:8px;cursor:pointer;transition:all .12s;font-size:0.93rem}
 .opt:hover{border-color:var(--cyan);background:rgba(34,211,238,0.05)}
